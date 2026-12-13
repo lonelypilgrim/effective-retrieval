@@ -1,0 +1,22 @@
+package com.example.dao;
+
+import org.apache.ofbiz.entity.Delegator;
+
+public class Salvage {
+
+    private final Delegator delegator;
+
+    public Salvage(Delegator delegator) {
+        this.delegator = delegator;
+    }
+
+    // "Inventory" is absent from the golden entitymodel → salvage-mint INVENTORY (HEURISTIC) +
+    // one entity_not_modeled INFO. Two call sites for the SAME entity → still ONE diagnostic.
+    public Object first() {
+        return delegator.findOne("Inventory", false, "inventoryId", "1");
+    }
+
+    public Object second() {
+        return delegator.findOne("Inventory", false, "inventoryId", "2");
+    }
+}

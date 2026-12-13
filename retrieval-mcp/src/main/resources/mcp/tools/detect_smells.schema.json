@@ -1,0 +1,474 @@
+{
+  "name": "detect_smells",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "smellKinds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "dependency.cycle",
+            "dependency.hub",
+            "dependency.unstable"
+          ]
+        },
+        "description": "Optional kind filter; empty/absent = all dependency.* kinds."
+      },
+      "scope": {
+        "type": "string",
+        "description": "whole-project (default) | artifactId:<id> | module:<path>."
+      },
+      "maxFindings": {
+        "type": "integer",
+        "description": "Page cap (top-K); default 50. Bounded with an honest omittedCount + continuation cursor."
+      },
+      "minConfidence": {
+        "type": "string",
+        "enum": [
+          "EXACT",
+          "MANUAL",
+          "INFERRED",
+          "HEURISTIC"
+        ],
+        "description": "Optional minimum confidence floor; findings below it are dropped."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque resume cursor minted by a previous page (encodes the offset)."
+      },
+      "deliveryPolicy": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "defer",
+          "direct"
+        ],
+        "default": "auto",
+        "description": "Compatibility input; detect_smells is not MADD-enabled. All policies use the same direct bounded delivery path."
+      }
+    }
+  },
+  "outputSchema": {
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "status",
+          "freshness",
+          "scopeEcho",
+          "findingsCount",
+          "diagnostics"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "not": {
+              "const": "detect_smells.delivery_refused"
+            }
+          },
+          "generationId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "graphGenerationId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "freshness": {
+            "type": "string"
+          },
+          "scopeEcho": {
+            "type": "object"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "smellId"
+              ],
+              "properties": {
+                "smellId": {
+                  "type": "string"
+                },
+                "smellKind": {
+                  "type": "string"
+                },
+                "subjects": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "structural": {
+                        "type": "boolean"
+                      },
+                      "detail": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "path": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "lineStart": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "lineEnd": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "metrics": {
+                  "type": "object"
+                },
+                "confidence": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "severityBand": {
+                  "type": "string"
+                },
+                "explanation": {
+                  "type": "string"
+                },
+                "followUp": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "evidenceDefaults": {
+                  "type": "object",
+                  "properties": {
+                    "structural": {
+                      "type": "boolean"
+                    },
+                    "detail": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "path": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "lineStart": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "lineEnd": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "findingsCount": {
+            "type": "integer"
+          },
+          "omittedCount": {
+            "type": "integer"
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "diagnostics": {
+            "type": "array"
+          },
+          "responseConfidence": {
+            "type": "object",
+            "required": [
+              "highest",
+              "lowest",
+              "countsByBand"
+            ],
+            "properties": {
+              "highest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lowest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "countsByBand": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "findingsDefaults": {
+            "type": "object",
+            "description": "Shared finding fields; overlay each row on these defaults to reconstruct complete findings.",
+            "properties": {
+              "smellId": {
+                "type": "string"
+              },
+              "smellKind": {
+                "type": "string"
+              },
+              "subjects": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "structural": {
+                      "type": "boolean"
+                    },
+                    "detail": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "path": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "lineStart": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "lineEnd": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              },
+              "metrics": {
+                "type": "object"
+              },
+              "confidence": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "severityBand": {
+                "type": "string"
+              },
+              "explanation": {
+                "type": "string"
+              },
+              "followUp": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "evidenceDefaults": {
+                "type": "object",
+                "properties": {
+                  "structural": {
+                    "type": "boolean"
+                  },
+                  "detail": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "path": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "lineStart": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "lineEnd": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "truncation": {
+            "type": "object",
+            "required": [
+              "maxResponseSize",
+              "measuredOriginalSize",
+              "returnedSize",
+              "sizeUnit",
+              "reason"
+            ],
+            "properties": {
+              "maxResponseSize": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "measuredOriginalSize": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returnedSize": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "droppedResults": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sizeUnit": {
+                "const": "estimated_utf8_bytes"
+              },
+              "reason": {
+                "const": "response_too_large"
+              }
+            }
+          }
+        },
+        "description": "Keys the shared serializer omits when empty are NOT listed as required: for findings and responseConfidence an absent key is equivalent to null, and for collections to an empty one (absent = null = empty)."
+      },
+      {
+        "type": "object",
+        "description": "No finding could be delivered. This is not a clean empty scan; use CLI smells without the MCP byte cap.",
+        "additionalProperties": false,
+        "not": {
+          "required": [
+            "findings"
+          ]
+        },
+        "required": [
+          "status",
+          "findingsCount",
+          "truncated",
+          "truncation",
+          "diagnostics"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "detect_smells.delivery_refused"
+          },
+          "findingsCount": {
+            "type": "integer",
+            "const": 0
+          },
+          "truncated": {
+            "type": "boolean",
+            "const": true
+          },
+          "truncation": {
+            "type": "object",
+            "required": [
+              "maxResponseSize",
+              "measuredOriginalSize",
+              "returnedSize",
+              "sizeUnit",
+              "reason"
+            ],
+            "properties": {
+              "maxResponseSize": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "measuredOriginalSize": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returnedSize": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "droppedResults": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sizeUnit": {
+                "const": "estimated_utf8_bytes"
+              },
+              "reason": {
+                "enum": [
+                  "first_finding_too_large",
+                  "envelope_too_large",
+                  "inconsistent_page"
+                ]
+              }
+            }
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "freshness": {
+            "type": "string"
+          },
+          "generationId": {
+            "type": "string"
+          },
+          "graphGenerationId": {
+            "type": "string"
+          }
+        }
+      }
+    ]
+  }
+}

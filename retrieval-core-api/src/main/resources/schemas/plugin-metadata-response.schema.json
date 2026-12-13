@@ -1,0 +1,5 @@
+{
+  "$id": "plugin-metadata-response.schema.json",
+  "type": "object",
+  "required": ["plugins"]
+}

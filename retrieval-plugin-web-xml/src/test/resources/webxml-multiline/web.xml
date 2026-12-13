@@ -1,0 +1,22 @@
+<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+         version="3.1">
+  <servlet
+      id="orderServlet">
+    <servlet-name>orders</servlet-name>
+    <servlet-class>com.acme.OrderServlet</servlet-class>
+  </servlet>
+  <filter>
+    <filter-name>audit</filter-name>
+    <filter-class>com.acme.AuditFilter</filter-class>
+  </filter>
+  <listener
+      id="startup">
+    <listener-class>com.acme.StartupListener</listener-class>
+  </listener>
+  <servlet-mapping>
+    <servlet-name>orders</servlet-name>
+    <url-pattern
+        >/orders/*</url-pattern>
+    <url-pattern>/legacy/*</url-pattern>
+  </servlet-mapping>
+</web-app>

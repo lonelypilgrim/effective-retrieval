@@ -1,0 +1,21 @@
+id: sample-enterprise-app
+projectRoot: .
+includePatterns:
+  - src/main/java/**/*.java
+  - src/main/resources/**/*.xml
+  - src/main/resources/**/*.properties
+  - src/test/java/**/*.java
+  - db/**/*.sql
+excludePatterns:
+  - target/**
+sourceRoots:
+  java:
+    - src/main/java
+  resources:
+    - src/main/resources
+  tests:
+    - src/test/java
+  sql:
+    - db
+pluginSettings: {}
+manualLinks: []

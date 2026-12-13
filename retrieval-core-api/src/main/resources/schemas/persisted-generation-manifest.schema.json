@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PersistedGenerationManifest",
+  "type": "object",
+  "required": ["generationId", "artifactIndexId", "graphSnapshotId", "schemaVersion", "freshnessState"],
+  "properties": {
+    "generationId": { "type": "string" },
+    "artifactIndexId": { "type": "string" },
+    "graphSnapshotId": { "type": "string" },
+    "schemaVersion": { "type": "string" },
+    "pluginVersions": { "type": "object", "additionalProperties": { "type": "string" } },
+    "sourceFingerprint": { "type": "string" },
+    "freshnessState": { "enum": ["CURRENT", "NOT_INDEXED", "STALE", "PARTIAL", "INCOMPATIBLE"] },
+    "createdAt": { "type": "string", "format": "date-time" }
+  }
+}

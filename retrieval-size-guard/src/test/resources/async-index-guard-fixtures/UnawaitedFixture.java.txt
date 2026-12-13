@@ -1,0 +1,13 @@
+package fixture;
+// MUST FIRE: the plain defect this whole feature is about.
+class UnawaitedFixture {
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void indexesAndReturnsWithoutReleasing() {
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(RetrievalRuntimeFactory.localDefault());
+        mcp.indexProject(projectRoot);
+        assertThat(true).isTrue();
+    }
+}

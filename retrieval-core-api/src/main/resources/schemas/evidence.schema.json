@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "evidence.schema.json",
+  "title": "Evidence (served item)",
+  "description": "Served Evidence projection. This is NOT artifact-link-evidence-record.schema.json (dead ArtifactLinkEvidenceRecord; FR-014). precision is optional: omit the key when the constructing site did not state a member (FR-001, FR-009, A1). Do not emit null, do not default a member, do not derive from line fields (FR-003).",
+  "type": "object",
+  "required": ["producer", "reason", "confidence"],
+  "properties": {
+    "producer": { "type": "string", "minLength": 1 },
+    "sourcePath": { "type": ["string", "null"] },
+    "lineStart": { "type": ["integer", "null"], "minimum": 1 },
+    "lineEnd": { "type": ["integer", "null"], "minimum": 1 },
+    "snippet": { "type": ["string", "null"] },
+    "reason": { "type": "string", "minLength": 1 },
+    "confidence": { "enum": ["EXACT", "INFERRED", "HEURISTIC", "MANUAL"] },
+    "precision": { "enum": ["EXACT_RANGE", "EXACT_LINE", "PARTIAL_LINE", "FILE_LEVEL"] }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,6 @@
+pluginSettings:
+  sql-schema:
+    roots: ["db"]
+    extensions: [".sql"]
+  spring-beans:
+    x: true

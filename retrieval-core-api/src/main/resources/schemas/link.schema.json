@@ -1,0 +1,19 @@
+{
+  "$id": "link.schema.json",
+  "type": "object",
+  "required": [
+    "sourceId",
+    "targetId",
+    "type",
+    "confidence",
+    "evidence"
+  ],
+  "properties": {
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "evidence.schema.json"
+      }
+    }
+  }
+}

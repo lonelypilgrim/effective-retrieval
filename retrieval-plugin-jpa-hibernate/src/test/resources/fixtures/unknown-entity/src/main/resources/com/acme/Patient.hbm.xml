@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<hibernate-mapping package="com.acme">
+  <class name="Patient" table="patient">
+  </class>
+</hibernate-mapping>

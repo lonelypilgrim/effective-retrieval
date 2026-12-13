@@ -1,0 +1,116 @@
+{
+  "name": "get_plugin_info",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "pluginId": {
+        "type": "string",
+        "description": "Required for tool/doc lookups; omit to list all plugins."
+      },
+      "sectionId": {
+        "type": "string",
+        "description": "Documentation section. Requires pluginId. Mutually exclusive with includeTools."
+      },
+      "includeTools": {
+        "type": "boolean",
+        "description": "When true (requires pluginId), list the plugin's tools. Mutually exclusive with sectionId."
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "description": "Feature 372 (FR-016a): the three modes feature 176 merged into this tool -- list (`plugins`), tools (`tools`), docs (`pluginId`/`sectionId`/`found`/`content`/`diagnostics`). NO `oneOf` and no top-level `required`: ResponseJson Rule 1 strips empty MAP entries surface-wide, so a tools-mode response is `{}` today (no plugin declares a tool, and clean discovery adds no diagnostics) and a clean list response omits `diagnostics`. A mode-discriminating `oneOf` would be unsatisfiable by the only bytes this tool can actually produce -- a schema misdescribing the wire, which is the defect FR-016a exists to remove. Per-plugin fields ARE required: record fields are not stripped, which is the measured asymmetry in research D2.",
+    "properties": {
+      "plugins": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "pluginId",
+            "version",
+            "state",
+            "toolNames",
+            "documentationSections",
+            "diagnostics"
+          ],
+          "properties": {
+            "pluginId": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string",
+              "description": "A PluginLifecycleState name. Feature 372 introduces no new states."
+            },
+            "toolNames": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Tools the plugin's own descriptor declares. Empty for every plugin today -- none declares one. There is no intersection with the registered set: that mechanism could never fire (research D3)."
+            },
+            "documentationSections": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Section ids this server will actually serve. Same source as docs mode, so advertised and servable are one set by construction (FR-005a)."
+            },
+            "diagnostics": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Named codes, e.g. plugin.required_missing:<id>, plugin.duplicate_id:<id>. Always present, empty when clean: record fields are not stripped."
+            }
+          }
+        }
+      },
+      "tools": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "pluginId",
+            "toolName",
+            "qualifiedName"
+          ],
+          "properties": {
+            "pluginId": {
+              "type": "string"
+            },
+            "toolName": {
+              "type": "string"
+            },
+            "qualifiedName": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "pluginId": {
+        "type": "string"
+      },
+      "sectionId": {
+        "type": "string"
+      },
+      "found": {
+        "type": "boolean",
+        "description": "Authoritative against the OWNING PLUGIN'S DESCRIPTOR -- feature 377 deleted the shared section resource this once read. An unknown pair is found=false with the reason in `content`, never a blank success."
+      },
+      "content": {
+        "type": "string",
+        "description": "The section body, or -- when found=false -- the reason and the sections that ARE available. Deliberately not a separate `reason` field: an undeclared field is invisible to a validating client."
+      },
+      "diagnostics": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Response-level, and emitted by ALL THREE modes -- list, tools and, since feature 377, docs. Carries discovery failures (including a provider that threw before its id was known, FR-007) and the lifecycle codes plugin.required_missing:<id> / plugin.duplicate_id:<id>; no new vocabulary and no free-form prose. Deliberately NOT in any `required` list: ABSENT when empty, because it is a map entry that ResponseJson Rule 1 strips, so a healthy docs-mode response is byte-identical to the pre-377 one. In docs mode a request for a section of a plugin that itself failed returns the explicit not-found AND this non-empty list -- absent data and broken data must not look alike."
+      }
+    }
+  }
+}

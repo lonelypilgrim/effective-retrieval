@@ -1,0 +1,12 @@
+frameworkSupport:
+  - frameworkId: jakarta-persistence
+    axis: persistence-api
+    bands:
+      - id: jpa-jakarta
+        range: "[jakarta.persistence,)"
+        supportLevel: CURRENT
+        dialectId: jakarta-persistence-3
+      - id: jpa-bad
+        range: "this is not a range"
+        supportLevel: MAINTENANCE
+        dialectId: bad-dialect

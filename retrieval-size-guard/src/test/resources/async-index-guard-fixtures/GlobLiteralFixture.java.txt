@@ -1,0 +1,18 @@
+package fixture;
+// MUST NOT FIRE: a glob literal containing "/*" sits between the submit and its release. A
+// comment-blanking pass that does not skip string literals opens a block comment that never closes,
+// erases the rest of the method, and reports this correct test as an offender -- a build-breaking
+// false RED. 207 such literals exist in these test sources.
+class GlobLiteralFixture {
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void aGlobLiteralMustNotBlankTheRelease() {
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(factory);
+        mcp.indexProject(projectRoot);
+        assertThat(profile.includes()).contains("**/*.java", "target/**");
+        assertThat(endpoint).isEqualTo("http://127.0.0.1:8182/");
+        AsyncIndexReleaseFixture.awaitTerminal(mcp, projectRoot);
+    }
+}

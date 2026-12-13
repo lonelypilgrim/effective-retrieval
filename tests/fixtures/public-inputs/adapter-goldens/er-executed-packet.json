@@ -1,0 +1,2068 @@
+{
+ "prompt": "REST Crash on HTC Mytouch 4g\n\nSee issue: http://code.google.com/p/google-gson/issues/detail?id=255\nEssentially, HTC has bundled an (old, broken) copy of gson with some builds of HTC Sense and exposed it on the classpath.  As a result, the REST client sees it on the classpath and attempts to load it.  Unfortunately, this crashes.",
+ "interpretedIntent": "understand",
+ "intentConfidence": "low",
+ "intentEvidence": [
+  "default:understand"
+ ],
+ "generationId": "generation-d994b7b0-faf3-4e60-a728-430dd118ff20",
+ "snapshotId": "index:generation-d994b7b0-faf3-4e60-a728-430dd118ff20:generation-d994b7b0-faf3-4e60-a728-430dd118ff20",
+ "freshness": "FRESH",
+ "summary": {
+  "deterministic": "Intent understand: 25 related resources, 15 relationship paths, 42 evidence records. Top: GsonHttpMessageConverter (java.class), GsonHttpMessageConverterTests (java.class), Gson (external.java.type).",
+  "llm": null,
+  "llmDiagnostics": []
+ },
+ "rankedResources": [
+  {
+   "rank": 1,
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "kind": "java.class",
+   "name": "GsonHttpMessageConverter",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "module": "spring-android-rest-template",
+   "producer": "java-source",
+   "score": 9611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Discovered seed matching the prompt.",
+    "Matches prompt tokens: http, gson",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadInvalidJson()",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadTyped()",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadUntyped()"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "seedMatch",
+     "value": 3500,
+     "contribution": 3500
+    },
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 3000,
+     "contribution": 3000
+    },
+    {
+     "feature": "pathStrength",
+     "value": 2700,
+     "contribution": 2700
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 300,
+     "contribution": 300
+    }
+   ],
+   "evidenceRefs": [
+    "ev-1"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 2,
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+   "kind": "java.class",
+   "name": "GsonHttpMessageConverterTests",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+   "module": "root",
+   "producer": "java-source",
+   "score": 9611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Discovered seed matching the prompt.",
+    "Matches prompt tokens: http, gson",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#assertArrayEquals(Object[],Object[])",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanRead()",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanWrite()",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadInvalidJson()",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadTyped()",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadUntyped()"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "seedMatch",
+     "value": 3500,
+     "contribution": 3500
+    },
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 3000,
+     "contribution": 3000
+    },
+    {
+     "feature": "pathStrength",
+     "value": 2700,
+     "contribution": 2700
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 300,
+     "contribution": 300
+    }
+   ],
+   "evidenceRefs": [
+    "ev-2"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 3,
+   "artifactId": "external.java.type:com.google.gson.Gson",
+   "kind": "external.java.type",
+   "name": "Gson",
+   "qualifiedName": "com.google.gson.Gson",
+   "module": "root",
+   "producer": "java-source",
+   "score": 6666,
+   "scoreBand": "secondary",
+   "role": null,
+   "whyRelated": [
+    "Discovered seed matching the prompt.",
+    "Matches prompt tokens: google, com, gson"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "seedMatch",
+     "value": 3500,
+     "contribution": 3500
+    },
+    {
+     "feature": "lexical",
+     "value": 166,
+     "contribution": 166
+    },
+    {
+     "feature": "hop",
+     "value": 3000,
+     "contribution": 3000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 4,
+   "artifactId": "java.constructor:org.springframework.http.converter.json.GsonHttpMessageConverter#<init>()",
+   "kind": "java.constructor",
+   "name": "GsonHttpMessageConverter",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverter#<init>()",
+   "module": "spring-android-rest-template",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#setUp()",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverter"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-6"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 5,
+   "artifactId": "java.constructor:org.springframework.http.converter.json.GsonHttpMessageConverter#<init>(Gson)",
+   "kind": "java.constructor",
+   "name": "GsonHttpMessageConverter",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverter#<init>(Gson)",
+   "module": "spring-android-rest-template",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverter"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-7"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 6,
+   "artifactId": "java.constructor:org.springframework.http.converter.json.GsonHttpMessageConverter#<init>(boolean)",
+   "kind": "java.constructor",
+   "name": "GsonHttpMessageConverter",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverter#<init>(boolean)",
+   "module": "spring-android-rest-template",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverter"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-8"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 7,
+   "artifactId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#DEFAULT_CHARSET",
+   "kind": "java.field",
+   "name": "DEFAULT_CHARSET",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverter#DEFAULT_CHARSET",
+   "module": "spring-android-rest-template",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverter"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-9"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 8,
+   "artifactId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#gson",
+   "kind": "java.field",
+   "name": "gson",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverter#gson",
+   "module": "spring-android-rest-template",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverter"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-10"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 9,
+   "artifactId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#prefixJson",
+   "kind": "java.field",
+   "name": "prefixJson",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverter#prefixJson",
+   "module": "spring-android-rest-template",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverter"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-11"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 10,
+   "artifactId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#type",
+   "kind": "java.field",
+   "name": "type",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverter#type",
+   "module": "spring-android-rest-template",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverter"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-12"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 11,
+   "artifactId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverterTests#UTF8",
+   "kind": "java.field",
+   "name": "UTF8",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverterTests#UTF8",
+   "module": "root",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverterTests"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-13"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 12,
+   "artifactId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverterTests#converter",
+   "kind": "java.field",
+   "name": "converter",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverterTests#converter",
+   "module": "root",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverterTests"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-14"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 13,
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverter#canRead(Class<?>,MediaType)",
+   "kind": "java.method",
+   "name": "canRead",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverter#canRead(Class<?>,MediaType)",
+   "module": "spring-android-rest-template",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanRead()",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverter",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverter#canRead(Class<?>,MediaType)"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-15"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 14,
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverter#canWrite(Class<?>,MediaType)",
+   "kind": "java.method",
+   "name": "canWrite",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverter#canWrite(Class<?>,MediaType)",
+   "module": "spring-android-rest-template",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanWrite()",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverter",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverter#canWrite(Class<?>,MediaType)"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-16"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 15,
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#assertArrayEquals(Object[],Object[])",
+   "kind": "java.method",
+   "name": "assertArrayEquals",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverterTests#assertArrayEquals(Object[],Object[])",
+   "module": "root",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadTyped()"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-17"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 16,
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#setUp()",
+   "kind": "java.method",
+   "name": "setUp",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverterTests#setUp()",
+   "module": "root",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverterTests"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-18"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 17,
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#tearDown()",
+   "kind": "java.method",
+   "name": "tearDown",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverterTests#tearDown()",
+   "module": "root",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverterTests"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-19"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 18,
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanRead()",
+   "kind": "java.method",
+   "name": "testCanRead",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanRead()",
+   "module": "root",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverterTests"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-20"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 19,
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanWrite()",
+   "kind": "java.method",
+   "name": "testCanWrite",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanWrite()",
+   "module": "root",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverterTests"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-21"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 20,
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadInvalidJson()",
+   "kind": "java.method",
+   "name": "testReadInvalidJson",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadInvalidJson()",
+   "module": "root",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverterTests"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-22"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 21,
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadTyped()",
+   "kind": "java.method",
+   "name": "testReadTyped",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadTyped()",
+   "module": "root",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverterTests"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-23"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 22,
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadUntyped()",
+   "kind": "java.method",
+   "name": "testReadUntyped",
+   "qualifiedName": "org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadUntyped()",
+   "module": "root",
+   "producer": "java-source",
+   "score": 10611,
+   "scoreBand": "primary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, gson",
+    "declares from org.springframework.http.converter.json.GsonHttpMessageConverterTests"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 1500,
+     "contribution": 1500
+    },
+    {
+     "feature": "pathStrength",
+     "value": 8000,
+     "contribution": 8000
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 1000,
+     "contribution": 1000
+    }
+   ],
+   "evidenceRefs": [
+    "ev-24"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 23,
+   "artifactId": "java.method:org.springframework.http.MockHttpInputMessage#getHeaders()",
+   "kind": "java.method",
+   "name": "getHeaders",
+   "qualifiedName": "org.springframework.http.MockHttpInputMessage#getHeaders()",
+   "module": "root",
+   "producer": "java-source",
+   "score": 6711,
+   "scoreBand": "secondary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http, the",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadInvalidJson()",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadTyped()",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadUntyped()"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 111,
+     "contribution": 111
+    },
+    {
+     "feature": "hop",
+     "value": 600,
+     "contribution": 600
+    },
+    {
+     "feature": "pathStrength",
+     "value": 5400,
+     "contribution": 5400
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 600,
+     "contribution": 600
+    }
+   ],
+   "evidenceRefs": [
+    "ev-25"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 24,
+   "artifactId": "java.class:org.springframework.http.MediaType",
+   "kind": "java.class",
+   "name": "MediaType",
+   "qualifiedName": "org.springframework.http.MediaType",
+   "module": "spring-android-rest-template",
+   "producer": "java-source",
+   "score": 3655,
+   "scoreBand": "secondary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanRead()",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanWrite()",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadInvalidJson()",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadTyped()",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadUntyped()",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverter#<init>(Gson)"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 55,
+     "contribution": 55
+    },
+    {
+     "feature": "hop",
+     "value": 600,
+     "contribution": 600
+    },
+    {
+     "feature": "pathStrength",
+     "value": 2700,
+     "contribution": 2700
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 300,
+     "contribution": 300
+    }
+   ],
+   "evidenceRefs": [
+    "ev-26"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  },
+  {
+   "rank": 25,
+   "artifactId": "java.class:org.springframework.http.MockHttpInputMessage",
+   "kind": "java.class",
+   "name": "MockHttpInputMessage",
+   "qualifiedName": "org.springframework.http.MockHttpInputMessage",
+   "module": "root",
+   "producer": "java-source",
+   "score": 3655,
+   "scoreBand": "secondary",
+   "role": null,
+   "whyRelated": [
+    "Matches prompt tokens: http",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadInvalidJson()",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadTyped()",
+    "calls from org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadUntyped()"
+   ],
+   "rankEvidence": [
+    {
+     "feature": "lexical",
+     "value": 55,
+     "contribution": 55
+    },
+    {
+     "feature": "hop",
+     "value": 600,
+     "contribution": 600
+    },
+    {
+     "feature": "pathStrength",
+     "value": 2700,
+     "contribution": 2700
+    },
+    {
+     "feature": "evidenceQuality",
+     "value": 300,
+     "contribution": 300
+    }
+   ],
+   "evidenceRefs": [
+    "ev-27"
+   ],
+   "followUpHandles": [],
+   "changeSurface": null
+  }
+ ],
+ "relationshipPaths": [
+  {
+   "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "targetId": "java.constructor:org.springframework.http.converter.json.GsonHttpMessageConverter#<init>()",
+   "path": [
+    {
+     "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+     "linkType": "declares",
+     "targetId": "java.constructor:org.springframework.http.converter.json.GsonHttpMessageConverter#<init>()",
+     "confidence": "EXACT",
+     "evidenceRefs": [
+      "ev-28"
+     ]
+    }
+   ],
+   "reason": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter declares java.constructor:org.springframework.http.converter.json.GsonHttpMessageConverter#<init>()",
+   "pathLength": 1,
+   "confidenceMix": {
+    "EXACT": 1,
+    "INFERRED": 0,
+    "HEURISTIC": 0,
+    "MANUAL": 0
+   }
+  },
+  {
+   "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "targetId": "java.constructor:org.springframework.http.converter.json.GsonHttpMessageConverter#<init>(Gson)",
+   "path": [
+    {
+     "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+     "linkType": "declares",
+     "targetId": "java.constructor:org.springframework.http.converter.json.GsonHttpMessageConverter#<init>(Gson)",
+     "confidence": "EXACT",
+     "evidenceRefs": [
+      "ev-29"
+     ]
+    }
+   ],
+   "reason": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter declares java.constructor:org.springframework.http.converter.json.GsonHttpMessageConverter#<init>(Gson)",
+   "pathLength": 1,
+   "confidenceMix": {
+    "EXACT": 1,
+    "INFERRED": 0,
+    "HEURISTIC": 0,
+    "MANUAL": 0
+   }
+  },
+  {
+   "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "targetId": "java.constructor:org.springframework.http.converter.json.GsonHttpMessageConverter#<init>(boolean)",
+   "path": [
+    {
+     "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+     "linkType": "declares",
+     "targetId": "java.constructor:org.springframework.http.converter.json.GsonHttpMessageConverter#<init>(boolean)",
+     "confidence": "EXACT",
+     "evidenceRefs": [
+      "ev-30"
+     ]
+    }
+   ],
+   "reason": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter declares java.constructor:org.springframework.http.converter.json.GsonHttpMessageConverter#<init>(boolean)",
+   "pathLength": 1,
+   "confidenceMix": {
+    "EXACT": 1,
+    "INFERRED": 0,
+    "HEURISTIC": 0,
+    "MANUAL": 0
+   }
+  },
+  {
+   "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "targetId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#DEFAULT_CHARSET",
+   "path": [
+    {
+     "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+     "linkType": "declares",
+     "targetId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#DEFAULT_CHARSET",
+     "confidence": "EXACT",
+     "evidenceRefs": [
+      "ev-31"
+     ]
+    }
+   ],
+   "reason": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter declares java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#DEFAULT_CHARSET",
+   "pathLength": 1,
+   "confidenceMix": {
+    "EXACT": 1,
+    "INFERRED": 0,
+    "HEURISTIC": 0,
+    "MANUAL": 0
+   }
+  },
+  {
+   "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "targetId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#gson",
+   "path": [
+    {
+     "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+     "linkType": "declares",
+     "targetId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#gson",
+     "confidence": "EXACT",
+     "evidenceRefs": [
+      "ev-32"
+     ]
+    }
+   ],
+   "reason": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter declares java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#gson",
+   "pathLength": 1,
+   "confidenceMix": {
+    "EXACT": 1,
+    "INFERRED": 0,
+    "HEURISTIC": 0,
+    "MANUAL": 0
+   }
+  },
+  {
+   "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "targetId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#prefixJson",
+   "path": [
+    {
+     "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+     "linkType": "declares",
+     "targetId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#prefixJson",
+     "confidence": "EXACT",
+     "evidenceRefs": [
+      "ev-33"
+     ]
+    }
+   ],
+   "reason": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter declares java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#prefixJson",
+   "pathLength": 1,
+   "confidenceMix": {
+    "EXACT": 1,
+    "INFERRED": 0,
+    "HEURISTIC": 0,
+    "MANUAL": 0
+   }
+  },
+  {
+   "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "targetId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#type",
+   "path": [
+    {
+     "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+     "linkType": "declares",
+     "targetId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#type",
+     "confidence": "EXACT",
+     "evidenceRefs": [
+      "ev-34"
+     ]
+    }
+   ],
+   "reason": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter declares java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#type",
+   "pathLength": 1,
+   "confidenceMix": {
+    "EXACT": 1,
+    "INFERRED": 0,
+    "HEURISTIC": 0,
+    "MANUAL": 0
+   }
+  },
+  {
+   "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "targetId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverter#canRead(Class<?>,MediaType)",
+   "path": [
+    {
+     "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+     "linkType": "declares",
+     "targetId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverter#canRead(Class<?>,MediaType)",
+     "confidence": "EXACT",
+     "evidenceRefs": [
+      "ev-35"
+     ]
+    }
+   ],
+   "reason": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter declares java.method:org.springframework.http.converter.json.GsonHttpMessageConverter#canRead(Class<?>,MediaType)",
+   "pathLength": 1,
+   "confidenceMix": {
+    "EXACT": 1,
+    "INFERRED": 0,
+    "HEURISTIC": 0,
+    "MANUAL": 0
+   }
+  },
+  {
+   "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "targetId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverter#canWrite(Class<?>,MediaType)",
+   "path": [
+    {
+     "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+     "linkType": "declares",
+     "targetId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverter#canWrite(Class<?>,MediaType)",
+     "confidence": "EXACT",
+     "evidenceRefs": [
+      "ev-36"
+     ]
+    }
+   ],
+   "reason": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter declares java.method:org.springframework.http.converter.json.GsonHttpMessageConverter#canWrite(Class<?>,MediaType)",
+   "pathLength": 1,
+   "confidenceMix": {
+    "EXACT": 1,
+    "INFERRED": 0,
+    "HEURISTIC": 0,
+    "MANUAL": 0
+   }
+  },
+  {
+   "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+   "targetId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverterTests#UTF8",
+   "path": [
+    {
+     "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+     "linkType": "declares",
+     "targetId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverterTests#UTF8",
+     "confidence": "EXACT",
+     "evidenceRefs": [
+      "ev-37"
+     ]
+    }
+   ],
+   "reason": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests declares java.field:org.springframework.http.converter.json.GsonHttpMessageConverterTests#UTF8",
+   "pathLength": 1,
+   "confidenceMix": {
+    "EXACT": 1,
+    "INFERRED": 0,
+    "HEURISTIC": 0,
+    "MANUAL": 0
+   }
+  },
+  {
+   "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+   "targetId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverterTests#converter",
+   "path": [
+    {
+     "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+     "linkType": "declares",
+     "targetId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverterTests#converter",
+     "confidence": "EXACT",
+     "evidenceRefs": [
+      "ev-38"
+     ]
+    }
+   ],
+   "reason": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests declares java.field:org.springframework.http.converter.json.GsonHttpMessageConverterTests#converter",
+   "pathLength": 1,
+   "confidenceMix": {
+    "EXACT": 1,
+    "INFERRED": 0,
+    "HEURISTIC": 0,
+    "MANUAL": 0
+   }
+  },
+  {
+   "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+   "targetId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#assertArrayEquals(Object[],Object[])",
+   "path": [
+    {
+     "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+     "linkType": "declares",
+     "targetId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#assertArrayEquals(Object[],Object[])",
+     "confidence": "EXACT",
+     "evidenceRefs": [
+      "ev-39"
+     ]
+    }
+   ],
+   "reason": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests declares java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#assertArrayEquals(Object[],Object[])",
+   "pathLength": 1,
+   "confidenceMix": {
+    "EXACT": 1,
+    "INFERRED": 0,
+    "HEURISTIC": 0,
+    "MANUAL": 0
+   }
+  },
+  {
+   "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+   "targetId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#setUp()",
+   "path": [
+    {
+     "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+     "linkType": "declares",
+     "targetId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#setUp()",
+     "confidence": "EXACT",
+     "evidenceRefs": [
+      "ev-40"
+     ]
+    }
+   ],
+   "reason": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests declares java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#setUp()",
+   "pathLength": 1,
+   "confidenceMix": {
+    "EXACT": 1,
+    "INFERRED": 0,
+    "HEURISTIC": 0,
+    "MANUAL": 0
+   }
+  },
+  {
+   "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+   "targetId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#tearDown()",
+   "path": [
+    {
+     "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+     "linkType": "declares",
+     "targetId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#tearDown()",
+     "confidence": "EXACT",
+     "evidenceRefs": [
+      "ev-41"
+     ]
+    }
+   ],
+   "reason": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests declares java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#tearDown()",
+   "pathLength": 1,
+   "confidenceMix": {
+    "EXACT": 1,
+    "INFERRED": 0,
+    "HEURISTIC": 0,
+    "MANUAL": 0
+   }
+  },
+  {
+   "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+   "targetId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanRead()",
+   "path": [
+    {
+     "sourceId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+     "linkType": "declares",
+     "targetId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanRead()",
+     "confidence": "EXACT",
+     "evidenceRefs": [
+      "ev-42"
+     ]
+    }
+   ],
+   "reason": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests declares java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanRead()",
+   "pathLength": 1,
+   "confidenceMix": {
+    "EXACT": 1,
+    "INFERRED": 0,
+    "HEURISTIC": 0,
+    "MANUAL": 0
+   }
+  }
+ ],
+ "evidencePacket": [
+  {
+   "id": "ev-1",
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 45,
+   "lineEnd": 184,
+   "reason": "Java class org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-2",
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/converter/json/GsonHttpMessageConverterTests.java",
+   "lineStart": 45,
+   "lineEnd": 316,
+   "reason": "Java class org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-3",
+   "artifactId": "external.java.type:com.google.gson.Gson",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 49,
+   "lineEnd": 49,
+   "reason": "com.google.gson.Gson referenced by org.springframework.http.converter.json.GsonHttpMessageConverter at fieldType (declared outside this repository)",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "PARTIAL_LINE"
+  },
+  {
+   "id": "ev-4",
+   "artifactId": "external.java.type:com.google.gson.Gson",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 77,
+   "lineEnd": 77,
+   "reason": "com.google.gson.Gson referenced by org.springframework.http.converter.json.GsonHttpMessageConverter at parameterTypes (declared outside this repository)",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "PARTIAL_LINE"
+  },
+  {
+   "id": "ev-5",
+   "artifactId": "external.java.type:com.google.gson.Gson",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 90,
+   "lineEnd": 90,
+   "reason": "com.google.gson.Gson referenced by org.springframework.http.converter.json.GsonHttpMessageConverter at parameterTypes (declared outside this repository)",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "PARTIAL_LINE"
+  },
+  {
+   "id": "ev-6",
+   "artifactId": "java.constructor:org.springframework.http.converter.json.GsonHttpMessageConverter#<init>()",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 59,
+   "lineEnd": 61,
+   "reason": "Java constructor org.springframework.http.converter.json.GsonHttpMessageConverter#<init>()",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-7",
+   "artifactId": "java.constructor:org.springframework.http.converter.json.GsonHttpMessageConverter#<init>(Gson)",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 77,
+   "lineEnd": 80,
+   "reason": "Java constructor org.springframework.http.converter.json.GsonHttpMessageConverter#<init>(Gson)",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-8",
+   "artifactId": "java.constructor:org.springframework.http.converter.json.GsonHttpMessageConverter#<init>(boolean)",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 68,
+   "lineEnd": 70,
+   "reason": "Java constructor org.springframework.http.converter.json.GsonHttpMessageConverter#<init>(boolean)",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-9",
+   "artifactId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#DEFAULT_CHARSET",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 47,
+   "lineEnd": 47,
+   "reason": "Java field org.springframework.http.converter.json.GsonHttpMessageConverter#DEFAULT_CHARSET",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-10",
+   "artifactId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#gson",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 49,
+   "lineEnd": 49,
+   "reason": "Java field org.springframework.http.converter.json.GsonHttpMessageConverter#gson",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-11",
+   "artifactId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#prefixJson",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 53,
+   "lineEnd": 53,
+   "reason": "Java field org.springframework.http.converter.json.GsonHttpMessageConverter#prefixJson",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-12",
+   "artifactId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverter#type",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 51,
+   "lineEnd": 51,
+   "reason": "Java field org.springframework.http.converter.json.GsonHttpMessageConverter#type",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-13",
+   "artifactId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverterTests#UTF8",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/converter/json/GsonHttpMessageConverterTests.java",
+   "lineStart": 49,
+   "lineEnd": 49,
+   "reason": "Java field org.springframework.http.converter.json.GsonHttpMessageConverterTests#UTF8",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-14",
+   "artifactId": "java.field:org.springframework.http.converter.json.GsonHttpMessageConverterTests#converter",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/converter/json/GsonHttpMessageConverterTests.java",
+   "lineStart": 47,
+   "lineEnd": 47,
+   "reason": "Java field org.springframework.http.converter.json.GsonHttpMessageConverterTests#converter",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-15",
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverter#canRead(Class<?>,MediaType)",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 113,
+   "lineEnd": 116,
+   "reason": "Java method org.springframework.http.converter.json.GsonHttpMessageConverter#canRead(Class<?>,MediaType)",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-16",
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverter#canWrite(Class<?>,MediaType)",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 118,
+   "lineEnd": 121,
+   "reason": "Java method org.springframework.http.converter.json.GsonHttpMessageConverter#canWrite(Class<?>,MediaType)",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-17",
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#assertArrayEquals(Object[],Object[])",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/converter/json/GsonHttpMessageConverterTests.java",
+   "lineStart": 222,
+   "lineEnd": 229,
+   "reason": "Java method org.springframework.http.converter.json.GsonHttpMessageConverterTests#assertArrayEquals(Object[],Object[])",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-18",
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#setUp()",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/converter/json/GsonHttpMessageConverterTests.java",
+   "lineStart": 51,
+   "lineEnd": 55,
+   "reason": "Java method org.springframework.http.converter.json.GsonHttpMessageConverterTests#setUp()",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-19",
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#tearDown()",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/converter/json/GsonHttpMessageConverterTests.java",
+   "lineStart": 57,
+   "lineEnd": 60,
+   "reason": "Java method org.springframework.http.converter.json.GsonHttpMessageConverterTests#tearDown()",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-20",
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanRead()",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/converter/json/GsonHttpMessageConverterTests.java",
+   "lineStart": 62,
+   "lineEnd": 66,
+   "reason": "Java method org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanRead()",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-21",
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanWrite()",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/converter/json/GsonHttpMessageConverterTests.java",
+   "lineStart": 68,
+   "lineEnd": 72,
+   "reason": "Java method org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanWrite()",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-22",
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadInvalidJson()",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/converter/json/GsonHttpMessageConverterTests.java",
+   "lineStart": 195,
+   "lineEnd": 207,
+   "reason": "Java method org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadInvalidJson()",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-23",
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadTyped()",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/converter/json/GsonHttpMessageConverterTests.java",
+   "lineStart": 74,
+   "lineEnd": 86,
+   "reason": "Java method org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadTyped()",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-24",
+   "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadUntyped()",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/converter/json/GsonHttpMessageConverterTests.java",
+   "lineStart": 88,
+   "lineEnd": 100,
+   "reason": "Java method org.springframework.http.converter.json.GsonHttpMessageConverterTests#testReadUntyped()",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-25",
+   "artifactId": "java.method:org.springframework.http.MockHttpInputMessage#getHeaders()",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/MockHttpInputMessage.java",
+   "lineStart": 44,
+   "lineEnd": 46,
+   "reason": "Java method org.springframework.http.MockHttpInputMessage#getHeaders()",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-26",
+   "artifactId": "java.class:org.springframework.http.MediaType",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/MediaType.java",
+   "lineStart": 50,
+   "lineEnd": 792,
+   "reason": "Java class org.springframework.http.MediaType",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-27",
+   "artifactId": "java.class:org.springframework.http.MockHttpInputMessage",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/MockHttpInputMessage.java",
+   "lineStart": 28,
+   "lineEnd": 51,
+   "reason": "Java class org.springframework.http.MockHttpInputMessage",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "EXACT_RANGE"
+  },
+  {
+   "id": "ev-28",
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 59,
+   "lineEnd": 59,
+   "reason": "Type declares member",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "PARTIAL_LINE"
+  },
+  {
+   "id": "ev-29",
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 77,
+   "lineEnd": 77,
+   "reason": "Type declares member",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "PARTIAL_LINE"
+  },
+  {
+   "id": "ev-30",
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 68,
+   "lineEnd": 68,
+   "reason": "Type declares member",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "PARTIAL_LINE"
+  },
+  {
+   "id": "ev-31",
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 47,
+   "lineEnd": 47,
+   "reason": "Type declares member",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "PARTIAL_LINE"
+  },
+  {
+   "id": "ev-32",
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 49,
+   "lineEnd": 49,
+   "reason": "Type declares member",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "PARTIAL_LINE"
+  },
+  {
+   "id": "ev-33",
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 53,
+   "lineEnd": 53,
+   "reason": "Type declares member",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "PARTIAL_LINE"
+  },
+  {
+   "id": "ev-34",
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 51,
+   "lineEnd": 51,
+   "reason": "Type declares member",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "PARTIAL_LINE"
+  },
+  {
+   "id": "ev-35",
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 113,
+   "lineEnd": 113,
+   "reason": "Type declares member",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "PARTIAL_LINE"
+  },
+  {
+   "id": "ev-36",
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverter",
+   "sourcePath": "spring-android-rest-template/src/main/java/org/springframework/http/converter/json/GsonHttpMessageConverter.java",
+   "lineStart": 118,
+   "lineEnd": 118,
+   "reason": "Type declares member",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "PARTIAL_LINE"
+  },
+  {
+   "id": "ev-37",
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/converter/json/GsonHttpMessageConverterTests.java",
+   "lineStart": 49,
+   "lineEnd": 49,
+   "reason": "Type declares member",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "PARTIAL_LINE"
+  },
+  {
+   "id": "ev-38",
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/converter/json/GsonHttpMessageConverterTests.java",
+   "lineStart": 47,
+   "lineEnd": 47,
+   "reason": "Type declares member",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "PARTIAL_LINE"
+  },
+  {
+   "id": "ev-39",
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/converter/json/GsonHttpMessageConverterTests.java",
+   "lineStart": 222,
+   "lineEnd": 222,
+   "reason": "Type declares member",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "PARTIAL_LINE"
+  },
+  {
+   "id": "ev-40",
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/converter/json/GsonHttpMessageConverterTests.java",
+   "lineStart": 51,
+   "lineEnd": 51,
+   "reason": "Type declares member",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "PARTIAL_LINE"
+  },
+  {
+   "id": "ev-41",
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/converter/json/GsonHttpMessageConverterTests.java",
+   "lineStart": 57,
+   "lineEnd": 57,
+   "reason": "Type declares member",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "PARTIAL_LINE"
+  },
+  {
+   "id": "ev-42",
+   "artifactId": "java.class:org.springframework.http.converter.json.GsonHttpMessageConverterTests",
+   "sourcePath": "spring-android-rest-template-test/src/org/springframework/http/converter/json/GsonHttpMessageConverterTests.java",
+   "lineStart": 62,
+   "lineEnd": 62,
+   "reason": "Type declares member",
+   "confidence": "EXACT",
+   "producer": "java-source",
+   "snippet": null,
+   "precision": "PARTIAL_LINE"
+  }
+ ],
+ "uncertainty": [],
+ "followUpHints": [
+  {
+   "rank": 1,
+   "tool": "assemble_fix_context",
+   "arguments": {
+    "artifactId": "java.method:org.springframework.http.MockHttpInputMessage#getHeaders()"
+   },
+   "reason": "Assemble the certified change-context packet for this method.",
+   "expectedValue": "Callers/callees/tests/risk for the method."
+  },
+  {
+   "rank": 2,
+   "tool": "assemble_fix_context",
+   "arguments": {
+    "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverter#canRead(Class<?>,MediaType)"
+   },
+   "reason": "Assemble the certified change-context packet for this method.",
+   "expectedValue": "Callers/callees/tests/risk for the method."
+  },
+  {
+   "rank": 3,
+   "tool": "assemble_fix_context",
+   "arguments": {
+    "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverter#canWrite(Class<?>,MediaType)"
+   },
+   "reason": "Assemble the certified change-context packet for this method.",
+   "expectedValue": "Callers/callees/tests/risk for the method."
+  },
+  {
+   "rank": 4,
+   "tool": "assemble_fix_context",
+   "arguments": {
+    "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#assertArrayEquals(Object[],Object[])"
+   },
+   "reason": "Assemble the certified change-context packet for this method.",
+   "expectedValue": "Callers/callees/tests/risk for the method."
+  },
+  {
+   "rank": 5,
+   "tool": "assemble_fix_context",
+   "arguments": {
+    "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#setUp()"
+   },
+   "reason": "Assemble the certified change-context packet for this method.",
+   "expectedValue": "Callers/callees/tests/risk for the method."
+  },
+  {
+   "rank": 6,
+   "tool": "assemble_fix_context",
+   "arguments": {
+    "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#tearDown()"
+   },
+   "reason": "Assemble the certified change-context packet for this method.",
+   "expectedValue": "Callers/callees/tests/risk for the method."
+  },
+  {
+   "rank": 7,
+   "tool": "assemble_fix_context",
+   "arguments": {
+    "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanRead()"
+   },
+   "reason": "Assemble the certified change-context packet for this method.",
+   "expectedValue": "Callers/callees/tests/risk for the method."
+  },
+  {
+   "rank": 8,
+   "tool": "assemble_fix_context",
+   "arguments": {
+    "artifactId": "java.method:org.springframework.http.converter.json.GsonHttpMessageConverterTests#testCanWrite()"
+   },
+   "reason": "Assemble the certified change-context packet for this method.",
+   "expectedValue": "Callers/callees/tests/risk for the method."
+  }
+ ],
+ "omitted": {
+  "resources": 0,
+  "links": 0,
+  "evidence": 0,
+  "paths": 0,
+  "reason": null,
+  "nextSteps": [],
+  "empty": true
+ },
+ "diagnostics": [
+  {
+   "code": "related.seed_suppressed",
+   "severity": "INFO",
+   "message": "Seed discovery applied retrieval suppression: 133 dropped 53 rows; 296 role demotion did not reorder the list."
+  }
+ ]
+}

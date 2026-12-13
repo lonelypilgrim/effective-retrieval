@@ -1,0 +1,5 @@
+package demo;
+import org.apache.ibatis.builder.annotation.ProviderContext;
+public class ContextProvider {
+    public static String build(ProviderContext context) { return "SELECT * FROM context_orders"; }
+}

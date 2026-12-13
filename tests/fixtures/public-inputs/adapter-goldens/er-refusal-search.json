@@ -1,0 +1,27 @@
+{
+ "generationId": "generation-5ca38888-2719-47ab-9803-43eff5e86774",
+ "summary": "0 ranked result(s)",
+ "truncated": false,
+ "diagnostics": [
+  "search.query_ceiling_exceeded"
+ ],
+ "refinementHints": [
+  {
+   "reason": "search.query_ceiling_exceeded",
+   "suggestedPatch": {
+    "queryCeilingCodePoints": 25000,
+    "queryCodePoints": 108023
+   },
+   "expectedEffect": "Query of 108023 code points exceeds the 25000 code-point ceiling and was not executed; resend the report's title and the identifiers it names (class, method and file names). Queries between 1000 and 25000 code points are reduced automatically."
+  }
+ ],
+ "pageInfo": {
+  "total": 0,
+  "returned": 0,
+  "hasMore": false,
+  "omittedCount": 0,
+  "byteEstimate": 0,
+  "tokenEstimate": 0
+ },
+ "tokenizationMode": "identifier-aware"
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SC-016 conflict pair — the WINNER.
+  This file (golden-entitymodel-conflict-a.xml) sorts BEFORE golden-entitymodel-conflict-b.xml
+  ('a' 0x61 < 'b' 0x62). Under the sorted-path-then-document-order, first-declaration-wins rule,
+  THIS file wins the Party -> table map entry. Its table-name override is PARTY_V2, so the
+  authoritative map target is db.table:catalog=@missing;schema=@missing;table=u:PARTY_V2.
+  Do NOT swap the table-name to the plain entity: the winner is the lex-smallest PATH, not the
+  plain declaration.
+-->
+<entitymodel>
+    <title>SC-016 conflict pair, winner — Party table-name=PARTY_V2</title>
+    <entity entity-name="Party" table-name="PARTY_V2" package-name="org.apache.ofbiz.party.party">
+        <field name="partyId" type="id"/>
+    </entity>
+</entitymodel>

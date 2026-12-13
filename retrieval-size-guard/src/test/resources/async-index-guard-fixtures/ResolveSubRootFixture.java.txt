@@ -1,0 +1,16 @@
+package fixture;
+// MUST FIRE: awaiting projectRoot.resolve("submodule") is awaiting a DIFFERENT directory. Treating
+// every derivation as an alias laundered exactly the case WrongRootReleaseFixture exists to catch,
+// and <@TempDir>.resolve(...) is the dominant sub-root idiom in this tree.
+class ResolveSubRootFixture {
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void awaitsANestedDirectoryInsteadOfTheIndexedRoot() {
+        Path nested = projectRoot.resolve("submodule");
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(factory);
+        mcp.indexProject(projectRoot);
+        AsyncIndexReleaseFixture.awaitTerminal(mcp, nested);
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "generation": "generation-ae81d177-7cd1-4d00-9fde-5bd82dfa3c40",
+  "responseConfidence": "EXACT",
+  "cluster": {
+    "id": "cluster:2d03090f5a7bd708b6ac323f7b5402fd19d46a9ac5fe6aec495813acd83b7501",
+    "algorithm": "wcc",
+    "size": 52,
+    "dominantKind": "spring.bean",
+    "primaryName": "ServiceContext",
+    "generation": "generation-ae81d177-7cd1-4d00-9fde-5bd82dfa3c40"
+  },
+  "summary": {
+    "clusterSize": 52,
+    "algorithm": "wcc",
+    "primaryName": "ServiceContext",
+    "dominantKinds": [
+      {
+        "kind": "spring.bean",
+        "count": 26
+      },
+      {
+        "kind": "java.class",
+        "count": 20
+      },
+      {
+        "kind": "java.method",
+        "count": 6
+      }
+    ],
+    "entrypoints": [
+      "java.class:org.openmrs.api.context.ServiceContext"
+    ],
+    "bridges": [
+      "spring.bean:obsService",
+      "spring.bean:schedulerService",
+      "spring.bean:serializationService",
+      "spring.bean:serviceContext"
+    ]
+  }
+}

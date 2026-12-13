@@ -1,0 +1,5973 @@
+{
+ "note": "Every query in feature 397's two measured populations with the decision the shipped classifier must reproduce (SC-007). Nobody chose these queries: they are the populations, deduplicated across corpora. `firesV1` is the registration-1 rule (shape plus the reused grammar, WITHOUT the composition predicate) as the harness recorded it before the production class existed; `fires` is the shipped rule. The shipped rule must be a strict narrowing, so `fires` implies `firesV1` for every case.",
+ "queries": 1193,
+ "fires": 633,
+ "cases": [
+  {
+   "query": "!!!",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "!(A&&B)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "\"A19\"",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "\"AS",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "\"Refill\"",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "\"creator\",",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "\"file\"",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "\"insert",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "\"preferred\"",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "\"swagger\":\"2.0\"",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "\"unchecked\",",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "#760,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "#OPENMRS_VERSION_SHORT",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "#getAlertRead()",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "#getNaturalComparator(java.text.Collator)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "#openSession()}",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "#searchInvoices(String,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "#update(Object)}",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "$64.00",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "&lt;location",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "'dangling'",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "'en'",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "'prevDate'",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(\"conceptId^drugId\")",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "($100)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(14/28",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(AND",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(DRY_RUN_CUR_DATE,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(KG)\"",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(MONTHLY,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(SUBSCRIPTION",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(account",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(autoincremented",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(be)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(completion)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(duplicate",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(exact",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(flaky",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(if",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(loses",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(mysql",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(of",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(plan-change",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(retired)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(same",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(text/xml,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(use",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "(uses",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "+$20)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "-20)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "...etc",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "////",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "00:00:00.0\\\"",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "00:01:35",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "1.7",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "101",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "15);",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "1580<br/>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "2.3.0",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "2.x",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "2006,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "2012-04-16",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "2012-06-11",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "2012-6-4",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "2013-09-17",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "2014-2024",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "2016-01-01",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "2016-7-4",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "2019-05-17",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "2020-2-15)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "2022-03-01",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "2023-05-18",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "2023-2-1",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "2026-05-28);",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "28,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "365",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "500",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "5:2,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "8/1",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "</table>\\r\\n\"",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "<OwningType>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "<code>Field</code>s",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "<code>Users</code>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "<code>locationTagId</code>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "<code>programId</code>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "<em>Handler</em>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "<li><strong>pharmacy</strong>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "<li>No",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "<li>openmrs-core/api/src/main/resources/liquibase/snapshots/schema-only",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "<td>invoiceAmount0,00",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "<tt>Session</tt>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "@Bind(\"chargedThroughDate\")",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "@author",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "@throws",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "ADTA28Handler",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "AGGREGATE",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "APIAuthenticationException",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "APIs).",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "AbortAfterFirstFailureListener",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Abstract",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "AbstractModule",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "AbstractSnapshotTunerTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "AccountEntitlements",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "AccountInvoicesExp#filterProposedItems",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "AccountSqlDao",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "AdministrationDAO",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "AlertDAO",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Alert}",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "AllergenTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "AllergySeverity",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "AnnotatedBindingBuilder<?",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "AopAllianceMethodInvocationAdapter",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "AsOf",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "AsOf}",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "Assert.assertEquals(tagDefinitionFirstEventReceived.getTagDefinition().getName(),",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "AuditChecker",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "AuditMode,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "AuditableInterceptor",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "AuthorizeControlOperation",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "AutoRetireUsersTask",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "BCD=0,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "BIT(1)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "Base",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "BaseChangeableOpenmrsData",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "BaseCustomizableValidator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "BaseMetadataDatatypeTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "BaseOpenmrsObject",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "BaseStorageServiceTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "BaseVoidHandler",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "BearerToken",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Before",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "BigDecimal",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "BillingEventSet",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "BillingMode,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "BlockingCalculator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "BroadcastApi",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "BundleJson",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "BusInternalEvent.BusInternalEventType.USER_TAGDEFINITION_DELETION);",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "BusOptimizerNoop",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "CHANGE_OF_PLAN",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "CODE",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "CURRENT",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "CacheConfig",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "CacheModule",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "CannotUpdateObjectInUseException",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Capacity",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "CaptureInitiated",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "CaptureOperation",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "CatalogEntity#name",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "CatalogOverrideBlockDefinitionModelDao",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "CatalogOverrideTierBlockSqlDao",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "CatalogTestSuiteWithEmbeddedDB",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ChangeLogVersions",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "CohortDAO",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "CohortTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Collect",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "ComboHostedPaymentPageJson",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Completely",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "ConceptAnswer.sortWeight",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ConceptAnswerEditor",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ConceptAttributeTypeValidator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ConceptDAO",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ConceptDescription",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ConceptDrugValidator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ConceptMapTypeEditor",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ConceptName,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "ConceptNameSaveHandlerTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ConceptNumericTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ConceptReferenceTermEditorTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ConceptSearchCriteriaBuilder",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ConceptService#getAllConceptDatatypes(boolean)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "ConceptService#getCountOfConceptReferenceTerms(String,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "ConceptServiceImpl#getAllConceptSources(boolean)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "ConceptSourceEditor",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ConceptValidator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Condition",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "ConditionServiceImplTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ConfigMagicObfuscator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Containers",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "Context#getAuthenticationScheme()}.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "Context.getProgramWorkflowService().saveProgram(program);",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "ContiguousIntervalUsageInArrear",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ConvertOrderersToProviders",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "CounterMappings",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "CreateConceptDictionaryDataSet",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "CreditInitiated",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Critical:",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "CurrencyConfig",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "CustomDatatypeUtilTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "CustomFieldModule",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DAO:",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "DTD",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "DaemonTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Database",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "DatabaseUpdateException",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DatatypeDAO",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DateUtil",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DbSession}",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "DefaultAccountAuditLogs",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultAdminPaymentApi",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultBillingStateFormatter",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultBroadcastDao",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultBusExternalEvent",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultCasePriceList",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultCatalogValidation",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultControlTagDeletionEvent",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultDuration",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultEntitlementSpecifier",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultInternationalPrice",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultInvoiceInternalApi",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultInvoiceModule",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultInvoiceProviderPluginRegistry",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultLimit",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultNoOpPaymentMethodPlugin",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultOverdueModule",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultPayment",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultPaymentMethodInfoPlugin",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultPrice",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultRecurring",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultRetryService",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultSubscriptionApi",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultSubscriptionBundle",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultTagDefinitionDao",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultTenantModule",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultTierPriceOverride",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DefaultUsageProviderPluginRegistry",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DiagnosisAttribute",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DiagnosisValidator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Diagnosis}.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "Dirty",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "DisableTriggersChangeSet",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DownloadableDatatypeHandler",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DrugOrderTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DrugOrderValidator#validate(Object,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "DrugsByNameComparator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DryRunInfo",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "DurationTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "EMAILS",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "EXPECTED",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "Encounter#getConditions()",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "EncounterDAOTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "EncounterSearchCriteria",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "EncounterService#getEncounters(String,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "EncounterTypeEditorTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Ensure",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "EntitlementLoggingHelper",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "EntityAudit",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "EntityDaoBase#createAndRefresh",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "EntityPersistenceExceptionMapper",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "EnversAuditTableInitializer",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "EventStreamResponseFilter",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "EventsStreamBuilder",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Evergreen",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "ExistingOrNewVisitAssignmentHandlerTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Extension}",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "ExternalChargeInvoiceItem",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "FETCH",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "Field.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "FieldTypeValidator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "FilterConfigKey)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "Form",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "FormField",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "FormService",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "FormsLockedException",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "FulfillerStatus",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "GENERATE_ITEMS",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "GZIPRequestWrapper",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "GZIPResponseWrapper",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "GreaterThan",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "GreaterThanEquals",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "GuicyKillbillTestModule",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "HL7InQueueProcessor",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "HL7UtilTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "HOWEVER",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "Hack",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "HasGlobalErrorsTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "HibernateConditionDAO",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "HibernateFormDAOTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "HibernateOpenmrsDataDAOTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "HibernateOrderDAO#saveOrderGroup(OrderGroup)}",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "HibernatePatientDAOTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "HibernateSessionFactoryBean",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "HtmlInvoice",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "HttpServletRequest)}",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "HttpUrl",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "IN_ARREAR",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "IN_PROGRESS,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "ImmutableOrderInterceptor",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Implementation",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "IncompletePaymentTransactionTask",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Inherited",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "InitializationFilterE2ETest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "InternalCallContextFactory",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "InvalidCharactersPasswordException",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "InvoiceApiHelper",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "InvoiceDaoHelper",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "InvoiceDryRunJson",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "InvoiceItemSqlDao",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "InvoiceOptimizerNoop",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "InvoicePaymentPaymentOptions",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "InvoiceTestUtils",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Invoke",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "JDBC",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "JacksonSerializerTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Janitor",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "Janitor)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "Jersey1BackwardCompatibleFilter",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "JobRequestAdapter",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "JobRunrTaskDetails",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "JsonMappingExceptionMapper",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "June)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "KillBillEmbeddedDBProvider",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "KillBillSubjectDAOProvider",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "KillbillJdbcTenantRealm",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "KillbillService}",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "KombuchaModelDao",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Later",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "LessThan",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "LinkedList,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "List,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "LocaleUtilityTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "LocationAttributeTypeValidator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "LocationService#getDefaultLocation()",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "LocationServiceImpl",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "LocationUtilityTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "LoggingConfigurationGlobalPropertyListener}.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "LogicContext",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "LongFreeTextDatatype",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Look-up",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "METHOD",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "MOSTLY",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "MandatoryModuleException",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "MapperBase",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "MedicationDispenseDAO",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "MedicationDispenseService#getMedicationDispense(Integer)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "MessagePreparator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "MetadataComparator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Method.getParameterAnnotations()",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "MissingRequiredPropertyException",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "MockCatalogService",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "MockInternationalPrice",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "MockInvoiceCreationEvent",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "MockOverdueState",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "MockRecurringInvoiceItem",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "MockUsageUserApi",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Module)</li>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "ModuleActivatorTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ModuleConfigDTDTest_V1_4",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ModuleFactoryTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ModuleFilterDefinitionTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ModuleUtil",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ModuleUtil#getResourceFromApi(JarFile,String,String,String)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "MutableCallContext",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "N.B.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "NameMatcher",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Need",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "Net",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "NoOpInvoiceProviderPluginProvider",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "NodeCommandJson",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Non",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "NonEntityDao",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "NonServiceTestBeanImpl",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ODE4",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "ORU_R01",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ObjectMapper",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Obs",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "ObsService#getObservationCount(List,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "ObsValidator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "OpenmrsClassLoader#destroyInstance()",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "OpenmrsClassLoaderResourceAccessorTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "OpenmrsDateFormat",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "OpenmrsMetadata",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "OpenmrsObject#getId()",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "OpenmrsObjectSaveHandlerTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "OpenmrsProfile1_8WithHtmlformentry",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "OpenmrsPropertyLookup",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "OpenmrsServiceTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "OperationCallback",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Operator",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "OrderEditorTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "OrderGroup.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "OrderGroupAttributeType",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "OrderSet",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "OrderTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "OverdueCheckNotificationKey",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "OverdueListener",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "OverdueTestSuiteNoDB",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Overlapping",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "PATIENT",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "PCI",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "PRORATED",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "ParentInvoiceItem",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PasswordException",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PatientDAO#getPatientIdentifiers(String,List,List,List,Boolean)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "PatientEditor",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PatientIdentifierTypeLockedException",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PatientProgramValidator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PatientService#getAllPatientIdentifierTypes()",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "PatientServiceImplTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PatternObfuscator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PaymentAutomatonDAOHelper?",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "PaymentControlApiAbortException",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PaymentJson",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PaymentPluginDispatcher",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PaymentStateMachineHelper",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Persist",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "PersonAddress",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PersonAttributeTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PersonAttributeTypeValidator#validate(Object,Errors)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "PersonByNameComparatorTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PersonName",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PersonSaveHandlerTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PersonService#getLosingPersonMergeLog(Person)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "PersonValidatorTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Phase",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "PhaseEvent",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PhaseEventBuilder",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Please",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "PluginInfoJson",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PostgreSQL),",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "PriceOverrideSvcStatus",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PrintingChangeSetExecutorCallback",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Privilege",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "Program.name",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ProgramAttributeType",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ProgramWorkflow",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ProgramWorkflowState",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Proposed",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "ProviderAttributeTypeValidatorTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ProviderDAO#getProviderRoleByUuid(String)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "ProviderService",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "PushNotificationKey",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Query}",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "REFETCH",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "Real",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "RecordIdIdMappings",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "RecordIdIdMappingsMapper",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "RecurringTaskDetails",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Reflect#isSuperClass(Class)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "RefundChecker",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "RegexValidatedTextTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Remembers",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "RequireNameValidator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "RequiredDataHandler",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Result",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "Rethrowing",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "RetryService",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "RoleTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "RoleValidator#validate(Object,Errors)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "SERVER_PORT",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "START_OF_SUBSCRIPTION,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "SW2:",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "SaveHandler.class})",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "ScheduledWithLock",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "SchedulerUtil",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "SearchInvoice",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "SearchQuerySelectDelegate",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Security:",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "SerializableComplexObsHandler",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "SerializingCustomDatatype",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Service",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "ServiceOrderValidator#validate(Object,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "ShiroWebModuleWith435",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ShortPasswordException",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "SimpleDosingInstructions",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Simulate",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "Skip,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "Slf4JLogService",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "StandaloneCatalogWithPriceOverride",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "StartupErrorFilter",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "StatefulTask",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "StatelessBlockingChecker",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Stopping",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "Store",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "SubscriptionBaseEvent",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "SubscriptionBaseTransitionType",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "SubscriptionBase}",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "SubscriptionConfig",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "SubscriptionRepairExceptionMapper",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "SwaggerResource",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TENANT_BROADCASTS)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "THE",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "TableName.ACCOUNT",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TagDefinitionSqlDao",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TaskContext",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TaxInvoiceItem",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Template",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "TemplateEngine",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Temporary",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "TenantConfigCacheLoader",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TenantModelDao",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestAccountDao",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestAdmin",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestBillingStateCalculator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestBundleJsonWithSubscriptions",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestCatalog",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestCatalogModuleWithEmbeddedDB",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestCatalogOverrideUsageTierSqlDao",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestCatalogWithEffectiveDateForExistingSubscriptionsCustomConfig",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestConfigMagicObfuscator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestDBRouterResources",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestDefaultAuditDao",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestDefaultCatalogUserApi",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestDefaultEntitlementApi",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestDefaultInternalBillingApi.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "TestDefaultOverdueCheckPoster",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestDefaultSubscriptionBase",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestDefaultTenantDao",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestEntitlementDateHelper",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestExternalChargeInvoiceItem",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestInArrearChangeCancel",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestIntegrationInvoiceWithRepairLogic",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestInvoice",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestInvoiceHelper",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestInvoiceOptimizerExp",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestJDBCSessionDao",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestJaxrsModuleNoDB",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestKillBillAuth0Realm",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestMigrationSubscriptions",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestModelStandalonePluginCatalog",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestModuleController",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestObfuscator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestOrderTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestOverdueModuleWithEmbeddedDB",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestPayment",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestPaymentMethod",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestPaymentProcessor",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestPlugin",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestPushNotification",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestSecurity",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestStateMachineProvider",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestSubscriptionUsageRecordJson",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestTenantModuleNoDB",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestUsageInArrear",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestUserApiChangePlan",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestWithBCDUpdate",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TestWithTaxItems",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TextHandlerTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Third",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "TierPriceJson",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TimeZoneAwareEntity",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "TimerTask",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Tracking",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "UNKNOWN",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "UTC",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "Uncancel",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "UnretireHandler",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "UpdateFilterTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "UsageConsumableInArrearAggregate",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "UsageTierKeysCollectionBinder",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Used",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "UserContextTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "UserSessionListener",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "UserValidator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "UsersSqlDao",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Using",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "ValidateUtil",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "VersionedCatalog,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "Visit",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "Visit\",",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "VisitEditorTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "VisitTypeValidator",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Voidable",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "WebModuleUtilTest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "Whether",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "Workflow",
+   "fires": false,
+   "firesV1": true
+  },
+  {
+   "query": "Yammer.com,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "[force",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "`finally`",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "above).",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "accountBillCycleDayLocal=0",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "achieve",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "activeMembershipSize_shouldDetermineSizeCorrectly",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "add-on.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "addAllSeenUnitTypesForBillingEvent",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "addEncounter",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "addOrRemoveDuration",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "addPredicates",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "address.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "adjust.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "adjustRightMostChildSibling",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "afterReturning",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "afterTransactionBegin",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ahead,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "allocate",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "almost",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "annotated",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "answer",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "apparently",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "application/json\\n\"",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "arguments,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "artifacts",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "assertCollectionContentsEquals",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "assertTagMetadataFields",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "associated",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "atomic",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "auditing",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "auto-commit",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "average",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "backwards",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "be2,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "beans",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "beforeCreateEncounter_shouldNotAssignVisitWhichStoppedBeforeEncounterDate",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "better",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "bind(filterKey).toProvider(new",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "bits",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "blockEntitlement=false,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "brand",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "broader",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "buildDefaultPaymentMethod",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "buildXMLPattern",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "bulk",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "cacheInterceptor",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "cacheName,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "callbacks.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "cancelWithRequestedDate,...)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "captureAuthorizationByExternalKey",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "card",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "cardiologist",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "catalogs).",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "certainty\"",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "changeConceptFromBooleanToCoded_shouldConvertTheDatatypeOfABooleanConceptToCoded",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "changed",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "cheating",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "check:",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "checkForIncompleteInvoicePaymentAndRepair",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "checkIfEncounterTypesAreLocked",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "class",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "class=\"ch.qos.logback.core.ConsoleAppender\">",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "clearAll",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "clearHibernateCache",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "click",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "clock",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "codepaths,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "coerce",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "comment;",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "committing",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "compareNaturalAscii_sameDigitStringsButFirstHasSmallerLetterAtTheSamePlaceInTheMiddle_shouldBeSmaller",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "completed,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "complexObs",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "computeBlockingStatesForAssociatedAddonsViaEntitlement",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "conceptId<br/>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "conceptListHelper",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "conceptStateConversionId.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "conditions.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "config",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "configuration).",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "conflict",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "connect",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "constructor.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "consuming",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "controller.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "conventions",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "copy",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "copyInputStreamToFile",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "count.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "cover",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "createBicycle",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "createCreditWithPaymentControl",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "createInvoicePaymentCustomFields",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "createOrderList",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "createPaymentTags",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "createTenantContextWithAccountId",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "credentials",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "criteria.<br>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "currentPlan",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "database,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "database<br/>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "databaseSetup_shouldRequireNewDatabaseNameWhenCreatingNew",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "dateCompleted<br/>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "dbName",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "dbchangelog:createTable[@tableName=\\\"%s\\\"]\",",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "defaultValue",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "definitions:",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "deleteOrderAttributeType_shouldDeleteTheProvidedOrderAttributeTypeFromDatabase",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "deletePluginConfiguration",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "depTableNames",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "deserialization",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "desiredLocale",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "did",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "differently",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "discharge",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "discontinueOrder_shouldFailForADiscontinuationOrder",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "discussion:",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "doDelete",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "docs",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "dot-terminated",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "drug's",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "duplicating",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "dwr-module.xml",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "effSubDt",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "electronic",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "element,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "encodeForHtmlAttribute",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "encounter,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "endDate)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "endReason",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "entitlementDate",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "environment<br>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "equals",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "equalsContent_shouldIndicateUnequalWhenOnlyCountyDistrictDiffers",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "error.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "evaluated",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "events...",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "excessive",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "excessively",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "executeSQL_shouldExecuteSqlContainingGroupBy",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "exists",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "expects",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "ext",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "extracts",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "fallback",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "far.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "file,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "filter",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "filterWithAllValuesSet",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "find",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "firing",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "firstBillingCycleDate,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "flakyAssertListenerStatus",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "flushed",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "followed",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "formatDescription",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "found,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "frequency.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "fullFlow_shouldBlockReviewChangesAfterFailedAuth",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "gName",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "gallons",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "getAccountId",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getAdditionalItems",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getAddress10",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getAll",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getAllCohorts_shouldReturnCohortsInAscendingOrderByName",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getAllForms",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getAllPersonAttributeTypes_shouldReturnAllPersonAttributeTypesIncludingRetired",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getAnswerConcept",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getApiSalt",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getAvailablePlugins",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getBirthtime",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getBlockingActiveForAccount",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getByApiKey",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getCaseChangePlanAlignment",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getClock",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getCode_shouldReturnNullIfTheConceptHasNoMappingToTheSNOMEDCTSource",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getConceptAttributeId",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getConceptDescriptionId",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getConceptReferenceRange_shouldReturnStrictestMergedRangeWhenMultipleCriteriaMatch",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getConceptStopWords_shouldReturnListOfConceptStopWordsForGivenLocale",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getConditionService",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getCountOfPatients_shouldCountZeroPatientsWhenQueryIsNull_SignatureNo2",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getCredentialsMatcher",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getDate2",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getDatePrepared",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getDiagnosesByEncounter",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getDrugByUuid_shouldReturnNullIfNoObjectFoundWithGivenUuid",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getDuplicatePatientsByAttributes_shouldReturnPatientsWithDuplicatedAllFields",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getEmailByAccountId",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getEncounterWithEditPrivilege",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getErrorAtStartup",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getExistingInvoiceItem",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getFileAsBytes",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getFilename",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getFormsContainingConcept",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getFromProductCategory",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getHL7InArchivesToMigrate",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getInheritedRoles",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getInitialEvents",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getInvoiceItemForId",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getIsRepaired",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getLatestCatalogUpdate",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getLoadedModules",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getLocations_shouldCombineDescendantOfAndNameFragment",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getMedicationDispenseByUuid_shouldGetExistingMedicationDispense",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getModuleWebFolder_shouldReturnTheCorrectModuleFolder",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getNaturalOrderingColumns",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getNonCodedDrugConcept_shouldReturnNullIfNothingIsConfigured",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getNumberOfItems",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getObservationCount_shouldGetCountOfObsWithQuestionConceptInGivenQuestionsParameter",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getOrderByUuid",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getOrderService",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getOrders_shouldGetStoppedOrders",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getOverridePhaseDefinitionFromTransaction",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getPatientByUuid_shouldReturnNullIfPatientNotFoundWithGivenUuid",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getPatientProgramByUuid_shouldReturnNullIfNoObjectFoundWithGivenUuid",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getPatients_shouldGetPatientByShortGivenName_SignatureNo2",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getPatients_shouldReturnEmptyListIfNameAndIdentifierIsEmpty",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getPaymentForExternalKey",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getPaymentsForAccount",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getPersonAttributeByUuid_shouldReturnNullIfNoObjectFoundWithGivenUuid",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getPersonName_shouldGetVoidedPersonAddressIfPersonIsVoidedAndNotvoidedAddressDoesNotExist",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getPluginCreditResult",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getPriceLists",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getPriorCauseOfDeath",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getProviderAttribute_shouldGetProviderAttributeGivenID",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getRecordIdFromObject",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getRecurringTask_shouldReturnTaskOnlyIfAuthorized",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getRelative",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getRole",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getSavedPersonAttributeTypeSearchable_shouldFetchSearchablePropertyForAPersonAttributeTypeBypassingCache",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getSetupOnVersionChangeCallTime",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getShiroAuth0RequestTimeout",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getStatus",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getSubscriptionBase",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getTagDefinitionAuditLogsWithHistory",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getTenantRecordIdSafe",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getTenantRecordIdSafe(callcontext);",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "getTokenTags",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getTransactionType",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getUserByUuid",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getUserName",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getValueAsString_shouldReturnNonPreciseValuesForNumericConcepts",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "getVisits_shouldGetVisitsByVisitType",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "github.com/killbill/killbill/issues/1316\")",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "github.com/killbill/killbill/issues/1944\")",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "github.com/killbill/killbill/issues/880\")",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "givenName,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "globalPropertyDeleted_shouldResetLogLocationCacheWhenDeleted",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "group...so",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "grow",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "handleInvoicePaymentEvents",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "handle_shouldUnsetThePersonVoidReason",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "handlerType</li>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "has",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "hasSameOrderableAs",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "helpful",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "here,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "hits",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "however",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "however,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "https://github.com/killbill/killbill/issues/1061#issuecomment-521911301",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "https://github.com/killbill/killbill/issues/2284#issuecomment-5098287101",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "https://github.com/killbill/killbill/issues/993",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "human-readable",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "idiom",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "if:",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "import",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "important):",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "incoming",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "inconsistent,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "indexInvalidated",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "ingredients",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "initialDate,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "initializeCatalog",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "inserted",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "insertionNode",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "installAutomatonRunner",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "installProcessors",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "intention",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "interception",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "introduces",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "invoice3.getTargetDate().getDayOfMonth(),",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "invoices,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "invoked.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "isActiveOrder",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "isAuth0Enabled",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "isDead",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "isDisjoint",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "isEntitlementPending",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "isHandlerMarkedAsDisabled",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "isMatchingConditionalResource",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "isPermissionRequest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "isSameAllergen_shouldReturnTrueForSameNonCodedAllergen",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "isUnblockedBilling",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "isUserNameAsEmailValid_shouldReturnFalseIfEmailInvalid",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "it.toPeriod().toStandardDays().getDays();",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "items,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "java.lang.Comparable#compareTo(java.lang.Object)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "java.lang.Object.hashCode()",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "java.util.List#toArray()",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "key)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "key='{}'",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "last.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "laterality,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "legacy",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "lets",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "lifecyle",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "list.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "lives",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "loadContext",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "localeConceptNamesMap,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "locations.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "logChangePlan",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "logged.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "longblob",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "lost",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "magic",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "maintenancePage_shouldRenderMaintenancePageOnFailedAuth",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "mandatory",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "maps",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "markTagDefinitionAsDeleted",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "masking",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "meaning",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "measureMeanStartupTime",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "meet",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "mergePatients_shouldOnlyMarkAddressesOfPreferredPatientAsPreferred",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "messageCode",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "millis,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "mime",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "modern",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "mode}.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "moment.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "multi-tenant",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "name</li>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "needs",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "neither",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "newUserTagDefinitionCreationEvent",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "nextBillCycleDayLocal)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "non-deterministic",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "non-interactive",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "not.<br>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "notification:",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "notifyPatientUnvoided",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "number<br>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "o.end",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "obs.valueComplex",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "occur",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "occured",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "on-the-fly",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "onMissingInterval",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "once.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "openmrsUsername",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "opf",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "orderGroupId",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "orderSetBuilder",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "org.hibernate.PropertyValueException:",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.killbill.billing.catalog.DefaultPlan#dateOfFirstRecurringNonZeroCharge()",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.OpenmrsData#getChangedBy()",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.Retireable#setRetireReason(java.lang.String)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.AdministrationService#saveGlobalProperties(java.util.List)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.ConceptService#getConceptIdsByMapping(String,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.ConceptService#purgeConceptNameTag(org.openmrs.ConceptNameTag)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.EncounterService#findEncounterTypes(java.lang.String)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.FormService#getFields(java.lang.String)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.LocationService#getLocationsByTag(LocationTag)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.OrderService#getOrderAttributeTypeByUuid(String)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.OrderService#unretireOrderType(org.openmrs.OrderType)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.PatientService#savePatientIdentifierType(org.openmrs.PatientIdentifierType)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.PersonService#unvoidPerson(org.openmrs.Person)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.ProviderService#getProvidersByPerson(org.openmrs.Person,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.VisitService#endVisit(org.openmrs.Visit,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.db.AdministrationDAO#validate(java.lang.Object,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.db.ConceptDAO#getConceptSourceByUniqueId(java.lang.String)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.db.DatatypeDAO#getClobDatatypeStorage(java.lang.Integer)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.db.FormDAO#saveFieldType(org.openmrs.FieldType)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.db.OrderDAO#getRevisionOrder(org.openmrs.Order)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.db.PersonDAO#getPersonNameByUuid(String)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.api.db.UserDAO#changeHashedPassword(User,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.customdatatype.CustomValueDescriptor#getHandlerConfig()",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.hl7.HL7Service#saveHL7InError(org.openmrs.hl7.HL7InError)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.messagesource.MessageSourceService",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "org.openmrs.obs.ComplexObsHandler#saveObs(org.openmrs.Obs)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "org.openmrs.validator.PersonValidator#validate(Object,Errors)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "originally",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "out",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "overloaded",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "own",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "parameters,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "parent",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "parse_shouldIgnoreAdviceWithoutClass",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "password...what",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "past,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "patientHasVoidedVisit",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "patientProgramId",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "paymentId,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "perhaps",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "permissions.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "personName.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "piece",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "place.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "plans:",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "policy",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "populateInvoiceModelDao",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "post",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "posterior",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "preparator's",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "prev.getTransitionType()",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "privileges",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "pro-ration",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "processMessage_shouldFailOnEmptyConceptProposals",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "processNotification",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "profile",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "programWorkflowService",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "proposal<br/>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "proxying",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "pulled",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "purgeDiagnosisAttributeType",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "purgePatientIdentifierType",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "question/datatypes",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "queue",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "re-calculate",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "reach",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "reactivate",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "rebuildTransitionsInternal",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "recipients.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "reconcile",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "reduces",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "referred",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "refreshApplicationContext",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "registered,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "relationship.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "removeIdentifier_shouldTestIdentifierCollectionChanged",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "removeTags",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "rename",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "rendering",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "reproducer",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "requireClasses,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "rescheduleTask",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "resilient",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "restarted",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "result;",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "retireLocation_shouldNotRetireIndependentField",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "retired/voided",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "returned.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "revised:",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "rndUUIDv4",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "roundtrips",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "rules.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "runDiff",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "saveConceptStateConversion_shouldTestSaveConceptStateConversion",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "saveDiagnosisAttributeType",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "saveFormResource",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "saveObs_shouldCascadeSaveToChildObsGroups",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "saveOrder_shouldFailIfConceptInPreviousOrderDoesNotMatchThatOfTheRevisedOrder",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "savePatientIdentifier_shouldThrowAnAPIExceptionWhenANullArgumentIsPassed",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "saveProviderAttributeType_shouldSaveTheProviderAttributeType",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "saveToSession",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "saveXyz(Xyz)",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "scheduleRecurrently_shouldScheduleTaskDataWithCron",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "schemes,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "searchName1",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "sees",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "selectMultiple.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "serialize",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "serializing.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "setAccountId",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setAddress9",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setAttributes",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setBundleId",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setConceptClass",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setDateActivated",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setEncounterProviders",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setExpectPluginProperties",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setFrequency",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setHeader(...),",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "setImplementationId_shouldThrowAPIExceptionIfGivenACaretInTheImplementationIdCode",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setLastSysUpdateDate",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setLevel}",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "setMandatory",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setOrderDAO",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setPaymentIdForNewPayment",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setPersonChangedBy",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setProviderService",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setRecordDate",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setService",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setTierBlockPolicy",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setToDate",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setVersion",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "setupTestRepairWithFullItemAdjustment",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "shouldAllowToSetCustomDosingTypes",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "shouldExcludeVintageChangeSets",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "shouldGetConfirmedDiagnosesByVisit",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "shouldMaintainConsistentStateUnderConcurrentAdds",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "shouldPlaceADrugOrder",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "shouldReturnEmptyStringIfValueIsNull",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "shouldSupportExtraMetaData",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "show",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "shutdown",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "skipped",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "skipped,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "soundex",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "spaces.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "spring",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "src/test/resources/org/killbill/billing/server/shiro.ini",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "startModules",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "started",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "started()",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "status:",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "stolen",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "stopServer",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "string.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "strings",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "subscriptionId,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "successes",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "summer/winter.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "switched",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "symmetric",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "tabs",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "tagDefinitionFirstEventReceived",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "td:nth-child(3){text-align:right}.invoice-box",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "tenant2",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "termB",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testAccountDoesNotExist",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testAddTaxItems",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testAgeAndGenderMatch_shouldReturnTrueIfAgeAndGenderMatch",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testApi",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testBCDChangeFromFreePlanToPayingPlanNoTrial",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testBillingEventsWithBlock",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testBundlesPagination",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testCancelSubscriptionIMM",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testCatchEventsOnCreateAndDelete",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testChangeSubscriptionFutureCancelled",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testComputeMissingItemsDetailModeTopTier_DETAIL",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testConvertSecurityDefinitionsRenamesApiKey",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testCreateBaseWithBillingInTheFuture",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testCreateNewEventsOpenPrev",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testCreateSubscriptionsWithoutBase",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testCustomPermissionsAcrossRealms",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testDoubleProRation_TargetDateInFirstProRationPeriod",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testEmptyPermissions",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testExportWithMultipleAccountIds",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testFixPaymentTransactionStateRefundFailedToRefundSuccess",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testFutureEffectiveDateWithBCDPriorComputedEffectiveDay",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testGetOverdueConfigJsonNoTimeSinceEarliest",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testInAdvanceLateP1M",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testInvalidTransition",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testInvoiceTransferCreditAccountNoParent",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testLeaveStateForNewPayment",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testMergeUpgradeWithFinalRepair",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testNegativeValuePrices",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testOneEntitlementWithInitialBlockingStateImpl",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testOverridePrice",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testPauseAccountAtPhaseAndPauseOtherSubscriptionFutureStartedV2",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testPlanChange_DoubleProRation",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testRecurringInAdvance",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testRepairWithFullRemainingItemAdjustment",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testRetireProduct",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testScenarioEndDateBetweenPeriod3",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testSimplePluginProperty",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testSubscriptionExternalKey",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testToMap",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testUndoChangePlanOnPendingSubscription",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testVariousBlockingStatesAtTheSameEffectiveDateWithRegression",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testWithBCDUpdatePriorTransfer",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testWithLegacyCustomPlanNameDelimiter2",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "testWithSingleThirtyDaysEvent",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "them,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "there's",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "three",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "throwable",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "timezone",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "toCallContext",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "toDate,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "toHex",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "toJSONString",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "toSubscriptionTransitionType",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "totalOrdering",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "transaction,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "transactionId,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "tree",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "truly",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "truthful",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "un-parenting?",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "un-retired",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "uninitialized",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "units,",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "unretireConceptMapType",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "unused",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "unvoidEncounter_shouldFailfIfUserIsNotSupposedToEditEncountersOfTypeOfGivenEncounter",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "up.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "update",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "updateProperties",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "updateValue",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "url",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "use-case",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "userType",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "username/pass",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "validatePassword",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "validate_shouldFailIfAnAttributeIsBad",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "validate_shouldFailIfTheDrugObjectIsNull",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "validate_shouldFailValidationIfDurationUnitsIsNullWhenDurationIsPresent",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "validate_shouldFailValidationIfProgramWorkflowIsNullOrEmptyOrWhitespace",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "validate_shouldPassForANewConceptWithAMapCreatedWithDeprecatedConceptMapMethods",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "validate_shouldPassValidationIfPersonNameFamilyName2IsExactlyMaxLength",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "validate_shouldSkipRegexValidationIfValidationStringIsNull",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "validation.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "values",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "values<br/>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "various",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "violate",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "voidPatient_shouldVoidGivenPatientWithGivenReason",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "voidPaymentByExternalKey",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "voided.",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "voided=\\\"false\\\"",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "webapp",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "weight<br/>",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "windows",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "withChildrenItems",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "withFilter",
+   "fires": true,
+   "firesV1": true
+  },
+  {
+   "query": "workflows...including",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "writer.toString();",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "xstream",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "zero",
+   "fires": false,
+   "firesV1": false
+  },
+  {
+   "query": "|--------------------------------------------------------|",
+   "fires": false,
+   "firesV1": false
+  }
+ ],
+ "firesV1": 697
+}

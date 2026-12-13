@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>io.effective.retrieval</groupId>
+        <artifactId>effective-retrieval-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>retrieval-coverage-guard</artifactId>
+    <name>Effective Retrieval Class Coverage Guard</name>
+    <description>Reactor-wide CLASS-element coverage floor (feature 323). Reads the aggregate report
+        produced by retrieval-coverage-aggregate and fails `verify` when any class element falls
+        below the LINE or BRANCH floor without a committed exclusion entry.</description>
+
+    <!-- Feature 323 (plan D1). Why this module exists AT ALL:
+
+         A reactor-wide class floor CANNOT be expressed as a JaCoCo rule. The `check` goal's
+         complete parameter set is dataFile / excludes / haltOnFailure / includes / project /
+         rules / skip (read from jacoco-maven-plugin 0.8.13's own META-INF/maven/plugin.xml), and
+         none of them points it at another module's compiled classes — so `check` can only ever
+         gate the module it runs in. The plugin has no aggregate check goal.
+
+         Reading the floor per-module instead was refuted by measurement, not by taste: 91 class
+         elements sit below LINE 0.50 in their own module's report and 71 of them (78%) are at or
+         above 0.50 reactor-wide, because they are exercised by another module's tests. That
+         exclusion list would have asserted something false about 71 classes.
+
+         Deliberate properties, each load-bearing:
+           * NO src/main/java. With no classes the inherited `jacoco-check` has nothing to gate and
+             is a no-op - the same mechanism retrieval-tests and retrieval-bom already rely on, and
+             the only permitted way to keep this module green. jacoco.skip, an empty <phase>, a
+             redefined jacoco-check id and profile-activated skips are all banned (spec FR-013).
+           * the dependency on retrieval-coverage-aggregate is the ORDERING MECHANISM, not
+             decoration. Maven derives reactor order from the dependency graph, so this is what
+             guarantees the aggregate exists before the guard reads it - including under the
+             parallel reactor (-T 1C), where <modules> position guarantees nothing.
+           * the reactor check is bound to VERIFY, not test. The aggregate is produced at the
+             aggregator's verify phase, so under a plain `mvn test` it does not exist yet; a check
+             bound to test would fail on a legitimate command, and "skip when absent" is banned by
+             spec FR-010 (fail closed). The fixture suite needs no aggregate and runs at test.
+           * NO <argLine> anywhere in this POM. A module-local surefire argLine that omits
+             @{argLine} silently drops the JaCoCo agent and makes the coverage gate toothless.
+             CoverageInstrumentGuardTest asserts this file contains none. -->
+
+    <properties>
+        <!-- A per-build nonce for the freshness check. ${maven.build.timestamp} is fixed once at
+             REACTOR start, so anything written during this build has a later mtime and anything
+             left over from a previous one does not. Seconds precision, UTC, sortable. -->
+        <maven.build.timestamp.format>yyyyMMddHHmmss</maven.build.timestamp.format>
+    </properties>
+
+    <dependencies>
+        <!-- Ordering, not code: forces the aggregate report to exist before this module builds. -->
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-coverage-aggregate</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <executions>
+                    <!-- Fixture suite: needs no aggregate, runs at `test` like everything else. -->
+                    <execution>
+                        <id>default-test</id>
+                        <configuration>
+                            <excludes>
+                                <exclude>**/ClassCoverageFloorReactorTest.java</exclude>
+                            </excludes>
+                        </configuration>
+                    </execution>
+                    <!-- The reactor check. Bound to verify because that is when its input exists. -->
+                    <execution>
+                        <id>class-coverage-floor</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <includes>
+                                <include>**/ClassCoverageFloorReactorTest.java</include>
+                            </includes>
+                            <!-- Without this the gate has a silent off switch: surefire defaults
+                                 failIfNoTests to false, so if the reactor test is ever deleted or
+                                 renamed this execution matches zero classes, prints nothing, and
+                                 the build stays green with the class floor measuring NOTHING. That
+                                 is the quiet-degradation shape feature 322 measured, reproduced
+                                 inside the very gate built to prevent it, and spec FR-010a bans it.
+                                 CoverageInstrumentGuardTest additionally asserts the test SOURCE
+                                 FILE exists — grepping this POM for the class name cannot, because
+                                 that string survives the file's deletion untouched. -->
+                            <failIfNoTests>true</failIfNoTests>
+                            <excludes combine.self="override"/>
+                            <systemPropertyVariables>
+                                <er.coverage.aggregate.xml>${project.basedir}/../retrieval-coverage-aggregate/target/site/jacoco-aggregate/jacoco.xml</er.coverage.aggregate.xml>
+                                <er.reactor.root.pom>${project.basedir}/../pom.xml</er.reactor.root.pom>
+                                <er.build.started>${maven.build.timestamp}</er.build.started>
+                            </systemPropertyVariables>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

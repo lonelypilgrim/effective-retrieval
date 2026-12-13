@@ -1,0 +1,1 @@
+{"type":"object","required":["artifactId"],"properties":{"artifactId":{"type":"string"},"responseFormat":{"type":"string","enum":["json","markdown","plain"],"default":"json"}}}

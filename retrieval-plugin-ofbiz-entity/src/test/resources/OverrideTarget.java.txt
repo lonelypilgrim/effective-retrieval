@@ -1,0 +1,18 @@
+package com.example.dao;
+
+import org.apache.ofbiz.entity.Delegator;
+
+public class OverrideTarget {
+
+    private final Delegator delegator;
+
+    public OverrideTarget(Delegator delegator) {
+        this.delegator = delegator;
+    }
+
+    // SalaryStep is modeled with table-name="SALARY_STEP_NEW" → the edge target MUST be
+    // SALARY_STEP_NEW (NOT the derived SALARY_STEP), byte-identical to the node id.
+    public Object loadStep() {
+        return delegator.findOne("SalaryStep", false, "salaryStepSeqId", "1");
+    }
+}

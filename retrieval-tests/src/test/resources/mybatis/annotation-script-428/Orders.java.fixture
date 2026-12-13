@@ -1,0 +1,13 @@
+package demo;
+import org.apache.ibatis.annotations.*;
+public interface Orders {
+    @Select("<script><choose><x:when xmlns:x='urn:probe' test='true'>SELECT id FROM wrong_orders</x:when><otherwise>SELECT id FROM real_orders</otherwise></choose></script>")
+    int choose();
+    @SelectProvider(type = Scripts.class, method = "trim")
+    int trim();
+    @InsertProvider(type = Scripts.class, method = "rejected")
+    @SelectKey(statement="SELECT id FROM key_table", keyProperty="id", before=true, resultType=int.class)
+    int rejected();
+    @Select("SELECT id FROM kept_table")
+    int control();
+}

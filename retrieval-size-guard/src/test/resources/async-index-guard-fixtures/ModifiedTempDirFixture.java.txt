@@ -1,0 +1,14 @@
+package fixture;
+// MUST FIRE: identical to UnawaitedFixture except the @TempDir field carries a `private` modifier.
+// An earlier TEMPDIR_DECL matched only `@TempDir [final] Path name`, so this file was counted as
+// examined and then never checked -- examined-but-unchecked is the worst kind of green.
+class ModifiedTempDirFixture {
+    @TempDir
+    private Path projectRoot;
+
+    @Test
+    void indexesAndReturnsWithoutReleasing() {
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(RetrievalRuntimeFactory.localDefault());
+        mcp.indexProject(projectRoot);
+    }
+}

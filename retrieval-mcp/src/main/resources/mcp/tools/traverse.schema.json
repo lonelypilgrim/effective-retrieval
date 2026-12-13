@@ -1,0 +1,453 @@
+{
+  "name": "traverse",
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "fromArtifactId"
+    ],
+    "properties": {
+      "responseFormat": {
+        "type": "string",
+        "enum": [
+          "json",
+          "markdown",
+          "plain"
+        ],
+        "default": "json"
+      },
+      "fromArtifactId": {
+        "type": "string"
+      },
+      "toArtifactId": {
+        "type": "string",
+        "description": "176: optional target endpoint. When set, traverse runs a single-best path query (absorbs trace_path), emitting per-hop sourceLocation/linkType/linkReason and the trace.search_budget_exhausted diagnostic."
+      },
+      "maxDepth": {
+        "type": "integer"
+      },
+      "maxPaths": {
+        "type": "integer"
+      },
+      "linkTypeFilter": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "direction": {
+        "type": "string",
+        "enum": [
+          "forward",
+          "reverse",
+          "both"
+        ]
+      },
+      "maxResponseSize": {
+        "type": "integer"
+      },
+      "includeLexical": {
+        "type": "boolean",
+        "default": false,
+        "description": "287: opt-in to the `lexical.` cross-tier link tier (resolves_config_key/binds_class) in path enumeration. Default false ⇒ traverse stays byte-identical to the pre-feature build. A linkTypeFilter that explicitly names a lexical.* type stays eligible regardless of this flag."
+      },
+      "deliveryPolicy": {
+        "type": "string",
+        "default": "auto",
+        "description": "MADD delivery policy - one of `auto`, `defer` or `direct`, matched case-insensitively with surrounding whitespace ignored. Absent resolves to `auto` (187 FR-012). An unrecognised value is rejected. Feature 312 (FR-010/FR-011b): deliberately declared WITHOUT a closed value set, because the server's parse accepts case variants such as \"AUTO\" that a JSON-Schema enum would reject - an enum here would let a validating client refuse a request the server answers. Sibling tools that already declare an enum for this parameter carry that narrowing; it is filed, not copied."
+      }
+    }
+  },
+  "outputSchema": {
+    "oneOf": [
+      {
+        "type": "object",
+        "description": "Keys the shared serializer omits when empty are NOT listed as required: for data and followupHandles an absent key is equivalent to null, and for collections to an empty one (absent = null = empty). A page carrying no rows omits data entirely rather than sending an empty array.",
+        "required": [
+          "generationId",
+          "summary",
+          "truncated",
+          "responseSizeBytes"
+        ],
+        "properties": {
+          "generationId": {
+            "type": "string"
+          },
+          "completeness": {
+            "type": "object",
+            "description": "Feature 339 — response completeness. Emitted ONLY when the row list is empty and/or a bound fired; its ABSENCE means the visible rows are the whole answer. 'empty' = no rows and nothing cut; 'truncated' = rows present but cut; 'budget-partial' = no rows AND a bound fired, which is never an absence because the set was never enumerated. 'posture' is the merged negative-claim posture of the link types this query COULD traverse: 'open' means an empty result licenses no conclusion about the program (use search_source before concluding there are none); 'closed' means the relation claims completeness. The key is OMITTED when no posture is being asserted at all — either the query constrained itself to no typed relation, or the edge-type vocabulary was unavailable. Omission means 'nothing was said', which is NOT the same as 'open': do not read an absent posture as a licence to conclude absence.",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "empty",
+                  "truncated",
+                  "budget-partial"
+                ]
+              },
+              "bounds": {
+                "type": "array",
+                "description": "The controls that cut this response, in a deterministic order. 'name' is the control to relax, never the detector that revealed the cut. 'relaxable' is false when no caller input governs the bound (e.g. the server-side traceNodeBudget), i.e. retrying with different arguments cannot help.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "relaxable": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "relaxable"
+                  ]
+                }
+              },
+              "posture": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "closed"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "description": "Paths, one row each: artifactIds (the path's nodes, in walk order), linkTypes (the type of each edge, parallel to the gaps between artifactIds), hopCount, totalConfidence and hops (per-hop evidence). (490/492) A path with at least one edge whose link carries site kinds also carries linkSites, parallel to linkTypes: for each edge, the sorted site kinds of its link (field, parameter, return, static-member, import-used, ...) or an empty list for an edge without them. A path with no such edge has no linkSites. (529) linkFields, parallel to linkTypes: for each edge, an object of the fields its link's plugin declares as served (in declared order), or an empty object for an edge without them; a path with no such edge has no linkFields; in path mode, each hop over such an edge carries linkFields, the same object. The keys are documented with the declaring plugin (PLUGINS.md)."
+          },
+          "summary": {
+            "type": "string"
+          },
+          "followupHandles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "responseSizeBytes": {
+            "type": "integer"
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "truncation": {
+            "type": "object",
+            "description": "387 (ROADMAP #280): present ONLY on a page the gateway bounded. The page is served IN ITS OWN SHAPE with `data` trimmed to the longest leading prefix of paths that fits, `truncated` forced true, and this record beside it; `droppedResults` counts PATHS withheld (data.length + droppedResults == the paths the tool produced). `reason`: `response_too_large` iff at least one path is served; `first_item_too_large` when the reserved envelope fits but no path does; `envelope_too_large` when the reserved envelope alone does not fit -- in that degenerate state the served object is the minimal survivor set {truncated, generationId, truncation, diagnostics, followUpHints} (tail-shed to fit, the first three never shed). In both zero-row states `data` is absent on the wire (absent == empty), and a `truncation` record beside `truncated: true` is what distinguishes them from a zero-path page. There is no `result` wrapper on a bounded page.",
+            "properties": {
+              "maxResponseSize": {
+                "type": "integer"
+              },
+              "measuredOriginalSize": {
+                "type": "integer"
+              },
+              "returnedSize": {
+                "type": "integer"
+              },
+              "sizeUnit": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "response_too_large",
+                  "first_item_too_large",
+                  "envelope_too_large"
+                ]
+              },
+              "droppedResults": {
+                "type": "integer",
+                "description": "Paths withheld by the gateway on this page."
+              }
+            }
+          },
+          "followUpHints": {
+            "type": "array",
+            "description": "387: present ONLY beside `truncation`. One `ADJUST_BOUNDS` hint whose `suggestedParameters.maxResults` is the number of paths that fit (K >= 1), or `maxResults: 1` with `detailLevel: standard` and a state-naming `reason` when none fit; `targetTool` is this tool.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "targetTool": {
+                  "type": "string"
+                },
+                "suggestedParameters": {
+                  "type": "object"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "followupHandle": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "whyNot": {
+            "type": "object",
+            "description": "254: present ONLY when `data` is empty — a classified why-not refinement hint so an agent gets an actionable next step instead of a bare empty result. Absent on non-empty results (additive byte-identity).",
+            "required": [
+              "code",
+              "message",
+              "recovery"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "345 (final review round 4): absence_not_trustworthy is a claim about the INDEX, not about the graph — the generation carries a structural-implausibility or coverage verdict, so this empty result licenses no conclusion about the program. It is spelled identically to explain_related's whyNot.reason value on purpose, so one code filter covers both surfaces; an agent building that filter from this enum needs it declared here.",
+                "enum": [
+                  "missing_endpoint",
+                  "overloaded_method_id",
+                  "class_node_no_incoming",
+                  "no_path_within_bounds",
+                  "absence_not_trustworthy"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "recovery": {
+                "type": "string"
+              }
+            }
+          },
+          "callerConfidences": {
+            "type": "object",
+            "description": "274 (CG2): present ONLY on a REVERSE caller-union traverse — maps each caller artifactId to its per-caller Confidence (INFERRED for a polymorphic caller reached via an overrides hop; the stored confidence for a direct caller, direct-path authoritative). Absent on FORWARD/non-union traverses (additive byte-identity).",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "EXACT",
+                "INFERRED",
+                "HEURISTIC",
+                "MANUAL"
+              ]
+            }
+          },
+          "callerVia": {
+            "type": "object",
+            "description": "274 (CG2): present ONLY on a REVERSE caller-union traverse — maps each caller artifactId to its reach provenance ('overrides' when reached through the override hierarchy, 'calls' for a direct caller). Parallel to callerConfidences. Absent on FORWARD/non-union traverses.",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "overrides",
+                "calls"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "object",
+        "description": "MADD deferred-delivery envelope (179 FR-017..FR-020). Returned in place of the direct payload when an over-threshold result is deferred under deliveryPolicy=auto/defer. Carries NO result data; fetch full/slice/summary via read_cached_result(resultHandle).",
+        "required": [
+          "status",
+          "resultHandle",
+          "snapshotId",
+          "meta"
+        ],
+        "properties": {
+          "status": {
+            "const": "deferred"
+          },
+          "resultHandle": {
+            "type": "string",
+            "description": "Present when a cache entry exists (FR-017)."
+          },
+          "snapshotId": {
+            "type": "string",
+            "pattern": "^index:[^:]+:[^:]+$",
+            "description": "index:<artifactGenerationId>:<graphGenerationId> (FR-030)."
+          },
+          "meta": {
+            "type": "object",
+            "required": [
+              "tool",
+              "deliveryPolicy",
+              "size"
+            ],
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "deliveryPolicy": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "defer",
+                  "direct"
+                ]
+              },
+              "cacheMode": {
+                "type": "string",
+                "enum": [
+                  "metadataOnly",
+                  "payloadNoSource",
+                  "payloadFull"
+                ]
+              },
+              "sourceCached": {
+                "type": "boolean"
+              },
+              "size": {
+                "type": "object",
+                "properties": {
+                  "bytes": {
+                    "type": "integer",
+                    "description": "Exact ResponseJson compact byte count of the cached payload (FR-010)."
+                  },
+                  "directDeliveryThreshold": {
+                    "type": "integer"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "Hard maxResponseSize."
+                  },
+                  "tokenEstimate": {
+                    "type": "integer"
+                  },
+                  "wouldExceedDirectThreshold": {
+                    "type": "boolean"
+                  },
+                  "wouldExceedHardLimit": {
+                    "type": "boolean"
+                  },
+                  "canDeliverFullWithoutTruncation": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "bytes",
+                  "directDeliveryThreshold",
+                  "limit",
+                  "wouldExceedDirectThreshold",
+                  "wouldExceedHardLimit"
+                ]
+              },
+              "result": {
+                "type": "object",
+                "description": "Result-count summary (FR-021). Fields present when available.",
+                "properties": {
+                  "total": {
+                    "type": "integer"
+                  },
+                  "returned": {
+                    "type": "integer"
+                  },
+                  "hasMore": {
+                    "type": "boolean"
+                  },
+                  "omittedCount": {
+                    "type": "integer"
+                  },
+                  "cursor": {
+                    "type": "string"
+                  }
+                }
+              },
+              "quality": {
+                "type": "object",
+                "description": "Honest, non-accuracy quality signals only (FR-022).",
+                "properties": {
+                  "confidenceBands": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer"
+                    }
+                  },
+                  "evidenceCoverage": {
+                    "type": "object"
+                  },
+                  "candidateStats": {
+                    "type": "object"
+                  },
+                  "diagnosticRisk": {
+                    "type": "object"
+                  }
+                },
+                "not": {
+                  "required": [
+                    "accuracy"
+                  ]
+                }
+              },
+              "diagnostics": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "severity": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "hints": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "suggestedPatch": {
+                      "type": "object"
+                    },
+                    "expectedEffect": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "truncation": {
+                "type": "object",
+                "description": "Present only on delivered_truncated (FR-025): existing McpTruncationMetadata shape + original cached byte size.",
+                "properties": {
+                  "maxResponseSize": {
+                    "type": "integer"
+                  },
+                  "measuredOriginalSize": {
+                    "type": "integer"
+                  },
+                  "returnedSize": {
+                    "type": "integer"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "droppedResults": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "suggestedFreshCall": {
+                "type": "object",
+                "description": "Present on not_found/expired/stale/unsupported_delivery (FR-035): how to obtain the data freshly."
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

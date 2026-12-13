@@ -1,0 +1,16 @@
+package com.example.dao;
+
+import org.apache.ofbiz.entity.Delegator;
+
+public class DelegatorWrites {
+
+    private final Delegator delegator;
+
+    public DelegatorWrites(Delegator delegator) {
+        this.delegator = delegator;
+    }
+
+    public void createParty(String partyId) {
+        delegator.create("Party", "partyId", partyId);
+    }
+}

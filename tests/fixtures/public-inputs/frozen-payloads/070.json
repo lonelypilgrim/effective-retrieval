@@ -1,0 +1,108 @@
+{
+  "entryArtifactId": "java.method:org.openmrs.api.context.Context#getPatientService()",
+  "generationId": "generation-ae81d177-7cd1-4d00-9fde-5bd82dfa3c40",
+  "freshnessState": "CURRENT",
+  "summary": "3 flow step(s)",
+  "steps": [
+    {
+      "id": "java.method:org.openmrs.api.context.Context#getServiceContext()",
+      "name": "getServiceContext",
+      "kind": "java.method",
+      "location": {
+        "path": "api/src/main/java/org/openmrs/api/context/Context.java",
+        "rangePrecision": "FILE_ONLY",
+        "coordinateSource": "SOURCE_LOCATION_STRING"
+      },
+      "confidence": "INFERRED",
+      "order": 1,
+      "distance": 1,
+      "sourceArtifactId": "java.method:org.openmrs.api.context.Context#getPatientService()",
+      "architecturalRole": "role.unknown",
+      "linkId": "java.method:org.openmrs.api.context.Context#getPatientService():calls:java.method:org.openmrs.api.context.Context#getServiceContext():L435",
+      "linkType": "calls",
+      "confidenceWeight": 0.85,
+      "reason": "Resolved Java method call from AST",
+      "producer": "java-source",
+      "stepGenerationId": "generation-ae81d177-7cd1-4d00-9fde-5bd82dfa3c40",
+      "evidence": {
+        "count": 1,
+        "bestConfidence": "INFERRED",
+        "primary": {
+          "path": "api/src/main/java/org/openmrs/api/context/Context.java",
+          "startLine": 435,
+          "endLine": 435,
+          "reason": "Call expression resolved to project-local method"
+        }
+      }
+    },
+    {
+      "id": "java.method:org.openmrs.api.context.ServiceContext#getInstance()",
+      "name": "getInstance",
+      "kind": "java.method",
+      "location": {
+        "path": "api/src/main/java/org/openmrs/api/context/ServiceContext.java",
+        "rangePrecision": "FILE_ONLY",
+        "coordinateSource": "SOURCE_LOCATION_STRING"
+      },
+      "confidence": "INFERRED",
+      "order": 2,
+      "distance": 2,
+      "sourceArtifactId": "java.method:org.openmrs.api.context.Context#getServiceContext()",
+      "architecturalRole": "role.unknown",
+      "linkId": "java.method:org.openmrs.api.context.Context#getServiceContext():calls:java.method:org.openmrs.api.context.ServiceContext#getInstance():L277",
+      "linkType": "calls",
+      "confidenceWeight": 0.85,
+      "reason": "Resolved Java method call from AST",
+      "producer": "java-source",
+      "stepGenerationId": "generation-ae81d177-7cd1-4d00-9fde-5bd82dfa3c40",
+      "evidence": {
+        "count": 2,
+        "bestConfidence": "INFERRED",
+        "primary": {
+          "path": "api/src/main/java/org/openmrs/api/context/Context.java",
+          "startLine": 277,
+          "endLine": 277,
+          "reason": "Call expression resolved to project-local method"
+        }
+      }
+    },
+    {
+      "id": "java.constructor:org.openmrs.api.context.ServiceContext#<init>()",
+      "name": "ServiceContext",
+      "kind": "java.constructor",
+      "location": {
+        "path": "api/src/main/java/org/openmrs/api/context/ServiceContext.java",
+        "rangePrecision": "FILE_ONLY",
+        "coordinateSource": "SOURCE_LOCATION_STRING"
+      },
+      "confidence": "INFERRED",
+      "order": 3,
+      "distance": 3,
+      "sourceArtifactId": "java.method:org.openmrs.api.context.ServiceContext#getInstance()",
+      "architecturalRole": "role.unknown",
+      "linkId": "java.method:org.openmrs.api.context.ServiceContext#getInstance():calls:java.constructor:org.openmrs.api.context.ServiceContext#<init>():L139",
+      "linkType": "calls",
+      "confidenceWeight": 0.85,
+      "reason": "Resolved Java constructor call from AST",
+      "producer": "java-source",
+      "stepGenerationId": "generation-ae81d177-7cd1-4d00-9fde-5bd82dfa3c40",
+      "evidence": {
+        "count": 1,
+        "bestConfidence": "INFERRED",
+        "primary": {
+          "path": "api/src/main/java/org/openmrs/api/context/ServiceContext.java",
+          "startLine": 139,
+          "endLine": 139,
+          "reason": "Call expression resolved to project-local constructor"
+        }
+      }
+    }
+  ],
+  "responseConfidence": {
+    "highest": "INFERRED",
+    "lowest": "INFERRED",
+    "countsByBand": {
+      "INFERRED": 3
+    }
+  }
+}

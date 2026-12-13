@@ -1,0 +1,824 @@
+{
+  "name": "check_facts",
+  "inputSchema": {
+    "type": "object",
+    "required": ["claims"],
+    "properties": {
+      "claims": {
+        "type": "array",
+        "maxItems": 500,
+        "description": "Structured claims to fact-check. At most 50 are EVALUATED per call; the rest are reported as an exact omittedCount. maxItems is deliberately far above the evaluation cap so an over-cap batch is not rejected at validation, which would make the omitted path unreachable on this surface.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["predicate", "subject"],
+          "properties": {
+            "predicate": {
+              "type": "string",
+              "enum": ["has-kind", "links", "links-inbound", "reaches", "depends-only-on", "no-cycle", "lives-in-layer", "exists"],
+              "description": "Closed, versioned vocabulary. An unrecognized value is rejected naming this set, never evaluated as a near match."
+            },
+            "subject": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["ref"],
+              "properties": {
+                "ref": {"type": "string", "maxLength": 4096, "description": "Artifact id, qualified name, or simple name."},
+                "kind": {"type": "string", "maxLength": 128, "description": "Optional kind hint; narrows an ambiguous reference."}
+              }
+            },
+            "object": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["ref"],
+              "properties": {
+                "ref": {"type": "string", "maxLength": 4096},
+                "kind": {"type": "string", "maxLength": 128}
+              },
+              "description": "Required by links and reaches."
+            },
+            "edgeType": {"type": "string", "maxLength": 128, "description": "Exactly ONE relation; for links and links-inbound. Passing this to reaches is a malformed claim."},
+            "edgeTypes": {"type": "array", "items": {"type": "string", "maxLength": 128}, "description": "A relation SET filtering a path; for reaches ONLY. Absent or empty means all followed types."},
+            "kind": {"type": "string", "maxLength": 128, "description": "The asserted artifact kind; for has-kind."},
+            "value": {"type": "string", "maxLength": 4096, "description": "Allowed package (depends-only-on) or layer (lives-in-layer). depends-only-on reads calls targets, supertypes, imports and the in-repo types the source names (type-reference links, those carrying the sites facet); a single-type import the index proves unused is not a dependency, and the last evidence entry names the sources and the added/removed counts."},
+            "maxHops": {"type": "integer", "minimum": 1, "maximum": 10, "default": 5, "description": "Hop bound for reaches. Out of range is a malformed claim, never a silent clamp."}
+          }
+        }
+      },
+      "responseFormat": {"type": "string", "enum": ["json", "sexpr"], "default": "json"}
+    }
+  },
+  "outputSchema": {
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "vocabularyVersion",
+          "freshness",
+          "rollup",
+          "omittedCount",
+          "caveat"
+        ],
+        "properties": {
+          "vocabularyVersion": {
+            "type": "integer"
+          },
+          "freshness": {
+            "type": "string"
+          },
+          "generationId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 128
+          },
+          "diagnostics": {
+            "type": "array",
+            "maxItems": 101,
+            "description": "Original producer diagnostics plus delivery disclosure when byte-limited; restore diagnosticsDefaults before reading entries. Absent means empty.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "severity": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "predicate": {
+                  "type": "string"
+                },
+                "verdict": {
+                  "type": "string",
+                  "enum": [
+                    "confirmed",
+                    "refuted",
+                    "not-in-graph",
+                    "subject-not-found",
+                    "not-representable",
+                    "budget-partial"
+                  ]
+                },
+                "posture": {
+                  "type": "string",
+                  "enum": [
+                    "closed",
+                    "open"
+                  ],
+                  "description": "Present IFF verdict is not-in-graph. open means absence licenses no conclusion about the program."
+                },
+                "witnesses": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "What produced the verdict (dependency FQN, cycle path, matched role)."
+                },
+                "evidence": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 3,
+                  "description": "Never empty. Two shapes: a source location, or a structural marker stating there is no single source line.",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "structural"
+                    ],
+                    "properties": {
+                      "structural": {
+                        "type": "boolean"
+                      },
+                      "producer": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "sourcePath": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "lineStart": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "lineEnd": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "detail": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "subject": {
+                  "$ref": "#/$defs/reference",
+                  "type": "object"
+                },
+                "object": {
+                  "$ref": "#/$defs/reference",
+                  "type": "object"
+                },
+                "witnessPath": {
+                  "type": "array",
+                  "maxItems": 10,
+                  "items": {
+                    "$ref": "#/$defs/witnessHop",
+                    "type": "object"
+                  },
+                  "description": "Present only on a confirmed reaches: the hops from subject to object in order, each with from, to, type and one evidence item; restore witnessPathDefaults before reading hops. Absent on the wire for a self-reach (depth 0, no hops)."
+                },
+                "witnessPathDefaults": {
+                  "$ref": "#/$defs/witnessHop",
+                  "type": "object",
+                  "description": "Hop values shared by a long witnessPath, hoisted out of its hops; merge into each hop."
+                },
+                "candidates": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 3,
+                  "items": {
+                    "$ref": "#/$defs/candidate",
+                    "type": "object"
+                  },
+                  "description": "Present only on subject-not-found: up to 3 real artifacts within edit distance 2 of the reference that failed (the object when the object failed). Absent when none is that close; never empty."
+                }
+              }
+            },
+            "description": "Complete ordered prefix, duplicates preserved by array position. Absent means empty. Restore resultsDefaults before reading verdicts, references, witnesses and evidence.",
+            "maxItems": 50
+          },
+          "rollup": {
+            "$ref": "#/$defs/rollup",
+            "description": "All evaluated claims, including byte-withheld rows. Never sum these overlapping rollups across suffix retries; aggregate once-delivered verdicts.",
+            "type": "object"
+          },
+          "omittedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Unevaluated claims beyond the 50-claim evaluation cap. Byte withholding is separately counted by truncation.droppedResults.",
+            "maximum": 500
+          },
+          "caveat": {
+            "type": "string"
+          },
+          "resultsDefaults": {
+            "type": "object",
+            "properties": {
+              "predicate": {
+                "type": "string"
+              },
+              "verdict": {
+                "type": "string",
+                "enum": [
+                  "confirmed",
+                  "refuted",
+                  "not-in-graph",
+                  "subject-not-found",
+                  "not-representable",
+                  "budget-partial"
+                ]
+              },
+              "posture": {
+                "type": "string",
+                "enum": [
+                  "closed",
+                  "open"
+                ],
+                "description": "Present IFF verdict is not-in-graph. open means absence licenses no conclusion about the program."
+              },
+              "witnesses": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "What produced the verdict (dependency FQN, cycle path, matched role)."
+              },
+              "evidence": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 3,
+                "description": "Never empty. Two shapes: a source location, or a structural marker stating there is no single source line.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "structural"
+                  ],
+                  "properties": {
+                    "structural": {
+                      "type": "boolean"
+                    },
+                    "producer": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "sourcePath": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "lineStart": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "lineEnd": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "detail": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              },
+              "reason": {
+                "type": "string"
+              },
+              "subject": {
+                "$ref": "#/$defs/reference",
+                "type": "object"
+              },
+              "object": {
+                "$ref": "#/$defs/reference",
+                "type": "object"
+              },
+              "witnessPath": {
+                "type": "array",
+                "maxItems": 10,
+                "items": {
+                  "$ref": "#/$defs/witnessHop",
+                  "type": "object"
+                },
+                "description": "Present only on a confirmed reaches: the hops from subject to object in order, each with from, to, type and one evidence item; restore witnessPathDefaults before reading hops. Absent on the wire for a self-reach (depth 0, no hops)."
+              },
+              "witnessPathDefaults": {
+                "$ref": "#/$defs/witnessHop",
+                "type": "object",
+                "description": "Hop values shared by a long witnessPath, hoisted out of its hops; merge into each hop."
+              },
+              "candidates": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 3,
+                "items": {
+                  "$ref": "#/$defs/candidate",
+                  "type": "object"
+                },
+                "description": "Present only on subject-not-found: up to 3 real artifacts within edit distance 2 of the reference that failed (the object when the object failed). Absent when none is that close; never empty."
+              }
+            },
+            "description": "Shared complete property values for result rows, including whole subject/object maps and evidence/witness arrays. A duplicate raw row can be empty; its position and restored values are still significant."
+          },
+          "diagnosticsDefaults": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "severity": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          },
+          "truncated": {
+            "type": "boolean",
+            "const": true
+          },
+          "truncation": {
+            "$ref": "#/$defs/partialDelivery",
+            "type": "object"
+          }
+        },
+        "not": {
+          "required": [
+            "status"
+          ]
+        },
+        "description": "Success over the evaluated batch. Empty results/diagnostics and null generationId may be absent. Fitting bytes are unchanged; a partial delivery retains the original all-evaluated rollup and unevaluated omittedCount."
+      },
+      {
+        "type": "object",
+        "required": [
+          "status",
+          "diagnostics"
+        ],
+        "not": {
+          "required": [
+            "caveat"
+          ]
+        },
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "error"
+          },
+          "diagnostics": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "severity",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "check_facts.malformed_claim",
+                    "check_facts.not_indexed"
+                  ]
+                },
+                "severity": {
+                  "type": "string",
+                  "const": "error"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "truncated": {
+            "type": "boolean",
+            "const": true
+          },
+          "truncation": {
+            "$ref": "#/$defs/errorDelivery",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Existing error status/code. Oversized error text is replaced with bounded correction advice, without verdicts or guessed claim counts."
+      },
+      {
+        "type": "object",
+        "required": [
+          "status",
+          "truncated",
+          "diagnostics",
+          "truncation",
+          "caveat"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "check_facts.delivery_refused"
+          },
+          "truncated": {
+            "type": "boolean",
+            "const": true
+          },
+          "diagnostics": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "severity",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "const": "check_facts.delivery_refused"
+                },
+                "severity": {
+                  "type": "string",
+                  "const": "warning"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "truncation": {
+            "$ref": "#/$defs/refusedDelivery",
+            "type": "object"
+          },
+          "caveat": {
+            "type": "string"
+          },
+          "evaluatedRollup": {
+            "$ref": "#/$defs/rollup",
+            "description": "Original all-evaluated verdict counts, present only for a validated batch; refutations remain visible even though evidence rows could not be delivered.",
+            "type": "object"
+          },
+          "omittedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+          },
+          "vocabularyVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "freshness": {
+            "type": "string"
+          },
+          "generationId": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "additionalProperties": false,
+        "description": "No complete row delivered; not an empty or successful fact check. No retry position is invented. For validated batches, evaluatedRollup and counts retain known knowledge. Use the CLI on the remaining input suffix; it still evaluates at most 50 claims."
+      }
+    ],
+    "$defs": {
+      "witnessHop": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "object",
+            "required": [
+              "structural"
+            ],
+            "properties": {
+              "structural": {
+                "type": "boolean"
+              },
+              "producer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sourcePath": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lineStart": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "lineEnd": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "candidate": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "distance"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "qualifiedName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "distance": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          }
+        }
+      },
+      "reference": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "EXACT",
+              "INFERRED",
+              "AMBIGUOUS",
+              "UNRESOLVED"
+            ]
+          },
+          "candidatesTotal": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "resolvedId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ref"
+        ]
+      },
+      "rollup": {
+        "type": "object",
+        "required": [
+          "confirmed",
+          "refuted",
+          "not-in-graph",
+          "subject-not-found",
+          "not-representable",
+          "budget-partial"
+        ],
+        "properties": {
+          "confirmed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "refuted": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "not-in-graph": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "subject-not-found": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "not-representable": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "budget-partial": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          }
+        },
+        "additionalProperties": false
+      },
+      "partialDelivery": {
+        "type": "object",
+        "required": [
+          "maxResponseSize",
+          "measuredOriginalSize",
+          "returnedSize",
+          "sizeUnit",
+          "reason",
+          "evaluatedClaims",
+          "returnedClaims",
+          "droppedResults",
+          "nextClaimIndex"
+        ],
+        "properties": {
+          "maxResponseSize": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "measuredOriginalSize": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "returnedSize": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sizeUnit": {
+            "type": "string",
+            "const": "estimated_utf8_bytes"
+          },
+          "reason": {
+            "type": "string",
+            "const": "response_too_large"
+          },
+          "evaluatedClaims": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "returnedClaims": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "droppedResults": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "nextClaimIndex": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "additionalProperties": false
+      },
+      "refusedDelivery": {
+        "type": "object",
+        "required": [
+          "maxResponseSize",
+          "measuredOriginalSize",
+          "returnedSize",
+          "sizeUnit",
+          "reason"
+        ],
+        "properties": {
+          "maxResponseSize": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "measuredOriginalSize": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "returnedSize": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sizeUnit": {
+            "type": "string",
+            "const": "estimated_utf8_bytes"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "first_row_too_large",
+              "envelope_too_large",
+              "inconsistent_page"
+            ]
+          },
+          "evaluatedClaims": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "returnedClaims": {
+            "type": "integer",
+            "const": 0
+          },
+          "droppedResults": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          }
+        },
+        "additionalProperties": false
+      },
+      "errorDelivery": {
+        "type": "object",
+        "required": [
+          "maxResponseSize",
+          "measuredOriginalSize",
+          "returnedSize",
+          "sizeUnit",
+          "reason"
+        ],
+        "properties": {
+          "maxResponseSize": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "measuredOriginalSize": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "returnedSize": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sizeUnit": {
+            "type": "string",
+            "const": "estimated_utf8_bytes"
+          },
+          "reason": {
+            "type": "string",
+            "const": "envelope_too_large"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

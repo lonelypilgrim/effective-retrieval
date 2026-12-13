@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.effective.retrieval</groupId>
+        <artifactId>effective-retrieval-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>retrieval-plugin-freemarker</artifactId>
+    <name>Effective Retrieval FreeMarker Plugin</name>
+
+    <properties>
+        <!-- LINE-coverage ratchet floor (feature 322): module measured 86.11% line,
+             floored DOWN to 0.86. Raise only after re-measuring. Baseline:
+             specs/322-coverage-instrument-truth/evidence.md -->
+        <jacoco.line.minimum>0.86</jacoco.line.minimum>
+        <!-- BRANCH-coverage ratchet floor (feature 281): module measured 66.81% branch, floored DOWN to 0.66.
+             Raise only after re-measuring. Baseline: docs/analysis/2026-06-13-jacoco-coverage-baseline.md -->
+        <jacoco.branch.minimum>0.66</jacoco.branch.minimum>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-core-api</artifactId>
+        </dependency>
+    </dependencies>
+</project>

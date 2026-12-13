@@ -1,0 +1,160 @@
+{
+  "generationId": "workflow-generation-local",
+  "freshnessState": "CURRENT",
+  "intentId": "workflow.tests_and_impact",
+  "summary": "Recommended 4 local workflow step(s) for workflow.tests_and_impact.",
+  "steps": [
+    {
+      "id": "java.find_method",
+      "title": "Find the Java method",
+      "purpose": "Locate the java.method by name before resolving its tests and impact.",
+      "dependsOn": [],
+      "surfaceCapabilityIds": [
+        "java.source"
+      ],
+      "canonicalTool": "search_artifacts",
+      "pluginTool": null,
+      "artifactKinds": [
+        "java.method"
+      ],
+      "linkTypes": [],
+      "inputHints": {
+        "subject.query": "Find all tests and impact for savePatient"
+      },
+      "expectedOutputs": [],
+      "evidenceExpectations": [
+        "source_path",
+        "line_range",
+        "rank",
+        "score"
+      ],
+      "fallbackHints": [],
+      "defaultControls": {
+        "maxResults": 10,
+        "maxResponseSize": 32768,
+        "maxDepth": 6,
+        "maxHops": 6,
+        "minScore": 0.25
+      },
+      "score": 1.0,
+      "rank": 1
+    },
+    {
+      "id": "java.find_tests",
+      "title": "Find tests covering the method",
+      "purpose": "Resolve test coverage (covers / covered_by) for the located method via call and naming evidence.",
+      "dependsOn": [
+        "java.find_method"
+      ],
+      "surfaceCapabilityIds": [
+        "java.source"
+      ],
+      "canonicalTool": "get_test_coverage",
+      "pluginTool": null,
+      "artifactKinds": [
+        "java.method",
+        "test.junit.method"
+      ],
+      "linkTypes": [
+        "calls",
+        "same_method_as",
+        "tests"
+      ],
+      "inputHints": {
+        "subject.query": "Find all tests and impact for savePatient"
+      },
+      "expectedOutputs": [],
+      "evidenceExpectations": [
+        "source_path",
+        "line_range"
+      ],
+      "fallbackHints": [],
+      "defaultControls": {
+        "maxResults": 10,
+        "maxResponseSize": 32768,
+        "maxDepth": 6,
+        "maxHops": 6,
+        "minScore": 0.25
+      },
+      "score": 0.5,
+      "rank": 2
+    },
+    {
+      "id": "java.assemble_fix_context",
+      "title": "Assemble the fix-context packet for the method",
+      "purpose": "Preferred next action for a java.method: assemble a fix-context packet that gathers the method's tests, impact, and surrounding context in one call. Use this packet when you intend to change the method and want the full editing context up front; call impact directly instead when you only need the blast radius (what the change affects) without the surrounding context.",
+      "dependsOn": [
+        "java.find_method"
+      ],
+      "surfaceCapabilityIds": [
+        "java.source"
+      ],
+      "canonicalTool": "assemble_fix_context",
+      "pluginTool": null,
+      "artifactKinds": [
+        "java.method"
+      ],
+      "linkTypes": [],
+      "inputHints": {
+        "subject.query": "Find all tests and impact for savePatient"
+      },
+      "expectedOutputs": [],
+      "evidenceExpectations": [
+        "source_path",
+        "line_range"
+      ],
+      "fallbackHints": [],
+      "defaultControls": {
+        "maxResults": 10,
+        "maxResponseSize": 32768,
+        "maxDepth": 6,
+        "maxHops": 6,
+        "minScore": 0.25
+      },
+      "score": 0.3333333333333333,
+      "rank": 3
+    },
+    {
+      "id": "java.assess_impact",
+      "title": "Assess the impact of changing the method",
+      "purpose": "Traverse calls/impact edges to find what changing the method affects.",
+      "dependsOn": [
+        "java.find_method"
+      ],
+      "surfaceCapabilityIds": [
+        "java.source"
+      ],
+      "canonicalTool": "impact",
+      "pluginTool": null,
+      "artifactKinds": [
+        "java.method"
+      ],
+      "linkTypes": [
+        "calls"
+      ],
+      "inputHints": {
+        "subject.query": "Find all tests and impact for savePatient"
+      },
+      "expectedOutputs": [],
+      "evidenceExpectations": [
+        "source_path",
+        "line_range"
+      ],
+      "fallbackHints": [],
+      "defaultControls": {
+        "maxResults": 10,
+        "maxResponseSize": 32768,
+        "maxDepth": 6,
+        "maxHops": 6,
+        "minScore": 0.25
+      },
+      "score": 0.25,
+      "rank": 4
+    }
+  ],
+  "diagnostics": [],
+  "followupHandles": [],
+  "truncated": false,
+  "responseSizeBytes": 896,
+  "continuation": null
+}

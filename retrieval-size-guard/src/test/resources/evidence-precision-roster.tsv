@@ -1,0 +1,13 @@
+# Feature 338 (FR-004, TQ-002) — production `new Evidence(...)` sites that state NO precision.
+#
+# Two-sided exact equality against a JavaParser scan of every module's src/main/java. A site counts
+# as undeclared when it uses the seven-component overload, or passes a literal null eighth argument —
+# both say "this site stated nothing", and neither should read as a decision someone made.
+#
+# This file SHRINKS. Every row removed is a producer that now states its own locality. Rows must
+# never be added to make a build pass: a wrong declaration is worse than silence, but an unreviewed
+# silence is exactly what this file exists to stop. If you are here because the test went red, wire
+# the site — do not widen the roster.
+#
+# path	undeclared-count	reason
+retrieval-plugin-java-source/src/main/java/io/effective/retrieval/plugin/java/JavaCallResolver.java	1	Forwards the CALLER's request.lineStart()/lineEnd() Optionals straight onto a diagnostic Evidence. The locality belongs to whichever caller built the ResolutionRequest, not to this site, so no member can be declared here by reading this code. Declaring one would be a guess, and a wrong declaration is worse than silence. Wiring it means threading precision through ResolutionRequest or tracing every producer — a separate change with its own risk.

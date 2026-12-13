@@ -1,0 +1,8 @@
+source_roots:
+  - src/main/java
+spring_xml:
+  - src/main/resources/applicationContext.xml
+templates:
+  - src/main/webapp/WEB-INF/views
+sql:
+  - db/migration

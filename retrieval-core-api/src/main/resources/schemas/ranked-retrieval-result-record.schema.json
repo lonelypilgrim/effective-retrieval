@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RankedRetrievalResultRecord",
+  "type": "object",
+  "required": ["artifactId", "phase", "score", "rank", "evidenceStatus"],
+  "properties": {
+    "artifactId": { "type": "string" },
+    "phase": { "enum": ["EXACT", "PROBE", "BM25", "GRAPH"] },
+    "score": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+    "rank": { "type": "integer", "minimum": 1 },
+    "evidenceStatus": { "enum": ["PRESENT", "PARTIAL", "MISSING"] },
+    "evidence": { "type": "array", "items": { "$ref": "artifact-link-evidence-record.schema.json" } },
+    "diagnostics": { "type": "array", "items": { "type": "string" } }
+  }
+}

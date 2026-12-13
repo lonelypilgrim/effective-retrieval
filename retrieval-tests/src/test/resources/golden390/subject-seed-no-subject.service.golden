@@ -1,0 +1,23 @@
+generationId=gen-390
+summary=0 ranked result(s)
+truncated=false
+responseSizeBytes=2
+followupHandles=[]
+diagnostics=[subject_seed.no_subject, member_seed.not_applied, retrieval.no_results]
+continuation=null
+responseConfidence.highest=null
+responseConfidence.lowest=null
+responseConfidence.countsByBand={}
+refinementHints[0].reason=subject_seed.no_subject
+refinementHints[0].suggestedPatch={query=service manager, skips=[]}
+refinementHints[0].expectedEffect=No identifier-shaped query token resolved distinctively to a subject.
+refinementHints[1].reason=member_seed.not_applied
+refinementHints[1].suggestedPatch={query=service manager, reason=no_type_subject}
+refinementHints[1].expectedEffect=Member-aware subject seeding did not apply: no_type_subject.
+pageInfo.total=0
+pageInfo.returned=0
+pageInfo.hasMore=false
+pageInfo.omittedCount=0
+pageInfo.cursor=null
+pageInfo.byteEstimate=2
+pageInfo.tokenEstimate=1

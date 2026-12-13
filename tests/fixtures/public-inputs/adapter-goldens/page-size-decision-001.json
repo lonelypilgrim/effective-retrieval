@@ -1,0 +1,256 @@
+{
+ "reference_cost": {
+  "first_page_bytes": {
+   "n": 985,
+   "median": 53575,
+   "p90": 58894,
+   "max": 62470,
+   "over_served_bound": 918
+  },
+  "rows": 1000,
+  "mean_tokens": 15949.304,
+  "mean_first_page_tokens": 15806.66,
+  "mean_pages": 1.015,
+  "mean_ms": 239.4022813013289,
+  "errors": 0
+ },
+ "arm_max_response_size": 65536,
+ "served_max_response_size": 32768,
+ "rule": {
+  "candidates": [
+   20,
+   25,
+   30,
+   40
+  ],
+  "point_loss_max": 0.01,
+  "ci_loss_max": 0.02,
+  "min_n": 980,
+  "depth": 10
+ },
+ "table": {
+  "20": {
+   "arm": "ER-PROD-P20",
+   "n": 1000,
+   "paged": {
+    "n": 1000,
+    "wins": 0,
+    "losses": 0,
+    "ties": 1000,
+    "p_sign": 1.0,
+    "n_clusters": 205,
+    "a_mean": 0.6799776139090794,
+    "b_mean": 0.6799776139090794,
+    "delta": 0.0,
+    "ci_lo": 0.0,
+    "ci_hi": 0.0,
+    "prefix_agree": 1000,
+    "skipped_classified": 0,
+    "unclassifiable_rows": 0
+   },
+   "single": {
+    "n": 1000,
+    "wins": 0,
+    "losses": 36,
+    "ties": 964,
+    "p_sign": 2.9103830456733717e-11,
+    "n_clusters": 205,
+    "a_mean": 0.659212462393928,
+    "b_mean": 0.6791776139090795,
+    "delta": -0.019965151515151516,
+    "ci_lo": -0.028374568221517977,
+    "ci_hi": -0.012089099010561512,
+    "prefix_agree": 1000,
+    "skipped_classified": 0,
+    "unclassifiable_rows": 0
+   },
+   "cost": {
+    "first_page_bytes": {
+     "n": 577,
+     "median": 16086,
+     "p90": 19079,
+     "max": 23704,
+     "over_served_bound": 0
+    },
+    "rows": 1000,
+    "mean_tokens": 7088.815,
+    "mean_first_page_tokens": 4624.956,
+    "mean_pages": 1.671,
+    "mean_ms": 353.30877083330415,
+    "errors": 0
+   },
+   "point_loss": 0.019965151515151516,
+   "ci_loss_max": 0.028374568221517977,
+   "verdict": "FAIL"
+  },
+  "25": {
+   "arm": "ER-PROD-P25",
+   "n": 1000,
+   "paged": {
+    "n": 1000,
+    "wins": 0,
+    "losses": 0,
+    "ties": 1000,
+    "p_sign": 1.0,
+    "n_clusters": 205,
+    "a_mean": 0.6799776139090794,
+    "b_mean": 0.6799776139090794,
+    "delta": 0.0,
+    "ci_lo": 0.0,
+    "ci_hi": 0.0,
+    "prefix_agree": 1000,
+    "skipped_classified": 0,
+    "unclassifiable_rows": 0
+   },
+   "single": {
+    "n": 1000,
+    "wins": 0,
+    "losses": 27,
+    "ties": 973,
+    "p_sign": 1.4901161193847648e-08,
+    "n_clusters": 205,
+    "a_mean": 0.665080752437218,
+    "b_mean": 0.6791776139090795,
+    "delta": -0.01409686147186147,
+    "ci_lo": -0.021210885321604908,
+    "ci_hi": -0.007953375864301096,
+    "prefix_agree": 1000,
+    "skipped_classified": 0,
+    "unclassifiable_rows": 0
+   },
+   "cost": {
+    "first_page_bytes": {
+     "n": 673,
+     "median": 18335,
+     "p90": 21495,
+     "max": 26891,
+     "over_served_bound": 0
+    },
+    "rows": 1000,
+    "mean_tokens": 7357.409,
+    "mean_first_page_tokens": 5366.312,
+    "mean_pages": 1.464,
+    "mean_ms": 312.55844792327844,
+    "errors": 0
+   },
+   "point_loss": 0.01409686147186147,
+   "ci_loss_max": 0.021210885321604908,
+   "verdict": "FAIL"
+  },
+  "30": {
+   "arm": "ER-PROD-P30",
+   "n": 1000,
+   "paged": {
+    "n": 1000,
+    "wins": 0,
+    "losses": 0,
+    "ties": 1000,
+    "p_sign": 1.0,
+    "n_clusters": 205,
+    "a_mean": 0.6799776139090794,
+    "b_mean": 0.6799776139090794,
+    "delta": 0.0,
+    "ci_lo": 0.0,
+    "ci_hi": 0.0,
+    "prefix_agree": 1000,
+    "skipped_classified": 0,
+    "unclassifiable_rows": 0
+   },
+   "single": {
+    "n": 1000,
+    "wins": 0,
+    "losses": 11,
+    "ties": 989,
+    "p_sign": 0.0009765624999999999,
+    "n_clusters": 205,
+    "a_mean": 0.6720847567662223,
+    "b_mean": 0.6791776139090795,
+    "delta": -0.007092857142857143,
+    "ci_lo": -0.012608049226385037,
+    "ci_hi": -0.0027435027062336706,
+    "prefix_agree": 1000,
+    "skipped_classified": 0,
+    "unclassifiable_rows": 0
+   },
+   "cost": {
+    "first_page_bytes": {
+     "n": 748,
+     "median": 20679,
+     "p90": 24001,
+     "max": 29795,
+     "over_served_bound": 0
+    },
+    "rows": 1000,
+    "mean_tokens": 7737.88,
+    "mean_first_page_tokens": 6105.333,
+    "mean_pages": 1.336,
+    "mean_ms": 288.0520030451007,
+    "errors": 0
+   },
+   "point_loss": 0.007092857142857143,
+   "ci_loss_max": 0.012608049226385037,
+   "verdict": "PASS"
+  },
+  "40": {
+   "arm": "ER-PROD-P40",
+   "n": 1000,
+   "paged": {
+    "n": 1000,
+    "wins": 0,
+    "losses": 0,
+    "ties": 1000,
+    "p_sign": 1.0,
+    "n_clusters": 205,
+    "a_mean": 0.6799776139090794,
+    "b_mean": 0.6799776139090794,
+    "delta": 0.0,
+    "ci_lo": 0.0,
+    "ci_hi": 0.0,
+    "prefix_agree": 1000,
+    "skipped_classified": 0,
+    "unclassifiable_rows": 0
+   },
+   "single": {
+    "n": 1000,
+    "wins": 0,
+    "losses": 4,
+    "ties": 996,
+    "p_sign": 0.125,
+    "n_clusters": 205,
+    "a_mean": 0.6766442805757461,
+    "b_mean": 0.6791776139090795,
+    "delta": -0.002533333333333333,
+    "ci_lo": -0.005682210245281014,
+    "ci_hi": -0.0002100840336134454,
+    "prefix_agree": 1000,
+    "skipped_classified": 0,
+    "unclassifiable_rows": 0
+   },
+   "cost": {
+    "first_page_bytes": {
+     "n": 863,
+     "median": 25246,
+     "p90": 29105,
+     "max": 35772,
+     "over_served_bound": 5
+    },
+    "rows": 1000,
+    "mean_tokens": 8630.607,
+    "mean_first_page_tokens": 7578.749,
+    "mean_pages": 1.176,
+    "mean_ms": 255.27914077765308,
+    "errors": 0
+   },
+   "point_loss": 0.002533333333333333,
+   "ci_loss_max": 0.005682210245281014,
+   "verdict": "PASS"
+  }
+ },
+ "chosen": 30,
+ "fail_closed": false,
+ "fail_reasons": [],
+ "offline_prediction": null,
+ "run_id": "page-size-001",
+ "er_git_sha": "03a2c3bc4f9b",
+ "index_config_hash_override": "4265c6559ce071f1"
+}

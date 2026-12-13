@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DependencyLicenseReport",
+  "type": "object",
+  "required": ["dependencies", "passed"],
+  "properties": {
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["coordinates", "scope", "rawLicense", "normalizedLicense", "status"],
+        "properties": {
+          "coordinates": { "type": "string" },
+          "scope": { "enum": ["compile", "runtime", "provided", "test"] },
+          "rawLicense": { "type": "string" },
+          "normalizedLicense": { "type": "string" },
+          "status": { "enum": ["ALLOWED", "REJECTED", "TEST_SCOPE_EXCEPTION"] }
+        }
+      }
+    },
+    "passed": { "type": "boolean" }
+  }
+}

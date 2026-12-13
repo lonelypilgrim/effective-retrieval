@@ -1,0 +1,16 @@
+package fixture;
+// MUST FIRE: a release helper is present in the same method, but it is applied to a DIFFERENT root.
+// The same-flow rule (FR-007a) must not accept it. This is the false-green TQ-001a.3 exists to catch.
+class WrongRootReleaseFixture {
+    @TempDir
+    Path projectRoot;
+    @TempDir
+    Path otherRoot;
+
+    @Test
+    void releasesTheWrongRoot() {
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(RetrievalRuntimeFactory.localDefault());
+        mcp.indexProject(projectRoot);
+        AsyncIndexReleaseFixture.awaitTerminal(mcp, otherRoot);
+    }
+}

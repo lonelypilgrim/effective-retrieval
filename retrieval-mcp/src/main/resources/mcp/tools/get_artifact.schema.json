@@ -1,0 +1,126 @@
+{
+  "name": "get_artifact",
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "artifactId"
+    ],
+    "properties": {
+      "artifactId": {
+        "type": "string"
+      },
+      "responseFormat": {
+        "type": "string",
+        "enum": [
+          "json",
+          "markdown",
+          "plain"
+        ],
+        "default": "json"
+      }
+    }
+  },
+  "outputSchema": {
+    "oneOf": [
+      {
+        "type": "object",
+        "description": "Keys the shared serializer omits when empty are NOT listed as required: for diagnostics and error an absent key is equivalent to null, and for collections to an empty one (absent = null = empty).",
+        "required": [
+          "generation",
+          "truncated",
+          "truncation",
+          "responseConfidence",
+          "result"
+        ],
+        "properties": {
+          "generation": {
+            "type": "object"
+          },
+          "diagnostics": {
+            "type": "array"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "truncation": {
+            "type": "object"
+          },
+          "responseConfidence": {
+            "type": "object",
+            "required": [
+              "highest",
+              "lowest",
+              "countsByBand"
+            ],
+            "properties": {
+              "highest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lowest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "countsByBand": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "result": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "not": {
+          "required": ["error"]
+        }
+      },
+      {
+        "type": "object",
+        "description": "The artifact id is not in the active generation: an error object (artifact.not_found) and no result.",
+        "required": ["generation", "error"],
+        "not": {
+          "required": ["result"]
+        },
+        "properties": {
+          "generation": {
+            "type": "object"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "truncation": {
+            "type": "object"
+          },
+          "error": {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+surfaces:
+  - id: struts.route-entrypoint
+    artifactKinds: [struts.action]
+    linkTypes: [handles]
+    fileFamilies: [xml-config]
+    workflowRoles: [entrypoint]
+    supportsEvidence: true
+    supportedControls: [max_results, max_response_size]
+workflows:
+  - id: workflow.route_to_table.struts
+    version: 1
+    intentId: workflow.route_to_table
+    title: Trace route to table
+    priority: 50
+    requiredCapabilities: [struts.route-model]
+    bounds:
+      maxResults: 10
+      maxResponseSize: 32768
+      maxDepth: 6
+      maxHops: 5
+      minScore: 0.25
+    steps:
+      - id: struts.find_action
+        title: Find action
+        purpose: Resolve route
+        surfaceCapabilityIds: [struts.route-entrypoint]
+        canonicalTool: search_artifacts
+        pluginTool: struts.find_action
+    playbookRefs: [route-to-table]
+

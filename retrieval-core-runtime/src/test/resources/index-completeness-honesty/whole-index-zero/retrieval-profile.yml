@@ -1,0 +1,12 @@
+# Feature 345 — the WHOLE-INDEX-ZERO fixture (spec US1 Independent Test; the measured Liferay shape).
+#
+# The three .java files of this tree live under app/domain/. The declared java source root is
+# src/main/java, which exists and holds NO .java file. So an extractor whose declared filePatterns
+# type domain is *.java:
+#   - matches 3 walked files on the PROJECT-ROOT walk (FR-007 denominator >= 1), and
+#   - reads nothing, because its resolved source root is empty (generation artifactCount == 0).
+# That is exactly FR-015's pair of conjuncts, and the run must therefore report INVALID rather than
+# FRESH. Nothing here is excluded by rule: no path contains "secret" and none ends in .key/.pem.
+sourceRoots:
+  java.source:
+    - src/main/java

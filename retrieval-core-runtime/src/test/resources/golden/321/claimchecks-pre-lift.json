@@ -1,0 +1,9 @@
+[
+  {"type":"depends-only-on","subject":"java.class:svc","value":"app.api","verdict":"CONFIRMED","evidence":["app.api.Base","app.api.Helper","app.api.Iface"],"reason":"all 3 dependencies are within 'app.api'"},
+  {"type":"depends-only-on","subject":"java.class:svc","value":"app.web","verdict":"REFUTED","evidence":["app.api.Base"],"reason":"depends on 'app.api.Base' which is outside the allowed 'app.web'"},
+  {"type":"depends-only-on","subject":"app.api.Missing","value":"app.api","verdict":"UNVERIFIABLE","evidence":[],"reason":"claim subject did not resolve to a graph artifact"},
+  {"type":"depends-only-on","subject":"java.class:impl","value":"app.api","verdict":"REFUTED","evidence":["VisitDAO"],"reason":"depends on 'VisitDAO' which is outside the allowed 'app.api'"},
+  {"type":"no-cycle","subject":"java.class:svc","value":"","verdict":"UNVERIFIABLE","evidence":[],"reason":"no module node for 'api' — cannot determine cycle membership"},
+  {"type":"lives-in-layer","subject":"java.class:svc","value":"api","verdict":"CONFIRMED","evidence":["api"],"reason":"matched module 'api'"},
+  {"type":"lives-in-layer","subject":"java.class:svc","value":"web","verdict":"REFUTED","evidence":["api","role.service"],"reason":"subject is in module='api' role='role.service', not layer 'web'"}
+]

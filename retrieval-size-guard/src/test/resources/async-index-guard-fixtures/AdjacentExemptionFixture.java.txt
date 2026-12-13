@@ -1,0 +1,17 @@
+package fixture;
+// MUST FIRE on the second submit: a marker binds to the NEXT site only. A six-line window let one
+// marked refusal absolve a real submit two lines below it.
+class AdjacentExemptionFixture {
+    @TempDir
+    Path refusedRoot;
+    @TempDir
+    Path realRoot;
+
+    @Test
+    void aMarkedRefusalMustNotCoverTheRealSubmitBelowIt() {
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(factory);
+        // async-index-release-exempt: ProjectRootGuard refuses this root synchronously before submit.
+        mcp.indexProject(refusedRoot);
+        mcp.indexProject(realRoot);
+    }
+}

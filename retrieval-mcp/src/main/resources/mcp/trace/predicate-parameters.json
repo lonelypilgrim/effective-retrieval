@@ -1,0 +1,14 @@
+[
+  {
+    "tool": "search_source",
+    "parameter": "query"
+  },
+  {
+    "tool": "search_artifacts",
+    "parameter": "query"
+  },
+  {
+    "tool": "resolve_symbol",
+    "parameter": "name"
+  }
+]

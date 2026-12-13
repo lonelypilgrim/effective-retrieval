@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- INTENTIONAL NEGATIVE: the same method anchor declared twice. Asserts javadoc.duplicate_section
+     (first wins) and a single surviving javadoc.method artifact. -->
+<html>
+<head>
+<meta name="generator" content="javadoc/ClassWriter">
+<title>DuplicateSection</title>
+</head>
+<body>
+<ul class="sub-nav-list">
+<li><a href="package-summary.html">org.example.edge</a></li>
+</ul>
+<section class="class-description" id="class-description">
+<div class="type-signature"><span class="element-name type-name-label">DuplicateSection</span></div>
+<div class="block">A class page with a duplicated method anchor.</div>
+</section>
+<section class="detail" id="run(int)">
+<h3>run</h3>
+<div class="block">First declaration wins.</div>
+</section>
+<section class="detail" id="run(int)">
+<h3>run</h3>
+<div class="block">Second declaration is dropped.</div>
+</section>
+</body>
+</html>

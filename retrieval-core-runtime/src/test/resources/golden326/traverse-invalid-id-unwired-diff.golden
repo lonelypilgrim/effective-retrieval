@@ -1,0 +1,8 @@
+snapshotPinned=false
+freshness=RAW-FIELD-MARKER
+truncated=false
+diagnostics=[traverse.invalid_artifact_id]
+pathCount=0
+whyNot=null
+callerConfidences.size=0
+callerVia.size=0

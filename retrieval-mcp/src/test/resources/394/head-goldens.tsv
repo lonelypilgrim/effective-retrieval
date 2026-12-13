@@ -1,0 +1,22 @@
+# Feature 394 (T002) — served bytes at the PRE-FEATURE head.
+# name	kind	bytes	rows	reason	sha256(ResponseJson.toJson(served))
+# kind=identity: MUST be unchanged after the feature. kind=unshed: what the shipped
+# truncator did with a shape the feature changes; no identity is claimed on these.
+c6-rows-too-large-after-shed	identity	639	0	envelope_too_large	a738e425b8e4b146f09b755ab23af5e371d2814aee21fe165df6653880076eb3
+c6-hints-absent	identity	638	0	envelope_too_large	c0d992a7996143a11896ea0ee42a47f1595df86f153cd53cb19bf45b688b1dce
+c6-hints-empty	identity	638	0	envelope_too_large	c0d992a7996143a11896ea0ee42a47f1595df86f153cd53cb19bf45b688b1dce
+c6-hints-not-a-collection	identity	638	0	envelope_too_large	f0f4fad2fabf5004040aaa449692eac6be08dd5ab9baf1ba79e28e0f5c73374f
+c6-already-serving-a-row	identity	64740	4	response_too_large	d207ffd65bf4870a1100d4e717d894bc22a854f6549a764ba3ab570b2cd4684d
+sc004-bound-300	identity	274	0	envelope_too_large	f569c027f74776de602d37fe83e83166e5cbcf430e72c43b640f3b9c33f0fa87
+sc004-bound-600	identity	274	0	envelope_too_large	fa95072362759017ca4590af60f3e033120351071a0bfc0c0bbba5a7de68c4d8
+sc004-bound-900	identity	637	0	envelope_too_large	266eb897eb0cd673c5d3a2f6ad1c965b4901b7591d2e97f86c559fcd172f44ba
+sc004-bound-4096	identity	2642	1	response_too_large	2381e7dcd81c6a670ccb9065340c89cea97af1ce1c3d8e5fba606d518aa156ed
+sc004-bound-8192	identity	7599	4	response_too_large	87191cc7aa294c39dc0e8a5997ef945a6af17c9b44852fe534da1dd1ada46300
+sc004-bound-16384	identity	15367	9	response_too_large	d1358e8013e8df335e1a37d81e21981211cb0ad434f3f51b4295aeafbe18cf67
+sc004-bound-65536	identity	32457	20	none	da277247c0dc0b433a7f91980e2e94819744016a31d7a62c73a30a2107fedf28
+sc004-100x800-hint-64	identity	65226	72	response_too_large	680f13dfc03b7545eff01e822c899c1f73368ab2787a3a023c25d7e4807061a6
+sc004-100x800-hint-60000	identity	64740	4	response_too_large	d207ffd65bf4870a1100d4e717d894bc22a854f6549a764ba3ab570b2cd4684d
+traverse-shape	identity	46625	50	none	2569322efc207215afb65064c4f3f01f5464f7c43b1d32822d266d2213fc15c9
+unshed-5x40-hint-64420	unshed	65410	0	first_item_too_large	2a8ba9607c2cd397c145e35baf3df81e268029497512b01e0ec9767b1508fc5f
+unshed-5x40-hint-70000	unshed	638	0	envelope_too_large	f5babf93d8cd824c3ce4e2989e7a3c2892268fb9600436c1c7373d93e3862b94
+unshed-100x800-hint-64500	unshed	65497	0	first_item_too_large	e047d574dabbf87becf28054afa872c9015b1c8410d5b252f06447a52aa374a4

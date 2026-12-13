@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<services>
+  <service name="createAcmeOrder" engine="java" location="com.acme.order.OrderServices" invoke="create"/>
+  <service name="storeAcmeOrder" engine="entity-auto" default-entity-name="AcmeOrder" invoke="create"/>
+  <service name="reviewAcmeOrder" engine="java" location="com.acme.order.OrderServices"/>
+</services>

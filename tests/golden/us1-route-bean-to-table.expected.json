@@ -1,0 +1,18 @@
+{
+  "from": "spring.bean:orderService",
+  "to": "db.table:catalog=@missing;schema=@missing;table=u:ORDERS",
+  "expectedPath": [
+    "spring.bean:orderService",
+    "java.class:com.example.orders.OrderDao",
+    "mybatis.statement:com.example.orders.OrderMapper.selectOrder",
+    "db.table:catalog=@missing;schema=@missing;table=u:ORDERS"
+  ],
+  "expectedEvidence": [
+    "samples/sample-enterprise-app/src/main/resources/mappers/OrderMapper.xml:L3-L4",
+    "samples/sample-enterprise-app/db/schema.sql:L1-L4"
+  ],
+  "dynamicSqlPolicy": {
+    "targetEmitted": false,
+    "diagnostic": "mybatis.dynamic_sql_unresolved"
+  }
+}

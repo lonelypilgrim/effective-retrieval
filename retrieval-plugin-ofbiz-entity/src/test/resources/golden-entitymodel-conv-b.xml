@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entitymodel>
+    <title>SC-009 convergence pair, file 2 — a SECOND Party (no override) → SAME PARTY id</title>
+    <entity entity-name="Party" package-name="org.apache.ofbiz.party.extended">
+        <field name="partyId" type="id"/>
+        <field name="statusId" type="id"/>
+    </entity>
+</entitymodel>

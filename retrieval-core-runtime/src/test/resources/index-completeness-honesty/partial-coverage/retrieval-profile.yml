@@ -1,0 +1,12 @@
+# Feature 345 — the PARTIAL-COVERAGE fixture (A1 / US3; spec P15).
+#
+# Five .java files are on disk under the project root, so a *.java type domain matches all five on
+# the FR-007 project-root walk: completeness denominator = 5. The declared java source root is only
+# src/main/java, so exactly two of them are read and contribute artifacts: numerator = 2, value
+# "0.4000" — strictly between 0 and 1, with artifactCount > 0.
+#
+# This is deliberately NOT a demotion (FR-030): a low-but-non-zero ratio is a completeness fact, not
+# a coverage violation, and the aggregate must stay whatever it would have been without this feature.
+sourceRoots:
+  java.source:
+    - src/main/java

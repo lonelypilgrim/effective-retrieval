@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee" version="6.0">
+    <!-- duplicate servlet-name: first declaration wins + WARN -->
+    <servlet>
+        <servlet-name>dup</servlet-name>
+        <servlet-class>com.acme.web.FirstServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>dup</servlet-name>
+        <servlet-class>com.acme.web.SecondServlet</servlet-class>
+    </servlet>
+
+    <!-- jsp-file servlet: no servlet-class, no java.class link, no diagnostic -->
+    <servlet>
+        <servlet-name>jspView</servlet-name>
+        <jsp-file>/WEB-INF/views/page.jsp</jsp-file>
+    </servlet>
+
+    <!-- two distinct filters mapped to the same /* pattern: N distinct web.mapping ids -->
+    <filter>
+        <filter-name>alpha</filter-name>
+        <filter-class>com.acme.web.AlphaFilter</filter-class>
+    </filter>
+    <filter>
+        <filter-name>beta</filter-name>
+        <filter-class>com.acme.web.BetaFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>alpha</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+    <filter-mapping>
+        <filter-name>beta</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <!-- empty url-pattern mapping: NO artifact + WARN -->
+    <servlet-mapping>
+        <servlet-name>dup</servlet-name>
+        <url-pattern></url-pattern>
+    </servlet-mapping>
+
+    <!-- dangling mapping: filter-name matches no declared filter -> unresolved, no link -->
+    <filter-mapping>
+        <filter-name>ghost</filter-name>
+        <url-pattern>/ghost</url-pattern>
+    </filter-mapping>
+</web-app>

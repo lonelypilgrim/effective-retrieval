@@ -1,0 +1,4 @@
+id: incompatible-plugin
+version: 0.1.0
+compatible_core: "[9.0,10.0)"
+expected_diagnostic: plugin.core_incompatible

@@ -1,0 +1,85 @@
+{
+  "originArtifactId": "spring.bean:patientService",
+  "impacted": [
+    {
+      "id": "spring.bean:serviceContext",
+      "name": "serviceContext",
+      "kind": "spring.bean",
+      "location": {
+        "path": "api/src/main/resources/applicationContext-service.xml",
+        "rangePrecision": "FILE_ONLY",
+        "coordinateSource": "SOURCE_LOCATION_STRING"
+      },
+      "confidence": "EXACT",
+      "hopDistance": 1,
+      "linkType": "injects"
+    },
+    {
+      "id": "spring.bean:context",
+      "name": "context",
+      "kind": "spring.bean",
+      "location": {
+        "path": "api/src/main/resources/applicationContext-service.xml",
+        "rangePrecision": "FILE_ONLY",
+        "coordinateSource": "SOURCE_LOCATION_STRING"
+      },
+      "confidence": "EXACT",
+      "hopDistance": 2,
+      "linkType": "injects"
+    },
+    {
+      "id": "config.property:Context.DAO.only",
+      "name": "Context.DAO.only",
+      "kind": "config.property",
+      "location": {
+        "path": "api/src/main/resources/messages.properties",
+        "rangePrecision": "FILE_ONLY",
+        "coordinateSource": "SOURCE_LOCATION_STRING"
+      },
+      "confidence": "INFERRED",
+      "hopDistance": 3,
+      "linkType": "configures"
+    },
+    {
+      "id": "config.property:context.is.null",
+      "name": "context.is.null",
+      "kind": "config.property",
+      "location": {
+        "path": "api/src/main/resources/messages.properties",
+        "rangePrecision": "FILE_ONLY",
+        "coordinateSource": "SOURCE_LOCATION_STRING"
+      },
+      "confidence": "INFERRED",
+      "hopDistance": 3,
+      "linkType": "configures"
+    }
+  ],
+  "freshnessState": "CURRENT",
+  "responseConfidence": {
+    "highest": "EXACT",
+    "lowest": "INFERRED",
+    "countsByBand": {
+      "EXACT": 2,
+      "INFERRED": 2
+    }
+  },
+  "pageInfo": {
+    "total": 4,
+    "returned": 4,
+    "hasMore": false,
+    "omittedCount": 0,
+    "byteEstimate": 822,
+    "tokenEstimate": 206
+  },
+  "uncertainty": {
+    "clean": true,
+    "heuristicLinkCount": 0,
+    "inferredLinkCount": 2,
+    "reasonSummary": [
+      "configures",
+      "injects"
+    ],
+    "truncated": false,
+    "omittedCount": 0
+  }
+}

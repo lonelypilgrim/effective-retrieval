@@ -1,0 +1,20 @@
+package fixture;
+// MUST FIRE: the class releases correctly in ONE method and not in another. Method granularity
+// (FR-007a) means the sibling's release must not launder the unawaited method.
+class SiblingReleaseFixture {
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void thisOneReleases() {
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(RetrievalRuntimeFactory.localDefault());
+        mcp.indexProject(projectRoot);
+        AsyncIndexReleaseFixture.awaitTerminal(mcp, projectRoot);
+    }
+
+    @Test
+    void thisOneDoesNot() {
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(RetrievalRuntimeFactory.localDefault());
+        mcp.indexProject(projectRoot);
+    }
+}

@@ -1,0 +1,3 @@
+id: failing-plugin
+version: 0.1.0
+expected_diagnostic: plugin.extraction_failed

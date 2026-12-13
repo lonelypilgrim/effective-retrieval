@@ -1,0 +1,22 @@
+package com.example.dao;
+
+import org.apache.ofbiz.entity.Delegator;
+
+public class NoModelButCalls {
+
+    private final Delegator delegator;
+
+    public NoModelButCalls(Delegator delegator) {
+        this.delegator = delegator;
+    }
+
+    // Activation-gate fixture: delegator literals present but NO entitymodel*.xml in the corpus.
+    // Both phases must be inert → 0 artifacts, 0 links, 0 diagnostics.
+    public Object loadParty() {
+        return delegator.findOne("Party", false, "partyId", "1");
+    }
+
+    public void createOrder() {
+        delegator.create("OrderHeader", "orderId", "1");
+    }
+}

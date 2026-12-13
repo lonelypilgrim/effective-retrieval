@@ -1,0 +1,94 @@
+{
+  "status": "ok",
+  "subjectId": "test.junit.method:org.openmrs.api.PatientServiceTest#shouldCreatePatient",
+  "subjectKind": "test.junit.method",
+  "direction": "covers",
+  "entries": [
+    {
+      "targetId": "java.method:org.openmrs.Patient#getPatientId()",
+      "targetName": "getPatientId"
+    },
+    {
+      "targetId": "java.method:org.openmrs.Patient#setIdentifiers(Set<PatientIdentifier>)",
+      "targetName": "setIdentifiers"
+    },
+    {
+      "targetId": "java.method:org.openmrs.PatientIdentifier#setIdentifier(String)",
+      "targetName": "setIdentifier"
+    },
+    {
+      "targetId": "java.method:org.openmrs.PatientIdentifier#setIdentifierType(PatientIdentifierType)",
+      "targetName": "setIdentifierType"
+    },
+    {
+      "targetId": "java.method:org.openmrs.PatientIdentifier#setLocation(Location)",
+      "targetName": "setLocation"
+    },
+    {
+      "targetId": "java.method:org.openmrs.PatientIdentifier#setPreferred(Boolean)",
+      "targetName": "setPreferred"
+    },
+    {
+      "targetId": "java.method:org.openmrs.PersonAddress#setAddress1(String)",
+      "targetName": "setAddress1"
+    },
+    {
+      "targetId": "java.method:org.openmrs.PersonAddress#setAddress2(String)",
+      "targetName": "setAddress2"
+    },
+    {
+      "targetId": "java.method:org.openmrs.PersonAddress#setCityVillage(String)",
+      "targetName": "setCityVillage"
+    },
+    {
+      "targetId": "java.method:org.openmrs.PersonAddress#setCountry(String)",
+      "targetName": "setCountry"
+    },
+    {
+      "targetId": "java.method:org.openmrs.PersonName#setFamilyName(String)",
+      "targetName": "setFamilyName"
+    },
+    {
+      "targetId": "java.method:org.openmrs.PersonName#setGivenName(String)",
+      "targetName": "setGivenName"
+    },
+    {
+      "targetId": "java.method:org.openmrs.PersonName#setMiddleName(String)",
+      "targetName": "setMiddleName"
+    },
+    {
+      "targetId": "java.method:org.openmrs.api.impl.PatientServiceImpl#getAllPatientIdentifierTypes()",
+      "targetName": "getAllPatientIdentifierTypes"
+    },
+    {
+      "targetId": "java.method:org.openmrs.api.impl.PatientServiceImpl#getPatient(Integer)",
+      "targetName": "getPatient"
+    },
+    {
+      "targetId": "java.method:org.openmrs.api.impl.PatientServiceImpl#savePatient(Patient)",
+      "targetName": "savePatient"
+    }
+  ],
+  "entriesDefaults": {
+    "targetKind": "java.method",
+    "evidence": "call-evidence",
+    "confidence": "INFERRED",
+    "interfaceCoverage": false
+  },
+  "notes": {
+    "callEvidenceCount": 16,
+    "namingOnlyCount": 0,
+    "interfaceAmbiguityCount": 0,
+    "droppedRedundantNaming": 0
+  },
+  "truncated": false,
+  "omittedCount": 0,
+  "pageInfo": {
+    "total": 16,
+    "returned": 16,
+    "hasMore": false,
+    "omittedCount": 0,
+    "byteEstimate": 2247,
+    "tokenEstimate": 562
+  }
+}

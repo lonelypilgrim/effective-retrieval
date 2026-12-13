@@ -1,0 +1,7 @@
+This directory is the java.source root retrieval-profile.yml declares, and it is deliberately empty
+of .java files. That is what makes the generation publish zero artifacts while the project-root walk
+still matches three .java files under app/domain/ (FR-015). A placeholder is used rather than an
+empty directory because git does not track empty directories, and an absent root would exercise a
+DIFFERENT shape (root-did-not-resolve) than the one this fixture is for.
+.txt is not claimed by any declared filePatterns type domain, so this file only raises the
+unclaimed-by-any-extractor count; it never enters the completeness numerator or denominator.

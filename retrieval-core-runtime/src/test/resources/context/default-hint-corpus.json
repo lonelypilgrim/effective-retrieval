@@ -1,0 +1,3191 @@
+{
+  "cases": [
+    {
+      "capture": "ctrl-01.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "ctrl-02.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "ctrl-03.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "ctrl-04.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "ctrl-05.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "ctrl-06.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "ctrl-07.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.AlertValidator#supports(Class<?>)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.AlertValidator#validate(Object,Errors)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.ValidateUtil#validateFieldLengths(Errors,Class<?>,String...)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.AlertValidator#supports(Class<?>)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 4,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.AlertValidator#validate(Object,Errors)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 5,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.ValidateUtil#validateFieldLengths(Errors,Class<?>,String...)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "ctrl-08.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "ctrl-09.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "ctrl-10.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "ctrl-11.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "identity.json"
+    },
+    {
+      "capture": "moat-01.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.testmodule.api.impl.TestModuleServiceImpl#hello()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.web.WebConfig#conversionService()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.testmodule.api.impl.TestModuleServiceImpl#hello()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 3,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.web.WebConfig#conversionService()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 4,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-02.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#moveAddedAOP(Advised,Advised)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#setPatientService(PatientService)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#setService(Class<?>,Object)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.util.OpenmrsClassLoader#getInstance()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.web.WebConfig#conversionService()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#moveAddedAOP(Advised,Advised)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#setPatientService(PatientService)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 7,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#setService(Class<?>,Object)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-03.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "moat-04.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "moat-05.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.PatientValidator#supports(Class<?>)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.PatientValidator#validate(Object,Errors)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.PatientValidatorTest#setValidator(Validator)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.PersonValidatorTest#setValidator(Validator)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.PatientValidator#supports(Class<?>)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 5,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.PatientValidator#validate(Object,Errors)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.PatientValidatorTest#setValidator(Validator)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 7,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.PersonValidatorTest#setValidator(Validator)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-06.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "moat-07.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#moveAddedAOP(Advised,Advised)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#setPatientService(PatientService)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#setService(Class<?>,Object)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.util.OpenmrsClassLoader#getInstance()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.web.WebConfig#conversionService()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#moveAddedAOP(Advised,Advised)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#setPatientService(PatientService)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 7,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#setService(Class<?>,Object)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-08.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "moat-09.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "moat-10.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.util.Reflect#getAllFields(Class<?>)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.util.Reflect#getInheritedFields(Class<?>)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.util.Reflect#hasField(Field)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.util.Reflect#isAnnotationPresent(Class<?>,String,Class<? extends Annotation>)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.util.Reflect#isCollection(Class<?>)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.util.Reflect#isCollection(Object)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 6,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.util.Reflect#isCollectionField(Field)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 7,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.util.Reflect#isSuperClass(Class)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 8,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        }
+      ]
+    },
+    {
+      "capture": "moat-11.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.UserValidator#isEmailValid(String)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.UserValidator#isUserNameAsEmailValid(String)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.UserValidator#isUserNameValid(String)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.UserValidator#supports(Class<?>)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.UserValidator#validate(Object,Errors)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.UserValidator#isEmailValid(String)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.UserValidator#isUserNameAsEmailValid(String)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 7,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.UserValidator#isUserNameValid(String)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-12.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.PatientIdentifierType#getFormat()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.PatientIdentifierType#getFormatDescription()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.PatientIdentifierType#getId()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.PatientIdentifierType#getLocationBehavior()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.PatientIdentifierType#getFormat()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 5,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.PatientIdentifierType#getFormatDescription()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.PatientIdentifierType#getId()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 7,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.PatientIdentifierType#getLocationBehavior()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-13.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "moat-14.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.db.ProgramWorkflowDAO#getPatientPrograms(Patient,Program,Date,Date,Date,Date,boolean)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.PatientProgramValidator#supports(Class<?>)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.PatientProgramValidator#validate(Object,Errors)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.db.ProgramWorkflowDAO#getPatientPrograms(Patient,Program,Date,Date,Date,Date,boolean)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 4,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.PatientProgramValidator#supports(Class<?>)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 5,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.validator.PatientProgramValidator#validate(Object,Errors)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-15.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.DrugOrder#cloneForDiscontinuing()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.DrugOrder#cloneForRevision()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.DrugOrder#cloneForRevisionHelper(DrugOrder)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.DrugOrder#cloneForDiscontinuing()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 4,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.DrugOrder#cloneForRevision()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 5,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.DrugOrder#cloneForRevisionHelper(DrugOrder)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-16.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.Context#getCohortService()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.Context#getServiceContext()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#getCohortService()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#getInstance()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#getService(Class<? extends T>)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.web.WebConfig#conversionService()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 6,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.Context#getCohortService()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 7,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.Context#getServiceContext()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-17.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Concept#addAnswer(ConceptAnswer)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Concept#addAttribute(ConceptAttribute)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Concept#addConceptMapping(ConceptMap)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Concept#addDescription(ConceptDescription)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Concept#addName(ConceptName)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Concept#addSetMember(Concept)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 6,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Concept#addSetMember(Concept,int)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 7,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.db.hibernate.MatchMode#toLowerCasePattern(String)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 8,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        }
+      ]
+    },
+    {
+      "capture": "moat-18.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.hl7.HL7Service#parseHL7String(String)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.hl7.impl.HL7ServiceImpl#parseHL7String(String)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.logic.LogicService#parse(String)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.hl7.HL7Service#parseHL7String(String)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 4,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.hl7.impl.HL7ServiceImpl#parseHL7String(String)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 5,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.logic.LogicService#parse(String)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-19.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.Module#addRequiredModule(String,String)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.Module#clearStartupError()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.Module#disposeAdvicePointsClassInstance()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.Module#equals(Object)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.Module#expandExtensionNames()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.Module#getActivatorName()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 6,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.Module#getAdvicePoints()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 7,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.Module#getAuthor()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 8,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        }
+      ]
+    },
+    {
+      "capture": "moat-20.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.customdatatype.CustomDatatype#validate(T)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.util.databasechange.AddConceptMapTypesChangeset#validate(Database)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.util.databasechange.BooleanConceptChangeSet#validate(Database)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.customdatatype.CustomDatatype#validate(T)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 4,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.util.databasechange.AddConceptMapTypesChangeset#validate(Database)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 5,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.util.databasechange.BooleanConceptChangeSet#validate(Database)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-21.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Encounter#getOrders()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.OrderGroup#getOrders()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Encounter#getOrders()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 3,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.OrderGroup#getOrders()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 4,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-22.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "moat-23.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.web.WebConfig#conversionService()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.web.WebConfig#conversionService()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 2,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-24.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#moveAddedAOP(Advised,Advised)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#setHl7Service(HL7Service)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#setService(Class<?>,Object)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.util.OpenmrsClassLoader#getInstance()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.web.WebConfig#conversionService()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#moveAddedAOP(Advised,Advised)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#setHl7Service(HL7Service)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 7,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.ServiceContext#setService(Class<?>,Object)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-25.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "moat-26.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.Context#addAdvice(Class,Advice)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.Context#addAdvisor(Class,Advisor)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.Context#addConfigProperty(Object,Object)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.Context#addProxyPrivilege(String)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.Context#addProxyPrivilege(String...)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.Context#authenticate(Credentials)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 6,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.Context#authenticate(String,String)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 7,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.Context#becomeUser(String)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 8,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        }
+      ]
+    },
+    {
+      "capture": "moat-27.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "entrypoint": "filter:CookieClearingFilter:/*"
+          },
+          "expectedValue": "Entrypoint → service → persistence call chain.",
+          "rank": 1,
+          "reason": "Trace the boundary flow forward from this entrypoint.",
+          "tool": "trace_boundary_flow"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.web.filter.CookieClearingFilter#doFilterInternal(HttpServletRequest,HttpServletResponse,FilterChain)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.web.filter.CookieClearingFilter#doFilterInternal(HttpServletRequest,HttpServletResponse,FilterChain)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 3,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-28.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "moat-29.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "entrypoint": "filter:ModuleFilter:/*"
+          },
+          "expectedValue": "Entrypoint → service → persistence call chain.",
+          "rank": 1,
+          "reason": "Trace the boundary flow forward from this entrypoint.",
+          "tool": "trace_boundary_flow"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.web.WebModuleUtil#getFiltersForRequest(ServletRequest)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.web.filter.ModuleFilter#destroy()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.web.filter.ModuleFilter#doFilter(ServletRequest,ServletResponse,FilterChain)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.web.filter.ModuleFilter#init(FilterConfig)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.web.filter.ModuleFilterChain#doFilter(ServletRequest,ServletResponse)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 6,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.web.filter.ModuleFilterChain#getInstance(Collection<Filter>,FilterChain)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 7,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.web.WebModuleUtil#getFiltersForRequest(ServletRequest)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-30.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "entrypoint": "filter:OpenmrsFilter:/*"
+          },
+          "expectedValue": "Entrypoint → service → persistence call chain.",
+          "rank": 1,
+          "reason": "Trace the boundary flow forward from this entrypoint.",
+          "tool": "trace_boundary_flow"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.web.filter.OpenmrsFilter#destroy()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.web.filter.OpenmrsFilter#doFilterInternal(HttpServletRequest,HttpServletResponse,FilterChain)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.web.filter.OpenmrsFilter#destroy()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 4,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.web.filter.OpenmrsFilter#doFilterInternal(HttpServletRequest,HttpServletResponse,FilterChain)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 5,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-31.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "tableName": "allergy"
+          },
+          "expectedValue": "Reverse boundary flow from the table to its writers/readers.",
+          "rank": 1,
+          "reason": "Trace what writes/reads this table in reverse.",
+          "tool": "trace_boundary_flow"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Allergy#getAllergyId()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.db.PatientDAO#saveAllergy(Allergy)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Allergy#getAllergyId()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 4,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.db.PatientDAO#saveAllergy(Allergy)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 5,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-32.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Patient#addIdentifier(PatientIdentifier)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Patient#addIdentifiers(Collection<PatientIdentifier>)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Patient#getActiveIdentifiers()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Patient#getAllergyStatus()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Patient#addIdentifier(PatientIdentifier)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 5,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Patient#addIdentifiers(Collection<PatientIdentifier>)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Patient#getActiveIdentifiers()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 7,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Patient#getAllergyStatus()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-33.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Allergies#size()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.BaseOpenmrsData#getVoided()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Cohort#getMemberships()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Cohort#size()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.messagesource.PresentationMessageMap#size()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Allergies#size()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.BaseOpenmrsData#getVoided()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 7,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Cohort#getMemberships()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-34.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Cohort#getDescription()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Concept#getDescription()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Concept#getDescription(Locale)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Concept#getDescription(Locale,boolean)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptDescription#getDescription()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.Context#getLocale()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 6,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.Context#getUserContext()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 7,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.Context#isSessionOpen()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 8,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        }
+      ]
+    },
+    {
+      "capture": "moat-35.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptAnswer#getSortWeight()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptSet#getSortWeight()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.FormField#getSortWeight()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptAnswer#getSortWeight()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 4,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptSet#getSortWeight()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 5,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.FormField#getSortWeight()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-36.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Allergen#toString()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.AllergyReaction#toString()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Concept#getFullySpecifiedName(Locale)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Concept#getName()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Concept#getNames()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Concept#getPreferredName(Locale)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 6,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Concept#getSynonyms()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 7,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptName#getName()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 8,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        }
+      ]
+    },
+    {
+      "capture": "moat-37.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.BaseReferenceRange#getLowAbsolute()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptNumeric#addReferenceRange(ConceptReferenceRange)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptNumeric#getAllowDecimal()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptNumeric#getDisplayPrecision()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptNumeric#getHiAbsolute()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptNumeric#getHiCritical()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 6,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptNumeric#getHiNormal()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 7,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptNumeric#getLowAbsolute()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 8,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        }
+      ]
+    },
+    {
+      "capture": "moat-38.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptReferenceTerm#addConceptReferenceTermMap(ConceptReferenceTermMap)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptReferenceTerm#getCode()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptReferenceTerm#getConceptReferenceTermId()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptReferenceTerm#getConceptReferenceTermMaps()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptReferenceTerm#getConceptSource()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptReferenceTerm#addConceptReferenceTermMap(ConceptReferenceTermMap)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptReferenceTerm#getCode()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 7,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptReferenceTerm#getConceptReferenceTermId()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-39.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptAnswer#setConcept(Concept)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptAttribute#setConcept(Concept)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptDescription#setConcept(Concept)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.attribute.BaseAttribute#setOwner(OwningType)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptAnswer#setConcept(Concept)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 5,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptAttribute#setConcept(Concept)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptDescription#setConcept(Concept)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 7,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.attribute.BaseAttribute#setOwner(OwningType)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-40.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Condition#getAdditionalDetail()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.Module#addRequiredModule(String,String)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.Module#clearStartupError()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.Module#disposeAdvicePointsClassInstance()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.Module#equals(Object)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.Module#expandExtensionNames()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 6,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.module.Module#getActivatorName()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 7,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Condition#getAdditionalDetail()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-41.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.BaseOpenmrsData#getVoided()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Cohort#contains(Integer)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Cohort#getMemberships()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.CohortMembership#getPatientId()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.db.hibernate.DbSession#contains(Object)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.db.hibernate.DbSession#getSession()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 6,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.BaseOpenmrsData#getVoided()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 7,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Cohort#contains(Integer)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-42.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.BaseFormRecordableOpenmrsData#getFormNamespaceAndPath(String,String)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#addGroupMember(Obs)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#getAccessionNumber()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#getComment()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#getComplexData()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#getConcept()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 6,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#getConceptDescription()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 7,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.BaseFormRecordableOpenmrsData#getFormNamespaceAndPath(String,String)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-43.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#addGroupMember(Obs)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#getAccessionNumber()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#getComment()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#getComplexData()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#getConcept()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#getConceptDescription()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 6,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#getEncounter()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 7,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#addGroupMember(Obs)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-44.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptNameTag#setTag(String)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.LocationTag#getId()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.LocationTag#getLocationTagId()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.LocationTag#setId(Integer)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.LocationTag#setLocationTagId(Integer)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.LocationTag#toString()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 6,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.ConceptNameTag#setTag(String)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 7,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.LocationTag#getId()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-45.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Drug#addDrugReferenceMap(DrugReferenceMap)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Drug#getCombination()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Drug#getConcept()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Drug#getDisplayName()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Drug#getDosageForm()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Drug#getDoseLimitUnits()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 6,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Drug#getDrugId()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 7,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Drug#getDrugReferenceMaps()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 8,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        }
+      ]
+    },
+    {
+      "capture": "moat-46.json",
+      "followUpHints": []
+    },
+    {
+      "capture": "moat-47.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#getConcept()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#getEncounter()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#getObsDatetime()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#getPerson()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#getReferenceRange()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.ConceptService#getConceptReferenceRange(ConceptReferenceRangeContext)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 6,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.Context#getConceptService()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 7,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.context.Context#getServiceContext()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 8,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        }
+      ]
+    },
+    {
+      "capture": "moat-48.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#isDirty()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#markAsDirty(Object,Object)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#setStatus(Status)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Order#getFulfillerStatus()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.parameter.OrderSearchCriteria#getFulfillerStatus()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.util.OpenmrsUtil#nullSafeEquals(Arg1,Arg2)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 6,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#isDirty()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 7,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Obs#markAsDirty(Object,Object)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-49.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.CohortMembership#setStartDate(Date)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.PatientState#setStartDate(Date)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.PersonAddress#setStartDate(Date)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.CohortMembership#setStartDate(Date)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 4,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.PatientState#setStartDate(Date)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 5,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.PersonAddress#setStartDate(Date)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-50.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.DrugIngredient#getDrug()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.DrugOrder#getDrug()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.DrugReferenceMap#getDrug()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.DrugIngredient#getDrug()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 4,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.DrugOrder#getDrug()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 5,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.DrugReferenceMap#getDrug()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-51.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Encounter#getOrders()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.OrderGroup#getOrders()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Encounter#getOrders()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 3,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.OrderGroup#getOrders()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 4,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-52.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Encounter#setLocation(Location)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.LocationAttribute#setLocation(Location)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.MedicationDispense#setLocation(Location)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.attribute.BaseAttribute#setOwner(OwningType)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Encounter#setLocation(Location)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 5,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.LocationAttribute#setLocation(Location)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.MedicationDispense#setLocation(Location)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 7,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.attribute.BaseAttribute#setOwner(OwningType)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-53.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Allergy#setPatient(Patient)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Condition#setPatient(Patient)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Diagnosis#setPatient(Patient)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Allergy#setPatient(Patient)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 4,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Condition#setPatient(Patient)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 5,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Diagnosis#setPatient(Patient)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-54.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Relationship#copy()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Relationship#copyHelper(Relationship)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Relationship#getEndDate()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Relationship#getId()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 4,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Relationship#getRelationshipType()"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 5,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Relationship#copy()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Relationship#copyHelper(Relationship)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 7,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.Relationship#getEndDate()"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 8,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "moat-55.json",
+      "followUpHints": [
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.UserService#getRole(String)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 1,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.db.UserDAO#getRole(String)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 2,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.db.hibernate.HibernateUserDAO#getRole(String)"
+          },
+          "expectedValue": "Callers/callees/tests/risk for the method.",
+          "rank": 3,
+          "reason": "Assemble the certified change-context packet for this method.",
+          "tool": "assemble_fix_context"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.UserService#getRole(String)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 4,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.db.UserDAO#getRole(String)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 5,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        },
+        {
+          "arguments": {
+            "artifactId": "java.method:org.openmrs.api.db.hibernate.HibernateUserDAO#getRole(String)"
+          },
+          "expectedValue": "Forward impact set with evidence.",
+          "rank": 6,
+          "reason": "List what is impacted by changing this artifact.",
+          "tool": "impact"
+        }
+      ]
+    },
+    {
+      "capture": "nondeterminism.json"
+    }
+  ]
+}

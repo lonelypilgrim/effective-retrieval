@@ -1,0 +1,36 @@
+{
+  "generationId" : "gen-264-legacy-null",
+  "artifactCount" : 5,
+  "kindCounts" : {
+    "java.class" : 5
+  },
+  "pluginStatuses" : [ ],
+  "diagnostics" : [ {
+    "code" : "java.call_receiver_unresolved",
+    "severity" : "INFO",
+    "message" : "call-site receiver type could not be resolved",
+    "affectedArtifactIds" : [ ],
+    "sourceLocation" : null,
+    "evidence" : [ ],
+    "recommendedAction" : "verify",
+    "generationId" : "gen-264-legacy-null",
+    "producer" : "java-extractor",
+    "details" : { }
+  } ],
+  "diagnosticSummaries" : [ ],
+  "completedAt" : "2026-06-20T00:00:00Z",
+  "rootOriginCounts" : { },
+  "profileRoots" : { },
+  "linkCount" : 100,
+  "linkTypeCounts" : {
+    "calls" : 60,
+    "injects" : 40
+  },
+  "activePlugins" : [ "java-extractor" ],
+  "elapsedMillis" : 1234,
+  "graphLinkCount" : null,
+  "frameworkSelections" : { },
+  "engineIndexSchemaVersion" : null,
+  "luceneMajorMinor" : null,
+  "producerBuild" : null
+}

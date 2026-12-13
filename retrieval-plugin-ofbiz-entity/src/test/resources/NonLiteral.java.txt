@@ -1,0 +1,17 @@
+package com.example.dao;
+
+import org.apache.ofbiz.entity.Delegator;
+import org.apache.ofbiz.entity.util.EntityQuery;
+
+public class NonLiteral {
+
+    private final Delegator delegator;
+
+    public NonLiteral(Delegator delegator) {
+        this.delegator = delegator;
+    }
+
+    public Object loadByName(String entityName) throws Exception {
+        return EntityQuery.use(delegator).from(entityName).queryOne();
+    }
+}

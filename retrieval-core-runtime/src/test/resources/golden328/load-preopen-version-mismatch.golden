@@ -1,0 +1,32 @@
+artifactGenerationId=null
+graphGenerationId=null
+freshness=INCOMPATIBLE
+diagnostics.size=1
+diagnostics[0].code=index.incompatible_index
+diagnostics[0].severity=WARN
+diagnostics[0].message=Stored index is incompatible (version-mismatch): expected Lucene 10.4 / engine-schema 9, found Lucene 10.1 / engine-schema 2.
+diagnostics[0].affectedArtifactIds=[]
+diagnostics[0].sourceLocation=null
+diagnostics[0].evidence.size=0
+diagnostics[0].recommendedAction=Re-index this project with force to rebuild the index from source (index_project with force=true, or the CLI: java-retrieval index <project-root> --force).
+diagnostics[0].generationId=not-indexed
+diagnostics[0].producer=core-runtime
+diagnostics[0].details.size=9
+diagnostics[0].details[category]=version-mismatch
+diagnostics[0].details[component]=lucene
+diagnostics[0].details[expectedEngineIndexSchemaVersion]=9
+diagnostics[0].details[expectedLuceneMajorMinor]=10.4
+diagnostics[0].details[foundEngineIndexSchemaVersion]=2
+diagnostics[0].details[foundLuceneMajorMinor]=10.1
+diagnostics[0].details[foundProducerBuild]=test
+diagnostics[0].details[remediation]=Re-index this project with force to rebuild the index from source (index_project with force=true, or the CLI: java-retrieval index <project-root> --force).
+diagnostics[0].details[source]=manifest-fingerprint
+state=null
+projectRoot=null
+jobId=null
+requestedAt=null
+startedAt=null
+completedAt=null
+queuePosition=null
+timeInStateSeconds=null
+validationSummary=null

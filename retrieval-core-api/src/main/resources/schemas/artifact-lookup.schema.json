@@ -1,0 +1,10 @@
+{
+  "$id": "artifact-lookup.schema.json",
+  "type": "object",
+  "required": ["query", "candidates", "state", "diagnostics"],
+  "definitions": {
+    "ResolutionQuery": {
+      "required": ["artifactKinds", "maxCandidates"]
+    }
+  }
+}

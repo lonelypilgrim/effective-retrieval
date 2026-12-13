@@ -1,0 +1,108 @@
+{
+ "candidates": [
+  {
+   "artifactId": "db.table:catalog=@missing;schema=@missing;table=u:PATIENT",
+   "confidence": "EXACT",
+   "kind": "db.table",
+   "matchedAttributes": [
+    {
+     "anyMatch": false,
+     "key": "name",
+     "matchedValues": [
+      "patient"
+     ]
+    },
+    {
+     "anyMatch": false,
+     "key": "qualifiedName",
+     "matchedValues": [
+      "PATIENT"
+     ]
+    }
+   ],
+   "name": "patient",
+   "qualifiedName": "PATIENT",
+   "rank": 1,
+   "sourceLocation": "api/src/main/resources/org/openmrs/api/db/hibernate/Patient.hbm.xml"
+  },
+  {
+   "artifactId": "java.class:org.openmrs.Patient",
+   "confidence": "EXACT",
+   "kind": "java.class",
+   "matchedAttributes": [
+    {
+     "anyMatch": false,
+     "key": "name",
+     "matchedValues": [
+      "Patient"
+     ]
+    },
+    {
+     "anyMatch": false,
+     "key": "qualifiedName",
+     "matchedValues": [
+      "org.openmrs.Patient"
+     ]
+    }
+   ],
+   "name": "Patient",
+   "qualifiedName": "org.openmrs.Patient",
+   "rank": 2,
+   "sourceLocation": "api/src/main/java/org/openmrs/Patient.java"
+  },
+  {
+   "artifactId": "jpa.entity:org.openmrs.Patient",
+   "confidence": "EXACT",
+   "kind": "jpa.entity",
+   "matchedAttributes": [
+    {
+     "anyMatch": false,
+     "key": "name",
+     "matchedValues": [
+      "Patient"
+     ]
+    },
+    {
+     "anyMatch": false,
+     "key": "qualifiedName",
+     "matchedValues": [
+      "org.openmrs.Patient"
+     ]
+    }
+   ],
+   "name": "Patient",
+   "qualifiedName": "org.openmrs.Patient",
+   "rank": 3,
+   "sourceLocation": "api/src/main/resources/org/openmrs/api/db/hibernate/Patient.hbm.xml"
+  },
+  {
+   "artifactId": "java.enum_constant:org.openmrs.util.OpenmrsConstants.PERSON_TYPE#PATIENT",
+   "confidence": "EXACT",
+   "kind": "java.enum_constant",
+   "matchedAttributes": [
+    {
+     "anyMatch": false,
+     "key": "name",
+     "matchedValues": [
+      "PATIENT"
+     ]
+    },
+    {
+     "anyMatch": false,
+     "key": "qualifiedName",
+     "matchedValues": [
+      "org.openmrs.util.OpenmrsConstants.PERSON_TYPE#PATIENT"
+     ]
+    }
+   ],
+   "name": "PATIENT",
+   "qualifiedName": "org.openmrs.util.OpenmrsConstants.PERSON_TYPE#PATIENT",
+   "rank": 4,
+   "sourceLocation": "api/src/main/java/org/openmrs/util/OpenmrsConstants.java"
+  }
+ ],
+ "freshness": "CURRENT",
+ "generationId": "generation-1d17c2c3-cd71-4914-880a-5bc42f0cbb02",
+ "omittedCount": 0,
+ "truncated": false
+}

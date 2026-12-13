@@ -1,0 +1,186 @@
+{
+  "status": "ok",
+  "subjectId": "java.method:org.openmrs.api.impl.PatientServiceImpl#savePatient(Patient)",
+  "subjectKind": "java.method",
+  "direction": "covered_by",
+  "entries": [
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#getCountOfPatients_shouldReturnTheRightCountOfPatientsWithAMatchingIdentifierWithNoDigits",
+      "targetName": "getCountOfPatients_shouldReturnTheRightCountOfPatientsWithAMatchingIdentifierWithNoDigits"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#getPatients_shouldFindAPatientsWithAMatchingIdentifierWithNoDigits",
+      "targetName": "getPatients_shouldFindAPatientsWithAMatchingIdentifierWithNoDigits"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#mergePatients_shouldAuditCreatedAddresses",
+      "targetName": "mergePatients_shouldAuditCreatedAddresses"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#mergePatients_shouldAuditCreatedAttributes",
+      "targetName": "mergePatients_shouldAuditCreatedAttributes"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#mergePatients_shouldAuditCreatedIdentifiers",
+      "targetName": "mergePatients_shouldAuditCreatedIdentifiers"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#mergePatients_shouldAuditCreatedNames",
+      "targetName": "mergePatients_shouldAuditCreatedNames"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#mergePatients_shouldAuditPriorCauseOfDeath",
+      "targetName": "mergePatients_shouldAuditPriorCauseOfDeath"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#mergePatients_shouldAuditPriorDateOfBirth",
+      "targetName": "mergePatients_shouldAuditPriorDateOfBirth"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#mergePatients_shouldAuditPriorDateOfBirthEstimated",
+      "targetName": "mergePatients_shouldAuditPriorDateOfBirthEstimated"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#mergePatients_shouldAuditPriorDateOfDeath",
+      "targetName": "mergePatients_shouldAuditPriorDateOfDeath"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#mergePatients_shouldAuditPriorDateOfDeathEstimated",
+      "targetName": "mergePatients_shouldAuditPriorDateOfDeathEstimated"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#mergePatients_shouldAuditPriorGender",
+      "targetName": "mergePatients_shouldAuditPriorGender"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#mergePatients_shouldNotCopyOverDuplicatePatientIdentifiers",
+      "targetName": "mergePatients_shouldNotCopyOverDuplicatePatientIdentifiers"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#mergePatients_shouldOnlyMarkAddressesOfPreferredPatientAsPreferred",
+      "targetName": "mergePatients_shouldOnlyMarkAddressesOfPreferredPatientAsPreferred"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#savePatient_shouldCreateNewPatientFromExistingPersonPlusUserObject",
+      "targetName": "savePatient_shouldCreateNewPatientFromExistingPersonPlusUserObject"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#savePatient_shouldFailWhenPatientDoesNotHaveAnyPatientIdentifiers",
+      "targetName": "savePatient_shouldFailWhenPatientDoesNotHaveAnyPatientIdentifiers"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#savePatient_shouldNotSetAVoidedNameOrAddressOrIdentifierAsPreferred",
+      "targetName": "savePatient_shouldNotSetAVoidedNameOrAddressOrIdentifierAsPreferred"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#savePatient_shouldNotSetThePreferredNameAddressAndIdentifierIfTheyAlreadyExist",
+      "targetName": "savePatient_shouldNotSetThePreferredNameAddressAndIdentifierIfTheyAlreadyExist"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#savePatient_shouldNotThrowANonUniqueObjectExceptionWhenCalledWithAHandConstructedPatientRegression1375",
+      "targetName": "savePatient_shouldNotThrowANonUniqueObjectExceptionWhenCalledWithAHandConstructedPatientRegression1375"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#savePatient_shouldNotThrowNonUniqueObjectExceptionWhenCalledWithPersonPromotedToPatient",
+      "targetName": "savePatient_shouldNotThrowNonUniqueObjectExceptionWhenCalledWithPersonPromotedToPatient"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#savePatient_shouldUpdateAnExistingPatient",
+      "targetName": "savePatient_shouldUpdateAnExistingPatient"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#savePatient_shouldUpdateTheDateChangedAndChangedByOnUpdateOfThePersonAddress",
+      "targetName": "savePatient_shouldUpdateTheDateChangedAndChangedByOnUpdateOfThePersonAddress"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#shouldCreatePatient",
+      "targetName": "shouldCreatePatient"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.PatientServiceTest#shouldCreatePatientWithValidatedIdentifier",
+      "targetName": "shouldCreatePatientWithValidatedIdentifier"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.db.PatientDAOTest#getPatients_shouldEscapeAnAsterixCharacterInIdentifierPhrase",
+      "targetName": "getPatients_shouldEscapeAnAsterixCharacterInIdentifierPhrase"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.db.PatientDAOTest#getPatients_shouldEscapeAnAsterixCharacterInNamePhrase",
+      "targetName": "getPatients_shouldEscapeAnAsterixCharacterInNamePhrase"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.db.PatientDAOTest#getPatients_shouldEscapePercentageCharacterInIdentifierPhrase",
+      "targetName": "getPatients_shouldEscapePercentageCharacterInIdentifierPhrase"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.db.PatientDAOTest#getPatients_shouldEscapePercentageCharacterInNamePhrase",
+      "targetName": "getPatients_shouldEscapePercentageCharacterInNamePhrase"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.db.PatientDAOTest#getPatients_shouldEscapeUnderscoreCharacterInIdentifierPhrase",
+      "targetName": "getPatients_shouldEscapeUnderscoreCharacterInIdentifierPhrase"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.db.PatientDAOTest#getPatients_shouldEscapeUnderscoreCharacterInNamePhrase",
+      "targetName": "getPatients_shouldEscapeUnderscoreCharacterInNamePhrase"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.db.PatientDAOTest#getPatients_shouldFindIdentifierIgnoringCase",
+      "targetName": "getPatients_shouldFindIdentifierIgnoringCase"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.db.PatientDAOTest#getPatients_shouldFindPatientsEfficiently",
+      "targetName": "getPatients_shouldFindPatientsEfficiently"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.db.PatientDAOTest#getPatients_shouldGetCloseIdentifiersWithCorrectStartPhrase",
+      "targetName": "getPatients_shouldGetCloseIdentifiersWithCorrectStartPhrase"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.db.PatientDAOTest#getPatients_shouldGetNewPatientByIdentifierStartMatch",
+      "targetName": "getPatients_shouldGetNewPatientByIdentifierStartMatch"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.db.PatientDAOTest#getPatients_shouldGetPatientByIdentifierAnywhereMatch",
+      "targetName": "getPatients_shouldGetPatientByIdentifierAnywhereMatch"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.db.PatientDAOTest#getPatients_shouldNotGetCloseIdentifiersWithWrongStartPhrase",
+      "targetName": "getPatients_shouldNotGetCloseIdentifiersWithWrongStartPhrase"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.db.PatientDAOTest#getPatients_shouldNotGetExcessPatientsOnIdentifierAndAttributeMatch",
+      "targetName": "getPatients_shouldNotGetExcessPatientsOnIdentifierAndAttributeMatch"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.db.PatientDAOTest#getPatients_shouldNotGetExcessPatientsOnIdentifierAndNameMatch",
+      "targetName": "getPatients_shouldNotGetExcessPatientsOnIdentifierAndNameMatch"
+    },
+    {
+      "targetId": "test.junit.method:org.openmrs.api.db.PatientDAOTest#getPatients_shouldNotGetNewPatientByWrongIdentifierStartMatch",
+      "targetName": "getPatients_shouldNotGetNewPatientByWrongIdentifierStartMatch"
+    }
+  ],
+  "entriesDefaults": {
+    "targetKind": "test.junit.method",
+    "evidence": "call-evidence",
+    "confidence": "INFERRED",
+    "interfaceCoverage": false
+  },
+  "notes": {
+    "callEvidenceCount": 39,
+    "namingOnlyCount": 0,
+    "interfaceAmbiguityCount": 0,
+    "droppedRedundantNaming": 0
+  },
+  "truncated": false,
+  "omittedCount": 0,
+  "pageInfo": {
+    "total": 39,
+    "returned": 39,
+    "hasMore": false,
+    "omittedCount": 0,
+    "byteEstimate": 9166,
+    "tokenEstimate": 2292
+  }
+}

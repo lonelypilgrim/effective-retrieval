@@ -1,0 +1,408 @@
+{
+  "name": "explain_related",
+  "description": "Explain how one artifact relates to another as a hop-by-hop proof trace with per-hop file:line evidence and confidence, or (with no `to`) the forward execution flow from one entry. Honest structured why-not when no path exists.",
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "from"
+    ],
+    "properties": {
+      "from": {
+        "type": "string",
+        "description": "Source artifact id."
+      },
+      "to": {
+        "type": "string",
+        "description": "Optional target artifact id. Omit for forward-flow narration from `from`."
+      },
+      "style": {
+        "type": "string",
+        "enum": [
+          "summary",
+          "proof"
+        ],
+        "default": "proof",
+        "description": "proof = full per-hop evidence; summary = ids + edge types + aggregate band only."
+      },
+      "maxPaths": {
+        "type": "integer",
+        "description": "Max distinct paths to return (default 3, cap 20)."
+      },
+      "maxDepth": {
+        "type": "integer",
+        "description": "Max hop depth to search (target-mode default/cap 20)."
+      },
+      "direction": {
+        "type": "string",
+        "enum": [
+          "forward",
+          "reverse",
+          "both"
+        ],
+        "default": "forward"
+      },
+      "allowedLinkTypes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "responseFormat": {
+        "type": "string",
+        "enum": [
+          "json",
+          "markdown",
+          "plain"
+        ],
+        "default": "json"
+      }
+    }
+  },
+  "outputSchema": {
+    "oneOf": [
+      {
+        "type": "object",
+        "description": "Keys the shared serializer omits when empty are NOT listed as required: for generationId, diagnostics and paths an absent key is equivalent to null, and for collections to an empty one (absent = null = empty). generationId is absent on a self-reference reply (from = to), which loads no snapshot.",
+        "required": [
+          "from",
+          "freshness",
+          "style"
+        ],
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "generationId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "freshness": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string"
+          },
+          "completeness": {
+            "type": "object",
+            "description": "Feature 339 — response completeness. Emitted ONLY when the row list is empty and/or a bound fired; its ABSENCE means the visible rows are the whole answer. 'empty' = no rows and nothing cut; 'truncated' = rows present but cut; 'budget-partial' = no rows AND a bound fired, which is never an absence because the set was never enumerated. 'posture' is the merged negative-claim posture of the link types this query COULD traverse: 'open' means an empty result licenses no conclusion about the program (use search_source before concluding there are none); 'closed' means the relation claims completeness. The key is OMITTED when no posture is being asserted at all — either the query constrained itself to no typed relation, or the edge-type vocabulary was unavailable. Omission means 'nothing was said', which is NOT the same as 'open': do not read an absent posture as a licence to conclude absence.",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "empty",
+                  "truncated",
+                  "budget-partial"
+                ]
+              },
+              "bounds": {
+                "type": "array",
+                "description": "The controls that cut this response, in a deterministic order. 'name' is the control to relax, never the detector that revealed the cut. 'relaxable' is false when no caller input governs the bound (e.g. the server-side traceNodeBudget), i.e. retrying with different arguments cannot help.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "relaxable": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "relaxable"
+                  ]
+                }
+              },
+              "posture": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "closed"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "hops",
+                "pathLength",
+                "aggregateBand",
+                "confidenceMix",
+                "confidenceWeight"
+              ],
+              "properties": {
+                "pathLength": {
+                  "type": "integer"
+                },
+                "aggregateBand": {
+                  "type": "string",
+                  "description": "Headline band = the band of the hop with the minimum Link.precedence (MANUAL=4 > EXACT=3 > INFERRED=2 > HEURISTIC=1; e.g. a [EXACT, MANUAL] path -> EXACT). Never upgraded; never derived from confidenceWeight.",
+                  "enum": [
+                    "EXACT",
+                    "INFERRED",
+                    "HEURISTIC",
+                    "MANUAL"
+                  ]
+                },
+                "confidenceMix": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                },
+                "confidenceWeight": {
+                  "type": "number"
+                },
+                "hops": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "sourceId",
+                      "linkType",
+                      "targetId",
+                      "confidence"
+                    ],
+                    "properties": {
+                      "sourceId": {
+                        "type": "string"
+                      },
+                      "linkType": {
+                        "type": "string"
+                      },
+                      "targetId": {
+                        "type": "string"
+                      },
+                      "reversed": {
+                        "type": "boolean",
+                        "description": "(530) true when the walk crossed this hop's link against its stored direction: the link points from targetId to sourceId, and the hop's band, facets and evidence are that link's. Absent on every other hop."
+                      },
+                      "confidence": {
+                        "type": "string",
+                        "enum": [
+                          "EXACT",
+                          "INFERRED",
+                          "HEURISTIC",
+                          "MANUAL"
+                        ]
+                      },
+                      "edgeTypeDescription": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "edgeConfidenceClass": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "registryMiss": {
+                        "type": "boolean"
+                      },
+                      "evidenceRefs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "linkSites": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "(490) The sorted site kinds of the hop's link, present only when that link carries them."
+                      },
+                      "linkFields": {
+                        "type": "object",
+                        "description": "(529) The fields the hop link's plugin declares as served, in declared order, present only when that link carries one of them (the keys are documented with the declaring plugin, see PLUGINS.md)."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "whyNot": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "reason": {
+                "type": "string",
+                "description": "337 introduced absence_not_trustworthy and never declared it here; 345 made it far more common by registering index.coverage_violation with the same suppression. It is a claim about the INDEX, not about the graph — this empty result licenses no conclusion about the program. Spelled identically to traverse's whyNot.code value so one code filter covers both surfaces.",
+                "enum": [
+                  "no_path_within_bounds",
+                  "search_budget_exhausted",
+                  "missing_endpoint",
+                  "self_reference",
+                  "not_indexed",
+                  "stale_generation",
+                  "absence_not_trustworthy"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "searchedDepth": {
+                "type": "integer"
+              },
+              "budgetExhausted": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          },
+          "evidencePacket": {
+            "type": "array",
+            "description": "Deduped ev-<n> source locations; OMITTED when style=summary.",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "artifactId",
+                "producer",
+                "confidence"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "artifactId": {
+                  "type": "string"
+                },
+                "sourcePath": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lineStart": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lineEnd": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "confidence": {
+                  "type": "string"
+                },
+                "producer": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "not": {
+          "required": ["entryArtifactId"]
+        }
+      },
+      {
+        "type": "object",
+        "description": "Without `to`: the downstream flow from `from` (explain_flow). Steps are absent when no flow is found; a flow.* diagnostic then says why. Diagnostics here are diagnostic objects, unlike path mode's codes.",
+        "required": ["entryArtifactId", "generationId", "freshnessState", "summary"],
+        "properties": {
+          "entryArtifactId": {
+            "type": "string"
+          },
+          "generationId": {
+            "type": ["string", "null"]
+          },
+          "freshnessState": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "continuation": {
+            "type": ["object", "null"]
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["code", "severity", "message"],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "responseConfidence": {
+            "type": "object"
+          },
+          "dataStoresReached": {
+            "type": "array"
+          }
+        }
+      }
+    ]
+  }
+}

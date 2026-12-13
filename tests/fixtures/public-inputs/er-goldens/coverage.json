@@ -1,0 +1,48 @@
+{
+ "direction": "covered_by",
+ "entries": [
+  {
+   "targetId": "test.junit.method:org.openmrs.PatientTest#addIdentifier_shouldAddIdentifierToCurrentList",
+   "targetName": "addIdentifier_shouldAddIdentifierToCurrentList"
+  },
+  {
+   "targetId": "test.junit.method:org.openmrs.PatientTest#addIdentifier_shouldAddNewIdentifierForExistingVoidedIdentifier",
+   "targetName": "addIdentifier_shouldAddNewIdentifierForExistingVoidedIdentifier"
+  },
+  {
+   "targetId": "test.junit.method:org.openmrs.PatientTest#addIdentifier_shouldNotAddIdentifierThatIsInListAlready",
+   "targetName": "addIdentifier_shouldNotAddIdentifierThatIsInListAlready"
+  },
+  {
+   "targetId": "test.junit.method:org.openmrs.PatientTest#addIdentifier_shouldNotFailWithNullIdentifiersList",
+   "targetName": "addIdentifier_shouldNotFailWithNullIdentifiersList"
+  },
+  {
+   "targetId": "test.junit.method:org.openmrs.PatientTest#getActiveIdentifiers_shouldReturnPreferredIdentifiersFirstInTheList",
+   "targetName": "getActiveIdentifiers_shouldReturnPreferredIdentifiersFirstInTheList"
+  }
+ ],
+ "entriesDefaults": {
+  "confidence": "INFERRED",
+  "evidence": "call-evidence",
+  "interfaceCoverage": false,
+  "targetKind": "test.junit.method"
+ },
+ "notes": {
+  "callEvidenceCount": 55,
+  "droppedRedundantNaming": 9,
+  "interfaceAmbiguityCount": 0,
+  "namingOnlyCount": 0
+ },
+ "omittedCount": 0,
+ "pageInfo": {
+  "hasMore": false,
+  "omittedCount": 0,
+  "returned": 5,
+  "total": 5
+ },
+ "status": "ok",
+ "subjectId": "java.class:org.openmrs.Patient",
+ "subjectKind": "java.class",
+ "truncated": false
+}

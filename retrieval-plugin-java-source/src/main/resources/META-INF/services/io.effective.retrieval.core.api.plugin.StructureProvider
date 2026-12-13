@@ -1,0 +1,3 @@
+io.effective.retrieval.plugin.java.JavaStructureProvider
+io.effective.retrieval.plugin.java.JavaMemberStructureProvider
+io.effective.retrieval.plugin.java.ExternalBoundaryStructureProvider

@@ -1,0 +1,142 @@
+{
+ "completeness": {
+  "bounds": [
+   {
+    "name": "maxResults",
+    "relaxable": true
+   }
+  ],
+  "posture": "open",
+  "state": "truncated"
+ },
+ "continuation": {
+  "cursor": "OTc=",
+  "followupQuery": "impact 'java.method:org.openmrs.api.PatientService#getPatient(Integer)' --max-depth 1 --max-results 100 --cursor OTc=",
+  "hasMore": true,
+  "narrowingHints": [
+   "lower max_depth",
+   "raise max_results"
+  ],
+  "offset": 97
+ },
+ "freshnessState": "CURRENT",
+ "impacted": [
+  {
+   "confidence": "EXACT",
+   "id": "java.interface:org.openmrs.api.PatientService",
+   "kind": "java.interface",
+   "linkType": "declares",
+   "location": {
+    "path": "api/src/main/java/org/openmrs/api/PatientService.java"
+   },
+   "name": "PatientService"
+  },
+  {
+   "confidence": "INFERRED",
+   "id": "java.method:org.openmrs.OrderEntryIntegrationTest#shouldAllowRetrospectiveDataEntryOfOrders()",
+   "location": {
+    "path": "api/src/test/java/org/openmrs/OrderEntryIntegrationTest.java"
+   },
+   "name": "shouldAllowRetrospectiveDataEntryOfOrders"
+  },
+  {
+   "confidence": "INFERRED",
+   "id": "java.method:org.openmrs.OrderEntryIntegrationTest#shouldAllowRevisionOfOrdersInRetrospectiveDataEntry()",
+   "location": {
+    "path": "api/src/test/java/org/openmrs/OrderEntryIntegrationTest.java"
+   },
+   "name": "shouldAllowRevisionOfOrdersInRetrospectiveDataEntry"
+  },
+  {
+   "confidence": "INFERRED",
+   "id": "java.method:org.openmrs.OrderEntryIntegrationTest#shouldGetTheActiveDrugOrdersForAPatient()",
+   "location": {
+    "path": "api/src/test/java/org/openmrs/OrderEntryIntegrationTest.java"
+   },
+   "name": "shouldGetTheActiveDrugOrdersForAPatient"
+  },
+  {
+   "confidence": "INFERRED",
+   "id": "java.method:org.openmrs.OrderEntryIntegrationTest#shouldGetTheActiveOrdersForAPatient()",
+   "location": {
+    "path": "api/src/test/java/org/openmrs/OrderEntryIntegrationTest.java"
+   },
+   "name": "shouldGetTheActiveOrdersForAPatient"
+  },
+  {
+   "confidence": "INFERRED",
+   "id": "java.method:org.openmrs.OrderEntryIntegrationTest#shouldPlaceADrugOrder()",
+   "location": {
+    "path": "api/src/test/java/org/openmrs/OrderEntryIntegrationTest.java"
+   },
+   "name": "shouldPlaceADrugOrder"
+  },
+  {
+   "confidence": "INFERRED",
+   "id": "java.method:org.openmrs.OrderEntryIntegrationTest#shouldPlaceATestOrder()",
+   "location": {
+    "path": "api/src/test/java/org/openmrs/OrderEntryIntegrationTest.java"
+   },
+   "name": "shouldPlaceATestOrder"
+  },
+  {
+   "confidence": "HEURISTIC",
+   "id": "java.method:org.openmrs.api.CohortServiceTest#addPatientToCohort_shouldAddAPatientAndSaveTheCohort()",
+   "location": {
+    "path": "api/src/test/java/org/openmrs/api/CohortServiceTest.java"
+   },
+   "name": "addPatientToCohort_shouldAddAPatientAndSaveTheCohort"
+  }
+ ],
+ "impactedDefaults": {
+  "hopDistance": 1,
+  "kind": "java.method",
+  "linkType": "calls",
+  "location": {
+   "coordinateSource": "SOURCE_LOCATION_STRING",
+   "rangePrecision": "FILE_ONLY"
+  }
+ },
+ "impactedKindHistogram": [
+  {
+   "count": 151,
+   "kind": "java.method"
+  },
+  {
+   "count": 1,
+   "kind": "java.interface"
+  }
+ ],
+ "originArtifactId": "java.method:org.openmrs.api.PatientService#getPatient(Integer)",
+ "pageInfo": {
+  "byteEstimate": 32660,
+  "cursor": "OTc=",
+  "hasMore": true,
+  "omittedCount": 55,
+  "returned": 97,
+  "tokenEstimate": 8165,
+  "total": 152
+ },
+ "responseConfidence": {
+  "countsByBand": {
+   "EXACT": 2,
+   "HEURISTIC": 38,
+   "INFERRED": 57
+  },
+  "highest": "EXACT",
+  "lowest": "HEURISTIC"
+ },
+ "uncertainty": {
+  "clean": false,
+  "heuristicLinkCount": 93,
+  "inferredLinkCount": 57,
+  "note": "heuristic impacted hops present \u2014 blast radius partly inferred",
+  "omittedCount": 0,
+  "reasonSummary": [
+   "calls",
+   "declares",
+   "overrides"
+  ],
+  "truncated": false
+ }
+}

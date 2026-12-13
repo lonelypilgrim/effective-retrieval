@@ -1,0 +1,10 @@
+snapshotPinned=true
+freshness=FRESH
+truncated=true
+diagnostics=[trace.search_budget_exhausted]
+pathCount=0
+whyNot.code=search_budget_exhausted
+whyNot.message=The search budget was exhausted before a path was found.
+whyNot.recovery=Lower maxDepth or use a more specific link scope and retry.
+callerConfidences.size=0
+callerVia.size=0

@@ -1,0 +1,5 @@
+Feature 345 mixed-extension fixture: the single walked file with an UNCLAIMED extension.
+
+No extractor's declared filePatterns claims .txt, so this file is walked, accepted by the profile
+selector, and counted by unclaimedByAnyExtractorCount (FR-005) while contributing to neither side of
+the completeness ratio (FR-034).

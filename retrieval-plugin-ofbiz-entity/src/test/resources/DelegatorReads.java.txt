@@ -1,0 +1,16 @@
+package com.example.dao;
+
+import org.apache.ofbiz.entity.Delegator;
+
+public class DelegatorReads {
+
+    private final Delegator delegator;
+
+    public DelegatorReads(Delegator delegator) {
+        this.delegator = delegator;
+    }
+
+    public Object loadParty(String partyId) {
+        return delegator.findOne("Party", false, "partyId", partyId);
+    }
+}

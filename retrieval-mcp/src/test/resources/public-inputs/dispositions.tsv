@@ -1,0 +1,58 @@
+tool	branch	pointer	key	disposition	reason	state	source
+assemble_fix_context	2	-	-	new-branch	new-family	invalidBudget	validation.invalid_token_budget reply (tokenBudget <= 0)
+describe_artifact_structure	0	/	diagnostics	removed-from-required	omitted-when-empty	clustered	ResponseJson Rule 1 omits an empty collection or null
+describe_artifact_structure	0	/	sections	removed-from-required	omitted-when-empty	clustered	ResponseJson Rule 1 omits an empty collection or null
+describe_artifact_structure	2	-	-	new-branch	new-family	notFound	artifact_structure.not_found reply
+detect_smells	0	/	findings	removed-from-required	omitted-when-empty	cycleOnly	ResponseJson Rule 1 omits an empty collection or null
+detect_smells	0	/	responseConfidence	removed-from-required	omitted-when-empty	cycleOnly	ResponseJson Rule 1 omits an empty collection or null
+detect_smells	base:1	-	-	removed-branch	unreachable	-	the deferral envelope: detect_smells is not MADD-supported (its manual says so)
+explain_related	0	/	freshness	added-to-required	restored	path,noPath,selfPath,pathNotFound	399 removed it on a flow page bound to the path branch; every path reply carries it
+explain_related	0	/	from	added-to-required	restored	path,noPath,selfPath,pathNotFound	399 removed it on a flow page bound to the path branch; every path reply carries it
+explain_related	0	/	style	added-to-required	restored	path,noPath,selfPath,pathNotFound	399 removed it on a flow page bound to the path branch; every path reply carries it
+explain_related	1	-	-	new-branch	new-family	flow,noFlow,flowNotFound	downstream flow reply (no `to`)
+explain_related	0	/	generationId	removed-from-required	omitted-when-empty	selfPath	self-reference reply (from = to) loads no snapshot, so generationId is null and Rule 1 omits it
+explain_stack_trace	0	/	exceptionChain	removed-from-required	omitted-when-empty	noFrames,unbound	ResponseJson Rule 1 omits an empty collection or null
+explain_stack_trace	0	/	frames	removed-from-required	omitted-when-empty	noFrames,unbound	ResponseJson Rule 1 omits an empty collection or null
+get_artifact	1	-	-	new-branch	new-family	notFound	artifact.not_found reply
+get_cluster_info	0	/	cluster	removed-from-required	family-split	list,page1,lastPage,empty,unknownArtifact	list family; the key belongs to the one-cluster branch or is omitted when empty
+get_cluster_info	0	/	diagnostics	removed-from-required	family-split	byArtifact,list,lastPage	list family; the key belongs to the one-cluster branch or is omitted when empty
+get_cluster_info	0	/	evidence	removed-from-required	family-split	byArtifact,list	list family; the key belongs to the one-cluster branch or is omitted when empty
+get_cluster_info	0	/	followupHandles	removed-from-required	family-split	byArtifact,list,lastPage	list family; the key belongs to the one-cluster branch or is omitted when empty
+get_cluster_info	0	/	lineage	removed-from-required	family-split	byArtifact,list	list family; the key belongs to the one-cluster branch or is omitted when empty
+get_cluster_info	0	/	members	removed-from-required	family-split	byArtifact,list	list family; the key belongs to the one-cluster branch or is omitted when empty
+get_cluster_info	0	/	nextCursor	removed-from-required	family-split	byArtifact,list,lastPage	list family; the key belongs to the one-cluster branch or is omitted when empty
+get_cluster_info	0	/	summary	removed-from-required	family-split	list,page1,lastPage,empty,unknownArtifact	list family; the key belongs to the one-cluster branch or is omitted when empty
+get_cluster_info	0	/	truncation	removed-from-required	family-split	byArtifact,list,lastPage	list family; the key belongs to the one-cluster branch or is omitted when empty
+get_cluster_info	1	-	-	new-branch	new-family	notConfigured,empty,unknownArtifact	no-cluster reply (diagnostic only)
+get_cluster_info	2	-	-	new-branch	new-family	byArtifact	one-cluster reply
+get_code_fragment	0	/	content	removed-from-required	omitted-when-empty	pastEof	range past EOF after a source shrink serves no content (WARN fragment.range_out_of_bounds)
+get_code_fragment	1	-	-	new-branch	new-family	notFound,badEvidence	fragment failure reply (ERROR diagnostic, no content)
+get_test_coverage	0	/properties/packingEvidence	configWarnings	removed-from-required	omitted-when-empty	covered	ResponseJson Rule 1 omits an empty collection or null
+get_test_coverage	0	/properties/packingEvidence	weights	removed-from-required	omitted-when-empty	covered	ResponseJson Rule 1 omits an empty collection or null
+get_test_coverage	0	/properties/diagnostics/items/properties/code	index.coverage_empty_extractor	enum-extended	declaration	uncovered,detail-full,detail-standard,detail-summary	index.coverage_empty_extractor is emitted by the coverage facade
+get_tool_docs	1	-	-	new-branch	new-family	params,output	section=params|output: the schema object
+get_tool_docs	2	-	-	new-branch	new-family	manual	section=manual: a string
+get_tool_docs	3	-	-	new-branch	new-family	examples	section=examples: an array
+get_tool_docs	4	-	-	new-branch	new-family	catalog,workflows	section=catalog|workflows: an object without toolName
+get_tool_docs	5	-	-	new-branch	new-family	unknownTool	the invalid_parameters envelope (error, message, tool) for an unknown toolName or section
+impact	0	/	diagnostics	removed-from-required	omitted-when-empty	clean	ResponseJson Rule 1 omits an empty collection or null
+manage_project_index	0	/properties/diagnostics/items	affectedArtifactIds	removed-from-required	omitted-when-empty	bind,inspectVerbose	ResponseJson Rule 1 omits an empty collection or null
+manage_project_index	0	/properties/diagnostics/items	sourceLocation	removed-from-required	omitted-when-empty	bind,inspectVerbose	ResponseJson Rule 1 omits an empty collection or null
+manage_project_index	0	/properties/validationSummary	linkCountReason	removed-from-required	omitted-when-empty	bind,inspectVerbose	ResponseJson Rule 1 omits an empty collection or null
+manage_project_index	0	/properties/validationSummary/properties/truncation	reason	removed-from-required	omitted-when-empty	bind,inspectVerbose	ResponseJson Rule 1 omits an empty collection or null
+manage_project_index	1	-	-	new-branch	new-family	diagnose	action=diagnose reply ({recoveryHintTypes})
+manage_snapshot	0	/	diagnosticCodes	removed-from-required	omitted-when-empty	export	ResponseJson Rule 1 omits an empty collection or null
+manage_snapshot	0	/	diagnostics	removed-from-required	omitted-when-empty	export	ResponseJson Rule 1 omits an empty collection or null
+quality_report	0	/properties/linkResolution	byLinkType	removed-from-required	family-split	noJava	available=false serves only available, unavailableReason, resolutionRate
+quality_report	0	/properties/linkResolution	droppedLinkCount	removed-from-required	family-split	noJava	available=false serves only available, unavailableReason, resolutionRate
+quality_report	0	/properties/linkResolution	droppedReason	removed-from-required	omitted-when-empty	default,noJava	ResponseJson Rule 1 omits an empty collection or null
+quality_report	0	/properties/linkResolution	generatedLinkCount	removed-from-required	family-split	noJava	available=false serves only available, unavailableReason, resolutionRate
+quality_report	0	/properties/linkResolution	generationId	removed-from-required	family-split	noJava	available=false serves only available, unavailableReason, resolutionRate
+quality_report	0	/properties/linkResolution	graphLinkCount	removed-from-required	family-split	noJava	available=false serves only available, unavailableReason, resolutionRate
+quality_report	0	/properties/linkResolution	reasonCounts	removed-from-required	family-split	noJava	available=false serves only available, unavailableReason, resolutionRate
+quality_report	0	/properties/linkResolution	unavailableReason	removed-from-required	omitted-when-empty	default	ResponseJson Rule 1 omits an empty collection or null
+quality_report	0	/properties/linkResolution	available	nested-oneOf	new-family	default,noJava	discriminated by available (const true / const false)
+read_cached_result	2	-	-	new-branch	new-family	delivery-full,delivery-standard,delivery-summary	a status-less originating payload served verbatim
+search_source	0	/	followupHandles	removed-from-required	omitted-when-empty	zero	ResponseJson Rule 1 omits an empty collection or null
+search_source	0	/	hits	removed-from-required	omitted-when-empty	zero	ResponseJson Rule 1 omits an empty collection or null
+structural_search	0	/properties/data/items	matchedAttributes	removed-from-required	omitted-when-empty	rows,page1,lastPage,detail-*	ResponseJson Rule 1 omits an empty collection or null

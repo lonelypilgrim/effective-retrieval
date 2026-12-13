@@ -1,0 +1,15 @@
+package fixture;
+// MUST FIRE, and must be EXAMINED: a line-wrapped facade binding is normal at this line width, and
+// a literal-substring test dropped such files out of the population entirely -- so the floor could
+// never notice their absence.
+class FluentBindingFixture {
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void bindsTheFacadeAcrossTwoLines() {
+        McpRetrievalFacade mcp = McpRetrievalFacade
+                .withRuntimeFactory(RetrievalRuntimeFactory.localDefault());
+        mcp.indexProject(projectRoot);
+    }
+}

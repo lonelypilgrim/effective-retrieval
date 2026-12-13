@@ -1,0 +1,4 @@
+package demo;
+public class DefaultProvider {
+    public static String provideSql() { return "SELECT * FROM default_orders"; }
+}

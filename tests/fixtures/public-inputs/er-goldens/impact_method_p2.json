@@ -1,0 +1,109 @@
+{
+ "completeness": {
+  "bounds": [
+   {
+    "name": "maxResults",
+    "relaxable": true
+   }
+  ],
+  "posture": "open",
+  "state": "truncated"
+ },
+ "diagnostics": [
+  {
+   "affectedArtifactIds": [
+    "java.interface:org.openmrs.api.PatientService"
+   ],
+   "code": "impact.member_rollup",
+   "details": {
+    "contributingMembers": 50,
+    "members": 54
+   },
+   "generationId": "generation-1d17c2c3-cd71-4914-880a-5bc42f0cbb02",
+   "message": "java.interface:org.openmrs.api.PatientService impact includes its 54 declared members (50 of them credited with a row).",
+   "producer": "core-runtime",
+   "severity": "INFO"
+  }
+ ],
+ "freshnessState": "CURRENT",
+ "impacted": [
+  {
+   "confidence": "HEURISTIC",
+   "id": "java.method:org.openmrs.api.db.hibernate.HibernateOrderDAOTest#getOrderGroupsByPatient_shouldGetOrderGroupsGivenPatient()",
+   "linkType": "calls",
+   "location": {
+    "path": "api/src/test/java/org/openmrs/api/db/hibernate/HibernateOrderDAOTest.java"
+   },
+   "name": "getOrderGroupsByPatient_shouldGetOrderGroupsGivenPatient",
+   "viaMember": "java.method:org.openmrs.api.PatientService#getPatient(Integer)"
+  },
+  {
+   "confidence": "HEURISTIC",
+   "id": "java.method:org.openmrs.api.handler.PatientDataUnvoidHandlerTest#handle_shouldNotUnvoidTheOrdersAndEncountersThatNeverGotVoidedWithThePatient()",
+   "linkType": "calls",
+   "location": {
+    "path": "api/src/test/java/org/openmrs/api/handler/PatientDataUnvoidHandlerTest.java"
+   },
+   "name": "handle_shouldNotUnvoidTheOrdersAndEncountersThatNeverGotVoidedWithThePatient",
+   "viaMember": "java.method:org.openmrs.api.PatientService#getPatient(Integer)"
+  },
+  {
+   "confidence": "HEURISTIC",
+   "id": "java.method:org.openmrs.api.handler.PatientDataUnvoidHandlerTest#handle_shouldUnvoidMembersAssociatedWithThePatient()",
+   "linkType": "calls",
+   "location": {
+    "path": "api/src/test/java/org/openmrs/api/handler/PatientDataUnvoidHandlerTest.java"
+   },
+   "name": "handle_shouldUnvoidMembersAssociatedWithThePatient",
+   "viaMember": "java.method:org.openmrs.api.PatientService#getPatient(Integer)"
+  }
+ ],
+ "impactedDefaults": {
+  "hopDistance": 1,
+  "kind": "java.method",
+  "linkType": "calls",
+  "location": {
+   "coordinateSource": "SOURCE_LOCATION_STRING",
+   "rangePrecision": "FILE_ONLY"
+  }
+ },
+ "impactedKindHistogram": [
+  {
+   "count": 234,
+   "kind": "java.method"
+  },
+  {
+   "count": 1,
+   "kind": "java.class"
+  }
+ ],
+ "originArtifactId": "java.interface:org.openmrs.api.PatientService",
+ "pageInfo": {
+  "hasMore": false,
+  "omittedCount": 0,
+  "returned": 3,
+  "total": 11
+ },
+ "responseConfidence": {
+  "countsByBand": {
+   "EXACT": 50,
+   "HEURISTIC": 20,
+   "INFERRED": 14
+  },
+  "highest": "EXACT",
+  "lowest": "HEURISTIC"
+ },
+ "uncertainty": {
+  "clean": false,
+  "heuristicLinkCount": 114,
+  "inferredLinkCount": 70,
+  "note": "heuristic impacted hops present \u2014 blast radius partly inferred",
+  "omittedCount": 0,
+  "reasonSummary": [
+   "calls",
+   "implements",
+   "overrides"
+  ],
+  "truncated": false
+ }
+}

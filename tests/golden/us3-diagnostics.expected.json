@@ -1,0 +1,6 @@
+{
+  "diagnostics": [
+    "spring.injection_ambiguous",
+    "mybatis.dynamic_sql_unresolved"
+  ]
+}

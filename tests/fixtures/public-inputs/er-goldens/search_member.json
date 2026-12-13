@@ -1,0 +1,132 @@
+{
+ "data": [
+  {
+   "confidence": "EXACT",
+   "id": "java.method:org.openmrs.api.PatientService#getPatient(Integer)",
+   "location": {
+    "coordinateSource": "PRIMARY_EVIDENCE",
+    "endLine": 86,
+    "path": "api/src/main/java/org/openmrs/api/PatientService.java",
+    "rangePrecision": "ARTIFACT_RANGE",
+    "startLine": 85
+   },
+   "matchPhase": "PROBE",
+   "moduleSource": "DECLARED",
+   "name": "getPatient",
+   "rank": 1,
+   "score": 0.85
+  },
+  {
+   "confidence": "EXACT",
+   "id": "java.method:org.openmrs.api.PatientService#getPatientByExample(Patient)",
+   "location": {
+    "coordinateSource": "PRIMARY_EVIDENCE",
+    "endLine": 516,
+    "path": "api/src/main/java/org/openmrs/api/PatientService.java",
+    "rangePrecision": "ARTIFACT_RANGE",
+    "startLine": 515
+   },
+   "matchPhase": "PROBE",
+   "moduleSource": "DECLARED",
+   "name": "getPatientByExample",
+   "rank": 2,
+   "score": 0.85
+  },
+  {
+   "confidence": "EXACT",
+   "id": "java.method:org.openmrs.api.PatientService#getPatientByUuid(String)",
+   "location": {
+    "coordinateSource": "PRIMARY_EVIDENCE",
+    "endLine": 110,
+    "path": "api/src/main/java/org/openmrs/api/PatientService.java",
+    "rangePrecision": "ARTIFACT_RANGE",
+    "startLine": 109
+   },
+   "matchPhase": "PROBE",
+   "moduleSource": "DECLARED",
+   "name": "getPatientByUuid",
+   "rank": 3,
+   "score": 0.85
+  },
+  {
+   "confidence": "EXACT",
+   "id": "java.method:org.openmrs.api.PatientService#getPatientIdentifier(Integer)",
+   "location": {
+    "coordinateSource": "PRIMARY_EVIDENCE",
+    "endLine": 736,
+    "path": "api/src/main/java/org/openmrs/api/PatientService.java",
+    "rangePrecision": "ARTIFACT_RANGE",
+    "startLine": 735
+   },
+   "matchPhase": "PROBE",
+   "moduleSource": "DECLARED",
+   "name": "getPatientIdentifier",
+   "rank": 4,
+   "score": 0.85
+  },
+  {
+   "confidence": "EXACT",
+   "id": "java.method:org.openmrs.api.PatientService#getPatientIdentifierByUuid(String)",
+   "location": {
+    "coordinateSource": "PRIMARY_EVIDENCE",
+    "endLine": 123,
+    "path": "api/src/main/java/org/openmrs/api/PatientService.java",
+    "rangePrecision": "ARTIFACT_RANGE",
+    "startLine": 122
+   },
+   "matchPhase": "PROBE",
+   "moduleSource": "DECLARED",
+   "name": "getPatientIdentifierByUuid",
+   "rank": 5,
+   "score": 0.85
+  },
+  {
+   "confidence": "EXACT",
+   "id": "java.method:org.openmrs.api.PatientService#getPatientIdentifierType(Integer)",
+   "location": {
+    "coordinateSource": "PRIMARY_EVIDENCE",
+    "endLine": 353,
+    "path": "api/src/main/java/org/openmrs/api/PatientService.java",
+    "rangePrecision": "ARTIFACT_RANGE",
+    "startLine": 352
+   },
+   "matchPhase": "PROBE",
+   "moduleSource": "DECLARED",
+   "name": "getPatientIdentifierType",
+   "rank": 6,
+   "score": 0.85
+  }
+ ],
+ "dataDefaults": {
+  "evidenceAvailable": true,
+  "kind": "java.method",
+  "module": "api"
+ },
+ "diagnostics": [
+  "appendix_placement.applied",
+  "tie_break.applied",
+  "appendix_window.applied",
+  "subject_seed.applied"
+ ],
+ "generationId": "generation-1d17c2c3-cd71-4914-880a-5bc42f0cbb02",
+ "pageInfo": {
+  "byteEstimate": 17369,
+  "cursor": "MQlnZW5lcmF0aW9uLTFkMTdjMmMzLWNkNzEtNDkxNC04ODBhLTViYzQyZjBjYmIwMgkyZGQ1MTUwZTQyOWI4NjcxMWViNTA5N2UxZGI1NzkxODZjMTIxZTg5YWRkMGYyNzQxNTNkYTBkYTE3MTg0NTEwCTQwCTM2OGNiYTU4YzI2NWMyYzI",
+  "hasMore": true,
+  "omittedCount": 185,
+  "returned": 40,
+  "tokenEstimate": 4343,
+  "total": 225
+ },
+ "responseConfidence": {
+  "countsByBand": {
+   "EXACT": 17,
+   "HEURISTIC": 13,
+   "INFERRED": 10
+  },
+  "highest": "EXACT",
+  "lowest": "HEURISTIC"
+ },
+ "tokenizationMode": "identifier-aware",
+ "truncated": false
+}

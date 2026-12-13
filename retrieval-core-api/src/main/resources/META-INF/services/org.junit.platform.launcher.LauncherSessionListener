@@ -1,0 +1,8 @@
+# ROADMAP #148 — forces Lucene's cyclic static initializers to run once, single-threaded, before
+# the parallel test executor starts. See LuceneClassInitBootstrap for the deadlock it prevents.
+#
+# This ships in the api jar for the same reason Sequential.java does: it is test support with a
+# single home, and this repository has no shared test-jar to put it in. It is inert outside a JUnit
+# Platform run — only the launcher loads this service — and junit-platform-launcher is `provided`,
+# so it never becomes a transitive dependency of a consumer.
+io.effective.retrieval.core.api.testing.LuceneClassInitBootstrap

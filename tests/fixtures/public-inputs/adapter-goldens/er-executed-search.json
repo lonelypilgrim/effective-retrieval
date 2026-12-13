@@ -1,0 +1,1424 @@
+{
+ "generationId": "generation-d90d0894-460e-402e-9fa9-2468a91c30ad",
+ "data": [
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#queuePurge(String)",
+   "name": "queuePurge",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 408,
+    "endLine": 410,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 102,
+   "score": 0.4012651741504669
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#setDefaultConsumer(Consumer)",
+   "name": "setDefaultConsumer",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 255,
+    "endLine": 257,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 103,
+   "score": 0.4012651741504669
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#basicConsume(String,boolean,Consumer)",
+   "name": "basicConsume",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 436,
+    "endLine": 439,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 104,
+   "score": 0.396991491317749
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#abort(int,String)",
+   "name": "abort",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 235,
+    "endLine": 237,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 105,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#addConfirmListener(ConfirmListener)",
+   "name": "addConfirmListener",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 531,
+    "endLine": 533,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 106,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#addFlowListener(FlowListener)",
+   "name": "addFlowListener",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 239,
+    "endLine": 241,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 107,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#addReturnListener(ReturnListener)",
+   "name": "addReturnListener",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 543,
+    "endLine": 545,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 108,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#addShutdownListener(ShutdownListener)",
+   "name": "addShutdownListener",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 162,
+    "endLine": 164,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 109,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#basicAck(long,boolean)",
+   "name": "basicAck",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 417,
+    "endLine": 419,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 110,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#basicGet(String,boolean)",
+   "name": "basicGet",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 412,
+    "endLine": 415,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 111,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#basicQos(int,boolean)",
+   "name": "basicQos",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 268,
+    "endLine": 275,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 112,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#basicRecoverAsync(boolean)",
+   "name": "basicRecoverAsync",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 479,
+    "endLine": 482,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 113,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#basicReject(long,boolean)",
+   "name": "basicReject",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 426,
+    "endLine": 429,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 114,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#close(int,String)",
+   "name": "close",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 190,
+    "endLine": 192,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 115,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#exchangeDeclare(String,String)",
+   "name": "exchangeDeclare",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 298,
+    "endLine": 301,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 116,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#exchangeDelete(String,boolean)",
+   "name": "exchangeDelete",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 326,
+    "endLine": 329,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 117,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#handleAck(long,boolean)",
+   "name": "handleAck",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 622,
+    "endLine": 628,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 118,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#handleNack(long,boolean)",
+   "name": "handleNack",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 630,
+    "endLine": 636,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 119,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#queueDelete(String)",
+   "name": "queueDelete",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 376,
+    "endLine": 379,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 120,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#removeConfirmListener(ConfirmListener)",
+   "name": "removeConfirmListener",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 535,
+    "endLine": 537,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 121,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#removeFlowListener(FlowListener)",
+   "name": "removeFlowListener",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 243,
+    "endLine": 245,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 122,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#removeReturnListener(ReturnListener)",
+   "name": "removeReturnListener",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 547,
+    "endLine": 549,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 123,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#removeShutdownListener(ShutdownListener)",
+   "name": "removeShutdownListener",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 166,
+    "endLine": 168,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 124,
+   "score": 0.39629143476486206
+  },
+  {
+   "id": "migration.risk:DEPRECATED_API:c36c13b06491e019",
+   "name": "DEPRECATED_API",
+   "qualifiedName": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#basicRecoverAsync(boolean):java.deprecated-declaration",
+   "kind": "migration.risk",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 479,
+    "endLine": 482,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 125,
+   "score": 0.39605316519737244
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#basicConsume(String,boolean,String,Consumer)",
+   "name": "basicConsume",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 441,
+    "endLine": 444,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 126,
+   "score": 0.39257025718688965
+  },
+  {
+   "id": "java.field:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#basicConsumeFourArgsMethod",
+   "name": "basicConsumeFourArgsMethod",
+   "kind": "java.field",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 103,
+    "endLine": 103,
+    "rangePrecision": "DECLARATION_LINE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 127,
+   "score": 0.39144009351730347
+  },
+  {
+   "id": "java.field:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#basicQosTwoArgsMethod",
+   "name": "basicQosTwoArgsMethod",
+   "kind": "java.field",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 105,
+    "endLine": 105,
+    "rangePrecision": "DECLARATION_LINE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 128,
+   "score": 0.39144009351730347
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#processAck(long,boolean,boolean)",
+   "name": "processAck",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 638,
+    "endLine": 680,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 129,
+   "score": 0.39144009351730347
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#queueDeclarePassive(String)",
+   "name": "queueDeclarePassive",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 371,
+    "endLine": 374,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 130,
+   "score": 0.39144009351730347
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#shutdownCompleted(ShutdownSignalException)",
+   "name": "shutdownCompleted",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 728,
+    "endLine": 731,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 131,
+   "score": 0.39144009351730347
+  },
+  {
+   "id": "java.field:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#METHODS_OF_INTEREST",
+   "name": "METHODS_OF_INTEREST",
+   "kind": "java.field",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 77,
+    "endLine": 77,
+    "rangePrecision": "DECLARATION_LINE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 132,
+   "score": 0.3867066502571106
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#basicNack(long,boolean,boolean)",
+   "name": "basicNack",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 421,
+    "endLine": 424,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 133,
+   "score": 0.3867066502571106
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#basicQos(int,int,boolean)",
+   "name": "basicQos",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 259,
+    "endLine": 262,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 134,
+   "score": 0.3867066502571106
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#exchangeDeclare(String,String,boolean)",
+   "name": "exchangeDeclare",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 303,
+    "endLine": 306,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 135,
+   "score": 0.3867066502571106
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.core.RabbitTemplate#isChannelLocallyTransacted(Channel)",
+   "name": "isChannelLocallyTransacted",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 902,
+    "endLine": 904,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 136,
+   "score": 0.3860175907611847
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#queueDelete(String,boolean,boolean)",
+   "name": "queueDelete",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 381,
+    "endLine": 384,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 137,
+   "score": 0.3820868134498596
+  },
+  {
+   "id": "java.field:org.springframework.amqp.rabbit.support.PublisherCallbackChannelImpl#METHOD_FILTER",
+   "name": "METHOD_FILTER",
+   "kind": "java.field",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/support/PublisherCallbackChannelImpl.java",
+    "startLine": 79,
+    "endLine": 84,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 138,
+   "score": 0.377576619386673
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.core.RabbitTemplate#doExecute(ChannelCallback<T>)",
+   "name": "doExecute",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 824,
+    "endLine": 846,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 139,
+   "score": 0.36934229731559753
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.core.RabbitTemplate#execute(ChannelCallback<T>)",
+   "name": "execute",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 799,
+    "endLine": 822,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 140,
+   "score": 0.36934229731559753
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.core.support.RabbitGatewaySupport#setRabbitTemplate(RabbitTemplate)",
+   "name": "setRabbitTemplate",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/support/RabbitGatewaySupport.java",
+    "startLine": 85,
+    "endLine": 87,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 141,
+   "score": 0.3652234971523285
+  },
+  {
+   "id": "java.field:org.springframework.amqp.rabbit.core.RabbitAdmin#rabbitTemplate",
+   "name": "rabbitTemplate",
+   "kind": "java.field",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitAdmin.java",
+    "startLine": 67,
+    "endLine": 67,
+    "rangePrecision": "DECLARATION_LINE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 142,
+   "score": 0.3553563058376312
+  },
+  {
+   "id": "java.field:org.springframework.amqp.rabbit.core.support.RabbitGatewaySupport#rabbitTemplate",
+   "name": "rabbitTemplate",
+   "kind": "java.field",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/support/RabbitGatewaySupport.java",
+    "startLine": 47,
+    "endLine": 47,
+    "rangePrecision": "DECLARATION_LINE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 143,
+   "score": 0.35181552171707153
+  },
+  {
+   "id": "java.constructor:org.springframework.amqp.rabbit.core.RabbitTemplate.PendingReply#<init>()",
+   "name": "PendingReply",
+   "kind": "java.constructor",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 1103,
+    "endLine": 1105,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 144,
+   "score": 0.3493284285068512
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.core.RabbitTemplate#handleConfirm(PendingConfirm,boolean)",
+   "name": "handleConfirm",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 974,
+    "endLine": 984,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 145,
+   "score": 0.34494414925575256
+  },
+  {
+   "id": "java.method:org.springframework.amqp.core.BindingBuilder#createMapForKeys(String...)",
+   "name": "createMapForKeys",
+   "kind": "java.method",
+   "module": "spring-amqp",
+   "location": {
+    "path": "spring-amqp/src/main/java/org/springframework/amqp/core/BindingBuilder.java",
+    "startLine": 243,
+    "endLine": 249,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 146,
+   "score": 0.3348328471183777
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.core.RabbitTemplate.PendingReply#getQueue()",
+   "name": "getQueue",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 1123,
+    "endLine": 1125,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 147,
+   "score": 0.3292579650878906
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.core.RabbitTemplate.PendingReply#getSavedCorrelation()",
+   "name": "getSavedCorrelation",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 1115,
+    "endLine": 1117,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 148,
+   "score": 0.3292579650878906
+  },
+  {
+   "id": "java.field:org.springframework.amqp.rabbit.core.RabbitTemplate.PendingReply#queue",
+   "name": "queue",
+   "kind": "java.field",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 1101,
+    "endLine": 1101,
+    "rangePrecision": "DECLARATION_LINE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 149,
+   "score": 0.3272053003311157
+  },
+  {
+   "id": "java.field:org.springframework.amqp.rabbit.core.RabbitTemplate.PendingReply#savedCorrelation",
+   "name": "savedCorrelation",
+   "kind": "java.field",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 1099,
+    "endLine": 1099,
+    "rangePrecision": "DECLARATION_LINE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 150,
+   "score": 0.3272053003311157
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.core.RabbitTemplate.PendingReply#getSavedReplyTo()",
+   "name": "getSavedReplyTo",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 1107,
+    "endLine": 1109,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 151,
+   "score": 0.3272053003311157
+  },
+  {
+   "id": "java.field:org.springframework.amqp.rabbit.core.RabbitTemplate.PendingReply#savedReplyTo",
+   "name": "savedReplyTo",
+   "kind": "java.field",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 1097,
+    "endLine": 1097,
+    "rangePrecision": "DECLARATION_LINE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 152,
+   "score": 0.3231772482395172
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.core.RabbitTemplate.PendingReply#setSavedCorrelation(String)",
+   "name": "setSavedCorrelation",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 1119,
+    "endLine": 1121,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 153,
+   "score": 0.3231772482395172
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.core.RabbitTemplate.PendingReply#setSavedReplyTo(String)",
+   "name": "setSavedReplyTo",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 1111,
+    "endLine": 1113,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 154,
+   "score": 0.3192490041255951
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.connection.ChannelProxy#getTargetChannel()",
+   "name": "getTargetChannel",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/connection/ChannelProxy.java",
+    "startLine": 35,
+    "endLine": 35,
+    "rangePrecision": "DECLARATION_LINE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 155,
+   "score": 0.3174900412559509
+  },
+  {
+   "id": "java.field:org.springframework.amqp.rabbit.config.ListenerContainerParser#instanceUsed",
+   "name": "instanceUsed",
+   "kind": "java.field",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/config/ListenerContainerParser.java",
+    "startLine": 69,
+    "endLine": 69,
+    "rangePrecision": "DECLARATION_LINE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 156,
+   "score": 0.31679266691207886
+  },
+  {
+   "id": "java.method:org.springframework.amqp.remoting.client.AmqpProxyFactoryBean#isSingleton()",
+   "name": "isSingleton",
+   "kind": "java.method",
+   "module": "spring-amqp",
+   "location": {
+    "path": "spring-amqp/src/main/java/org/springframework/amqp/remoting/client/AmqpProxyFactoryBean.java",
+    "startLine": 65,
+    "endLine": 68,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 157,
+   "score": 0.31619149446487427
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.connection.CachingConnectionFactory#getChannel(ChannelCachingConnectionProxy,boolean)",
+   "name": "getChannel",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/connection/CachingConnectionFactory.java",
+    "startLine": 246,
+    "endLine": 288,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 158,
+   "score": 0.31392356753349304
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.core.RabbitTemplate#receiveAndReply(ReceiveAndReplyCallback<R,S>,String,String)",
+   "name": "receiveAndReply",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 507,
+    "endLine": 511,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 159,
+   "score": 0.3114069402217865
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.connection.CachingConnectionFactory#createBareChannel(ChannelCachingConnectionProxy,boolean)",
+   "name": "createBareChannel",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/connection/CachingConnectionFactory.java",
+    "startLine": 309,
+    "endLine": 343,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 160,
+   "score": 0.3113875091075897
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.connection.CachingConnectionFactory#doCreateBareChannel(ChannelCachingConnectionProxy,boolean)",
+   "name": "doCreateBareChannel",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/connection/CachingConnectionFactory.java",
+    "startLine": 345,
+    "endLine": 364,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 161,
+   "score": 0.3113875091075897
+  },
+  {
+   "id": "java.constructor:org.springframework.amqp.rabbit.connection.CachingConnectionFactory.ChannelCachingConnectionProxy#<init>(Connection)",
+   "name": "ChannelCachingConnectionProxy",
+   "kind": "java.constructor",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/connection/CachingConnectionFactory.java",
+    "startLine": 616,
+    "endLine": 618,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 162,
+   "score": 0.3053504228591919
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.core.RabbitTemplate#receiveAndReply(String,ReceiveAndReplyCallback<R,S>,String,String)",
+   "name": "receiveAndReply",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 513,
+    "endLine": 524,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 163,
+   "score": 0.3044486939907074
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.core.RabbitTemplate.ReturnCallback#returnedMessage(Message,int,String,String,String)",
+   "name": "returnedMessage",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 1134,
+    "endLine": 1135,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 164,
+   "score": 0.3042903244495392
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.connection.CachingConnectionFactory.ChannelCachingConnectionProxy#createBareChannel(boolean)",
+   "name": "createBareChannel",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/connection/CachingConnectionFactory.java",
+    "startLine": 620,
+    "endLine": 622,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 165,
+   "score": 0.3019722104072571
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.connection.CachingConnectionFactory.ChannelCachingConnectionProxy#createChannel(boolean)",
+   "name": "createChannel",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/connection/CachingConnectionFactory.java",
+    "startLine": 624,
+    "endLine": 628,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 166,
+   "score": 0.3019722104072571
+  },
+  {
+   "id": "java.method:org.springframework.amqp.core.AmqpTemplate#receiveAndReply(ReceiveAndReplyCallback<R,S>,String,String)",
+   "name": "receiveAndReply",
+   "kind": "java.method",
+   "module": "spring-amqp",
+   "location": {
+    "path": "spring-amqp/src/main/java/org/springframework/amqp/core/AmqpTemplate.java",
+    "startLine": 211,
+    "endLine": 212,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 167,
+   "score": 0.29916295409202576
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.core.RabbitTemplate#doSend(Channel,String,String,Message,CorrelationData)",
+   "name": "doSend",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 858,
+    "endLine": 891,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 168,
+   "score": 0.2934686839580536
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.connection.CachingConnectionFactory.ChannelCachingConnectionProxy#destroy()",
+   "name": "destroy",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/connection/CachingConnectionFactory.java",
+    "startLine": 658,
+    "endLine": 667,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 169,
+   "score": 0.2929421365261078
+  },
+  {
+   "id": "java.method:org.springframework.amqp.core.AmqpTemplate#receiveAndReply(String,ReceiveAndReplyCallback<R,S>,String,String)",
+   "name": "receiveAndReply",
+   "kind": "java.method",
+   "module": "spring-amqp",
+   "location": {
+    "path": "spring-amqp/src/main/java/org/springframework/amqp/core/AmqpTemplate.java",
+    "startLine": 230,
+    "endLine": 231,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 170,
+   "score": 0.29202577471733093
+  },
+  {
+   "id": "java.field:org.springframework.amqp.rabbit.connection.CachingConnectionFactory.ChannelCachingConnectionProxy#target",
+   "name": "target",
+   "kind": "java.field",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/connection/CachingConnectionFactory.java",
+    "startLine": 612,
+    "endLine": 612,
+    "rangePrecision": "DECLARATION_LINE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 171,
+   "score": 0.2892874777317047
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.connection.CachingConnectionFactory.ChannelCachingConnectionProxy#close()",
+   "name": "close",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/connection/CachingConnectionFactory.java",
+    "startLine": 630,
+    "endLine": 656,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 172,
+   "score": 0.2892874777317047
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.connection.CachingConnectionFactory.ChannelCachingConnectionProxy#hashCode()",
+   "name": "hashCode",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/connection/CachingConnectionFactory.java",
+    "startLine": 685,
+    "endLine": 688,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 173,
+   "score": 0.2892874777317047
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.connection.CachingConnectionFactory.ChannelCachingConnectionProxy#toString()",
+   "name": "toString",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/connection/CachingConnectionFactory.java",
+    "startLine": 712,
+    "endLine": 716,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 174,
+   "score": 0.2892874777317047
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.core.RabbitTemplate#doSendAndReceiveWithFixed(String,String,Message)",
+   "name": "doSendAndReceiveWithFixed",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 747,
+    "endLine": 797,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 175,
+   "score": 0.2892296612262726
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.core.RabbitTemplate#doSendAndReceiveWithTemporary(String,String,Message)",
+   "name": "doSendAndReceiveWithTemporary",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/RabbitTemplate.java",
+    "startLine": 704,
+    "endLine": 745,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 176,
+   "score": 0.2892296612262726
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.listener.AbstractMessageListenerContainer#isChannelLocallyTransacted(Channel)",
+   "name": "isChannelLocallyTransacted",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/listener/AbstractMessageListenerContainer.java",
+    "startLine": 709,
+    "endLine": 711,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 177,
+   "score": 0.28665587306022644
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer#isChannelLocallyTransacted(Channel)",
+   "name": "isChannelLocallyTransacted",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/listener/SimpleMessageListenerContainer.java",
+    "startLine": 837,
+    "endLine": 840,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 178,
+   "score": 0.28665587306022644
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.connection.CachingConnectionFactory.ChannelCachingConnectionProxy#equals(Object)",
+   "name": "equals",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/connection/CachingConnectionFactory.java",
+    "startLine": 690,
+    "endLine": 710,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 179,
+   "score": 0.2857235074043274
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.connection.CachingConnectionFactory.ChannelCachingConnectionProxy#getTargetConnection()",
+   "name": "getTargetConnection",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/connection/CachingConnectionFactory.java",
+    "startLine": 680,
+    "endLine": 683,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 180,
+   "score": 0.2857235074043274
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.connection.CachingConnectionFactory.ChannelCachingConnectionProxy#notifyCloseIfNecessary()",
+   "name": "notifyCloseIfNecessary",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/connection/CachingConnectionFactory.java",
+    "startLine": 669,
+    "endLine": 673,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 181,
+   "score": 0.2857235074043274
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.core.ChannelCallback#doInRabbit(Channel)",
+   "name": "doInRabbit",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/ChannelCallback.java",
+    "startLine": 35,
+    "endLine": 35,
+    "rangePrecision": "DECLARATION_LINE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 182,
+   "score": 0.2842620611190796
+  },
+  {
+   "id": "java.method:org.springframework.amqp.rabbit.connection.ConnectionFactoryUtils#isChannelTransactional(Channel,ConnectionFactory)",
+   "name": "isChannelTransactional",
+   "kind": "java.method",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/connection/ConnectionFactoryUtils.java",
+    "startLine": 46,
+    "endLine": 53,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 183,
+   "score": 0.2840130627155304
+  },
+  {
+   "id": "java.interface:org.springframework.amqp.rabbit.core.ChannelCallback",
+   "name": "ChannelCallback",
+   "kind": "java.interface",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/core/ChannelCallback.java",
+    "startLine": 25,
+    "endLine": 37,
+    "rangePrecision": "ARTIFACT_RANGE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 184,
+   "score": 0.28242358565330505
+  },
+  {
+   "id": "java.field:org.springframework.amqp.rabbit.connection.CachingConnectionFactory.ChannelCachingConnectionProxy#closeNotified",
+   "name": "closeNotified",
+   "kind": "java.field",
+   "module": "spring-rabbit",
+   "location": {
+    "path": "spring-rabbit/src/main/java/org/springframework/amqp/rabbit/connection/CachingConnectionFactory.java",
+    "startLine": 614,
+    "endLine": 614,
+    "rangePrecision": "DECLARATION_LINE",
+    "coordinateSource": "PRIMARY_EVIDENCE"
+   },
+   "rank": 185,
+   "score": 0.2822468876838684
+  }
+ ],
+ "dataDefaults": {
+  "moduleSource": "DECLARED",
+  "confidence": "HEURISTIC",
+  "matchPhase": "BM25",
+  "evidenceAvailable": true
+ },
+ "summary": "84 ranked result(s)",
+ "truncated": false,
+ "diagnostics": [
+  "appendix_placement.applied",
+  "tie_break.applied",
+  "subject_seed.applied",
+  "retrieval.bm25_false_positive_risk"
+ ],
+ "responseConfidence": {
+  "highest": "HEURISTIC",
+  "lowest": "HEURISTIC",
+  "countsByBand": {
+   "HEURISTIC": 84
+  }
+ },
+ "refinementHints": [
+  {
+   "reason": "search.query_expanded",
+   "suggestedPatch": {
+    "querySearched": [
+     "rabbittemplate",
+     "rabbit",
+     "template",
+     "memory",
+     "leak",
+     "with",
+     "publisher",
+     "confirms",
+     "returns",
+     "the",
+     "wrong",
+     "key",
+     "is",
+     "being",
+     "used",
+     "for",
+     "rabbittemplate.pendingconfirms",
+     "pending",
+     "stores",
+     "map",
+     "under",
+     "channelproxy",
+     "channel",
+     "proxy",
+     "whereas",
+     "removal",
+     "uses",
+     "actual",
+     "publishercallbackchannel",
+     "callback",
+     "so",
+     "entry",
+     "not",
+     "removed"
+    ]
+   },
+   "expectedEffect": "Query was expanded with camelCase/snake_case constituents; re-issue with a single expansion term to narrow results."
+  },
+  {
+   "reason": "search.kind_filter_suggested",
+   "suggestedPatch": {
+    "kind": "java.method"
+   },
+   "expectedEffect": "Restrict results to the dominant artifact kind."
+  },
+  {
+   "reason": "subject_seed.applied",
+   "suggestedPatch": {
+    "queryTerms": [
+     "rabbittemplate",
+     "rabbit",
+     "template",
+     "memory",
+     "leak",
+     "with",
+     "publisher",
+     "confirms",
+     "returns",
+     "the",
+     "wrong",
+     "key",
+     "is",
+     "being",
+     "used",
+     "for",
+     "rabbittemplate.pendingconfirms",
+     "pending",
+     "stores",
+     "map",
+     "under",
+     "channelproxy",
+     "channel",
+     "proxy",
+     "whereas"
+    ],
+    "queryTermsOmitted": 9,
+    "subjectIds": [
+     "java.class:org.springframework.amqp.rabbit.core.RabbitTemplate",
+     "java.enum_constant:org.springframework.amqp.rabbit.admin.RabbitControlErlangConverter.QueueInfoField#memory"
+    ],
+    "injectedCount": 0,
+    "expansionActive": true,
+    "skips": [
+     {
+      "tokenSurface": "Leak",
+      "reason": "UNRESOLVED"
+     },
+     {
+      "tokenSurface": "Publisher",
+      "reason": "UNRESOLVED"
+     },
+     {
+      "tokenSurface": "Confirms/Returns",
+      "reason": "UNRESOLVED"
+     },
+     {
+      "tokenSurface": "The",
+      "reason": "UNRESOLVED"
+     }
+    ],
+    "skipsOmitted": 5
+   },
+   "expectedEffect": "Subject-seeded graph expansion resolved 2 subject(s); injected 0 neighbour row(s)."
+  },
+  {
+   "reason": "appendix_placement.applied",
+   "suggestedPatch": {
+    "strategy": "reserved-budget",
+    "offset": 10,
+    "budget": 10
+   },
+   "expectedEffect": "GRAPH appendix placed by 'reserved-budget': up to 10 graph row(s) reserved after the first 10 lexical row(s)."
+  },
+  {
+   "reason": "tie_break.applied",
+   "suggestedPatch": {
+    "rule": "subject-coupling",
+    "considered": 1,
+    "returned": 1
+   },
+   "expectedEffect": "Graph appendix ordered by 'subject-coupling': all 1 qualifying candidate(s) returned."
+  }
+ ],
+ "pageInfo": {
+  "total": 185,
+  "returned": 84,
+  "hasMore": false,
+  "omittedCount": 0,
+  "byteEstimate": 48592,
+  "tokenEstimate": 12148
+ },
+ "tokenizationMode": "identifier-aware"
+}

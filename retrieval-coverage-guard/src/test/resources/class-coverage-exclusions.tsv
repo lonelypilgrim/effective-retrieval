@@ -1,0 +1,57 @@
+#format	class-coverage-exclusions/1
+#
+# The closed set of (class, counter) pairs allowed below the reactor-wide class coverage floor
+# (LINE >= 0.50, BRANCH >= 0.50). Feature 323, ROADMAP #139.
+#
+# This is a BACKLOG, not an amnesty. Every entry is a real, measured gap in production code, and
+# the list is EXACT: an entry whose class now meets the floor, no longer exists, or whose counter
+# lost all its code FAILS the build, so the list can only shrink by a deliberate edit.
+#
+# There are no wildcards and there never may be — a pattern would admit classes nobody reviewed,
+# which is the invisibility this guard exists to remove.
+#
+# Format: <VM class name>TAB<LINE|BRANCH>TAB<reason>.  Full contract:
+# specs/323-class-element-coverage/contracts/exclusion-list-format.md
+#
+# ---------------------------------------------------------------------------------------------
+# Group 1 — production classes with NO referencing test file anywhere in the reactor.
+# These are the finding, not the noise. Closing them is filed as its own ROADMAP row.
+io/effective/retrieval/mcp/tools/IndexStatusTool	LINE	no test references this class anywhere in the reactor; it is an MCP tool shell whose retired name (index_status) suggests it may be dead — decide delete-or-test in the follow-up row
+io/effective/retrieval/mcp/tools/TracePathTool	LINE	no test references this class anywhere in the reactor
+io/effective/retrieval/core/runtime/service/QualityReportService	LINE	no test references this class anywhere in the reactor
+io/effective/retrieval/core/runtime/store/RetrievalWorkspace	LINE	no test references this class anywhere in the reactor
+#
+# Group 2 — the workflow API surface. Four core-api types with zero coverage on both counters:
+# the whole surface is unexercised, so this is one gap filed four times, not four separate ones.
+io/effective/retrieval/core/api/workflow/WorkflowStep	LINE	workflow API surface is unexercised end to end; largest single gap at 28 lines
+io/effective/retrieval/core/api/workflow/WorkflowStep	BRANCH	same surface, 36 branches, none reached
+io/effective/retrieval/core/api/workflow/WorkflowDescriptor	LINE	workflow API surface is unexercised end to end
+io/effective/retrieval/core/api/workflow/WorkflowDescriptor	BRANCH	same surface, 32 branches, none reached
+io/effective/retrieval/core/api/workflow/WorkflowBounds	LINE	workflow API surface is unexercised end to end
+io/effective/retrieval/core/api/workflow/WorkflowBounds	BRANCH	same surface, 12 branches, none reached
+io/effective/retrieval/core/api/workflow/SurfaceCapability	LINE	workflow API surface is unexercised end to end
+io/effective/retrieval/core/api/workflow/SurfaceCapability	BRANCH	same surface, 12 branches, none reached
+#
+# Group 3 — untested production logic with partial coverage.
+io/effective/retrieval/javaparse/spi/JavaSemanticEnricher	LINE	0.2000 of 5 lines; the SPI default methods are not exercised directly
+#
+# Group 4 — single-line shells. Real gaps, but each is one line of a command or record; they are
+# listed individually rather than pattern-matched so that fixing one removes exactly one entry.
+io/effective/retrieval/cli/commands/StatusCommand	LINE	1-line command shell, never instantiated by a test
+io/effective/retrieval/cli/commands/TraceCommand	LINE	1-line command shell, never instantiated by a test
+io/effective/retrieval/cli/commands/PluginCommands$ListPlugins	LINE	1-line nested command shell, never instantiated by a test
+io/effective/retrieval/cli/commands/PluginCommands$ListPluginTools	LINE	1-line nested command shell, never instantiated by a test
+io/effective/retrieval/cli/commands/PluginCommands$LifecycleStatus	LINE	1-line nested command shell, never instantiated by a test
+io/effective/retrieval/core/api/model/DependencyLicense	LINE	1-line record, no consumer test constructs it
+io/effective/retrieval/core/api/model/Generation	LINE	1-line record, no consumer test constructs it
+io/effective/retrieval/core/runtime/service/RetrievalService$EmptyReviewTargetSearch	LINE	2-line null-object nested in RetrievalService; reachable only when no Lucene search is wired
+#
+# Group 5 — BRANCH-only gaps. These classes are well covered on LINE and stay gated there; only
+# their branch coverage is short. This is exactly why exclusions are keyed by (class, counter):
+# excluding the class outright would have thrown away a floor that is currently binding.
+io/effective/retrieval/mcp/render/ClusterPacketRenderer	BRANCH	0.4355 of 62 branches; LINE is 0.5634 and remains gated
+io/effective/retrieval/core/runtime/negative/rules/RuleSupport	BRANCH	0.4643 of 28 branches; LINE remains gated
+io/effective/retrieval/core/api/model/ArtifactLookupResult	BRANCH	0.3750 of 16 branches; LINE remains gated
+io/effective/retrieval/cli/commands/QualityCommand	BRANCH	0.3750 of 8 branches; LINE is 1.0000 and remains gated
+io/effective/retrieval/plugin/mybatis/MyBatisTableSalvage$Result	BRANCH	0.0000 of 2 branches; LINE remains gated
+io/effective/retrieval/plugin/java/JavaSymbolSolverCallResolver$Outcome	BRANCH	0.0000 of 2 branches; LINE remains gated

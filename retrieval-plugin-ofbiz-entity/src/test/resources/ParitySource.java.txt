@@ -1,0 +1,23 @@
+package com.example.parity;
+
+import java.util.List;
+import org.apache.ofbiz.entity.Delegator;
+
+public class ParitySource {
+
+    private final Delegator delegator;
+
+    public ParitySource(Delegator delegator) {
+        this.delegator = delegator;
+    }
+
+    // The enclosing method has an import-shortened param type (List<String>) AND a varargs param
+    // (String...). The scanner's reconstructed java.method sourceId for the findOne call MUST
+    // byte-match JavaDeclarationArtifactFactory.parameterTypeForSignature:
+    //   normalizeType(getType().asString())  (= trim + collapse-whitespace)
+    //   plus "..." for the varargs param.
+    // i.e. param types are ["List<String>", "String..."].
+    public Object loadParty(List<String> ids, String... extra) {
+        return delegator.findOne("Party", false, "partyId", ids.get(0));
+    }
+}

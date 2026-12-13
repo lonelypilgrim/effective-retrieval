@@ -1,0 +1,5 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <groupId>org.om</groupId>
+  <artifactId>om-api</artifactId>
+  <version>1.0</version>
+</project>

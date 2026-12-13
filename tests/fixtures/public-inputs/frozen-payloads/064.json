@@ -1,0 +1,19 @@
+{
+  "originArtifactId": "config.property:general.save",
+  "freshnessState": "CURRENT",
+  "pageInfo": {
+    "total": 0,
+    "returned": 0,
+    "hasMore": false,
+    "omittedCount": 0,
+    "byteEstimate": 2,
+    "tokenEstimate": 1
+  },
+  "uncertainty": {
+    "clean": true,
+    "heuristicLinkCount": 0,
+    "inferredLinkCount": 0,
+    "truncated": false,
+    "omittedCount": 0
+  }
+}

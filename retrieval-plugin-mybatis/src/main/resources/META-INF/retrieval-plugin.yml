@@ -1,0 +1,69 @@
+id: mybatis
+version: 0.2.0
+optional:
+  - type: PLUGIN
+    id: spring-beans
+    degradeBehavior: Skip Spring mapper injection links
+produces:
+  artifactKinds: [mybatis.statement]
+  linkTypes: [reads, writes]
+  diagnostics: [mybatis.dynamic_sql_unresolved, mybatis.xml_parse_failure]
+consumes:
+  artifactKinds: [java.class, spring.bean, db.table]
+capabilities: [mybatis.mapper-model, incremental.project-inputs]
+integrations:
+  - id: mybatis-statement-to-table
+    sourceKind: mybatis.statement
+    targetKind: db.table
+    linkType: reads
+    linkExtractionScope: PROJECT_WIDE
+surfaces:
+  - id: mybatis.mapper
+    artifactKinds: [mybatis.statement]
+    linkTypes: [reads, writes]
+    fileFamilies: [xml-config, java-source]
+    workflowRoles: [mapping, dao, persistence]
+    supportsEvidence: true
+    supportedControls: [max_results, max_response_size, min_score, path_filters]
+workflows:
+  - id: workflow.route_to_table.mybatis
+    version: 1
+    intentId: workflow.route_to_table
+    pluginId: mybatis
+    title: Resolve MyBatis statement to table
+    priority: 50
+    requiredCapabilities: [mybatis.mapper-model]
+    optionalCapabilities: [spring.beans-model, sql.schema-model]
+    bounds:
+      maxResults: 10
+      maxResponseSize: 32768
+      maxDepth: 6
+      maxHops: 6
+      minScore: 0.25
+    steps:
+      - id: mybatis.find_mapper
+        title: Find MyBatis mapper
+        purpose: Map DAO calls to SQL statements and canonical table references.
+        dependsOn: [spring.find_bean]
+        surfaceCapabilityIds: [mybatis.mapper]
+        canonicalTool: search_artifacts
+        pluginTool: mybatis.find_statement
+        artifactKinds: [mybatis.statement]
+        linkTypes: [reads, writes]
+        evidenceExpectations: [source_path, line_range, graph_path]
+    playbookRefs: [route-to-table-mybatis]
+playbooks:
+  - id: route-to-table-mybatis
+    workflowIntentId: workflow.route_to_table
+    title: MyBatis route-to-table mapping
+    documentationRef: route-to-table-mybatis
+    requiredCapabilities: [mybatis.mapper-model]
+    evidenceSemantics:
+      required: [source_path, line_range, graph_path]
+    diagnostics: [mybatis.dynamic_sql_unresolved, mybatis.xml_parse_failure]
+    bounds:
+      defaultMaxResponseSize: 32768
+docs:
+  - id: route-to-table-mybatis
+    title: MyBatis Route-To-Table Playbook
+    path: docs/route-to-table.md

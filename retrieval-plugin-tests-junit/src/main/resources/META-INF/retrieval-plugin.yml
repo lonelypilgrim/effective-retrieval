@@ -1,0 +1,17 @@
+id: tests-junit
+version: 0.1.0
+requires:
+  - type: PLUGIN
+    id: java-source
+    versionRange: "[0.1.0,1.0.0)"
+produces:
+  artifactKinds: [test.junit.method]
+  linkTypes: [tests]
+  diagnostics: [tests.production_target_unresolved, tests.recall_incomplete]
+capabilities: [test.model]
+integrations:
+  - id: test-to-production
+    sourceKind: test.junit.method
+    targetKind: java.method
+    linkType: tests
+    linkExtractionScope: PROJECT_WIDE

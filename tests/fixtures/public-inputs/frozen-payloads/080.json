@@ -1,0 +1,22 @@
+{
+  "status": "ok",
+  "subjectId": "java.method:org.openmrs.api.impl.OrderServiceImpl#discontinueExistingOrdersIfNecessary(Order,Boolean)",
+  "subjectKind": "java.method",
+  "direction": "covered_by",
+  "notes": {
+    "callEvidenceCount": 0,
+    "namingOnlyCount": 0,
+    "interfaceAmbiguityCount": 0,
+    "droppedRedundantNaming": 0
+  },
+  "truncated": false,
+  "omittedCount": 0,
+  "pageInfo": {
+    "total": 0,
+    "returned": 0,
+    "hasMore": false,
+    "omittedCount": 0,
+    "byteEstimate": 2,
+    "tokenEstimate": 1
+  }
+}

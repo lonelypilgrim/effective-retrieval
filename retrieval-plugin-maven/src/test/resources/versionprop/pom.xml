@@ -1,0 +1,9 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <groupId>org.vp</groupId>
+  <artifactId>vp-root</artifactId>
+  <version>${revision}</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>sub</module>
+  </modules>
+</project>

@@ -1,0 +1,1 @@
+{"truncated":true,"result":["kept"],"summary":"MCP tool probe_bounded response was truncated; 1 result item(s) were omitted.","truncation":{"maxResponseSize":1000,"measuredOriginalSize":5000,"returnedSize":120,"sizeUnit":"estimated_utf8_bytes","reason":"response_too_large","droppedResults":1},"diagnostics":[],"followUpHints":[]}

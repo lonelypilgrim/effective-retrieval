@@ -1,0 +1,151 @@
+{
+  "name": "get_tool_docs",
+  "inputSchema": {
+    "type": "object",
+    "required": ["toolName"],
+    "properties": {
+      "toolName": {
+        "type": "string",
+        "description": "Name of the tool to document (any tool on the live registered surface, regardless of the active tier). Optional for the tool-independent sections catalog and workflows, which ignore it."
+      },
+      "section": {
+        "type": "string",
+        "enum": ["params", "output", "manual", "examples", "all", "catalog", "workflows", "routing"],
+        "default": "all",
+        "description": "Which documentation section to return; defaults to all. params=full inputSchema with descriptions, output=outputSchema, manual=full tool manual, examples=usage examples, all=every section. catalog=the tool-independent family routing map (no toolName needed), workflows=the tool-independent multi-tool recipes (no toolName needed), routing=this tool's whenToUse/useInsteadOf/pairsWith/avoidWhen/nextCalls metadata."
+      }
+    }
+  },
+  "outputSchema": {
+    "oneOf": [
+      {
+        "type": "object",
+        "required": ["toolName"],
+        "properties": {
+          "toolName": { "type": "string" },
+          "manual": { "type": "string", "description": "The tool's full DESCRIPTION manual (present for section=manual or all)." },
+          "params": { "type": "object", "description": "The full un-slimmed inputSchema with per-property descriptions (present for section=params or all)." },
+          "output": { "type": "object", "description": "The tool's outputSchema (present for section=output or all)." },
+          "examples": { "type": "array", "items": { "type": "object" }, "description": "Usage examples; empty array when the tool defines none (present for section=examples or all)." },
+          "families": { "type": "array", "items": { "type": "object" }, "description": "The family routing map (present for section=catalog): each family carries id, summary, primary, secondary, recommendedNext, nextCallHint." },
+          "workflows": { "type": "array", "items": { "type": "object" }, "description": "The multi-tool recipes (present for section=workflows): each recipe carries id, title, and ordered steps." },
+          "whenToUse": { "type": "string", "description": "Routing metadata (present for section=routing): when to use this tool." },
+          "useInsteadOf": { "type": "array", "items": { "type": "string" }, "description": "Routing metadata (section=routing): tools this one is usually preferred over." },
+          "pairsWith": { "type": "array", "items": { "type": "string" }, "description": "Routing metadata (section=routing): tools commonly used alongside this one." },
+          "avoidWhen": { "type": "string", "description": "Routing metadata (section=routing): when not to use this tool." },
+          "nextCalls": { "type": "array", "items": { "type": "string" }, "description": "Routing metadata (section=routing): recommended follow-up tools." }
+        },
+        "description": "section=all or routing: one tool's docs object, keyed by toolName. The other sections return the requested part alone (branches 1-4); an unknown toolName or section is branch 5."
+      },
+      {
+        "type": "object",
+        "description": "section=params or output: the tool's inputSchema or outputSchema object itself (a schema object: it carries type or oneOf).",
+        "anyOf": [
+          {
+            "required": ["type"]
+          },
+          {
+            "required": ["oneOf"]
+          }
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": ["toolName"]
+            },
+            {
+              "required": ["families"]
+            },
+            {
+              "required": ["workflows"]
+            },
+            {
+              "required": ["error"]
+            }
+          ]
+        }
+      },
+      {
+        "type": "string",
+        "description": "section=manual: the tool's DESCRIPTION manual text."
+      },
+      {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "section=examples: the usage examples (empty when the tool defines none)."
+      },
+      {
+        "type": "object",
+        "description": "section=catalog or workflows: the family routing map or the multi-tool recipes.",
+        "anyOf": [
+          {
+            "required": ["families"]
+          },
+          {
+            "required": ["workflows"]
+          }
+        ],
+        "not": {
+          "required": ["toolName"]
+        },
+        "properties": {
+          "families": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "The family routing map (present for section=catalog): each family carries id, summary, primary, secondary, recommendedNext, nextCallHint."
+          },
+          "workflows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "The multi-tool recipes (present for section=workflows): each recipe carries id, title, and ordered steps."
+          }
+        }
+      },
+      {
+        "type": "object",
+        "description": "Unknown toolName or section: the invalid_parameters envelope; message lists the valid values.",
+        "required": ["error", "message", "tool"],
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "const": "invalid_parameters"
+          },
+          "message": {
+            "type": "string"
+          },
+          "tool": {
+            "const": "get_tool_docs"
+          }
+        }
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Full docs for a Core tool",
+      "input": { "toolName": "traverse" },
+      "note": "Returns {toolName, manual, params, output, examples} with rich per-property descriptions."
+    },
+    {
+      "title": "One section of an Advanced tool while in Core-only mode",
+      "input": { "toolName": "validate_refactoring", "section": "output" },
+      "note": "Returns only the outputSchema; tier independence (FR-008)."
+    },
+    {
+      "title": "Unknown tool error",
+      "input": { "toolName": "does_not_exist" },
+      "note": "Returns {error: invalid_parameters, message naming the unknown tool and listing valid tool names, tool: get_tool_docs}."
+    },
+    {
+      "title": "Unknown section error",
+      "input": { "toolName": "search_artifacts", "section": "bogus" },
+      "note": "Returns {error: invalid_parameters, message listing params|output|manual|examples|all, tool: get_tool_docs}."
+    }
+  ]
+}

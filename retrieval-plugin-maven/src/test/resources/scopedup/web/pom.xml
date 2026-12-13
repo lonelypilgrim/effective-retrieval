@@ -1,0 +1,17 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <groupId>org.sd</groupId>
+  <artifactId>sd-web</artifactId>
+  <version>1.0</version>
+  <dependencies>
+    <dependency>
+      <groupId>org.sd</groupId>
+      <artifactId>sd-api</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.sd</groupId>
+      <artifactId>sd-api</artifactId>
+      <type>test-jar</type>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>

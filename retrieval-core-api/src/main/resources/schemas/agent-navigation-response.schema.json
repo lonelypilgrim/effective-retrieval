@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentNavigationResponse",
+  "type": "object",
+  "required": ["generationId", "data", "summary", "followupHandles", "truncated", "responseSizeBytes"],
+  "properties": {
+    "generationId": { "type": "string" },
+    "data": { "type": "array" },
+    "summary": { "type": "string" },
+    "followupHandles": { "type": "array", "items": { "type": "string" } },
+    "truncated": { "type": "boolean" },
+    "responseSizeBytes": { "type": "integer", "minimum": 0 },
+    "continuation": { "$ref": "continuation-metadata.schema.json" },
+    "diagnostics": { "type": "array", "items": { "type": "string" } }
+  }
+}

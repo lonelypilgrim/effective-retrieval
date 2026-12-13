@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<routes>
+  <route name="dispatchOrder" handler="orderHandler"/>
+  <route name="spelOrder" handler="#{orderHandler}"/>
+  <route name="directOrder" handler="com.acme.order.OrderEvents"/>
+</routes>

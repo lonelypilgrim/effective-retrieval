@@ -1,0 +1,12 @@
+package fixture;
+// MUST FIRE: @Test on the signature line. The method matcher required the annotation on its own
+// line, so the method -- and its unreleased submit -- was invisible.
+class OneLineAnnotationFixture {
+    @TempDir
+    Path projectRoot;
+
+    @Test void indexesOnOneLineAnnotation() {
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(factory);
+        mcp.indexProject(projectRoot);
+    }
+}

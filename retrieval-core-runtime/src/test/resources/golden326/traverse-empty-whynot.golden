@@ -1,0 +1,10 @@
+snapshotPinned=true
+freshness=FRESH
+truncated=false
+diagnostics=[]
+pathCount=0
+whyNot.code=no_path_within_bounds
+whyNot.message=No path was found from 'java.method:p.Lonely#alone()' within the searched depth/path bounds.
+whyNot.recovery=Widen maxDepth, relax linkTypeFilter, or check the id.
+callerConfidences.size=0
+callerVia.size=0

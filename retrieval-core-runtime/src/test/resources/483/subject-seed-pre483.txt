@@ -1,0 +1,26 @@
+== named anchor=false
+diag subject_seed.applied
+diag member_seed.not_applied
+hint subject_seed.applied {expansionActive=true, injectedCount=1, queryTerms=[lost, confirms, channel, orchestrator], skips=[], subjectIds=[java.class:Orchestrator]} | Subject-seeded graph expansion resolved 1 subject(s); injected 1 neighbour row(s).
+hint member_seed.not_applied {queryTerms=[lost, confirms, channel, orchestrator], reason=no_eligible_member, subjectIds=[java.class:Orchestrator]} | Member-aware subject seeding did not apply: no_eligible_member.
+row 2 test.junit.method:CoverageProbe GRAPH seed=java.class:Orchestrator
+row 3 test.junit.method:SliceEdgeProbe GRAPH seed=null
+== member anchor=false
+diag subject_seed.applied
+diag member_seed.not_applied
+hint subject_seed.applied {expansionActive=true, injectedCount=1, queryTerms=[lost, confirms, channel, gamma, run], skips=[], subjectIds=[java.method:com.example.Gamma#run]} | Subject-seeded graph expansion resolved 1 subject(s); injected 1 neighbour row(s).
+hint member_seed.not_applied {queryTerms=[lost, confirms, channel, gamma, run], reason=no_type_subject, subjectIds=[java.method:com.example.Gamma#run]} | Member-aware subject seeding did not apply: no_type_subject.
+row 2 test.junit.method:GammaRunProbe GRAPH seed=java.method:com.example.Gamma#run
+== named anchor=true
+diag subject_seed.applied
+diag member_seed.not_applied
+hint subject_seed.applied {expansionActive=true, injectedCount=1, queryTerms=[lost, confirms, channel, orchestrator], skips=[], subjectIds=[java.class:Orchestrator]} | Subject-seeded graph expansion resolved 1 subject(s); injected 1 neighbour row(s).
+hint member_seed.not_applied {queryTerms=[lost, confirms, channel, orchestrator], reason=no_eligible_member, subjectIds=[java.class:Orchestrator]} | Member-aware subject seeding did not apply: no_eligible_member.
+row 2 test.junit.method:CoverageProbe GRAPH seed=java.class:Orchestrator
+row 3 test.junit.method:SliceEdgeProbe GRAPH seed=null
+== member anchor=true
+diag subject_seed.applied
+diag member_seed.not_applied
+hint subject_seed.applied {expansionActive=true, injectedCount=1, queryTerms=[lost, confirms, channel, gamma, run], skips=[], subjectIds=[java.method:com.example.Gamma#run]} | Subject-seeded graph expansion resolved 1 subject(s); injected 1 neighbour row(s).
+hint member_seed.not_applied {queryTerms=[lost, confirms, channel, gamma, run], reason=no_type_subject, subjectIds=[java.method:com.example.Gamma#run]} | Member-aware subject seeding did not apply: no_type_subject.
+row 2 test.junit.method:GammaRunProbe GRAPH seed=java.method:com.example.Gamma#run

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SC-016 conflict pair — the LOSER.
+  This file (golden-entitymodel-conflict-b.xml) sorts AFTER golden-entitymodel-conflict-a.xml.
+  The plain Party here derives PARTY, but LOSES the map entry to conflict-a's PARTY_V2. It still
+  mints its OWN distinct db.table:...table=u:PARTY node and triggers exactly one
+  ofbiz.entity.entity_name_conflict WARN naming both locations + the winning table (PARTY_V2).
+-->
+<entitymodel>
+    <title>SC-016 conflict pair, loser — plain Party (derives PARTY)</title>
+    <entity entity-name="Party" package-name="org.apache.ofbiz.party.party">
+        <field name="partyId" type="id"/>
+    </entity>
+</entitymodel>

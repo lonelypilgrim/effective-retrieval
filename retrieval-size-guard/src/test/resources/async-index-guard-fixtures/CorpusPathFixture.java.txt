@@ -1,0 +1,15 @@
+package fixture;
+// MUST NOT FIRE: the async facade is used, but the indexed path is a fixed corpus root,
+// not the @TempDir. The target-path rule (FR-007a) must keep this quiet.
+class CorpusPathFixture {
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void indexesAFixedCorpusNotTheTempDir() {
+        Path corpus = Path.of("/opt/corpora/openmrs");
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(RetrievalRuntimeFactory.localDefault());
+        mcp.indexProject(corpus);
+        assertThat(mcp.indexStatus(corpus)).isNotNull();
+    }
+}

@@ -1,0 +1,16 @@
+freshness=NOT_INDEXED
+expansionCount=0
+truncated=false
+nodes.size=0
+buckets.size=0
+diagnostics.size=1
+diagnostics[0].code=graph_query.not_indexed
+diagnostics[0].severity=WARN
+diagnostics[0].message=query_graph requires an indexed project.
+diagnostics[0].affectedArtifactIds=[]
+diagnostics[0].sourceLocation=null
+diagnostics[0].evidence.size=0
+diagnostics[0].recommendedAction=Inspect the query_graph request, vocabulary, bounds, or index freshness.
+diagnostics[0].generationId=not-indexed
+diagnostics[0].producer=core-runtime
+diagnostics[0].details.size=0

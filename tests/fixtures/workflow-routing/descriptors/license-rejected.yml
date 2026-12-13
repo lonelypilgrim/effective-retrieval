@@ -1,0 +1,8 @@
+workflows:
+  - id: workflow.route_to_table.rejected
+    intentId: workflow.route_to_table
+    pluginId: rejected
+    title: Rejected license
+    requiredCapabilities: [rejected.capability]
+    steps: []
+

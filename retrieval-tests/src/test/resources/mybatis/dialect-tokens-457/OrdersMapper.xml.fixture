@@ -1,0 +1,12 @@
+<mapper namespace="demo.Orders">
+  <select id="rowsFrom">SELECT x FROM ROWS FROM (generate_series(1, 3)) AS t(x)</select>
+  <select id="joinRows">SELECT o.id FROM orders o, ROWS FROM (unnest(o.tags)) AS t(tag), items i</select>
+  <select id="newTable">SELECT id FROM NEW TABLE (INSERT INTO audit (id) VALUES (1))</select>
+  <select id="oldTable">SELECT id FROM OLD TABLE (DELETE FROM orders WHERE id = 1)</select>
+  <select id="finalTable">SELECT id FROM FINAL TABLE (UPDATE orders SET status = 1)</select>
+  <select id="legitFinal">SELECT id FROM final WHERE details IS JSON OBJECT</select>
+  <update id="lowPriority">UPDATE LOW_PRIORITY orders SET status = 1 WHERE details IS JSON OBJECT</update>
+  <update id="ignore">UPDATE IGNORE orders SET status = 1 WHERE details IS JSON OBJECT</update>
+  <select id="bindRows">SELECT x FROM ROWS FROM (unnest(#{tags})) AS t(x) WHERE id = #{id}</select>
+  <select id="control">SELECT id FROM kept_table WHERE id = 1</select>
+</mapper>

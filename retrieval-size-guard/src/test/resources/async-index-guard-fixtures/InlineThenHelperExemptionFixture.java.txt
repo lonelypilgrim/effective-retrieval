@@ -1,0 +1,21 @@
+package fixture;
+// MUST FIRE on the helper call: a marker written for a direct INLINE submit must not absolve a
+// helper call below it. Seeding the intervening-site list from helper calls alone left this open.
+class InlineThenHelperExemptionFixture {
+    @TempDir
+    Path missingRoot;
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void aMarkerForAnInlineSubmitMustNotCoverAHelperBelow() {
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(factory);
+        // async-index-release-exempt: ProjectRootGuard refuses this root synchronously, no job.
+        mcp.indexProject(missingRoot);
+        submitReal(mcp);
+    }
+
+    private void submitReal(McpRetrievalFacade mcp) {
+        mcp.indexProject(projectRoot);
+    }
+}

@@ -1,0 +1,19 @@
+package com.example.dao;
+
+public class NonDelegatorReceiver {
+
+    private final SomeOtherService someOther;
+
+    public NonDelegatorReceiver(SomeOtherService someOther) {
+        this.someOther = someOther;
+    }
+
+    public Object loadParty() {
+        // findOne on a non-delegator receiver must produce NO edge and NO diagnostic.
+        return someOther.findOne("Party", false);
+    }
+
+    interface SomeOtherService {
+        Object findOne(String name, boolean useCache);
+    }
+}

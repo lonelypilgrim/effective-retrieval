@@ -1,0 +1,10 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <groupId>org.ghost</groupId>
+  <artifactId>ghost-root</artifactId>
+  <version>1.0</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>ghost</module>
+    <module>present</module>
+  </modules>
+</project>

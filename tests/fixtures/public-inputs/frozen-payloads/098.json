@@ -1,0 +1,11 @@
+{
+  "recoveryHintTypes": [
+    "narrow_query",
+    "try_surface",
+    "continue",
+    "inspect_artifact",
+    "inspect_docs",
+    "refresh_index",
+    "adjust_bounds"
+  ]
+}

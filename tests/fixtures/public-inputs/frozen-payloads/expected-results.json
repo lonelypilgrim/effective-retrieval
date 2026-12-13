@@ -1,0 +1,163 @@
+{
+  "005": {
+    "count": "2",
+    "diagnostics": "",
+    "useful": true,
+    "frozen_count": "",
+    "frozen_diagnostics": ""
+  },
+  "006": {
+    "count": "7",
+    "diagnostics": "",
+    "useful": true,
+    "frozen_count": "",
+    "frozen_diagnostics": ""
+  },
+  "007": {
+    "count": "1",
+    "diagnostics": "",
+    "useful": true,
+    "frozen_count": "",
+    "frozen_diagnostics": ""
+  },
+  "009": {
+    "count": "4",
+    "diagnostics": "",
+    "useful": true,
+    "frozen_count": "",
+    "frozen_diagnostics": ""
+  },
+  "035": {
+    "count": "2",
+    "diagnostics": "duplicateNote",
+    "useful": true,
+    "frozen_count": "",
+    "frozen_diagnostics": ""
+  },
+  "036": {
+    "count": "1",
+    "diagnostics": "",
+    "useful": true,
+    "frozen_count": "",
+    "frozen_diagnostics": ""
+  },
+  "037": {
+    "count": "1",
+    "diagnostics": "",
+    "useful": true,
+    "frozen_count": "",
+    "frozen_diagnostics": ""
+  },
+  "038": {
+    "count": "1",
+    "diagnostics": "negative.do_not_edit_table_without_migration",
+    "useful": true,
+    "frozen_count": "",
+    "frozen_diagnostics": ""
+  },
+  "039": {
+    "count": "1",
+    "diagnostics": "",
+    "useful": true,
+    "frozen_count": "",
+    "frozen_diagnostics": ""
+  },
+  "061": {
+    "count": "4",
+    "diagnostics": "",
+    "useful": true,
+    "frozen_count": "",
+    "frozen_diagnostics": ""
+  },
+  "063": {
+    "count": "9",
+    "diagnostics": "",
+    "useful": true,
+    "frozen_count": "",
+    "frozen_diagnostics": ""
+  },
+  "064": {
+    "count": "0",
+    "diagnostics": "",
+    "useful": false,
+    "frozen_count": "",
+    "frozen_diagnostics": ""
+  },
+  "066": {
+    "count": "",
+    "diagnostics": "",
+    "useful": false,
+    "frozen_count": "",
+    "frozen_diagnostics": ""
+  },
+  "070": {
+    "count": "3",
+    "diagnostics": "",
+    "useful": true,
+    "frozen_count": "",
+    "frozen_diagnostics": ""
+  },
+  "072": {
+    "count": "1",
+    "diagnostics": "",
+    "useful": true,
+    "frozen_count": "",
+    "frozen_diagnostics": ""
+  },
+  "075": {
+    "count": "0",
+    "diagnostics": "",
+    "useful": false,
+    "frozen_count": "",
+    "frozen_diagnostics": ""
+  },
+  "098": {
+    "count": "7",
+    "diagnostics": "",
+    "useful": true,
+    "frozen_count": "",
+    "frozen_diagnostics": ""
+  },
+  "099": {
+    "count": "4",
+    "diagnostics": "",
+    "useful": true,
+    "frozen_count": "",
+    "frozen_diagnostics": ""
+  },
+  "043": {
+    "count": "39",
+    "diagnostics": "",
+    "useful": true,
+    "frozen_count": "1",
+    "frozen_diagnostics": ""
+  },
+  "044": {
+    "count": "16",
+    "diagnostics": "",
+    "useful": true,
+    "frozen_count": "1",
+    "frozen_diagnostics": ""
+  },
+  "077": {
+    "count": "16",
+    "diagnostics": "",
+    "useful": true,
+    "frozen_count": "1",
+    "frozen_diagnostics": ""
+  },
+  "078": {
+    "count": "39",
+    "diagnostics": "",
+    "useful": true,
+    "frozen_count": "1",
+    "frozen_diagnostics": ""
+  },
+  "080": {
+    "count": "0",
+    "diagnostics": "",
+    "useful": false,
+    "frozen_count": "1",
+    "frozen_diagnostics": ""
+  }
+}

@@ -1,0 +1,1 @@
+"Find typed code artifacts (classes, methods, beans, tables, endpoints) by name or kind, ranked with evidence; pages default to 30 rows (repeat the call with pageInfo.cursor); queries over 25000 code points are refused."

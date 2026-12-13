@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PluginLifecycleRecord",
+  "type": "object",
+  "required": ["pluginId", "version", "compatibleCoreRange", "classloaderIsolationMode", "state"],
+  "properties": {
+    "pluginId": { "type": "string" },
+    "version": { "type": "string" },
+    "compatibleCoreRange": { "type": "string" },
+    "artifactKinds": { "type": "array", "items": { "type": "string" } },
+    "linkTypes": { "type": "array", "items": { "type": "string" } },
+    "tools": { "type": "array", "items": { "type": "string" } },
+    "docs": { "type": "array", "items": { "type": "string" } },
+    "classloaderIsolationMode": { "type": "string" },
+    "state": {
+      "enum": ["DISCOVERED", "DESCRIPTOR_VALIDATED", "DEPENDENCIES_VALIDATED", "INITIALIZED", "EXTRACTING", "DOCUMENTATION_REGISTERED", "FAILED", "DISABLED"]
+    },
+    "diagnostics": { "type": "array", "items": { "type": "string" } }
+  }
+}

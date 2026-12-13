@@ -1,0 +1,127 @@
+id: java-source
+version: 0.1.0
+produces:
+  artifactKinds: [java.class, java.interface, java.enum, java.record, java.annotation, java.method, java.constructor, java.field, java.enum_constant, java.record_component, java.annotation_member, migration.risk, external.java.type]
+  # Feature 273 (CG1): extends/implements/overrides appended (additive inheritance edges) so this
+  # descriptive manifest stays consistent with the authoritative code descriptor (JavaSourceRetrievalPlugin).
+  linkTypes: [calls, declares, has_risk, extends, implements, overrides, exits_repository, references_type]
+  diagnostics: [java.source_root_fallback, java.source_root_missing, java.parse_failure, java.read_failure, java.traversal_failure, java.reduced_evidence_precision, java.unsupported_construct, java.unresolved_project_reference, java.ambiguous_call_reference, java.call_resolution_fallback, java.call_evidence_reduced_precision, inheritance.supertype-unresolved, inheritance.override-target-unresolved, java.references_type.refused, java.references_type.obscured, java.references_type.extraction_failure]
+capabilities: [java.source-model]
+consumes:
+  artifactKinds: []
+  linkTypes: []
+integrations: []
+surfaces:
+  - id: java.source
+    artifactKinds: [java.class, java.interface, java.enum, java.record, java.annotation, java.method, java.constructor, java.field]
+    linkTypes: [calls]
+    fileFamilies: [java-source]
+    workflowRoles: [handler, service, dao, test]
+    supportsEvidence: true
+    supportedControls: [max_results, max_response_size, min_score, path_filters]
+workflows:
+  - id: workflow.route_to_table.java-source
+    version: 1
+    intentId: workflow.route_to_table
+    pluginId: java-source
+    title: Trace Java handler toward persistence
+    priority: 70
+    requiredCapabilities: [java.source-model]
+    optionalCapabilities: [spring.beans-model, mybatis.mapper-model, jpa.hibernate-model]
+    bounds:
+      maxResults: 10
+      maxResponseSize: 32768
+      maxDepth: 6
+      maxHops: 6
+      minScore: 0.25
+    steps:
+      - id: java.find_handler
+        title: Find Java handler
+        purpose: Locate the Java method that handles the route before following persistence links.
+        dependsOn: [struts.find_route]
+        surfaceCapabilityIds: [java.source]
+        canonicalTool: search_artifacts
+        pluginTool: java-source.search_methods
+        artifactKinds: [java.method]
+        linkTypes: [calls]
+        evidenceExpectations: [source_path, line_range, rank, score]
+    playbookRefs: [route-to-table-java]
+  - id: workflow.tests_and_impact.java-source
+    version: 1
+    intentId: workflow.tests_and_impact
+    pluginId: java-source
+    title: Find tests and impact for a Java method
+    priority: 70
+    requiredCapabilities: [java.source-model]
+    optionalCapabilities: []
+    bounds:
+      maxResults: 10
+      maxResponseSize: 32768
+      maxDepth: 6
+      maxHops: 6
+      minScore: 0.25
+    steps:
+      # Declaration order is load-bearing: find_method has no deps (emitted first); find_tests,
+      # assemble_fix_context, and assess_impact all depend only on find_method, so the deterministic
+      # tie-break (dependency-count → declaration order → id) yields, in declaration order,
+      # search_artifacts -> get_test_coverage -> assemble_fix_context -> impact. Feature 139: the
+      # fix-context packet is declared BEFORE assess_impact so it ranks above (and scores >=) the raw
+      # impact step for a java.method. All four steps MUST stay in this one fragment for declaration
+      # order to govern the tie-break.
+      - id: java.find_method
+        title: Find the Java method
+        purpose: Locate the java.method by name before resolving its tests and impact.
+        dependsOn: []
+        surfaceCapabilityIds: [java.source]
+        canonicalTool: search_artifacts
+        artifactKinds: [java.method]
+        evidenceExpectations: [source_path, line_range, rank, score]
+      - id: java.find_tests
+        title: Find tests covering the method
+        purpose: Resolve test coverage (covers / covered_by) for the located method via call and naming evidence.
+        dependsOn: [java.find_method]
+        surfaceCapabilityIds: [java.source]
+        canonicalTool: get_test_coverage
+        artifactKinds: [java.method, test.junit.method]
+        linkTypes: [calls, same_method_as, tests]
+        evidenceExpectations: [source_path, line_range]
+      - id: java.assemble_fix_context
+        title: Assemble the fix-context packet for the method
+        purpose: >-
+          Preferred next action for a java.method: assemble a fix-context packet that gathers the
+          method's tests, impact, and surrounding context in one call. Use this packet when you intend
+          to change the method and want the full editing context up front; call impact directly instead
+          when you only need the blast radius (what the change affects) without the surrounding context.
+        dependsOn: [java.find_method]
+        surfaceCapabilityIds: [java.source]
+        canonicalTool: assemble_fix_context
+        artifactKinds: [java.method]
+        evidenceExpectations: [source_path, line_range]
+      - id: java.assess_impact
+        title: Assess the impact of changing the method
+        purpose: Traverse calls/impact edges to find what changing the method affects.
+        dependsOn: [java.find_method]
+        surfaceCapabilityIds: [java.source]
+        canonicalTool: impact
+        artifactKinds: [java.method]
+        linkTypes: [calls]
+        evidenceExpectations: [source_path, line_range]
+    playbookRefs: []
+playbooks:
+  - id: route-to-table-java
+    workflowIntentId: workflow.route_to_table
+    title: Java handler to persistence
+    documentationRef: route-to-table-java
+    requiredCapabilities: [java.source-model]
+    evidenceSemantics:
+      required: [source_path, line_range, rank, score]
+    diagnostics: [retrieval.false_positive_risk]
+    bounds:
+      defaultMaxResponseSize: 32768
+docs:
+  - id: overview
+    title: Java Source Retrieval Model
+    path: docs/overview.md
+  - id: route-to-table-java
+    title: Java Route-To-Table Playbook
+    path: docs/route-to-table.md

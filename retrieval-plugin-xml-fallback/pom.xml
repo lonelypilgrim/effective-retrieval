@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.effective.retrieval</groupId>
+        <artifactId>effective-retrieval-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>retrieval-plugin-xml-fallback</artifactId>
+    <name>Effective Retrieval XML Fallback Plugin</name>
+
+    <!-- Feature 294 — opt-in generic XML fallback: mints xml.element artifacts from operator globs. -->
+
+    <properties>
+        <!-- LINE-coverage ratchet floor (feature 322): module measured 91.09% line,
+             floored DOWN to 0.91. Raise only after re-measuring. Baseline:
+             specs/322-coverage-instrument-truth/evidence.md -->
+        <jacoco.line.minimum>0.91</jacoco.line.minimum>
+        <!-- BRANCH-coverage ratchet floor: RAISED 0.50 -> 0.73 by feature 322. The module measured
+             73.81% branch while declaring 0.50, so the declared floor was 24 points of unclaimed
+             slack. Floored DOWN to 0.73; raise only after re-measuring. Baseline:
+             specs/322-coverage-instrument-truth/evidence.md -->
+        <jacoco.branch.minimum>0.73</jacoco.branch.minimum>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-core-api</artifactId>
+        </dependency>
+    </dependencies>
+</project>

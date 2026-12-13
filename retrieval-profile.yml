@@ -1,0 +1,17 @@
+# retrieval-profile.yml — Effective Retrieval indexing itself (dogfood).
+#
+# ER is a standard multi-module Maven project, so java-source / maven /
+# markdown / properties plugins auto-discover via defaults (root-pom
+# <modules>, README.md + docs/ + CHANGELOG.md). Only deviations from the
+# defaults belong here.
+#
+# Loaded once per indexing session by ProjectProfileLoader (037). Changes
+# require a re-index (or MCP process restart).
+
+pluginSettings:
+
+  # ---- 068/069 Clustering (index-time, opt-in) ----
+  # Default OFF. Enable cohesive-component clustering at index time so
+  # list-clusters / describe-cluster / cluster-for-artifact are populated.
+  clustering:
+    enabled: true

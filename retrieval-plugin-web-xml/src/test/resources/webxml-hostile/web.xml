@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE web-app [
+    <!ENTITY xxe SYSTEM "file:///etc/passwd">
+]>
+<web-app version="3.0">
+    <servlet>
+        <servlet-name>evil</servlet-name>
+        <servlet-class>com.acme.web.&xxe;Servlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>evil</servlet-name>
+        <url-pattern>/evil</url-pattern>
+    </servlet-mapping>
+</web-app>

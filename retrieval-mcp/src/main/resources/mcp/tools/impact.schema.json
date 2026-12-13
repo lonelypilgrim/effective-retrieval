@@ -1,0 +1,920 @@
+{
+  "name": "impact",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "artifactId": {
+        "type": "string",
+        "description": "(531) The single origin. Send exactly one origin mode: artifactId, artifactIds, or seedsFromDiff: true. A reply to artifactId alone is unchanged."
+      },
+      "artifactIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "(531) Several origins in one call, at most 50 distinct (duplicates collapse first; more is refused with impact.origin_cap_exceeded and no rows). Each row is kept at its nearest distance from any origin and carries reachedFrom; the reply leads with originCap and origins (per-origin status, location, reachedBy). An empty list is impact.no_origins."
+      },
+      "seedsFromDiff": {
+        "type": "boolean",
+        "default": false,
+        "description": "(531) Take the origins from the local git diff: every changed line of an indexed file seeds the innermost artifact whose span contains it. git runs read-only in the project root. The reply adds a diff block (commits, file counts, unmapped regions with reasons, untracked files) and each origin's seededBy ranges. More than 50 seeds is refused with topFiles; narrow with diffPaths."
+      },
+      "baseRef": {
+        "type": "string",
+        "description": "(531, with seedsFromDiff) The base revision; default HEAD."
+      },
+      "headRef": {
+        "type": "string",
+        "description": "(531, with seedsFromDiff) The head revision; omitted means the working tree (staged and unstaged edits)."
+      },
+      "diffPaths": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "(531, with seedsFromDiff) Project-relative paths that restrict the diff; no '..', no leading '/' or '-'."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque page cursor: pass pageInfo.cursor from the previous page, with the same other arguments, to get the next page."
+      },
+      "maxDepth": {
+        "type": "integer"
+      },
+      "maxResults": {
+        "type": "integer"
+      },
+      "maxResponseSize": {
+        "type": "integer"
+      },
+      "detailLevel": {
+        "type": "string",
+        "enum": [
+          "summary",
+          "standard",
+          "full"
+        ],
+        "default": "standard",
+        "description": "179: field-set shaping (replaces projection). standard (default) is a documented NO-OP for impact (every field is load-bearing); an unknown value is rejected."
+      },
+      "deliveryPolicy": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "defer",
+          "direct"
+        ],
+        "default": "auto",
+        "description": "179: auto delivers directly below the per-tool threshold, otherwise caches + returns a deferred envelope; defer always caches; direct delivers immediately. auto is the default delivery policy (187 FR-012)."
+      },
+      "include": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "179: optional top-level stable section keys to retain when reading a cached/deferred result."
+      },
+      "responseFormat": {
+        "type": "string",
+        "enum": [
+          "json",
+          "markdown",
+          "plain"
+        ],
+        "default": "json"
+      },
+      "includeLexical": {
+        "type": "boolean",
+        "default": false,
+        "description": "287: opt-in to the `lexical.` cross-tier link tier (resolves_config_key/binds_class — lexical string-literal/config-value joins the type resolver cannot emit, HEURISTIC confidence). Default false ⇒ impact stays byte-identical to the pre-feature build."
+      },
+      "includeMentions": {
+        "type": "boolean",
+        "default": false,
+        "description": "343: widen the `calls` hops of the blast radius to include METHOD REFERENCES (`Foo::bar`). DEFAULT false — the form filter is ON, so by default only `invocationForm = direct` calls hops are walked. Setting true ADDS the method-reference hops back. It does NOT add declaring-class-fallback (`may`) hops — that is includeMay, and the two are independent. Note what the default does NOT drop: bytecode-recovered direct invokes (features 243/244/246) and constructor calls are all `direct` and are always walked. A calls hop carrying no invocationForm key at all (an index predating the feature) is UNLABELLED and is kept. CLI: --include-mentions."
+      },
+      "includeMay": {
+        "type": "boolean",
+        "default": false,
+        "description": "343: widen the `calls` hops of the blast radius to include DECLARING-CLASS-FALLBACK targets — edges where the receiver's declaring class resolved but the member did not (`targetResolution = may`). DEFAULT false — the must/may filter is ON, so by default only `targetResolution = must` calls hops are walked. Setting true ADDS the `may` hops back. It does NOT add method-reference hops (that is includeMentions). IMPORTANT: this does NOT control `overrides` expansion or PolymorphicCallerUnion membership — the polymorphic virtual fan-out in a blast radius comes from `overrides` edges walked at query time, not from `calls` fields, and no setting of this flag changes it. A calls hop carrying no targetResolution key at all is UNLABELLED and is kept. CLI: --include-may."
+      },
+      "includeImportOnly": {
+        "type": "boolean",
+        "default": false,
+        "description": "490: also walk links marked default-excluded (defaultWalk=exclude). Today these are references_type links whose only sites are unused imports (importOnly). DEFAULT false, so a type referenced only by an import that nothing uses is not reported as a dependent. Naming references_type in a link scope admits them too. Inert on an index built with pluginSettings.java-source.referencesType: off. CLI: --include-import-only."
+      }
+    }
+  },
+  "outputSchema": {
+    "oneOf": [
+      {
+        "type": "object",
+        "description": "Keys the shared serializer omits when empty are NOT listed as required: for impacted, responseConfidence and diagnostics an absent key is equivalent to null, and for collections to an empty one (absent = null = empty).",
+        "required": [
+          "freshnessState"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "originArtifactId"
+            ]
+          },
+          {
+            "required": [
+              "originCap"
+            ]
+          }
+        ],
+        "properties": {
+          "originCap": {
+            "type": "integer",
+            "description": "(531) The most origins one call accepts (50). Present, with origins, on every artifactIds or seedsFromDiff reply, refusals included; such a reply has no originArtifactId or originLocation."
+          },
+          "origins": {
+            "type": "array",
+            "description": "(531) One entry per requested origin, ascending by id: requestedId, status (RESOLVED, NOT_FOUND, AMBIGUOUS), resolvedId and location when resolved, reachedBy (the other origins whose dependents include it; such an origin is not a row), and in diff mode seededBy (at most 5 merged changed ranges) with seededByTotal when cut. Absent (empty) on a refusal. Constant per-entry fields may be hoisted into originsDefaults, like every row list.",
+            "items": {
+              "type": "object",
+              "required": [
+                "requestedId",
+                "status"
+              ],
+              "properties": {
+                "requestedId": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "RESOLVED",
+                    "NOT_FOUND",
+                    "AMBIGUOUS"
+                  ]
+                },
+                "resolvedId": {
+                  "type": "string"
+                },
+                "location": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "startLine": {
+                      "type": "integer"
+                    },
+                    "endLine": {
+                      "type": "integer"
+                    },
+                    "rangePrecision": {
+                      "type": "string"
+                    },
+                    "coordinateSource": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "reachedBy": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "seededBy": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "path",
+                      "side",
+                      "startLine",
+                      "endLine"
+                    ],
+                    "properties": {
+                      "path": {
+                        "type": "string"
+                      },
+                      "side": {
+                        "type": "string",
+                        "enum": [
+                          "BASE",
+                          "HEAD"
+                        ]
+                      },
+                      "startLine": {
+                        "type": "integer"
+                      },
+                      "endLine": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                },
+                "seededByTotal": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "diff": {
+            "type": "object",
+            "description": "(531) seedsFromDiff only. headCommit is WORKTREE when headRef was omitted. unmapped lists at most 100 changed regions that seeded nothing (path, then line order); unmappedTotal and unmappedByReason count all. Reasons: NO_ARTIFACT_SPAN, POINT_IN_TYPE_BODY (typeId names the type), NOT_INDEXED, STALE_FILE (the index holds neither side), BINARY, SUBMODULE, MODE_ONLY, TOO_LARGE. topFiles (at most 20, by seed count) only on an over-cap refusal.",
+            "required": [
+              "baseCommit",
+              "headCommit",
+              "changedFiles",
+              "mappedFiles",
+              "unmappedFiles",
+              "untrackedFiles",
+              "seedCount",
+              "unmapped",
+              "unmappedTotal",
+              "unmappedByReason"
+            ],
+            "properties": {
+              "baseCommit": {
+                "type": "string"
+              },
+              "headCommit": {
+                "type": "string"
+              },
+              "changedFiles": {
+                "type": "integer"
+              },
+              "mappedFiles": {
+                "type": "integer"
+              },
+              "unmappedFiles": {
+                "type": "integer"
+              },
+              "untrackedFiles": {
+                "type": "integer"
+              },
+              "untrackedPaths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "seedCount": {
+                "type": "integer"
+              },
+              "unmapped": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "path",
+                    "reason"
+                  ],
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "side": {
+                      "type": "string",
+                      "enum": [
+                        "BASE",
+                        "HEAD"
+                      ]
+                    },
+                    "startLine": {
+                      "type": "integer"
+                    },
+                    "endLine": {
+                      "type": "integer"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "typeId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "unmappedTotal": {
+                "type": "integer"
+              },
+              "unmappedByReason": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              },
+              "topFiles": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "path",
+                    "seeds"
+                  ],
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "seeds": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "originArtifactId": {
+            "type": "string"
+          },
+          "originLocation": {
+            "type": "object",
+            "description": "512: the subject's own location, derived exactly as get_artifact derives it (primary evidence, then the flat sourceLocation). Null lines are omitted; UNKNOWN/NONE when no coordinate is stored. Present only when the subject resolved; absent on every unresolved reply.",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "startLine": {
+                "type": "integer"
+              },
+              "endLine": {
+                "type": "integer"
+              },
+              "rangePrecision": {
+                "type": "string"
+              },
+              "coordinateSource": {
+                "type": "string"
+              }
+            }
+          },
+          "completeness": {
+            "type": "object",
+            "description": "Feature 339 — response completeness. Emitted ONLY when the row list is empty and/or a bound fired; its ABSENCE means the visible rows are the whole answer. 'empty' = no rows and nothing cut; 'truncated' = rows present but cut; 'budget-partial' = no rows AND a bound fired, which is never an absence because the set was never enumerated. 'posture' is the merged negative-claim posture of the link types this query COULD traverse: 'open' means an empty result licenses no conclusion about the program (use search_source before concluding there are none); 'closed' means the relation claims completeness. The key is OMITTED when no posture is being asserted at all — either the query constrained itself to no typed relation, or the edge-type vocabulary was unavailable. Omission means 'nothing was said', which is NOT the same as 'open': do not read an absent posture as a licence to conclude absence. MCP byte bounding also emits this field: mcpDeliveryBytes is the active transport ceiling (relaxable=false); it replaces obsolete page-size advice and does not assert a posture when none was known.",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "empty",
+                  "truncated",
+                  "budget-partial"
+                ]
+              },
+              "bounds": {
+                "type": "array",
+                "description": "The controls that cut this response, in a deterministic order. 'name' is the control to relax, never the detector that revealed the cut. 'relaxable' is false when no caller input governs the bound (e.g. the server-side traceNodeBudget), i.e. retrying with different arguments cannot help.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "relaxable": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "relaxable"
+                  ]
+                }
+              },
+              "posture": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "closed"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "impacted": {
+            "type": "array",
+            "description": "Dependents of the origin, ordered by hop distance. (411) For an origin that declares members (any outgoing declares link: a class, interface, enum, record or annotation type), the rows also include the dependents of each declared member (method, constructor, field, enum constant, record component or annotation member), at their distance from that member; such a row carries viaMember, the id of the member it was reached through. A row reached through the origin itself has no viaMember. (490) A row reached over a link that carries site kinds (references_type) also carries linkSites, the sorted site kinds of that link (field, parameter, return, local, new, cast, import-used, ...); other rows have no linkSites. (492) A row reached over a type-level link that carries members (references_type) also carries linkMembers, the ids of the dependent's own members (fields, methods, constructors, ...) that hold the references; it names members of the row's type, unlike viaMember, which names the origin's member the walk went through. On the default walk such a row is a leaf: its own dependents are not followed unless another link reaches it. (529) A row reached over a link whose type has accepted served fields also carries linkFields, an object of the fields the link's plugin declares, present on that link, in declared order (the keys are documented with the declaring plugin, see PLUGINS.md); other rows have no linkFields. (531) In artifactIds or seedsFromDiff mode each row also carries reachedFrom, last: the origins (ascending) it was reached from at its distance; a row is kept once, at its nearest distance."
+          },
+          "freshnessState": {
+            "type": "string"
+          },
+          "continuation": {
+            "description": "Present when more dependents remain. MCP callers page with cursor. followupQuery is the equivalent runnable er CLI command (impact '<id>' [non-default controls] --cursor <c>), quoted for a POSIX shell and carrying page one's non-default controls so it pages the same list. After MCP byte trimming, the cursor points immediately after the delivered prefix; reuse ALL original arguments. A command is omitted when the original controls cannot be recovered. Zero-row and inconsistent-position refusals carry no continuation.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "pageInfo": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "083: unified bounded-collection envelope; on a byte-bounded impact page, returned/omittedCount/cursor describe the delivered prefix, and pre-trim byte/token estimates are omitted.",
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "returned": {
+                "type": "integer"
+              },
+              "hasMore": {
+                "type": "boolean"
+              },
+              "omittedCount": {
+                "type": "integer"
+              },
+              "cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "byteEstimate": {
+                "type": "integer"
+              },
+              "tokenEstimate": {
+                "type": "integer"
+              }
+            }
+          },
+          "diagnostics": {
+            "type": "array",
+            "description": "Honest diagnostics. Codes include impact.cycle_detected, impact.no_dependents, impact.artifact_not_found, and (274/CG2) impact.search_budget_exhausted — emitted when the polymorphic blast-radius union truncated at the node-visit budget, so an agent knows the impacted set may be incomplete, and (411) impact.member_rollup (INFO) — the origin declares members and the rows include their dependents; details carry members and contributingMembers. On such an origin impact.no_dependents covers the origin and all its declared members, and says that a reference to the type that no link records (unresolved, ambiguous, external, or an index built with type-reference links off) is not counted; its recommendedAction points to search_source. (512) impact.depth_limit_reached (INFO): the walk stopped at maxDepth while artifacts at that depth still had dependents it did not walk, so a larger maxDepth would add rows; details carry maxDepth and frontierNodes, and completeness names maxDepth as a relaxable bound."
+          },
+          "responseConfidence": {
+            "type": "object",
+            "required": [
+              "highest",
+              "lowest",
+              "countsByBand"
+            ],
+            "properties": {
+              "highest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lowest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "countsByBand": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "uncertainty": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Feature 167 impact SUBSET (C-2): clean flag + all-link-type reachability counts + reasonSummary. NO enumerated heuristicLinks/unpinnedCalls/interfaceDispatchCount (hops retain only confidence). Counts span ALL traversed edge kinds (I-1) and are NOT comparable to the fix-context/describe calls-neighborhood counts. A null-discovery-link hop is excluded from heuristicLinkCount (I-2). Absent on a non-resolving origin.",
+            "required": [
+              "clean",
+              "heuristicLinkCount",
+              "inferredLinkCount",
+              "truncated",
+              "omittedCount"
+            ],
+            "properties": {
+              "clean": {
+                "type": "boolean"
+              },
+              "heuristicLinkCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "inferredLinkCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reasonSummary": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Sorted-distinct traversed linkType names; a breakdown of WHICH edge kinds were traversed, NOT a doubt locator (O-2)."
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "omittedCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "followupHandle": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "impactedKindHistogram": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "229: ordered kind→count breakdown over the FULL pre-pagination impacted set (NOT the returned page); entries sorted by count DESC then kind ASC. Present iff the impacted set is non-empty; absent on empty/not-indexed/stale/honest-zero paths. The default impacted ORDER is hop-distance ASC, then kind-priority (java.* code kinds first, then unknown/unmapped, then known non-code), then artifactId ASC.",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "count"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "truncation": {
+            "type": "object",
+            "description": "MCP delivery-bound disclosure. droppedResults is cumulative across successive trims of the same canonical cached page; measuredOriginalSize remains its original compact UTF-8 byte size. returnedSize measures the final delivered payload.",
+            "properties": {
+              "maxResponseSize": {
+                "type": "integer"
+              },
+              "measuredOriginalSize": {
+                "type": "integer"
+              },
+              "returnedSize": {
+                "type": "integer"
+              },
+              "droppedResults": {
+                "type": "integer"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "sizeUnit": {
+                "type": "string"
+              }
+            }
+          },
+          "followUpHints": {
+            "type": "array",
+            "description": "Delivery recovery. A cursor patch must be merged into all original impact arguments. No cursor is offered for a refusal or inconsistent page position."
+          }
+        },
+        "not": {
+          "required": [
+            "truncation"
+          ],
+          "properties": {
+            "truncation": {
+              "required": [
+                "reason"
+              ],
+              "properties": {
+                "reason": {
+                  "const": "envelope_too_large"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "object",
+        "description": "MADD deferred-delivery envelope (179 FR-017..FR-020). Returned in place of the direct payload when an over-threshold result is deferred under deliveryPolicy=auto/defer. Carries NO result data; fetch full/slice/summary via read_cached_result(resultHandle).",
+        "required": [
+          "status",
+          "resultHandle",
+          "snapshotId",
+          "meta"
+        ],
+        "properties": {
+          "status": {
+            "const": "deferred"
+          },
+          "resultHandle": {
+            "type": "string",
+            "description": "Present when a cache entry exists (FR-017)."
+          },
+          "snapshotId": {
+            "type": "string",
+            "pattern": "^index:[^:]+:[^:]+$",
+            "description": "index:<artifactGenerationId>:<graphGenerationId> (FR-030)."
+          },
+          "meta": {
+            "type": "object",
+            "required": [
+              "tool",
+              "deliveryPolicy",
+              "size"
+            ],
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "deliveryPolicy": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "defer",
+                  "direct"
+                ]
+              },
+              "cacheMode": {
+                "type": "string",
+                "enum": [
+                  "metadataOnly",
+                  "payloadNoSource",
+                  "payloadFull"
+                ]
+              },
+              "sourceCached": {
+                "type": "boolean"
+              },
+              "size": {
+                "type": "object",
+                "properties": {
+                  "bytes": {
+                    "type": "integer",
+                    "description": "Exact ResponseJson compact byte count of the cached payload (FR-010)."
+                  },
+                  "directDeliveryThreshold": {
+                    "type": "integer"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "Hard maxResponseSize."
+                  },
+                  "tokenEstimate": {
+                    "type": "integer"
+                  },
+                  "wouldExceedDirectThreshold": {
+                    "type": "boolean"
+                  },
+                  "wouldExceedHardLimit": {
+                    "type": "boolean"
+                  },
+                  "canDeliverFullWithoutTruncation": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "bytes",
+                  "directDeliveryThreshold",
+                  "limit",
+                  "wouldExceedDirectThreshold",
+                  "wouldExceedHardLimit"
+                ]
+              },
+              "result": {
+                "type": "object",
+                "description": "Result-count summary (FR-021). Fields present when available.",
+                "properties": {
+                  "total": {
+                    "type": "integer"
+                  },
+                  "returned": {
+                    "type": "integer"
+                  },
+                  "hasMore": {
+                    "type": "boolean"
+                  },
+                  "omittedCount": {
+                    "type": "integer"
+                  },
+                  "cursor": {
+                    "type": "string"
+                  }
+                }
+              },
+              "quality": {
+                "type": "object",
+                "description": "Honest, non-accuracy quality signals only (FR-022).",
+                "properties": {
+                  "confidenceBands": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer"
+                    }
+                  },
+                  "evidenceCoverage": {
+                    "type": "object"
+                  },
+                  "candidateStats": {
+                    "type": "object"
+                  },
+                  "diagnosticRisk": {
+                    "type": "object"
+                  }
+                },
+                "not": {
+                  "required": [
+                    "accuracy"
+                  ]
+                }
+              },
+              "diagnostics": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "severity": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "hints": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "suggestedPatch": {
+                      "type": "object"
+                    },
+                    "expectedEffect": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "truncation": {
+                "type": "object",
+                "description": "Present only on delivered_truncated (FR-025): existing McpTruncationMetadata shape + original cached byte size.",
+                "properties": {
+                  "maxResponseSize": {
+                    "type": "integer"
+                  },
+                  "measuredOriginalSize": {
+                    "type": "integer"
+                  },
+                  "returnedSize": {
+                    "type": "integer"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "droppedResults": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "suggestedFreshCall": {
+                "type": "object",
+                "description": "Present on not_found/expired/stale/unsupported_delivery (FR-035): how to obtain the data freshly."
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "object",
+        "description": "Minimal MCP byte-bound refusal: the original envelope cannot fit. No rows, origin or resumable position are claimed. This is budget-partial, never evidence of no dependents.",
+        "required": [
+          "truncated",
+          "freshnessState",
+          "completeness",
+          "truncation",
+          "diagnostics"
+        ],
+        "not": {
+          "required": [
+            "originArtifactId"
+          ]
+        },
+        "properties": {
+          "truncated": {
+            "type": "boolean",
+            "const": true
+          },
+          "freshnessState": {
+            "type": "string"
+          },
+          "completeness": {
+            "type": "object",
+            "required": [
+              "state",
+              "bounds"
+            ],
+            "properties": {
+              "state": {
+                "const": "budget-partial"
+              },
+              "bounds": {
+                "type": "array",
+                "description": "The controls that cut this response, in a deterministic order. 'name' is the control to relax, never the detector that revealed the cut. 'relaxable' is false when no caller input governs the bound (e.g. the server-side traceNodeBudget), i.e. retrying with different arguments cannot help.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "relaxable": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "relaxable"
+                  ]
+                }
+              },
+              "posture": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "closed"
+                ]
+              }
+            }
+          },
+          "truncation": {
+            "type": "object",
+            "required": [
+              "reason"
+            ],
+            "properties": {
+              "maxResponseSize": {
+                "type": "integer"
+              },
+              "measuredOriginalSize": {
+                "type": "integer"
+              },
+              "returnedSize": {
+                "type": "integer"
+              },
+              "droppedResults": {
+                "type": "integer"
+              },
+              "reason": {
+                "const": "envelope_too_large"
+              },
+              "sizeUnit": {
+                "type": "string"
+              }
+            }
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "severity",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "followUpHints": {
+            "type": "array",
+            "description": "Delivery recovery. A cursor patch must be merged into all original impact arguments. No cursor is offered for a refusal or inconsistent page position."
+          }
+        }
+      }
+    ]
+  }
+}

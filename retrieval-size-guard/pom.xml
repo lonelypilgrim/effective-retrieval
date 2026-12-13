@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>io.effective.retrieval</groupId>
+        <artifactId>effective-retrieval-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>retrieval-size-guard</artifactId>
+    <name>Effective Retrieval Hot-Class Size Guard</name>
+    <description>Raise-only size ratchet on the repository's churn-leader production classes
+        (feature 324 / ROADMAP #141). Holds each tracked file to an exact line count and public
+        method count, so growth of a god object is a red local build rather than unmeasured
+        drift.</description>
+
+    <!-- Feature 324 (plan D1-D4). Why this module exists AT ALL, and why it is HERE:
+
+         WHY A SEPARATE MODULE, and not a second execution inside retrieval-coverage-guard:
+         that module is pinned to the LAST position in the reactor, because it reads the
+         aggregate report the aggregator produces at verify. This gate has no such input -
+         source files exist before the build starts - so hosting it there would move the
+         cheapest check in the build to the latest possible moment.
+
+         WHY POSITION 2 IN <modules>, AND WHY IT MUST NEVER MOVE TO THE END:
+         CoverageInstrumentGuardTest asserts modules[n-2] == retrieval-coverage-aggregate and
+         modules[n-1] == retrieval-coverage-guard, on the stated ground that the coverage guard
+         is the only module permitted after the aggregator. APPENDING THIS MODULE TO <modules>
+         BREAKS THE BUILD. Position 2 is otherwise a fail-fast choice: measured against 60 days
+         of history this gate would have fired on 89 of 99 size transitions, and a gate that
+         costs a full 12,000-test reactor to learn about is a gate that gets switched off.
+         Honest limit: under -T 1C, <modules> position guarantees nothing - only the dependency
+         graph orders modules, and this one depends on nothing. Early declaration is a
+         tendency, not a guarantee.
+
+         Deliberate properties, each load-bearing:
+           * NO src/main/java. With no classes the inherited `jacoco-check` has nothing to gate
+             and is a no-op - the same mechanism retrieval-tests, retrieval-bom and
+             retrieval-coverage-guard already rely on. It is ALSO what keeps
+             CoverageInstrumentGuardTest's `gated.hasSize(34)` true: that set counts modules
+             that HAVE src/main/java. Adding one line of production Java here breaks it.
+             jacoco.skip, an empty <phase>, a redefined jacoco-check id and profile-activated
+             skips are all banned.
+           * NO dependency on retrieval-core-runtime / retrieval-cli / retrieval-mcp. The gate
+             reads their SOURCE, never their compiled classes. Depending on them to read
+             bytecode would invert the dependency direction of a guard and drag the whole
+             runtime onto its classpath.
+           * NO <argLine> anywhere in this POM. A module-local surefire argLine that omits
+             @{argLine} silently drops the JaCoCo agent and makes the coverage gate toothless.
+           * the dedicated `hot-class-size-ratchet` execution below carries failIfNoTests=true.
+             Surefire defaults it to FALSE, so without it, deleting or renaming the ratchet test
+             makes this execution match zero classes, print nothing, and leave the build green
+             with the freeze measuring NOTHING. Feature 323 shipped exactly that bug.
+             HotClassSizeGuardShapeTest in retrieval-tests asserts this from outside, including
+             that the test SOURCE FILE exists - grepping this POM for the class name cannot,
+             because that string survives the file's deletion untouched. -->
+
+    <dependencies>
+        <dependency>
+            <groupId>com.github.javaparser</groupId>
+            <artifactId>javaparser-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <executions>
+                    <!-- Fixture suite: needs no reactor root, runs at `test` like everything else. -->
+                    <execution>
+                        <id>default-test</id>
+                        <configuration>
+                            <excludes>
+                                <exclude>**/HotClassSizeRatchetTest.java</exclude>
+                                <exclude>**/EvidencePrecisionRosterTest.java</exclude>
+                                <!-- Feature 357: reads the real reactor tree, so it belongs to the
+                                     execution below that supplies er.reactor.root. Without this
+                                     exclusion it also runs HERE, where the property is unset, and
+                                     fails on every build. -->
+                                <exclude>**/TestOnlyStaticStateGuardTest.java</exclude>
+                                <!-- Feature 439: reads the real reactor tree (every *.java), so it
+                                     belongs to the execution below; here er.reactor.root is unset. -->
+                                <exclude>**/SourceControlByteGuardTest.java</exclude>
+                                <!-- Feature 358: same reason - it reads the real reactor test tree
+                                     and needs er.reactor.root, which is unset in this execution. -->
+                                <exclude>**/AsyncIndexTempDirReleaseGuardTest.java</exclude>
+                                <!-- Feature 360: both licence-posture guards read the real reactor
+                                     tree (LICENSE, the 74 POMs, docs/licensing.md, the register and
+                                     specs/ROADMAP.md) and need er.reactor.root, which is unset in
+                                     this execution. -->
+                                <exclude>**/LicencePostureGuardTest.java</exclude>
+                                <exclude>**/ModelLicenceGateTest.java</exclude>
+                            </excludes>
+                        </configuration>
+                    </execution>
+                    <!-- The reactor check: the ONLY test that reads the three real production
+                         files. Bound to `test` rather than `verify` because its input - source on
+                         disk - exists before the build starts, so unlike feature 323's coverage
+                         guard it has no ordering constraint and should fail as early as it can. -->
+                    <execution>
+                        <id>hot-class-size-ratchet</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <includes>
+                                <include>**/HotClassSizeRatchetTest.java</include>
+                                <!-- Feature 338: the precision roster reads the same real reactor
+                                     tree and needs the same root property. It shares this execution
+                                     rather than adding a second one so there is exactly one place
+                                     where a reactor-reading test can be silently un-run. -->
+                                <include>**/EvidencePrecisionRosterTest.java</include>
+                                <!-- Feature 357: the test-only-static guard reads the same real
+                                     reactor tree and needs the same root property, for the same
+                                     reason. It joins this execution rather than adding a third, so
+                                     the "exactly one place where a reactor-reading test can be
+                                     silently un-run" property above still holds. -->
+                                <include>**/TestOnlyStaticStateGuardTest.java</include>
+                                <!-- Feature 439 (GPH-13): the source control-byte guard walks the
+                                     real reactor tree and needs the same root property; it joins this
+                                     execution so there is still ONE place a reactor-reading test can
+                                     be silently un-run. -->
+                                <include>**/SourceControlByteGuardTest.java</include>
+                                <!-- Feature 358 (FR-009): the async-index release guard reads the
+                                     real reactor TEST tree and needs the same root property. It
+                                     joins this execution for the same reason 357 did - so there
+                                     stays exactly ONE place where a reactor-reading test can be
+                                     silently un-run. Registration is proven by observing this guard
+                                     FAIL on a planted violation under clean verify, never by
+                                     reading this file. -->
+                                <include>**/AsyncIndexTempDirReleaseGuardTest.java</include>
+                                <!-- Feature 360 (ROADMAP #226): the licence declaration guard and
+                                     the model-licence ranking gate read the same real reactor tree
+                                     and need the same root property, so they join this execution.
+
+                                     Note what joining it does NOT buy, because the comments above
+                                     claim it and it is not true: failIfNoTests is per-EXECUTION,
+                                     and this execution now matches SIX classes, so deleting any one
+                                     of them leaves it non-empty and the flag never fires.
+                                     Registration is proven by observing each guard FAIL on a
+                                     planted violation under clean verify, and by the
+                                     source-file-exists assertions in HotClassSizeGuardShapeTest,
+                                     which sit outside this module because a POM include pattern is
+                                     a string that survives the file's deletion untouched. -->
+                                
+                                
+                            </includes>
+                            <!-- Without this the gate has a silent off switch: surefire defaults
+                                 failIfNoTests to false, so if the ratchet test is ever deleted or
+                                 renamed this execution matches zero classes, prints nothing, and
+                                 the build stays green with the freeze measuring NOTHING. -->
+                            <failIfNoTests>true</failIfNoTests>
+                            <excludes combine.self="override"/>
+                            <systemPropertyVariables>
+                                <!-- The tracked paths are reactor-root-relative and this module's
+                                     basedir is not the root. An ABSENT value is a hard failure
+                                     naming this property, never a fallback to the working
+                                     directory: a wrong root resolves to missing files, and the
+                                     gate would then be reporting about the wrong tree. -->
+                                <er.reactor.root>${project.basedir}/..</er.reactor.root>
+                            </systemPropertyVariables>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,44 @@
+{
+  "_comment": "The ONE oracle both slice-1 runners read: tests/contract/McpTraceEnvironmentProofContractTest and scripts/measure/375-trace-proof.py. Duplicating these literals in two languages is how a green proof stops meaning anything. Frames 1-2 are the handshake and are NOT tools/call; expectedEntries covers only the five recorded calls.",
+  "serverJvmFlags": ["--add-modules", "jdk.incubator.vector", "--enable-native-access=ALL-UNNAMED", "-XX:+PerfDisableSharedMem"],
+  "serverEnvironment": {"ER_MCP_TOOL_TIER": "advanced"},
+  "handshake": [
+    {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "er-375-proof", "version": "1"}}},
+    {"jsonrpc": "2.0", "method": "notifications/initialized", "params": {}}
+  ],
+  "toolCalls": [
+    {"id": 2, "name": "search_source", "arguments": {"query": "TraceHook"}},
+    {"id": 3, "name": "search_source", "arguments": {"query": "TraceHook"}},
+    {"id": 4, "name": "search_source", "arguments": {"query": "src/main/java/Foo.java"}},
+    {"id": 5, "name": "get_tool_docs", "arguments": {"section": "workflows"}},
+    {"id": 6, "name": "no_such_tool_xyz", "arguments": {}}
+  ],
+  "expectedEntryCount": 5,
+  "expectedSeq": [1, 2, 3, 4, 5],
+  "expectedToolVector": ["search_source", "search_source", "search_source", "get_tool_docs", "<unregistered>"],
+  "expectedOutcomes": ["tool_error", "tool_error", "tool_error", "ok", "rejected_before_execute"],
+  "expectedErrorCodes": ["invalid_argument", "invalid_argument", "invalid_argument", null, "unknown_tool"],
+  "expectedPredicates": {
+    "1": {"query": {"matchesIdentifierGrammar": true, "containsPathSeparator": false, "containsGlobOrRegexMetacharacter": false, "isFullyQualifiedName": false}},
+    "3": {"query": {"matchesIdentifierGrammar": false, "containsPathSeparator": true, "containsGlobOrRegexMetacharacter": false, "isFullyQualifiedName": false}}
+  },
+  "digestRelations": [
+    {"leftSeq": 1, "rightSeq": 2, "relation": "equal", "why": "identical arguments"},
+    {"leftSeq": 1, "rightSeq": 3, "relation": "different", "why": "one argument value changed"},
+    {"leftSeq": 2, "rightSeq": 3, "relation": "different", "why": "one argument value changed"}
+  ],
+  "absentFromFileBytes": ["no_such_tool_xyz", "TraceHook", "src/main/java/Foo.java", "workflows"],
+  "expectedEntriesDiscarded": 0,
+  "failReasons": {
+    "TRACE_DIR_MISSING": "the configured directory does not exist after a run with the variable set",
+    "NO_RECORD_FILE": "the directory exists but holds no .jsonl file",
+    "HEADER_ONLY": "the file parses to a header and zero entries",
+    "ENTRY_COUNT_MISMATCH": "recorded entries != tools/call frames sent -- the silent-hook signature",
+    "UNPARSEABLE_LINE": "a line is not valid JSON",
+    "ENTRIES_DISCARDED": "the reader discarded a trailing line on a run that closed stdin and waited",
+    "READER_FAILED": "er mcp-trace exited non-zero or printed nothing",
+    "DEST_UNWRITABLE": "no file and no directory, with trace.dest_unwritable on the error stream -- a MISCONFIGURED DESTINATION, explicitly not a silent hook",
+    "NEGATIVE_CONTROL_LEAK": "the variable was unset and a directory was created anyway"
+  },
+  "_note": "serverJvmFlags are the flags .mcp.json passes -- the configuration a real MCP host launches this server with. They live here rather than in either runner so the Java test and the Python script cannot drift apart; the diff gate caught exactly that drift between two of the scripts. serverEnvironment pins the tool registry: both runners REMOVE any inherited ER_MCP_TRACE_DIR and ER_MCP_TOOL_TIER from the child environment and then apply exactly these keys, so an operator shell that pinned a different tier cannot change which tools are registered and silently turn search_source into an <unregistered> frame. expectedOutcomes assumes NO index is bound, which is the state SC-001 requires (no index, no corpus). search_source therefore fails with invalid_argument, and shape/digest/predicates are still recorded because all five TraceHook.record call sites pass them. The outcomes are asserted EXACTLY so a change in this behaviour fails loudly instead of weakening the proof. absentFromFileBytes carries the argument VALUES as well as the unregistered name: no argument value may ever appear in a record."
+}

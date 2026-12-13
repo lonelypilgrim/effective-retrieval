@@ -1,0 +1,36 @@
+{
+ "generationId": "generation-801fb443-c43c-4d1b-8c9d-d2ca0247d918",
+ "summary": "0 ranked result(s)",
+ "truncated": false,
+ "diagnostics": [
+  "subject_seed.no_subject",
+  "retrieval.no_results"
+ ],
+ "refinementHints": [
+  {
+   "reason": "subject_seed.no_subject",
+   "suggestedPatch": {
+    "queryTerms": [
+     "zzqqxxjjvvwwkkyynotatokenanywhereinthiscorpus"
+    ]
+   },
+   "expectedEffect": "No identifier-shaped query token resolved distinctively to a subject."
+  }
+ ],
+ "pageInfo": {
+  "total": 0,
+  "returned": 0,
+  "hasMore": false,
+  "omittedCount": 0,
+  "byteEstimate": 2,
+  "tokenEstimate": 1
+ },
+ "tokenizationMode": "identifier-aware",
+ "queryGrounding": {
+  "generationId": "generation-801fb443-c43c-4d1b-8c9d-d2ca0247d918",
+  "checkedTokens": [
+   "zzqqxxjjvvwwkkyynotatokenanywhereinthiscorpus"
+  ],
+  "statement": "None of these tokens occurs as an identifier of any artifact in this index at generation generation-801fb443-c43c-4d1b-8c9d-d2ca0247d918. This is a fact about what was extracted, not about what the indexed program contains."
+ }
+}

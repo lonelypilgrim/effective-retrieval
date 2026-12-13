@@ -1,0 +1,3 @@
+<struts-config>
+  <action path="/orders" type="com.acme.orders.OrderAction"/>
+</struts-config>
