@@ -1,0 +1,3 @@
+<mapper namespace="demo.Shared">
+  <sql id="dbBranch"><if test="_databaseId == 'oracle'">JOIN frag_phantom p ON p.id = b.id</if></sql>
+</mapper>

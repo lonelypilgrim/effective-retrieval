@@ -1,0 +1,22 @@
+# Feature 345 — the MIXED-EXTENSION fixture (spec US2 Independent Test).
+#
+# Known per-extension walked counts AFTER profile exclusion (FR-001), so a per-extension breakdown can
+# be asserted by equality rather than by "is non-empty":
+#
+#   .java  3   src/main/java/com/example/{Alpha,Beta,Gamma}.java
+#   .sql   1   src/main/resources/schema.sql
+#   .md    1   docs/design.md
+#   .txt   1   notes/handover.txt          <- UNCLAIMED extension (FR-005 unclaimedByAnyExtractorCount)
+#   .yml   1   retrieval-profile.yml       <- this file; it is inside the walk too
+#   ----------
+#   7 accepted, and exactly 1 file excluded by rule (vendor/bundled/BundledHelper.java), which never
+#   enters the returned set and so must be tallied ON the walk (FR-005, coverage-census contract).
+#
+# The two exclude forms are the repo's pinned AntPathMatcher idiom: this matcher's leading "**/"
+# requires a preceding slash, so a project-root "vendor" segment needs its own bare form.
+# NOTE: declaring any exclude DISABLES the default generated-dir excludes
+# (GeneratedDirExcludes.defaultsActive) — deliberate here, because this tree holds none of them and
+# the count table above must not depend on a default set that can change.
+exclude:
+  - "vendor/**"
+  - "**/vendor/**"

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ArtifactLinkEvidenceRecord",
+  "type": "object",
+  "required": ["producer", "sourcePath", "startLine", "precision", "confidence", "extractionReason"],
+  "properties": {
+    "producer": { "type": "string" },
+    "sourcePath": { "type": "string" },
+    "startLine": { "type": "integer", "minimum": 1 },
+    "endLine": { "type": "integer", "minimum": 1 },
+    "precision": { "enum": ["EXACT_RANGE", "EXACT_LINE", "PARTIAL_LINE", "FILE_LEVEL"] },
+    "confidence": { "enum": ["EXACT", "INFERRED", "HEURISTIC", "MANUAL"] },
+    "extractionReason": { "type": "string" },
+    "diagnostics": { "type": "array", "items": { "type": "string" } }
+  }
+}

@@ -1,0 +1,38 @@
+{
+ "generation": {
+  "artifactGenerationId": "generation-1d17c2c3-cd71-4914-880a-5bc42f0cbb02",
+  "freshness": "FRESH",
+  "graphGenerationId": "generation-1d17c2c3-cd71-4914-880a-5bc42f0cbb02"
+ },
+ "responseConfidence": {
+  "countsByBand": {
+   "EXACT": 1
+  },
+  "highest": "EXACT",
+  "lowest": "EXACT"
+ },
+ "result": {
+  "fields": {
+   "architecturalRole": "role.unknown"
+  },
+  "generationId": "generation-1d17c2c3-cd71-4914-880a-5bc42f0cbb02",
+  "id": "java.class:org.openmrs.Patient",
+  "kind": "java.class",
+  "location": {
+   "coordinateSource": "PRIMARY_EVIDENCE",
+   "endLine": 418,
+   "path": "api/src/main/java/org/openmrs/Patient.java",
+   "rangePrecision": "ARTIFACT_RANGE",
+   "startLine": 31
+  },
+  "module": "api",
+  "name": "Patient",
+  "producer": "java-source",
+  "searchableText": "java.class:org.openmrs.Patient java.class Patient org.openmrs.Patient class org.openmrs api/src/main/java false public public Audited Cacheable Cache Audited   Cacheable   Cache usage CacheConcurrencyStrategy.READ_WRITE Person java.util.ArrayList java.util.Collection java.util.LinkedList java.util.List java.util.Set java.util.TreeSet jakarta.persistence.Cacheable org.hibernate.annotations.Cache org.hibernate.annotations.CacheConcurrencyStrategy org.hibernate.envers.Audited 20 4",
+  "summary": "Java class org.openmrs.Patient"
+ },
+ "truncated": false,
+ "truncation": {
+  "droppedResults": 0
+ }
+}

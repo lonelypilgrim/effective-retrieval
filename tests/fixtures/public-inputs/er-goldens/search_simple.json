@@ -1,0 +1,136 @@
+{
+ "data": [
+  {
+   "confidence": "EXACT",
+   "id": "java.class:org.openmrs.api.impl.PatientServiceImpl",
+   "kind": "java.class",
+   "location": {
+    "coordinateSource": "PRIMARY_EVIDENCE",
+    "endLine": 1638,
+    "path": "api/src/main/java/org/openmrs/api/impl/PatientServiceImpl.java",
+    "rangePrecision": "ARTIFACT_RANGE",
+    "startLine": 90
+   },
+   "matchPhase": "PROBE",
+   "moduleSource": "DECLARED",
+   "name": "PatientServiceImpl",
+   "rank": 1,
+   "score": 1.0
+  },
+  {
+   "confidence": "EXACT",
+   "id": "java.class:org.openmrs.api.db.hibernate.HibernatePatientDAO",
+   "kind": "java.class",
+   "location": {
+    "coordinateSource": "PRIMARY_EVIDENCE",
+    "endLine": 1020,
+    "path": "api/src/main/java/org/openmrs/api/db/hibernate/HibernatePatientDAO.java",
+    "rangePrecision": "ARTIFACT_RANGE",
+    "startLine": 73
+   },
+   "matchPhase": "PROBE",
+   "moduleSource": "DECLARED",
+   "name": "HibernatePatientDAO",
+   "rank": 2,
+   "score": 0.95
+  },
+  {
+   "confidence": "EXACT",
+   "id": "java.constructor:org.openmrs.api.db.hibernate.HibernatePatientDAO#<init>(SessionFactory,SearchSessionFactory)",
+   "kind": "java.constructor",
+   "location": {
+    "coordinateSource": "PRIMARY_EVIDENCE",
+    "endLine": 89,
+    "path": "api/src/main/java/org/openmrs/api/db/hibernate/HibernatePatientDAO.java",
+    "rangePrecision": "ARTIFACT_RANGE",
+    "startLine": 85
+   },
+   "matchPhase": "PROBE",
+   "moduleSource": "DECLARED",
+   "name": "HibernatePatientDAO",
+   "rank": 3,
+   "score": 0.95
+  },
+  {
+   "confidence": "EXACT",
+   "id": "java.field:org.openmrs.validator.AllergyValidator#patientService",
+   "kind": "java.field",
+   "location": {
+    "coordinateSource": "PRIMARY_EVIDENCE",
+    "endLine": 34,
+    "path": "api/src/main/java/org/openmrs/validator/AllergyValidator.java",
+    "rangePrecision": "DECLARATION_LINE",
+    "startLine": 34
+   },
+   "matchPhase": "PROBE",
+   "moduleSource": "DECLARED",
+   "name": "patientService",
+   "rank": 4,
+   "score": 0.95
+  },
+  {
+   "confidence": "EXACT",
+   "id": "java.interface:org.openmrs.api.PatientService",
+   "kind": "java.interface",
+   "location": {
+    "coordinateSource": "PRIMARY_EVIDENCE",
+    "endLine": 942,
+    "path": "api/src/main/java/org/openmrs/api/PatientService.java",
+    "rangePrecision": "ARTIFACT_RANGE",
+    "startLine": 41
+   },
+   "matchPhase": "PROBE",
+   "moduleSource": "DECLARED",
+   "name": "PatientService",
+   "rank": 5,
+   "score": 0.95
+  },
+  {
+   "confidence": "EXACT",
+   "id": "java.interface:org.openmrs.api.db.PatientDAO",
+   "kind": "java.interface",
+   "location": {
+    "coordinateSource": "PRIMARY_EVIDENCE",
+    "endLine": 309,
+    "path": "api/src/main/java/org/openmrs/api/db/PatientDAO.java",
+    "rangePrecision": "ARTIFACT_RANGE",
+    "startLine": 29
+   },
+   "matchPhase": "PROBE",
+   "moduleSource": "DECLARED",
+   "name": "PatientDAO",
+   "rank": 6,
+   "score": 0.95
+  }
+ ],
+ "dataDefaults": {
+  "evidenceAvailable": true,
+  "module": "api"
+ },
+ "diagnostics": [
+  "appendix_placement.applied",
+  "tie_break.applied",
+  "appendix_window.applied",
+  "subject_seed.applied"
+ ],
+ "generationId": "generation-1d17c2c3-cd71-4914-880a-5bc42f0cbb02",
+ "pageInfo": {
+  "byteEstimate": 17817,
+  "cursor": "MQlnZW5lcmF0aW9uLTFkMTdjMmMzLWNkNzEtNDkxNC04ODBhLTViYzQyZjBjYmIwMgkyMjZlZDQyYWY4MzZiYWRjZmFlYjc1Mzg2NWQyYTMyYWI5NDJmYjdmYWMwNjE0NWJiMmMyNzkzMDdjYWExYWI0CTQwCTc0NmY5MmNkNjdkYjA4MjE",
+  "hasMore": true,
+  "omittedCount": 207,
+  "returned": 40,
+  "tokenEstimate": 4455,
+  "total": 247
+ },
+ "responseConfidence": {
+  "countsByBand": {
+   "EXACT": 31,
+   "INFERRED": 9
+  },
+  "highest": "EXACT",
+  "lowest": "INFERRED"
+ },
+ "tokenizationMode": "identifier-aware",
+ "truncated": false
+}

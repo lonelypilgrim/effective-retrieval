@@ -1,0 +1,71 @@
+id: sql-schema
+version: 0.2.0
+produces:
+  artifactKinds: [db.table, sql.script]
+  linkTypes: [reads, writes, script.creates_table, script.references_table]
+  diagnostics: [sql.parse_failure, sql.reduced_precision]
+capabilities: [sql.schema-model]
+consumes:
+  artifactKinds: []
+  linkTypes: []
+tools:
+  - name: sql-schema.find_table_access
+    description: Find reads and writes for a database table
+    inputSchemaRef: schemas/sql-schema.find_table_access.input.json
+    outputSchemaRef: schemas/sql-schema.find_table_access.output.json
+    maxResponseSize: 32768
+    timeoutClass: FAST
+    documentationRefs: [overview]
+surfaces:
+  - id: sql.schema
+    artifactKinds: [db.table]
+    linkTypes: [reads, writes]
+    fileFamilies: [sql-schema]
+    workflowRoles: [table, persistence]
+    supportsEvidence: true
+    supportedControls: [max_results, max_response_size, min_score, path_filters]
+workflows:
+  - id: workflow.route_to_table.sql-schema
+    version: 1
+    intentId: workflow.route_to_table
+    pluginId: sql-schema
+    title: Verify database table evidence
+    priority: 40
+    requiredCapabilities: [sql.schema-model]
+    optionalCapabilities: []
+    bounds:
+      maxResults: 10
+      maxResponseSize: 32768
+      maxDepth: 6
+      maxHops: 6
+      minScore: 0.25
+    steps:
+      - id: sql.find_table
+        title: Find database table
+        purpose: Confirm the canonical qualified table reached by persistence mappings.
+        dependsOn: [mybatis.find_mapper]
+        surfaceCapabilityIds: [sql.schema]
+        canonicalTool: search_artifacts
+        pluginTool: sql-schema.find_table_access
+        artifactKinds: [db.table]
+        linkTypes: [reads, writes]
+        evidenceExpectations: [source_path, line_range, freshness]
+    playbookRefs: [route-to-table-sql]
+playbooks:
+  - id: route-to-table-sql
+    workflowIntentId: workflow.route_to_table
+    title: SQL table verification
+    documentationRef: route-to-table-sql
+    requiredCapabilities: [sql.schema-model]
+    evidenceSemantics:
+      required: [source_path, line_range, freshness]
+    diagnostics: [sql.parse_failure, sql.reduced_precision]
+    bounds:
+      defaultMaxResponseSize: 32768
+docs:
+  - id: overview
+    title: SQL Schema Retrieval Model
+    path: docs/overview.md
+  - id: route-to-table-sql
+    title: SQL Route-To-Table Playbook
+    path: docs/route-to-table.md

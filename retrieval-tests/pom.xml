@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.effective.retrieval</groupId>
+        <artifactId>effective-retrieval-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>retrieval-tests</artifactId>
+    <name>Effective Retrieval Contract and Smoke Tests</name>
+
+    <properties>
+        <!-- Feature 157 (T026): the OpenMRS incremental-latency benchmark tag is excluded by default.
+             Run it on demand with `-Der.test.excludedGroups= -Dgroups=openmrs-incremental`. -->
+        <er.test.excludedGroups>openmrs-incremental</er.test.excludedGroups>
+    </properties>
+
+    <build>
+        <testSourceDirectory>${project.basedir}/../tests</testSourceDirectory>
+        <plugins>
+            <!-- Feature 157 (T026): the OpenMRS incremental-latency benchmark is tagged
+                 "openmrs-incremental" and EXCLUDED from the default test run (it indexes the large
+                 OpenMRS corpus repeatedly and is for on-demand latency measurement only). Run it with
+                 `-Dgroups=openmrs-incremental` (the -Dgroups override clears the excludedGroups for
+                 the explicit selection — the project Surefire quirk). The argLine is inherited from
+                 the parent surefire config (the Lucene vector module args). -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <excludedGroups>${er.test.excludedGroups}</excludedGroups>
+                    <!-- Feature 367 (T047, final test-quality review) — MEASURED, not assumed: this
+                         module declares no failsafe plugin (only retrieval-distribution does), so its
+                         *IT classes matched NO Surefire default include pattern (**/Test*.java,
+                         **/*Test.java, **/*Tests.java, **/*TestCase.java) and were never executed by
+                         `./mvnw clean verify`. Three classes were dead: feature 159's
+                         LeidenChainFixtureClusteringIT (T010/SC-008, dead since 2025) and feature 367's
+                         own SpringHttpInvokesForeignProducerIT (SC-006a) and HttpInvokesSchemaBumpIT
+                         (SC-008) — the two drivers 367's tasks.md calls the ones a false green would
+                         hide behind. All three PASS when named with -Dtest and all three are fast
+                         (0.2-1.3 s); nothing here was excluded on purpose. Surefire REPLACES the
+                         defaults when <includes> is given, so the four defaults are restated. -->
+                    <includes>
+                        <include>**/Test*.java</include>
+                        <include>**/*Test.java</include>
+                        <include>**/*Tests.java</include>
+                        <include>**/*TestCase.java</include>
+                        <include>**/*IT.java</include>
+                    </includes>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.6.0</version>
+                <executions>
+                    <execution>
+                        <id>add-module-test-sources</id>
+                        <phase>generate-test-sources</phase>
+                        <goals>
+                            <goal>add-test-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${project.basedir}/src/test/java</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <dependencies>
+        <!-- Feature 360. NOT a code dependency: retrieval-size-guard has no src/main/java and this
+             module imports nothing from it. It exists to make an ORDERING guarantee out of what
+             was only a tendency. HotClassSizeGuardShapeTest asserts that every reactor-reading
+             guard in that module actually EXECUTED, by reading its surefire reports - and under
+             -T 1C the reactor is ordered by the dependency graph alone, so without this edge the
+             reports might not exist yet and the assertion would be flaky rather than binding.
+             The size-guard POM's own comment makes the same point about <modules> position. -->
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-size-guard</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-core-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-core-runtime</artifactId>
+        </dependency>
+        <dependency>
+            <!-- Feature 454: MethodTrace / CostSampler (JFR method tracing) for the indexing-pass pin. -->
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-core-runtime</artifactId>
+            <version>${project.version}</version>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-graph-snapshot</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-index-lucene</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-cli</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-mcp</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-mcp</artifactId>
+            <version>${project.version}</version>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-distribution</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-java-source</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-spring-beans</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-jpa-hibernate</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-mybatis</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-ofbiz-entity</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-ofbiz-testdef</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-jaxrs</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-annotation-entrypoint</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-entrypoint-xml</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-xml-fallback</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-sql-schema</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- Phase B plugins: explicit test deps so ServiceLoader-based contract
+             tests (e.g., ArtifactEvidenceCompletenessContractTest) do not depend
+             on the distribution shade JAR being current at test time. -->
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-freemarker</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-spring-security</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-struts-xml</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-javascript</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-liquibase</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-web-xml</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-spring-data-jpa</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-maven</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-scheduling</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-javadoc</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-markdown</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Feature 287: LexicalGateParityTest (T007) compares LexicalGate (this plugin) against
+             java-source's package-visible JavaDistinctiveLiteralPredicate — retrieval-tests is the ONLY
+             module allowed test-scoped deps on BOTH (neither production plugin depends on the other). -->
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-lexical-join</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Feature 287: LexicalJoinFixtureIntegrationTest (T017) indexes a tiny multi-plugin fixture
+             (java-source + properties) to prove capture -> emission -> wiring end-to-end. -->
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-properties</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

@@ -1,0 +1,8 @@
+workflows:
+  - id: workflow.route_to_table.struts
+    intentId: workflow.route_to_table
+    title: Missing docs
+    requiredCapabilities: [struts.route-model]
+    steps: []
+    playbookRefs: [missing-doc]
+

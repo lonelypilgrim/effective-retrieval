@@ -1,0 +1,19 @@
+package com.example.dao;
+
+import org.apache.ofbiz.entity.Delegator;
+import org.apache.ofbiz.entity.GenericValue;
+
+public class GetRelated {
+
+    private final Delegator delegator;
+
+    public GetRelated(Delegator delegator) {
+        this.delegator = delegator;
+    }
+
+    public Object related(GenericValue gv) throws Exception {
+        // getRelated* family: the first literal is a <relation> name, NOT an entity-name.
+        // 0 edges, 0 diagnostics.
+        return gv.getRelatedOne("OrderHeaderRoles", false);
+    }
+}

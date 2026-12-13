@@ -1,0 +1,1932 @@
+{
+  "schemaVersion": "graph-snapshot.v1",
+  "artifactGenerationId": "generation-2d53318a-00b3-4ad7-a962-76760db14749",
+  "graphGenerationId": "generation-2d53318a-00b3-4ad7-a962-76760db14749",
+  "artifacts": [
+    {
+      "id": "db.table:catalog=@missing;schema=@missing;table=u:FINAL",
+      "kind": "db.table",
+      "module": "root",
+      "name": "FINAL",
+      "qualifiedName": "FINAL",
+      "summary": "Database table FINAL",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:FINAL",
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "tableNormalized": "FINAL",
+        "tableOriginal": "FINAL",
+        "tableProvenance": "mybatis.sql",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 6,
+          "lineEnd": 6,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "db.table:catalog=@missing;schema=@missing;table=u:IGNORE",
+      "kind": "db.table",
+      "module": "root",
+      "name": "IGNORE",
+      "qualifiedName": "IGNORE",
+      "summary": "Database table IGNORE",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:IGNORE",
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "tableNormalized": "IGNORE",
+        "tableOriginal": "IGNORE",
+        "tableProvenance": "mybatis.sql",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 9,
+          "lineEnd": 9,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "db.table:catalog=@missing;schema=@missing;table=u:ITEMS",
+      "kind": "db.table",
+      "module": "root",
+      "name": "items",
+      "qualifiedName": "items",
+      "summary": "Database table items",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:ITEMS",
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "tableNormalized": "ITEMS",
+        "tableOriginal": "items",
+        "tableProvenance": "mybatis.sql",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 3,
+          "lineEnd": 3,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "db.table:catalog=@missing;schema=@missing;table=u:KEPT_TABLE",
+      "kind": "db.table",
+      "module": "root",
+      "name": "kept_table",
+      "qualifiedName": "kept_table",
+      "summary": "Database table kept_table",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:KEPT_TABLE",
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "tableNormalized": "KEPT_TABLE",
+        "tableOriginal": "kept_table",
+        "tableProvenance": "mybatis.sql",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 11,
+          "lineEnd": 11,
+          "snippet": "",
+          "reason": "SQL table reference",
+          "confidence": "INFERRED",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "db.table:catalog=@missing;schema=@missing;table=u:LOW_PRIORITY",
+      "kind": "db.table",
+      "module": "root",
+      "name": "LOW_PRIORITY",
+      "qualifiedName": "LOW_PRIORITY",
+      "summary": "Database table LOW_PRIORITY",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:LOW_PRIORITY",
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "tableNormalized": "LOW_PRIORITY",
+        "tableOriginal": "LOW_PRIORITY",
+        "tableProvenance": "mybatis.sql",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 8,
+          "lineEnd": 8,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "db.table:catalog=@missing;schema=@missing;table=u:NEW",
+      "kind": "db.table",
+      "module": "root",
+      "name": "NEW",
+      "qualifiedName": "NEW",
+      "summary": "Database table NEW",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:NEW",
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "tableNormalized": "NEW",
+        "tableOriginal": "NEW",
+        "tableProvenance": "mybatis.sql",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 4,
+          "lineEnd": 4,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "db.table:catalog=@missing;schema=@missing;table=u:OLD",
+      "kind": "db.table",
+      "module": "root",
+      "name": "OLD",
+      "qualifiedName": "OLD",
+      "summary": "Database table OLD",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:OLD",
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "tableNormalized": "OLD",
+        "tableOriginal": "OLD",
+        "tableProvenance": "mybatis.sql",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 5,
+          "lineEnd": 5,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "db.table:catalog=@missing;schema=@missing;table=u:ORDERS",
+      "kind": "db.table",
+      "module": "root",
+      "name": "orders",
+      "qualifiedName": "orders",
+      "summary": "Database table orders",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:ORDERS",
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "tableNormalized": "ORDERS",
+        "tableOriginal": "orders",
+        "tableProvenance": "mybatis.sql",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 3,
+          "lineEnd": 3,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "db.table:catalog=@missing;schema=@missing;table=u:ROWS",
+      "kind": "db.table",
+      "module": "root",
+      "name": "ROWS",
+      "qualifiedName": "ROWS",
+      "summary": "Database table ROWS",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:ROWS",
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "tableNormalized": "ROWS",
+        "tableOriginal": "ROWS",
+        "tableProvenance": "mybatis.sql",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 2,
+          "lineEnd": 2,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.mapper:demo.Orders",
+      "kind": "mybatis.mapper",
+      "module": "root",
+      "name": "Orders",
+      "qualifiedName": "demo.Orders",
+      "summary": "MyBatis mapper demo.Orders (10 statements)",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "namespace": "demo.Orders",
+        "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+        "sqlTypeCounts": {
+          "SELECT": 8,
+          "UPDATE": 2
+        },
+        "statementCount": 10,
+        "statements": [
+          "rowsFrom",
+          "joinRows",
+          "newTable",
+          "oldTable",
+          "finalTable",
+          "legitFinal",
+          "lowPriority",
+          "ignore",
+          "bindRows",
+          "control"
+        ],
+        "tables": [
+          "FINAL",
+          "IGNORE",
+          "LOW_PRIORITY",
+          "NEW",
+          "OLD",
+          "ROWS",
+          "final",
+          "items",
+          "kept_table",
+          "orders"
+        ]
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 1,
+          "lineEnd": 1,
+          "snippet": "mapper demo.Orders",
+          "reason": "MyBatis mapper file",
+          "confidence": "EXACT",
+          "precision": "EXACT_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.bindRows",
+      "kind": "mybatis.statement",
+      "module": "root",
+      "name": "bindRows",
+      "qualifiedName": "demo.Orders.bindRows",
+      "summary": "MyBatis statement bindRows",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "mybatis.analysis": {
+          "coverage": "INCOMPLETE",
+          "dependencies": [
+            {
+              "applicability": "UNKNOWN",
+              "confidence": "HEURISTIC",
+              "direction": "reads",
+              "omittedSupportCount": 0,
+              "support": [
+                {
+                  "conditions": [],
+                  "confidence": "HEURISTIC",
+                  "evidence": {
+                    "lineEnd": 10,
+                    "lineStart": 10,
+                    "path": "src/main/resources/demo/OrdersMapper.xml",
+                    "precision": "PARTIAL_LINE"
+                  },
+                  "fallbackReason": "parse_error",
+                  "provenance": "REGEX_FALLBACK",
+                  "variant": 0
+                }
+              ],
+              "targetId": "db.table:catalog=@missing;schema=@missing;table=u:ROWS"
+            }
+          ],
+          "origins": [
+            {
+              "kind": "select",
+              "lineEnd": 10,
+              "lineStart": 10,
+              "path": "src/main/resources/demo/OrdersMapper.xml",
+              "precision": "PARTIAL_LINE"
+            }
+          ],
+          "reasonCodes": [
+            "parse_error"
+          ]
+        },
+        "namespace": "demo.Orders",
+        "sql": "SELECT x FROM ROWS FROM (unnest(#{tags})) AS t(x) WHERE id = #{id}",
+        "sqlType": "SELECT",
+        "statementId": "bindRows",
+        "statementKind": "select",
+        "tables": [
+          "ROWS"
+        ]
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 10,
+          "lineEnd": 10,
+          "snippet": "",
+          "reason": "MyBatis mapped statement",
+          "confidence": "EXACT",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.control",
+      "kind": "mybatis.statement",
+      "module": "root",
+      "name": "control",
+      "qualifiedName": "demo.Orders.control",
+      "summary": "MyBatis statement control",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "mybatis.analysis": {
+          "coverage": "COMPLETE",
+          "dependencies": [
+            {
+              "applicability": "COMMON",
+              "confidence": "INFERRED",
+              "direction": "reads",
+              "omittedSupportCount": 0,
+              "support": [
+                {
+                  "conditions": [],
+                  "confidence": "INFERRED",
+                  "evidence": {
+                    "lineEnd": 11,
+                    "lineStart": 11,
+                    "path": "src/main/resources/demo/OrdersMapper.xml",
+                    "precision": "PARTIAL_LINE"
+                  },
+                  "provenance": "JSQLPARSER",
+                  "variant": 0
+                }
+              ],
+              "targetId": "db.table:catalog=@missing;schema=@missing;table=u:KEPT_TABLE"
+            }
+          ],
+          "origins": [
+            {
+              "kind": "select",
+              "lineEnd": 11,
+              "lineStart": 11,
+              "path": "src/main/resources/demo/OrdersMapper.xml",
+              "precision": "PARTIAL_LINE"
+            }
+          ],
+          "reasonCodes": []
+        },
+        "namespace": "demo.Orders",
+        "sql": "SELECT id FROM kept_table WHERE id = 1",
+        "sqlType": "SELECT",
+        "statementId": "control",
+        "statementKind": "select",
+        "tables": [
+          "kept_table"
+        ]
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 11,
+          "lineEnd": 11,
+          "snippet": "",
+          "reason": "MyBatis mapped statement",
+          "confidence": "EXACT",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.finalTable",
+      "kind": "mybatis.statement",
+      "module": "root",
+      "name": "finalTable",
+      "qualifiedName": "demo.Orders.finalTable",
+      "summary": "MyBatis statement finalTable",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "mybatis.analysis": {
+          "coverage": "INCOMPLETE",
+          "dependencies": [
+            {
+              "applicability": "UNKNOWN",
+              "confidence": "HEURISTIC",
+              "direction": "reads",
+              "omittedSupportCount": 0,
+              "support": [
+                {
+                  "conditions": [],
+                  "confidence": "HEURISTIC",
+                  "evidence": {
+                    "lineEnd": 6,
+                    "lineStart": 6,
+                    "path": "src/main/resources/demo/OrdersMapper.xml",
+                    "precision": "PARTIAL_LINE"
+                  },
+                  "fallbackReason": "parse_error",
+                  "provenance": "REGEX_FALLBACK",
+                  "variant": 0
+                }
+              ],
+              "targetId": "db.table:catalog=@missing;schema=@missing;table=u:FINAL"
+            }
+          ],
+          "origins": [
+            {
+              "kind": "select",
+              "lineEnd": 6,
+              "lineStart": 6,
+              "path": "src/main/resources/demo/OrdersMapper.xml",
+              "precision": "PARTIAL_LINE"
+            }
+          ],
+          "reasonCodes": [
+            "parse_error"
+          ]
+        },
+        "namespace": "demo.Orders",
+        "sql": "SELECT id FROM FINAL TABLE (UPDATE orders SET status = 1)",
+        "sqlType": "SELECT",
+        "statementId": "finalTable",
+        "statementKind": "select",
+        "tables": [
+          "FINAL"
+        ]
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 6,
+          "lineEnd": 6,
+          "snippet": "",
+          "reason": "MyBatis mapped statement",
+          "confidence": "EXACT",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.ignore",
+      "kind": "mybatis.statement",
+      "module": "root",
+      "name": "ignore",
+      "qualifiedName": "demo.Orders.ignore",
+      "summary": "MyBatis statement ignore",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "mybatis.analysis": {
+          "coverage": "INCOMPLETE",
+          "dependencies": [
+            {
+              "applicability": "UNKNOWN",
+              "confidence": "HEURISTIC",
+              "direction": "writes",
+              "omittedSupportCount": 0,
+              "support": [
+                {
+                  "conditions": [],
+                  "confidence": "HEURISTIC",
+                  "evidence": {
+                    "lineEnd": 9,
+                    "lineStart": 9,
+                    "path": "src/main/resources/demo/OrdersMapper.xml",
+                    "precision": "PARTIAL_LINE"
+                  },
+                  "fallbackReason": "parse_error",
+                  "provenance": "REGEX_FALLBACK",
+                  "variant": 0
+                }
+              ],
+              "targetId": "db.table:catalog=@missing;schema=@missing;table=u:IGNORE"
+            }
+          ],
+          "origins": [
+            {
+              "kind": "update",
+              "lineEnd": 9,
+              "lineStart": 9,
+              "path": "src/main/resources/demo/OrdersMapper.xml",
+              "precision": "PARTIAL_LINE"
+            }
+          ],
+          "reasonCodes": [
+            "parse_error"
+          ]
+        },
+        "namespace": "demo.Orders",
+        "sql": "UPDATE IGNORE orders SET status = 1 WHERE details IS JSON OBJECT",
+        "sqlType": "UPDATE",
+        "statementId": "ignore",
+        "statementKind": "update",
+        "tables": [
+          "IGNORE"
+        ]
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 9,
+          "lineEnd": 9,
+          "snippet": "",
+          "reason": "MyBatis mapped statement",
+          "confidence": "EXACT",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.joinRows",
+      "kind": "mybatis.statement",
+      "module": "root",
+      "name": "joinRows",
+      "qualifiedName": "demo.Orders.joinRows",
+      "summary": "MyBatis statement joinRows",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "mybatis.analysis": {
+          "coverage": "INCOMPLETE",
+          "dependencies": [
+            {
+              "applicability": "UNKNOWN",
+              "confidence": "HEURISTIC",
+              "direction": "reads",
+              "omittedSupportCount": 0,
+              "support": [
+                {
+                  "conditions": [],
+                  "confidence": "HEURISTIC",
+                  "evidence": {
+                    "lineEnd": 3,
+                    "lineStart": 3,
+                    "path": "src/main/resources/demo/OrdersMapper.xml",
+                    "precision": "PARTIAL_LINE"
+                  },
+                  "fallbackReason": "parse_error",
+                  "provenance": "REGEX_FALLBACK",
+                  "variant": 0
+                }
+              ],
+              "targetId": "db.table:catalog=@missing;schema=@missing;table=u:ORDERS"
+            },
+            {
+              "applicability": "UNKNOWN",
+              "confidence": "HEURISTIC",
+              "direction": "reads",
+              "omittedSupportCount": 0,
+              "support": [
+                {
+                  "conditions": [],
+                  "confidence": "HEURISTIC",
+                  "evidence": {
+                    "lineEnd": 3,
+                    "lineStart": 3,
+                    "path": "src/main/resources/demo/OrdersMapper.xml",
+                    "precision": "PARTIAL_LINE"
+                  },
+                  "fallbackReason": "parse_error",
+                  "provenance": "REGEX_FALLBACK",
+                  "variant": 0
+                }
+              ],
+              "targetId": "db.table:catalog=@missing;schema=@missing;table=u:ROWS"
+            },
+            {
+              "applicability": "UNKNOWN",
+              "confidence": "HEURISTIC",
+              "direction": "reads",
+              "omittedSupportCount": 0,
+              "support": [
+                {
+                  "conditions": [],
+                  "confidence": "HEURISTIC",
+                  "evidence": {
+                    "lineEnd": 3,
+                    "lineStart": 3,
+                    "path": "src/main/resources/demo/OrdersMapper.xml",
+                    "precision": "PARTIAL_LINE"
+                  },
+                  "fallbackReason": "parse_error",
+                  "provenance": "REGEX_FALLBACK",
+                  "variant": 0
+                }
+              ],
+              "targetId": "db.table:catalog=@missing;schema=@missing;table=u:ITEMS"
+            }
+          ],
+          "origins": [
+            {
+              "kind": "select",
+              "lineEnd": 3,
+              "lineStart": 3,
+              "path": "src/main/resources/demo/OrdersMapper.xml",
+              "precision": "PARTIAL_LINE"
+            }
+          ],
+          "reasonCodes": [
+            "parse_error"
+          ]
+        },
+        "namespace": "demo.Orders",
+        "sql": "SELECT o.id FROM orders o, ROWS FROM (unnest(o.tags)) AS t(tag), items i",
+        "sqlType": "SELECT",
+        "statementId": "joinRows",
+        "statementKind": "select",
+        "tables": [
+          "items",
+          "orders",
+          "ROWS"
+        ]
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 3,
+          "lineEnd": 3,
+          "snippet": "",
+          "reason": "MyBatis mapped statement",
+          "confidence": "EXACT",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.legitFinal",
+      "kind": "mybatis.statement",
+      "module": "root",
+      "name": "legitFinal",
+      "qualifiedName": "demo.Orders.legitFinal",
+      "summary": "MyBatis statement legitFinal",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "mybatis.analysis": {
+          "coverage": "INCOMPLETE",
+          "dependencies": [
+            {
+              "applicability": "UNKNOWN",
+              "confidence": "HEURISTIC",
+              "direction": "reads",
+              "omittedSupportCount": 0,
+              "support": [
+                {
+                  "conditions": [],
+                  "confidence": "HEURISTIC",
+                  "evidence": {
+                    "lineEnd": 7,
+                    "lineStart": 7,
+                    "path": "src/main/resources/demo/OrdersMapper.xml",
+                    "precision": "PARTIAL_LINE"
+                  },
+                  "fallbackReason": "parse_error",
+                  "provenance": "REGEX_FALLBACK",
+                  "variant": 0
+                }
+              ],
+              "targetId": "db.table:catalog=@missing;schema=@missing;table=u:FINAL"
+            }
+          ],
+          "origins": [
+            {
+              "kind": "select",
+              "lineEnd": 7,
+              "lineStart": 7,
+              "path": "src/main/resources/demo/OrdersMapper.xml",
+              "precision": "PARTIAL_LINE"
+            }
+          ],
+          "reasonCodes": [
+            "parse_error"
+          ]
+        },
+        "namespace": "demo.Orders",
+        "sql": "SELECT id FROM final WHERE details IS JSON OBJECT",
+        "sqlType": "SELECT",
+        "statementId": "legitFinal",
+        "statementKind": "select",
+        "tables": [
+          "final"
+        ]
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 7,
+          "lineEnd": 7,
+          "snippet": "",
+          "reason": "MyBatis mapped statement",
+          "confidence": "EXACT",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.lowPriority",
+      "kind": "mybatis.statement",
+      "module": "root",
+      "name": "lowPriority",
+      "qualifiedName": "demo.Orders.lowPriority",
+      "summary": "MyBatis statement lowPriority",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "mybatis.analysis": {
+          "coverage": "INCOMPLETE",
+          "dependencies": [
+            {
+              "applicability": "UNKNOWN",
+              "confidence": "HEURISTIC",
+              "direction": "writes",
+              "omittedSupportCount": 0,
+              "support": [
+                {
+                  "conditions": [],
+                  "confidence": "HEURISTIC",
+                  "evidence": {
+                    "lineEnd": 8,
+                    "lineStart": 8,
+                    "path": "src/main/resources/demo/OrdersMapper.xml",
+                    "precision": "PARTIAL_LINE"
+                  },
+                  "fallbackReason": "parse_error",
+                  "provenance": "REGEX_FALLBACK",
+                  "variant": 0
+                }
+              ],
+              "targetId": "db.table:catalog=@missing;schema=@missing;table=u:LOW_PRIORITY"
+            }
+          ],
+          "origins": [
+            {
+              "kind": "update",
+              "lineEnd": 8,
+              "lineStart": 8,
+              "path": "src/main/resources/demo/OrdersMapper.xml",
+              "precision": "PARTIAL_LINE"
+            }
+          ],
+          "reasonCodes": [
+            "parse_error"
+          ]
+        },
+        "namespace": "demo.Orders",
+        "sql": "UPDATE LOW_PRIORITY orders SET status = 1 WHERE details IS JSON OBJECT",
+        "sqlType": "UPDATE",
+        "statementId": "lowPriority",
+        "statementKind": "update",
+        "tables": [
+          "LOW_PRIORITY"
+        ]
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 8,
+          "lineEnd": 8,
+          "snippet": "",
+          "reason": "MyBatis mapped statement",
+          "confidence": "EXACT",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.newTable",
+      "kind": "mybatis.statement",
+      "module": "root",
+      "name": "newTable",
+      "qualifiedName": "demo.Orders.newTable",
+      "summary": "MyBatis statement newTable",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "mybatis.analysis": {
+          "coverage": "INCOMPLETE",
+          "dependencies": [
+            {
+              "applicability": "UNKNOWN",
+              "confidence": "HEURISTIC",
+              "direction": "reads",
+              "omittedSupportCount": 0,
+              "support": [
+                {
+                  "conditions": [],
+                  "confidence": "HEURISTIC",
+                  "evidence": {
+                    "lineEnd": 4,
+                    "lineStart": 4,
+                    "path": "src/main/resources/demo/OrdersMapper.xml",
+                    "precision": "PARTIAL_LINE"
+                  },
+                  "fallbackReason": "parse_error",
+                  "provenance": "REGEX_FALLBACK",
+                  "variant": 0
+                }
+              ],
+              "targetId": "db.table:catalog=@missing;schema=@missing;table=u:NEW"
+            }
+          ],
+          "origins": [
+            {
+              "kind": "select",
+              "lineEnd": 4,
+              "lineStart": 4,
+              "path": "src/main/resources/demo/OrdersMapper.xml",
+              "precision": "PARTIAL_LINE"
+            }
+          ],
+          "reasonCodes": [
+            "parse_error"
+          ]
+        },
+        "namespace": "demo.Orders",
+        "sql": "SELECT id FROM NEW TABLE (INSERT INTO audit (id) VALUES (1))",
+        "sqlType": "SELECT",
+        "statementId": "newTable",
+        "statementKind": "select",
+        "tables": [
+          "NEW"
+        ]
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 4,
+          "lineEnd": 4,
+          "snippet": "",
+          "reason": "MyBatis mapped statement",
+          "confidence": "EXACT",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.oldTable",
+      "kind": "mybatis.statement",
+      "module": "root",
+      "name": "oldTable",
+      "qualifiedName": "demo.Orders.oldTable",
+      "summary": "MyBatis statement oldTable",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "mybatis.analysis": {
+          "coverage": "INCOMPLETE",
+          "dependencies": [
+            {
+              "applicability": "UNKNOWN",
+              "confidence": "HEURISTIC",
+              "direction": "reads",
+              "omittedSupportCount": 0,
+              "support": [
+                {
+                  "conditions": [],
+                  "confidence": "HEURISTIC",
+                  "evidence": {
+                    "lineEnd": 5,
+                    "lineStart": 5,
+                    "path": "src/main/resources/demo/OrdersMapper.xml",
+                    "precision": "PARTIAL_LINE"
+                  },
+                  "fallbackReason": "parse_error",
+                  "provenance": "REGEX_FALLBACK",
+                  "variant": 0
+                }
+              ],
+              "targetId": "db.table:catalog=@missing;schema=@missing;table=u:OLD"
+            }
+          ],
+          "origins": [
+            {
+              "kind": "select",
+              "lineEnd": 5,
+              "lineStart": 5,
+              "path": "src/main/resources/demo/OrdersMapper.xml",
+              "precision": "PARTIAL_LINE"
+            }
+          ],
+          "reasonCodes": [
+            "parse_error"
+          ]
+        },
+        "namespace": "demo.Orders",
+        "sql": "SELECT id FROM OLD TABLE (DELETE FROM orders WHERE id = 1)",
+        "sqlType": "SELECT",
+        "statementId": "oldTable",
+        "statementKind": "select",
+        "tables": [
+          "OLD"
+        ]
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 5,
+          "lineEnd": 5,
+          "snippet": "",
+          "reason": "MyBatis mapped statement",
+          "confidence": "EXACT",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.rowsFrom",
+      "kind": "mybatis.statement",
+      "module": "root",
+      "name": "rowsFrom",
+      "qualifiedName": "demo.Orders.rowsFrom",
+      "summary": "MyBatis statement rowsFrom",
+      "searchableText": "",
+      "sourceLocation": "src/main/resources/demo/OrdersMapper.xml",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "mybatis.analysis": {
+          "coverage": "INCOMPLETE",
+          "dependencies": [
+            {
+              "applicability": "UNKNOWN",
+              "confidence": "HEURISTIC",
+              "direction": "reads",
+              "omittedSupportCount": 0,
+              "support": [
+                {
+                  "conditions": [],
+                  "confidence": "HEURISTIC",
+                  "evidence": {
+                    "lineEnd": 2,
+                    "lineStart": 2,
+                    "path": "src/main/resources/demo/OrdersMapper.xml",
+                    "precision": "PARTIAL_LINE"
+                  },
+                  "fallbackReason": "parse_error",
+                  "provenance": "REGEX_FALLBACK",
+                  "variant": 0
+                }
+              ],
+              "targetId": "db.table:catalog=@missing;schema=@missing;table=u:ROWS"
+            }
+          ],
+          "origins": [
+            {
+              "kind": "select",
+              "lineEnd": 2,
+              "lineStart": 2,
+              "path": "src/main/resources/demo/OrdersMapper.xml",
+              "precision": "PARTIAL_LINE"
+            }
+          ],
+          "reasonCodes": [
+            "parse_error"
+          ]
+        },
+        "namespace": "demo.Orders",
+        "sql": "SELECT x FROM ROWS FROM (generate_series(1, 3)) AS t(x)",
+        "sqlType": "SELECT",
+        "statementId": "rowsFrom",
+        "statementKind": "select",
+        "tables": [
+          "ROWS"
+        ]
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 2,
+          "lineEnd": 2,
+          "snippet": "",
+          "reason": "MyBatis mapped statement",
+          "confidence": "EXACT",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "mybatis.statement:demo.Orders.bindRows:reads:db.table:catalog=@missing;schema=@missing;table=u:ROWS",
+      "sourceId": "mybatis.statement:demo.Orders.bindRows",
+      "targetId": "db.table:catalog=@missing;schema=@missing;table=u:ROWS",
+      "type": "reads",
+      "confidence": "HEURISTIC",
+      "reason": "Statement reads ROWS",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:ROWS",
+        "mybatis.analysis": {
+          "applicability": "UNKNOWN",
+          "confidence": "HEURISTIC",
+          "direction": "reads",
+          "omittedSupportCount": 0,
+          "support": [
+            {
+              "conditions": [],
+              "confidence": "HEURISTIC",
+              "evidence": {
+                "lineEnd": 10,
+                "lineStart": 10,
+                "path": "src/main/resources/demo/OrdersMapper.xml",
+                "precision": "PARTIAL_LINE"
+              },
+              "fallbackReason": "parse_error",
+              "provenance": "REGEX_FALLBACK",
+              "variant": 0
+            }
+          ],
+          "targetId": "db.table:catalog=@missing;schema=@missing;table=u:ROWS"
+        },
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "table": "ROWS",
+        "tableNormalized": "ROWS",
+        "tableOriginal": "ROWS",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "graph-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 10,
+          "lineEnd": 10,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.control:reads:db.table:catalog=@missing;schema=@missing;table=u:KEPT_TABLE",
+      "sourceId": "mybatis.statement:demo.Orders.control",
+      "targetId": "db.table:catalog=@missing;schema=@missing;table=u:KEPT_TABLE",
+      "type": "reads",
+      "confidence": "INFERRED",
+      "reason": "Statement reads kept_table",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:KEPT_TABLE",
+        "mybatis.analysis": {
+          "applicability": "COMMON",
+          "confidence": "INFERRED",
+          "direction": "reads",
+          "omittedSupportCount": 0,
+          "support": [
+            {
+              "conditions": [],
+              "confidence": "INFERRED",
+              "evidence": {
+                "lineEnd": 11,
+                "lineStart": 11,
+                "path": "src/main/resources/demo/OrdersMapper.xml",
+                "precision": "PARTIAL_LINE"
+              },
+              "provenance": "JSQLPARSER",
+              "variant": 0
+            }
+          ],
+          "targetId": "db.table:catalog=@missing;schema=@missing;table=u:KEPT_TABLE"
+        },
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "table": "kept_table",
+        "tableNormalized": "KEPT_TABLE",
+        "tableOriginal": "kept_table",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "graph-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 11,
+          "lineEnd": 11,
+          "snippet": "",
+          "reason": "SQL table reference",
+          "confidence": "INFERRED",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.finalTable:reads:db.table:catalog=@missing;schema=@missing;table=u:FINAL",
+      "sourceId": "mybatis.statement:demo.Orders.finalTable",
+      "targetId": "db.table:catalog=@missing;schema=@missing;table=u:FINAL",
+      "type": "reads",
+      "confidence": "HEURISTIC",
+      "reason": "Statement reads FINAL",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:FINAL",
+        "mybatis.analysis": {
+          "applicability": "UNKNOWN",
+          "confidence": "HEURISTIC",
+          "direction": "reads",
+          "omittedSupportCount": 0,
+          "support": [
+            {
+              "conditions": [],
+              "confidence": "HEURISTIC",
+              "evidence": {
+                "lineEnd": 6,
+                "lineStart": 6,
+                "path": "src/main/resources/demo/OrdersMapper.xml",
+                "precision": "PARTIAL_LINE"
+              },
+              "fallbackReason": "parse_error",
+              "provenance": "REGEX_FALLBACK",
+              "variant": 0
+            }
+          ],
+          "targetId": "db.table:catalog=@missing;schema=@missing;table=u:FINAL"
+        },
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "table": "FINAL",
+        "tableNormalized": "FINAL",
+        "tableOriginal": "FINAL",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "graph-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 6,
+          "lineEnd": 6,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.ignore:writes:db.table:catalog=@missing;schema=@missing;table=u:IGNORE",
+      "sourceId": "mybatis.statement:demo.Orders.ignore",
+      "targetId": "db.table:catalog=@missing;schema=@missing;table=u:IGNORE",
+      "type": "writes",
+      "confidence": "HEURISTIC",
+      "reason": "Statement writes IGNORE",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:IGNORE",
+        "mybatis.analysis": {
+          "applicability": "UNKNOWN",
+          "confidence": "HEURISTIC",
+          "direction": "writes",
+          "omittedSupportCount": 0,
+          "support": [
+            {
+              "conditions": [],
+              "confidence": "HEURISTIC",
+              "evidence": {
+                "lineEnd": 9,
+                "lineStart": 9,
+                "path": "src/main/resources/demo/OrdersMapper.xml",
+                "precision": "PARTIAL_LINE"
+              },
+              "fallbackReason": "parse_error",
+              "provenance": "REGEX_FALLBACK",
+              "variant": 0
+            }
+          ],
+          "targetId": "db.table:catalog=@missing;schema=@missing;table=u:IGNORE"
+        },
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "table": "IGNORE",
+        "tableNormalized": "IGNORE",
+        "tableOriginal": "IGNORE",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "graph-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 9,
+          "lineEnd": 9,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.joinRows:reads:db.table:catalog=@missing;schema=@missing;table=u:ITEMS",
+      "sourceId": "mybatis.statement:demo.Orders.joinRows",
+      "targetId": "db.table:catalog=@missing;schema=@missing;table=u:ITEMS",
+      "type": "reads",
+      "confidence": "HEURISTIC",
+      "reason": "Statement reads items",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:ITEMS",
+        "mybatis.analysis": {
+          "applicability": "UNKNOWN",
+          "confidence": "HEURISTIC",
+          "direction": "reads",
+          "omittedSupportCount": 0,
+          "support": [
+            {
+              "conditions": [],
+              "confidence": "HEURISTIC",
+              "evidence": {
+                "lineEnd": 3,
+                "lineStart": 3,
+                "path": "src/main/resources/demo/OrdersMapper.xml",
+                "precision": "PARTIAL_LINE"
+              },
+              "fallbackReason": "parse_error",
+              "provenance": "REGEX_FALLBACK",
+              "variant": 0
+            }
+          ],
+          "targetId": "db.table:catalog=@missing;schema=@missing;table=u:ITEMS"
+        },
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "table": "items",
+        "tableNormalized": "ITEMS",
+        "tableOriginal": "items",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "graph-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 3,
+          "lineEnd": 3,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.joinRows:reads:db.table:catalog=@missing;schema=@missing;table=u:ORDERS",
+      "sourceId": "mybatis.statement:demo.Orders.joinRows",
+      "targetId": "db.table:catalog=@missing;schema=@missing;table=u:ORDERS",
+      "type": "reads",
+      "confidence": "HEURISTIC",
+      "reason": "Statement reads orders",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:ORDERS",
+        "mybatis.analysis": {
+          "applicability": "UNKNOWN",
+          "confidence": "HEURISTIC",
+          "direction": "reads",
+          "omittedSupportCount": 0,
+          "support": [
+            {
+              "conditions": [],
+              "confidence": "HEURISTIC",
+              "evidence": {
+                "lineEnd": 3,
+                "lineStart": 3,
+                "path": "src/main/resources/demo/OrdersMapper.xml",
+                "precision": "PARTIAL_LINE"
+              },
+              "fallbackReason": "parse_error",
+              "provenance": "REGEX_FALLBACK",
+              "variant": 0
+            }
+          ],
+          "targetId": "db.table:catalog=@missing;schema=@missing;table=u:ORDERS"
+        },
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "table": "orders",
+        "tableNormalized": "ORDERS",
+        "tableOriginal": "orders",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "graph-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 3,
+          "lineEnd": 3,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.joinRows:reads:db.table:catalog=@missing;schema=@missing;table=u:ROWS",
+      "sourceId": "mybatis.statement:demo.Orders.joinRows",
+      "targetId": "db.table:catalog=@missing;schema=@missing;table=u:ROWS",
+      "type": "reads",
+      "confidence": "HEURISTIC",
+      "reason": "Statement reads ROWS",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:ROWS",
+        "mybatis.analysis": {
+          "applicability": "UNKNOWN",
+          "confidence": "HEURISTIC",
+          "direction": "reads",
+          "omittedSupportCount": 0,
+          "support": [
+            {
+              "conditions": [],
+              "confidence": "HEURISTIC",
+              "evidence": {
+                "lineEnd": 3,
+                "lineStart": 3,
+                "path": "src/main/resources/demo/OrdersMapper.xml",
+                "precision": "PARTIAL_LINE"
+              },
+              "fallbackReason": "parse_error",
+              "provenance": "REGEX_FALLBACK",
+              "variant": 0
+            }
+          ],
+          "targetId": "db.table:catalog=@missing;schema=@missing;table=u:ROWS"
+        },
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "table": "ROWS",
+        "tableNormalized": "ROWS",
+        "tableOriginal": "ROWS",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "graph-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 3,
+          "lineEnd": 3,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.legitFinal:reads:db.table:catalog=@missing;schema=@missing;table=u:FINAL",
+      "sourceId": "mybatis.statement:demo.Orders.legitFinal",
+      "targetId": "db.table:catalog=@missing;schema=@missing;table=u:FINAL",
+      "type": "reads",
+      "confidence": "HEURISTIC",
+      "reason": "Statement reads final",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:FINAL",
+        "mybatis.analysis": {
+          "applicability": "UNKNOWN",
+          "confidence": "HEURISTIC",
+          "direction": "reads",
+          "omittedSupportCount": 0,
+          "support": [
+            {
+              "conditions": [],
+              "confidence": "HEURISTIC",
+              "evidence": {
+                "lineEnd": 7,
+                "lineStart": 7,
+                "path": "src/main/resources/demo/OrdersMapper.xml",
+                "precision": "PARTIAL_LINE"
+              },
+              "fallbackReason": "parse_error",
+              "provenance": "REGEX_FALLBACK",
+              "variant": 0
+            }
+          ],
+          "targetId": "db.table:catalog=@missing;schema=@missing;table=u:FINAL"
+        },
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "table": "final",
+        "tableNormalized": "FINAL",
+        "tableOriginal": "final",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "graph-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 7,
+          "lineEnd": 7,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.lowPriority:writes:db.table:catalog=@missing;schema=@missing;table=u:LOW_PRIORITY",
+      "sourceId": "mybatis.statement:demo.Orders.lowPriority",
+      "targetId": "db.table:catalog=@missing;schema=@missing;table=u:LOW_PRIORITY",
+      "type": "writes",
+      "confidence": "HEURISTIC",
+      "reason": "Statement writes LOW_PRIORITY",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:LOW_PRIORITY",
+        "mybatis.analysis": {
+          "applicability": "UNKNOWN",
+          "confidence": "HEURISTIC",
+          "direction": "writes",
+          "omittedSupportCount": 0,
+          "support": [
+            {
+              "conditions": [],
+              "confidence": "HEURISTIC",
+              "evidence": {
+                "lineEnd": 8,
+                "lineStart": 8,
+                "path": "src/main/resources/demo/OrdersMapper.xml",
+                "precision": "PARTIAL_LINE"
+              },
+              "fallbackReason": "parse_error",
+              "provenance": "REGEX_FALLBACK",
+              "variant": 0
+            }
+          ],
+          "targetId": "db.table:catalog=@missing;schema=@missing;table=u:LOW_PRIORITY"
+        },
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "table": "LOW_PRIORITY",
+        "tableNormalized": "LOW_PRIORITY",
+        "tableOriginal": "LOW_PRIORITY",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "graph-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 8,
+          "lineEnd": 8,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.newTable:reads:db.table:catalog=@missing;schema=@missing;table=u:NEW",
+      "sourceId": "mybatis.statement:demo.Orders.newTable",
+      "targetId": "db.table:catalog=@missing;schema=@missing;table=u:NEW",
+      "type": "reads",
+      "confidence": "HEURISTIC",
+      "reason": "Statement reads NEW",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:NEW",
+        "mybatis.analysis": {
+          "applicability": "UNKNOWN",
+          "confidence": "HEURISTIC",
+          "direction": "reads",
+          "omittedSupportCount": 0,
+          "support": [
+            {
+              "conditions": [],
+              "confidence": "HEURISTIC",
+              "evidence": {
+                "lineEnd": 4,
+                "lineStart": 4,
+                "path": "src/main/resources/demo/OrdersMapper.xml",
+                "precision": "PARTIAL_LINE"
+              },
+              "fallbackReason": "parse_error",
+              "provenance": "REGEX_FALLBACK",
+              "variant": 0
+            }
+          ],
+          "targetId": "db.table:catalog=@missing;schema=@missing;table=u:NEW"
+        },
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "table": "NEW",
+        "tableNormalized": "NEW",
+        "tableOriginal": "NEW",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "graph-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 4,
+          "lineEnd": 4,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.oldTable:reads:db.table:catalog=@missing;schema=@missing;table=u:OLD",
+      "sourceId": "mybatis.statement:demo.Orders.oldTable",
+      "targetId": "db.table:catalog=@missing;schema=@missing;table=u:OLD",
+      "type": "reads",
+      "confidence": "HEURISTIC",
+      "reason": "Statement reads OLD",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:OLD",
+        "mybatis.analysis": {
+          "applicability": "UNKNOWN",
+          "confidence": "HEURISTIC",
+          "direction": "reads",
+          "omittedSupportCount": 0,
+          "support": [
+            {
+              "conditions": [],
+              "confidence": "HEURISTIC",
+              "evidence": {
+                "lineEnd": 5,
+                "lineStart": 5,
+                "path": "src/main/resources/demo/OrdersMapper.xml",
+                "precision": "PARTIAL_LINE"
+              },
+              "fallbackReason": "parse_error",
+              "provenance": "REGEX_FALLBACK",
+              "variant": 0
+            }
+          ],
+          "targetId": "db.table:catalog=@missing;schema=@missing;table=u:OLD"
+        },
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "table": "OLD",
+        "tableNormalized": "OLD",
+        "tableOriginal": "OLD",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "graph-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 5,
+          "lineEnd": 5,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.rowsFrom:reads:db.table:catalog=@missing;schema=@missing;table=u:ROWS",
+      "sourceId": "mybatis.statement:demo.Orders.rowsFrom",
+      "targetId": "db.table:catalog=@missing;schema=@missing;table=u:ROWS",
+      "type": "reads",
+      "confidence": "HEURISTIC",
+      "reason": "Statement reads ROWS",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:ROWS",
+        "mybatis.analysis": {
+          "applicability": "UNKNOWN",
+          "confidence": "HEURISTIC",
+          "direction": "reads",
+          "omittedSupportCount": 0,
+          "support": [
+            {
+              "conditions": [],
+              "confidence": "HEURISTIC",
+              "evidence": {
+                "lineEnd": 2,
+                "lineStart": 2,
+                "path": "src/main/resources/demo/OrdersMapper.xml",
+                "precision": "PARTIAL_LINE"
+              },
+              "fallbackReason": "parse_error",
+              "provenance": "REGEX_FALLBACK",
+              "variant": 0
+            }
+          ],
+          "targetId": "db.table:catalog=@missing;schema=@missing;table=u:ROWS"
+        },
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "table": "ROWS",
+        "tableNormalized": "ROWS",
+        "tableOriginal": "ROWS",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "graph-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/resources/demo/OrdersMapper.xml",
+          "lineStart": 2,
+          "lineEnd": 2,
+          "snippet": "",
+          "reason": "SQL table reference from guarded fallback",
+          "confidence": "HEURISTIC",
+          "precision": "PARTIAL_LINE"
+        }
+      ]
+    }
+  ],
+  "forwardAdjacency": {
+    "mybatis.statement:demo.Orders.bindRows": [
+      "db.table:catalog=@missing;schema=@missing;table=u:ROWS"
+    ],
+    "mybatis.statement:demo.Orders.control": [
+      "db.table:catalog=@missing;schema=@missing;table=u:KEPT_TABLE"
+    ],
+    "mybatis.statement:demo.Orders.finalTable": [
+      "db.table:catalog=@missing;schema=@missing;table=u:FINAL"
+    ],
+    "mybatis.statement:demo.Orders.ignore": [
+      "db.table:catalog=@missing;schema=@missing;table=u:IGNORE"
+    ],
+    "mybatis.statement:demo.Orders.joinRows": [
+      "db.table:catalog=@missing;schema=@missing;table=u:ITEMS",
+      "db.table:catalog=@missing;schema=@missing;table=u:ORDERS",
+      "db.table:catalog=@missing;schema=@missing;table=u:ROWS"
+    ],
+    "mybatis.statement:demo.Orders.legitFinal": [
+      "db.table:catalog=@missing;schema=@missing;table=u:FINAL"
+    ],
+    "mybatis.statement:demo.Orders.lowPriority": [
+      "db.table:catalog=@missing;schema=@missing;table=u:LOW_PRIORITY"
+    ],
+    "mybatis.statement:demo.Orders.newTable": [
+      "db.table:catalog=@missing;schema=@missing;table=u:NEW"
+    ],
+    "mybatis.statement:demo.Orders.oldTable": [
+      "db.table:catalog=@missing;schema=@missing;table=u:OLD"
+    ],
+    "mybatis.statement:demo.Orders.rowsFrom": [
+      "db.table:catalog=@missing;schema=@missing;table=u:ROWS"
+    ]
+  },
+  "reverseAdjacency": {
+    "db.table:catalog=@missing;schema=@missing;table=u:FINAL": [
+      "mybatis.statement:demo.Orders.finalTable",
+      "mybatis.statement:demo.Orders.legitFinal"
+    ],
+    "db.table:catalog=@missing;schema=@missing;table=u:IGNORE": [
+      "mybatis.statement:demo.Orders.ignore"
+    ],
+    "db.table:catalog=@missing;schema=@missing;table=u:ITEMS": [
+      "mybatis.statement:demo.Orders.joinRows"
+    ],
+    "db.table:catalog=@missing;schema=@missing;table=u:KEPT_TABLE": [
+      "mybatis.statement:demo.Orders.control"
+    ],
+    "db.table:catalog=@missing;schema=@missing;table=u:LOW_PRIORITY": [
+      "mybatis.statement:demo.Orders.lowPriority"
+    ],
+    "db.table:catalog=@missing;schema=@missing;table=u:NEW": [
+      "mybatis.statement:demo.Orders.newTable"
+    ],
+    "db.table:catalog=@missing;schema=@missing;table=u:OLD": [
+      "mybatis.statement:demo.Orders.oldTable"
+    ],
+    "db.table:catalog=@missing;schema=@missing;table=u:ORDERS": [
+      "mybatis.statement:demo.Orders.joinRows"
+    ],
+    "db.table:catalog=@missing;schema=@missing;table=u:ROWS": [
+      "mybatis.statement:demo.Orders.bindRows",
+      "mybatis.statement:demo.Orders.joinRows",
+      "mybatis.statement:demo.Orders.rowsFrom"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entitymodel>
+    <title>SC-009 convergence pair, file 1 — Party (no override)</title>
+    <entity entity-name="Party" package-name="org.apache.ofbiz.party.party">
+        <field name="partyId" type="id"/>
+    </entity>
+</entitymodel>

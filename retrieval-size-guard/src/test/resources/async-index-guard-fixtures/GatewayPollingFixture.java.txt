@@ -1,0 +1,21 @@
+package fixture;
+// MUST NOT FIRE: same gateway reindex, but it POLLS until the job reports SUCCEEDED. This is the
+// established shape across retrieval-mcp, and rejecting it would false-RED a dozen correct tests.
+class GatewayPollingFixture {
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void pollsUntilTheJobIsTerminal() throws Exception {
+        McpToolGateway gateway = McpServerMain.gatewayForTier(true);
+        gateway.invoke("manage_project_index",
+                Map.of("action", "reindex", "projectRoot", projectRoot.toString()));
+        for (int attempt = 0; attempt < 100; attempt++) {
+            if ("SUCCEEDED".equals(inspect(gateway).state())) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("never terminal");
+    }
+}

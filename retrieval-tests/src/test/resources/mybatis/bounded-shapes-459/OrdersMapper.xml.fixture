@@ -1,0 +1,9 @@
+<mapper namespace="demo.Orders">
+  <select id="bindLiteral"><bind name="t" value="'orders'"/>SELECT id FROM ${t}</select>
+  <select id="whereEach">SELECT id FROM where_orders <where><foreach collection="ids" item="i" separator=" OR ">id = #{i}</foreach></where></select>
+  <select id="unionEach"><foreach collection="ks" item="k" separator=" UNION ALL ">SELECT id FROM audit WHERE k = #{k}</foreach></select>
+  <select id="early">SELECT o.id FROM early_orders o WHERE 1 = 1 <choose><when test="a != null"> AND o.a = 1</when><otherwise> AND o.c IN (SELECT c FROM late_c)</otherwise></choose><if test="f0 != null"> AND o.c0 = 1</if><if test="f1 != null"> AND o.c1 = 1</if><if test="f2 != null"> AND o.c2 = 1</if><if test="f3 != null"> AND o.c3 = 1</if><if test="f4 != null"> AND o.c4 = 1</if><if test="f5 != null"> AND o.c5 = 1</if><if test="f6 != null"> AND o.c6 = 1</if></select>
+  <select id="cases" databaseId="oracle">SELECT o.id FROM ora_t o WHERE 1 = 1<if test="f0 != null"> AND o.c0 = 1</if><if test="f1 != null"> AND o.c1 = 1</if><if test="f2 != null"> AND o.c2 = 1</if><if test="f3 != null"> AND o.c3 = 1</if><if test="f4 != null"> AND o.c4 = 1</if><if test="f5 != null"> AND o.c5 = 1</if><if test="f6 != null"> AND o.c6 = 1</if></select>
+  <select id="cases">SELECT o.id FROM dflt_t o WHERE 1 = 1<if test="f0 != null"> AND o.c0 = 1</if><if test="f1 != null"> AND o.c1 = 1</if><if test="f2 != null"> AND o.c2 = 1</if><if test="f3 != null"> AND o.c3 = 1</if><if test="f4 != null"> AND o.c4 = 1</if><if test="f5 != null"> AND o.c5 = 1</if><if test="f6 != null"> AND o.c6 = 1</if></select>
+  <select id="control">SELECT id FROM kept_table WHERE id = 1</select>
+</mapper>

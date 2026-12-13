@@ -1,0 +1,104 @@
+{
+  "generation": "generation-ae81d177-7cd1-4d00-9fde-5bd82dfa3c40",
+  "artifact": {
+    "id": "config.property:general.save",
+    "name": "general.save",
+    "kind": "config.property",
+    "module": "root",
+    "location": {
+      "path": "api/src/main/resources/messages.properties",
+      "rangePrecision": "FILE_ONLY",
+      "coordinateSource": "SOURCE_LOCATION_STRING"
+    },
+    "summary": "Configuration property general.save",
+    "producer": "properties"
+  },
+  "sections": [
+    {
+      "name": "key",
+      "title": "Key",
+      "items": [
+        {
+          "label": "key",
+          "kind": "fact",
+          "value": "general.save"
+        },
+        {
+          "label": "occurrenceCount",
+          "kind": "fact",
+          "value": "19"
+        },
+        {
+          "label": "duplicateNote",
+          "kind": "diagnostic",
+          "value": "Key declared 19 times across declaring files; occurrences merged."
+        }
+      ]
+    },
+    {
+      "name": "declaringFiles",
+      "title": "Declaring Files",
+      "items": [
+        {
+          "label": "api/src/main/resources/messages.properties",
+          "line": 140
+        },
+        {
+          "label": "api/src/main/resources/messages_ar.properties",
+          "line": 131
+        },
+        {
+          "label": "api/src/main/resources/messages_de.properties",
+          "line": 130
+        },
+        {
+          "label": "api/src/main/resources/messages_el.properties",
+          "line": 131
+        },
+        {
+          "label": "api/src/main/resources/messages_es.properties",
+          "line": 1011
+        },
+        {
+          "label": "api/src/main/resources/messages_fa.properties",
+          "line": 95
+        },
+        {
+          "label": "api/src/main/resources/messages_fr.properties",
+          "line": 44
+        },
+        {
+          "label": "api/src/main/resources/messages_hi.properties",
+          "line": 124
+        }
+      ],
+      "itemsDefaults": {
+        "kind": "declaringFile"
+      }
+    }
+  ],
+  "evidence": {
+    "count": 8,
+    "bestConfidence": "EXACT",
+    "primary": {
+      "path": "api/src/main/resources/messages.properties",
+      "startLine": 140,
+      "endLine": 140,
+      "reason": "Configuration property declaration"
+    }
+  },
+  "responseConfidence": "EXACT",
+  "negativeConstraints": {
+    "clean": true,
+    "truncated": false,
+    "omittedCount": 0
+  },
+  "uncertainty": {
+    "clean": true,
+    "heuristicLinkCount": 0,
+    "inferredLinkCount": 0,
+    "interfaceDispatchCount": 0,
+    "truncated": false,
+    "omittedCount": 0
+  }
+}

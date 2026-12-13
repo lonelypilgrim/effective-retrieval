@@ -1,0 +1,4 @@
+package demo;
+public class Control {
+    public static String build() { return "SELECT * FROM kept_orders"; }
+}

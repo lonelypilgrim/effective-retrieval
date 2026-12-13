@@ -1,0 +1,17 @@
+entryArtifactId=java.class:fixture.OversizedEntry
+generationId=generation-197
+freshnessState=CURRENT
+summary=0 flow step(s)
+continuation=null
+diagnostics[0].code=flow.response_item_exceeds_bound
+diagnostics[0].severity=WARN
+diagnostics[0].message=A single flow step exceeded max_response_size and was skipped.
+diagnostics[0].affectedArtifactIds=[java.class:fixture.OversizedStepTarget]
+diagnostics[0].sourceLocation=null
+diagnostics[0].recommendedAction=Inspect the flow request, controls, index freshness, or graph snapshot.
+diagnostics[0].generationId=generation-197
+diagnostics[0].producer=core-runtime
+diagnostics[0].details={maxResponseSize=400, offset=0}
+responseConfidence.highest=null
+responseConfidence.lowest=null
+responseConfidence.countsByBand={}

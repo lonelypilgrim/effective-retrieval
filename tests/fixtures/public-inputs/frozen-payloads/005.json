@@ -1,0 +1,26 @@
+{
+  "plugins": [
+    {
+      "pluginId": "java-source",
+      "version": "0.1.0",
+      "state": "DOCUMENTATION_REGISTERED",
+      "toolNames": [
+        "search_artifacts"
+      ],
+      "documentationSections": [
+        "overview"
+      ]
+    },
+    {
+      "pluginId": "spring-beans",
+      "version": "0.1.0",
+      "state": "DOCUMENTATION_REGISTERED",
+      "toolNames": [
+        "get_plugin_docs"
+      ],
+      "documentationSections": [
+        "overview"
+      ]
+    }
+  ]
+}

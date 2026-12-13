@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans">
+  <bean id="c" class="com.example.C">
+    <property name="deps">
+      <list>
+        <ref bean="a"/>
+        <ref bean="b"/>
+      </list>
+    </property>
+  </bean>
+  <bean id="a" class="com.example.A"/>
+  <bean id="b" class="com.example.B"/>
+</beans>

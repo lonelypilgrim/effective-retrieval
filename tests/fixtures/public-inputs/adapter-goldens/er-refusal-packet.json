@@ -1,0 +1,49 @@
+{
+ "prompt": "<prompt omitted: over the declared limit>",
+ "interpretedIntent": "understand",
+ "intentConfidence": "low",
+ "intentEvidence": [
+  "prompt-not-read:over-ceiling"
+ ],
+ "generationId": "generation-5ca38888-2719-47ab-9803-43eff5e86774",
+ "snapshotId": "index:generation-5ca38888-2719-47ab-9803-43eff5e86774:generation-5ca38888-2719-47ab-9803-43eff5e86774",
+ "freshness": "FRESH",
+ "summary": {
+  "deterministic": "No context was assembled: the prompt exceeds this tool's declared limit of 25000 code points.",
+  "llm": null,
+  "llmDiagnostics": []
+ },
+ "completeness": {
+  "state": "budget-partial",
+  "bounds": [
+   {
+    "name": "prompt",
+    "limit": 25000,
+    "relaxable": false,
+    "retained": 0,
+    "dropped": 108023
+   }
+  ]
+ },
+ "rankedResources": [],
+ "relationshipPaths": [],
+ "evidencePacket": [],
+ "uncertainty": [],
+ "followUpHints": [],
+ "omitted": {
+  "resources": 0,
+  "links": 0,
+  "evidence": 0,
+  "paths": 0,
+  "reason": null,
+  "nextSteps": [],
+  "empty": true
+ },
+ "diagnostics": [
+  {
+   "code": "related.prompt_ceiling_exceeded",
+   "severity": "WARN",
+   "message": "The prompt is 108023 code points; this tool accepts at most 25000. Nothing was searched and nothing was truncated. Send the failing symbol, file or a one-line description instead of the whole report."
+  }
+ ]
+}

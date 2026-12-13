@@ -1,0 +1,12 @@
+0 ranked result(s)
+Confidence: highest=null, lowest=null, counts={}
+Tokenization: identifier-aware
+Grounding: None of these tokens occurs as an identifier of any artifact in this index at generation gen-390. This is a fact about what was extracted, not about what the indexed program contains.
+  checkedTokens=[service, manager]
+Refinement hints:
+  subject_seed.no_subject patch={skips=[], query=service manager} effect=No identifier-shaped query token resolved distinctively to a subject.
+  member_seed.not_applied patch={reason=no_type_subject, query=service manager} effect=Member-aware subject seeding did not apply: no_type_subject.
+Diagnostics:
+  subject_seed.no_subject
+  member_seed.not_applied
+  retrieval.no_results

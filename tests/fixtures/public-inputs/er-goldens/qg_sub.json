@@ -1,0 +1,42 @@
+{
+ "expansionCount": 45,
+ "freshness": "FRESH",
+ "mode": "nodes",
+ "nodes": [
+  {
+   "artifactId": "java.class:org.openmrs.BaseChangeableOpenmrsData",
+   "depth": 1,
+   "sourceLocation": "api/src/main/java/org/openmrs/BaseChangeableOpenmrsData.java"
+  },
+  {
+   "artifactId": "java.class:org.openmrs.aop.RequiredDataAdviceTest.ClassWithDisableHandlersAnnotation",
+   "depth": 1,
+   "sourceLocation": "api/src/test/java/org/openmrs/aop/RequiredDataAdviceTest.java"
+  },
+  {
+   "artifactId": "java.class:org.openmrs.aop.RequiredDataAdviceTest.ClassWithDisableHandlersAnnotationForSupertype",
+   "depth": 1,
+   "sourceLocation": "api/src/test/java/org/openmrs/aop/RequiredDataAdviceTest.java"
+  },
+  {
+   "artifactId": "java.class:org.openmrs.aop.RequiredDataAdviceTest.SomeOpenmrsData",
+   "depth": 1,
+   "sourceLocation": "api/src/test/java/org/openmrs/aop/RequiredDataAdviceTest.java"
+  },
+  {
+   "artifactId": "java.class:org.openmrs.BaseCustomizableData",
+   "depth": 2,
+   "sourceLocation": "api/src/main/java/org/openmrs/BaseCustomizableData.java"
+  },
+  {
+   "artifactId": "java.class:org.openmrs.BaseFormRecordableOpenmrsData",
+   "depth": 2,
+   "sourceLocation": "api/src/main/java/org/openmrs/BaseFormRecordableOpenmrsData.java"
+  }
+ ],
+ "nodesDefaults": {
+  "kind": "java.class",
+  "module": "api"
+ },
+ "truncated": false
+}

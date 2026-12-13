@@ -1,0 +1,33 @@
+id: ofbiz-entity
+version: 0.1.0
+produces:
+  artifactKinds: [db.table]
+  linkTypes: [reads, writes]
+  diagnostics:
+    - ofbiz.entity.reduced_precision
+    - ofbiz.entity.unresolved_entity_name
+    - ofbiz.entity.entity_not_modeled
+    - ofbiz.entity.view_entity_skipped
+    - ofbiz.entity.entity_name_conflict
+    - ofbiz.entity.xml_parse_failure
+consumes:
+  artifactKinds: [java.class, java.method, db.table]
+integrations:
+  - id: ofbiz-entity-method-reads-table
+    sourceKind: java.method
+    targetKind: db.table
+    linkType: reads
+    linkExtractionScope: PROJECT_WIDE
+  - id: ofbiz-entity-method-writes-table
+    sourceKind: java.method
+    targetKind: db.table
+    linkType: writes
+    linkExtractionScope: PROJECT_WIDE
+config:
+  - key: filePatterns
+    valueType: list<string>
+    default: [entitymodel*.xml]
+    description: >-
+      File name glob patterns for OFBiz entitymodel XML files. The <entitymodel>
+      root element sniff still gates extraction (FR-011). Default:
+      [entitymodel*.xml]. CASE-INSENSITIVE.

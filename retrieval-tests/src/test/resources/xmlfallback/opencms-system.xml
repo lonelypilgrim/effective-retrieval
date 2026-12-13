@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opencms>
+  <system>
+    <passwordhandler class="org.opencms.security.CmsDefaultPasswordHandler">
+      <digests>
+        <digest type="scrypt">scrypt-config-value</digest>
+      </digests>
+    </passwordhandler>
+    <loginmanager class="org.opencms.Foo">value</loginmanager>
+    <db password="s3cr3t"/>
+  </system>
+</opencms>

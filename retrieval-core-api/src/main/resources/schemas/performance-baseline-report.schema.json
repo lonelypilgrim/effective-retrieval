@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PerformanceBaselineReport",
+  "type": "object",
+  "required": ["corpus", "indexingDurationMillis", "queryLatencyMillis", "memoryEnvelopeBytes", "maxTraversalDepth", "regressionThresholdPassed"],
+  "properties": {
+    "corpus": { "$ref": "enterprise-fixture-corpus.schema.json" },
+    "indexingDurationMillis": { "type": "integer", "minimum": 0 },
+    "queryLatencyMillis": { "type": "integer", "minimum": 0 },
+    "memoryEnvelopeBytes": { "type": "integer", "minimum": 0 },
+    "maxTraversalDepth": { "type": "integer", "minimum": 1 },
+    "executionEnvironment": { "type": "object", "additionalProperties": { "type": "string" } },
+    "regressionThresholdPassed": { "type": "boolean" }
+  }
+}

@@ -1,0 +1,17 @@
+package com.example.dao;
+
+import org.apache.ofbiz.entity.Delegator;
+import org.apache.ofbiz.entity.util.EntityQuery;
+
+public class EntityQueryForm {
+
+    private final Delegator delegator;
+
+    public EntityQueryForm(Delegator delegator) {
+        this.delegator = delegator;
+    }
+
+    public Object loadParty() throws Exception {
+        return EntityQuery.use(delegator).from("Party").queryOne();
+    }
+}

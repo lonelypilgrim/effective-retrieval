@@ -1,0 +1,79 @@
+generationId=gen-390
+summary=2 ranked result(s)
+truncated=false
+responseSizeBytes=585
+followupHandles=[java.class:Orchestrator, java.method:Client#run()]
+diagnostics=[appendix_placement.applied, tie_break.applied, appendix_window.applied, subject_seed.applied, member_seed.applied]
+continuation=null
+responseConfidence.highest=EXACT
+responseConfidence.lowest=EXACT
+responseConfidence.countsByBand={EXACT=2}
+refinementHints[0].reason=search.kind_filter_suggested
+refinementHints[0].suggestedPatch={kind=java.class}
+refinementHints[0].expectedEffect=Restrict results to the dominant artifact kind.
+refinementHints[1].reason=subject_seed.applied
+refinementHints[1].suggestedPatch={expansionActive=true, injectedCount=1, query=Orchestrator, skips=[], subjectIds=[java.class:Orchestrator]}
+refinementHints[1].expectedEffect=Subject-seeded graph expansion resolved 1 subject(s); injected 1 neighbour row(s).
+refinementHints[2].reason=member_seed.applied
+refinementHints[2].suggestedPatch={injectedCount=1, memberSeedCount=1, query=Orchestrator, subjectIds=[java.class:Orchestrator]}
+refinementHints[2].expectedEffect=Member-aware subject seeding seeded 1 declared member(s); injected 1 neighbour row(s).
+refinementHints[3].reason=appendix_placement.applied
+refinementHints[3].suggestedPatch={budget=10, offset=10, strategy=reserved-budget}
+refinementHints[3].expectedEffect=GRAPH appendix placed by 'reserved-budget': up to 10 graph row(s) reserved after the first 10 lexical row(s).
+refinementHints[4].reason=tie_break.applied
+refinementHints[4].suggestedPatch={considered=1, returned=1, rule=subject-coupling}
+refinementHints[4].expectedEffect=Graph appendix ordered by 'subject-coupling': all 1 qualifying candidate(s) returned.
+refinementHints[5].reason=appendix_window.applied
+refinementHints[5].suggestedPatch={monotonicityAffirmed=true, rowsBeyondRequested=0, window=additive}
+refinementHints[5].expectedEffect=Appendix window 'additive': 0 row(s) served beyond the requested 50; no row the expansion-off posture would have served was evicted.
+pageInfo.total=2
+pageInfo.returned=2
+pageInfo.hasMore=false
+pageInfo.omittedCount=0
+pageInfo.cursor=null
+pageInfo.byteEstimate=474
+pageInfo.tokenEstimate=119
+data[0].id=java.class:Orchestrator
+data[0].artifactId=java.class:Orchestrator
+data[0].name=Orchestrator
+data[0].qualifiedName=com.example.Orchestrator
+data[0].matchPhase=PROBE
+data[0].rank=1
+data[0].score=1.0
+data[0].matchedFields=[name]
+data[0].sourceLocation=src/Orchestrator.java
+data[0].evidenceAvailable=true
+data[0].explanation=Deterministic identifier probe matched
+data[0].confidence=EXACT
+data[0].matchedTokens=[orchestrator]
+data[0].kind=java.class
+data[0].module=root
+data[0].moduleSource=DEFAULTED
+data[0].location.path=src/Orchestrator.java
+data[0].location.startLine=1
+data[0].location.endLine=1
+data[0].location.rangePrecision=DECLARATION_LINE
+data[0].location.coordinateSource=PRIMARY_EVIDENCE
+data[0].contentMatch=null
+data[1].id=java.method:Client#run()
+data[1].artifactId=java.method:Client#run()
+data[1].name=run
+data[1].qualifiedName=com.example.run
+data[1].matchPhase=GRAPH
+data[1].rank=2
+data[1].score=1.0
+data[1].matchedFields=[]
+data[1].sourceLocation=src/run.java
+data[1].evidenceAvailable=true
+data[1].explanation=graph-expanded from java.method:Orchestrator#dispatch() via calls (EXACT)
+data[1].confidence=EXACT
+data[1].matchedTokens=[]
+data[1].kind=java.method
+data[1].module=root
+data[1].moduleSource=null
+data[1].location.path=src/run.java
+data[1].location.startLine=null
+data[1].location.endLine=null
+data[1].location.rangePrecision=FILE_ONLY
+data[1].location.coordinateSource=SOURCE_LOCATION_STRING
+data[1].contentMatch=null

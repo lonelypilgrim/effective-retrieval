@@ -1,0 +1,8 @@
+snapshotPinned=false
+freshness=STALE
+truncated=false
+diagnostics=[retrieval.stale_generation]
+pathCount=0
+whyNot=null
+callerConfidences.size=0
+callerVia.size=0

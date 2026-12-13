@@ -1,0 +1,63 @@
+Feature 335 (ROADMAP #124) — pre-change byte-identity oracle for FR-005(a) / SC-002.
+
+Captured from the PRE-CHANGE build, before any production edit. Regenerating these files
+after the feature lands would convert SC-002 from a byte-identity claim into a
+self-comparison, which is why the capture routine is opt-in (-Der335.capture=true).
+
+  commit    : a50523c352c10d8c32585b8f6b5343acb938f8d9
+  branch    : 335-assemble-seed-kindfilter
+  captured  : 2026-08-14T01:30:35Z
+  JAVA_HOME : /Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home
+  java      : openjdk version "25.0.3" 2026-04-21 LTS
+  fixture   : retrieval-tests/src/test/resources/fixtures/scorecard (ScorecardFixtureLoader)
+  corpus    : RelatedContextArityBaseline.cases() — 10 cases, maxArtifacts pinned to 20
+  arity     : max(5, 20) = 20, exactly what RetrievalControls.defaults().maxResults() served
+
+ONE field is excluded, enumerated rather than silently canonicalised (feature 320's rule):
+the per-index-run generation UUID, which reaches the wire as generationId and inside
+snapshotId (index:<gen>:<gen>). It was found by running the comparison against a freshly
+captured golden on the unmodified build — it failed, and the whole diff was that UUID;
+every other byte of all ten packets matched. RelatedContextSeedWiringTest
+.generationIdsArePresentAndWellFormed keeps the exclusion honest by asserting both fields
+are present and well-formed, so the exclusion cannot mask their disappearance.
+
+--------------------------------------------------------------------------------
+RE-CAPTURE HISTORY (append-only; a re-capture is never made without a proof)
+--------------------------------------------------------------------------------
+
+Feature 338 — re-captured. `Evidence` gained an eighth component, `precision`, so every
+evidencePacket entry gained one key. Proven by a structural JSON leaf diff: 26 added
+leaves, all `evidencePacket[i]/precision`, zero removed and zero changed. **That
+re-capture did not update this file**, which is why this section now exists: a
+byte-identity oracle whose provenance names a build two re-captures ago is a record of
+nothing. Found while doing the same thing in feature 396.
+
+Feature 396 (ROADMAP #301) — re-captured. `assemble_related_context` now embeds a
+`changeSurface` on the RANK-1 resource only, and discloses the rest.
+
+  commit    : c577af5375b21f9f7c906161ef6dc6b3f6dbcbfd
+  branch    : 396-packet-payload-cost
+  captured  : 2026-09-08 (after `install` of the full reactor — see the warning below)
+  proof     : specs/396-packet-payload-cost/measurement/arity-golden-delta.md
+
+  Structural JSON leaf diff over all ten cases, before vs after:
+    NINE cases IDENTICAL — 0 added, 0 removed, 0 changed.
+    safely-change-loadfoo.json: +7 / -319 / ~0
+      319 removed leaves, EVERY one under /rankedResources[1|3|4]/changeSurface/ —
+          the three below-rank-1 embeds, and nothing else;
+      7 added leaves: /rankedResources[1|3|4]/changeSurface = null (the key stays, as a
+          record component Rule 1 cannot reach) and the four fields of the new note
+          /diagnostics[0] = {code: related.change_surface_omitted, severity: INFO,
+          message: "3 method resource(s) …", omittedSurfaces: 3};
+      ZERO changed leaves — no resource, path, evidence record or prompt byte moved.
+
+  The diff is at the LEAF level, never character-level: when the old characters happen to
+  appear in order inside the new text, a genuine replacement is representable as pure
+  inserts, and feature 335's own javadoc records that trap catching an "array" → "object"
+  replacement as "zero non-insert changes".
+
+  WARNING for anyone repeating this: a `-pl retrieval-tests` run resolves
+  retrieval-core-runtime from ~/.m2, NOT from the working tree. The first attempt at this
+  proof captured against a jar from before the production change and reported all ten
+  cases IDENTICAL — a green that meant nothing. Run `./mvnw -o -DskipTests install` first
+  and check the jar's timestamp. Feature 358 voided twenty measurements this way.

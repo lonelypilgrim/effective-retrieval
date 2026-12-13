@@ -1,0 +1,3 @@
+<mapper namespace="com.acme.orders.OrderMapper">
+  <select id="find" resultType="Order">select * from ORDERS where ID = #{id}</select>
+</mapper>

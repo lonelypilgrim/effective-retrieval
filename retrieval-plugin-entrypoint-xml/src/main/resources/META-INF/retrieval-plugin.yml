@@ -1,0 +1,42 @@
+id: entrypoint-xml
+version: 0.2.1
+# Feature 261 (FR-016): the Java-indexing substrate is required — the name->method scan resolves
+# handlers against indexed java.method ids. Without it, entrypoint.profile.handled_by links never mint.
+requires:
+  - type: PLUGIN
+    id: java-source
+    versionRange: "[0.1.0,1.0.0)"
+# Feature 510: handler values that name a bean resolve through spring-beans' spring.bean artifacts.
+optional:
+  - type: PLUGIN
+    id: spring-beans
+    degradeBehavior: Handler values that name a bean id stay unresolved
+produces:
+  # entrypoint.ambiguous_handler / entrypoint.unresolved_handler are core-emitted (trace time) by the
+  # read model's diagnostic registry, NOT by this plugin manifest.
+  # Feature 262 (D-1a-ii): the two new fixed kinds + the service terminal + the cross-DSL join link +
+  # the cross-file ambiguity diagnostic (plugin-emitted at index time by the join extractor).
+  artifactKinds: [entrypoint.profile, entrypoint.profile.service, entrypoint.profile.service_route]
+  linkTypes:
+    - entrypoint.profile.handled_by
+    - entrypoint.profile.service.handled_by
+    - entrypoint.profile.service_route.invokes_service
+    # Feature 263 (D-1a-iii): additive co-production of the reused 256 `writes` link type — the entity-auto
+    # service entrypoint → db.table persistence terminal (opt-in via the service rule's persistenceTerminal
+    # descriptor). Co-produced with ofbiz-entity + mybatis; never the shared `calls` edge (C11a).
+    - writes
+    # Feature 510: entrypoint → spring.bean when the handler value names a bean (gap G4).
+    - entrypoint.profile.handler_bean
+  diagnostics:
+    - entrypoint.profile.parse_error
+    - entrypoint.profile.duplicate_id
+    - entrypoint-xml.malformed_settings
+    - entrypoint.profile.ambiguous_service
+    # Feature 510: link-pass outcomes of a handler value that names no indexed Java type.
+    - entrypoint.profile.handler_ref_unresolved
+    - entrypoint.profile.handler_bean_ambiguous
+consumes:
+  # Feature 510: the class tier reads the Java type kinds; the bean tier reads spring.bean (by artifact
+  # contract only, as struts-xml does — no code dependency on spring-beans).
+  artifactKinds: [java.method, java.class, java.interface, java.enum, java.record, java.annotation, spring.bean]
+capabilities: [entrypoint-xml.model]

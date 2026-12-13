@@ -1,0 +1,6 @@
+Feature 345 — honest-zero fixture (spec P12 / FR-016).
+.dat is claimed by no extractor's declared filePatterns, so this file is walked, accepted by the
+profile selector, and claimed by no type domain: it contributes to unclaimedByAnyExtractorCount and
+to neither side of the completeness ratio.
+row-1|opening-balance|0
+row-2|closing-balance|0

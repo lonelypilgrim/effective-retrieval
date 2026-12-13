@@ -1,0 +1,9 @@
+package demo;
+import org.apache.ibatis.annotations.SelectProvider;
+public interface Orders {
+    @SelectProvider(type = SequenceProvider.class, method = "build") int sequence();
+    @SelectProvider(type = ContextProvider.class, method = "build") int context(int id);
+    @SelectProvider(type = DefaultProvider.class) int defaulted();
+    @SelectProvider(type = EmptyProvider.class, method = "") int emptyMethod();
+    @SelectProvider(type = Control.class, method = "build") int control();
+}

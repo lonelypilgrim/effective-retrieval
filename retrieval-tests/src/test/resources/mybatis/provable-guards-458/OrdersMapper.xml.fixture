@@ -1,0 +1,8 @@
+<mapper namespace="demo.Orders">
+  <select id="selMysql" databaseId="mysql">SELECT id FROM <if test="_databaseId == 'oracle'">ora_t</if><if test="_databaseId == 'mysql'">my_t</if></select>
+  <select id="roster" databaseId="oracle">SELECT id FROM ora_only</select>
+  <select id="roster">SELECT id FROM <choose><when test="_databaseId == 'oracle'">ora_phantom</when><otherwise>dflt_t</otherwise></choose></select>
+  <select id="complement">SELECT id FROM <if test="useNew">new_orders</if><if test="!useNew">old_orders</if></select>
+  <select id="withFragment" databaseId="mysql">SELECT b.id FROM frag_base b <include refid="demo.Shared.dbBranch"/></select>
+  <select id="control">SELECT id FROM kept_table WHERE id = 1</select>
+</mapper>

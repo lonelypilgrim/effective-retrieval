@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entitymodel>
+    <title>Golden base corpus (conflict-free)</title>
+    <entity entity-name="Party" package-name="org.apache.ofbiz.party.party">
+        <field name="partyId" type="id"/>
+    </entity>
+    <entity entity-name="OrderHeader" package-name="org.apache.ofbiz.order.order">
+        <field name="orderId" type="id"/>
+    </entity>
+    <entity entity-name="PartyRole" package-name="org.apache.ofbiz.party.party">
+        <field name="partyId" type="id"/>
+        <field name="roleTypeId" type="id"/>
+    </entity>
+    <entity entity-name="SalaryStep" table-name="SALARY_STEP_NEW" package-name="org.apache.ofbiz.humanres">
+        <field name="amount" type="currency-amount"/>
+    </entity>
+    <view-entity entity-name="OrderHeaderAndItems" package-name="org.apache.ofbiz.order.order">
+        <member-entity entity-alias="OH" entity-name="OrderHeader"/>
+    </view-entity>
+</entitymodel>

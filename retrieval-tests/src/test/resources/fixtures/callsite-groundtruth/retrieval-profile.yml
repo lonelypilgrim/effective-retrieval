@@ -1,0 +1,8 @@
+# Feature 117 (082+J) — generic synthetic Java callsite ground-truth corpus.
+# Neutral com.example.gt domain; NOT OpenMRS/large-enterprise-derived. Only the java-source
+# plugin is exercised (no Struts/Spring/MyBatis wiring). java-source default root
+# is src/main/java, which this fixture matches, so no root override is needed.
+pluginSettings:
+  # Clustering is opt-in; this fixture does not need clusters, leave it off for speed.
+  clustering:
+    enabled: false

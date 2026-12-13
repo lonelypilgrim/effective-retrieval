@@ -1,0 +1,190 @@
+{
+  "name": "get_code_fragment",
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "artifactId"
+    ],
+    "properties": {
+      "artifactId": {
+        "type": "string",
+        "description": "The stable artifact ID to fetch source for."
+      },
+      "projectRoot": {
+        "type": "string",
+        "description": "Absolute path to the project root (required to resolve relative source paths from the index)."
+      },
+      "evidenceIndex": {
+        "type": "integer",
+        "default": 0,
+        "description": "0-based index of the evidence entry to use for path/line resolution. Omit to use the primary evidence (index 0)."
+      },
+      "contextLines": {
+        "type": "integer",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 10,
+        "description": "Extra lines of context before and after the artifact range (0-10; clamped if out of range)."
+      }
+    }
+  },
+  "outputSchema": {
+    "oneOf": [
+      {
+        "type": "object",
+        "description": "Keys the shared serializer omits when empty are NOT listed as required: for diagnostics an absent key is equivalent to null, and for collections to an empty one (absent = null = empty). content is absent when the evidence range lies past the end of the current working-tree file; a WARN fragment.range_out_of_bounds says so.",
+        "required": [
+          "artifactId",
+          "generationId",
+          "path",
+          "lineStart",
+          "lineEnd",
+          "evidenceIndex",
+          "truncated",
+          "note"
+        ],
+        "properties": {
+          "artifactId": {
+            "type": "string",
+            "description": "The artifact ID that was resolved."
+          },
+          "generationId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The generation ID of the indexed artifact (provenance)."
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Project-root-relative path of the source file (null on error)."
+          },
+          "lineStart": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Actual 1-based start line of the returned content (post-context, post-clamp; null on error)."
+          },
+          "lineEnd": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Actual 1-based end line of the returned content (post-context, post-clamp; null on error)."
+          },
+          "evidenceIndex": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "0-based index of the evidence entry used for resolution (null on error)."
+          },
+          "content": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The source content (newline-joined); null on error."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True iff any content was truncated (per-line or response budget)."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Always-present provenance note on success; null on error."
+          },
+          "diagnostics": {
+            "type": "array",
+            "description": "Coded diagnostics: WARNs on success (e.g. fragment.range_out_of_bounds), ERRORs on failure.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "ERROR",
+                    "WARN",
+                    "INFO"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                },
+                "recommendedAction": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "producer": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "object",
+        "description": "No fragment could be read: the artifact is not indexed (fragment.artifact_not_found) or the evidence index is out of range (fragment.evidence_index_out_of_range). An ERROR diagnostic names the cause; no path, range or content is served.",
+        "required": ["artifactId", "truncated", "diagnostics"],
+        "not": {
+          "required": ["path"]
+        },
+        "properties": {
+          "artifactId": {
+            "type": "string",
+            "description": "The artifact ID that was resolved."
+          },
+          "generationId": {
+            "type": ["string", "null"],
+            "description": "The generation ID of the indexed artifact (provenance)."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True iff any content was truncated (per-line or response budget)."
+          },
+          "diagnostics": {
+            "type": "array",
+            "description": "Coded diagnostics: WARNs on success (e.g. fragment.range_out_of_bounds), ERRORs on failure.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": ["ERROR", "WARN", "INFO"]
+                },
+                "message": {
+                  "type": "string"
+                },
+                "recommendedAction": {
+                  "type": ["string", "null"]
+                },
+                "producer": {
+                  "type": ["string", "null"]
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

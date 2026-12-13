@@ -1,0 +1,1 @@
+"Walk the dependency graph from an artifact (optionally to a target) returning bounded link paths with per-hop evidence."

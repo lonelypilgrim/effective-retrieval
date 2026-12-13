@@ -1,0 +1,278 @@
+{
+  "generation": "generation-ae81d177-7cd1-4d00-9fde-5bd82dfa3c40",
+  "artifact": {
+    "id": "db.table:catalog=@missing;schema=@missing;table=u:GLOBAL_PROPERTY",
+    "name": "global_property",
+    "qualifiedName": "GLOBAL_PROPERTY",
+    "kind": "db.table",
+    "module": "root",
+    "location": {
+      "path": "api/src/main/resources/org/openmrs/api/db/hibernate/GlobalProperty.hbm.xml",
+      "rangePrecision": "FILE_ONLY",
+      "coordinateSource": "SOURCE_LOCATION_STRING"
+    },
+    "summary": "Database table GLOBAL_PROPERTY",
+    "producer": "jpa-hibernate"
+  },
+  "sections": [
+    {
+      "name": "identity",
+      "title": "Identity",
+      "items": [
+        {
+          "label": "tableName",
+          "kind": "fact",
+          "value": "global_property"
+        },
+        {
+          "label": "qualifiedName",
+          "kind": "fact",
+          "value": "GLOBAL_PROPERTY"
+        },
+        {
+          "label": "tableProvenance",
+          "kind": "fact",
+          "value": "mapping"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "type": "changeset.creates_table",
+      "neighborId": "liquibase.changeset:Wikum Weerakutti (generated):1749637305420-48:api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.7.x.xml",
+      "neighborKind": "liquibase.changeset",
+      "neighborName": "Wikum Weerakutti (generated):1749637305420-48",
+      "reason": "changeSet createTable",
+      "evidence": {
+        "count": 1,
+        "bestConfidence": "EXACT",
+        "primary": {
+          "path": "api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.7.x.xml",
+          "startLine": 1304,
+          "endLine": 1304,
+          "reason": "changeSet createTable"
+        }
+      }
+    },
+    {
+      "type": "changeset.creates_table",
+      "neighborId": "liquibase.changeset:Wikum Weerakutti (generated):1753955105844-48:api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.8.x.xml",
+      "neighborKind": "liquibase.changeset",
+      "neighborName": "Wikum Weerakutti (generated):1753955105844-48",
+      "reason": "changeSet createTable",
+      "evidence": {
+        "count": 1,
+        "bestConfidence": "EXACT",
+        "primary": {
+          "path": "api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.8.x.xml",
+          "startLine": 1304,
+          "endLine": 1304,
+          "reason": "changeSet createTable"
+        }
+      }
+    },
+    {
+      "type": "changeset.creates_table",
+      "neighborId": "liquibase.changeset:Wikum Weerakutti (generated):1753955105844-48:org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.8.x.xml",
+      "neighborKind": "liquibase.changeset",
+      "neighborName": "Wikum Weerakutti (generated):1753955105844-48",
+      "reason": "changeSet createTable",
+      "evidence": {
+        "count": 1,
+        "bestConfidence": "EXACT",
+        "primary": {
+          "path": "org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.8.x.xml",
+          "startLine": 1,
+          "endLine": 1,
+          "reason": "changeSet createTable"
+        }
+      }
+    },
+    {
+      "type": "changeset.creates_table",
+      "neighborId": "liquibase.changeset:danielkayiwa (generated):1644357630219-47:api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.5.x.xml",
+      "neighborKind": "liquibase.changeset",
+      "neighborName": "danielkayiwa (generated):1644357630219-47",
+      "reason": "changeSet createTable",
+      "evidence": {
+        "count": 1,
+        "bestConfidence": "EXACT",
+        "primary": {
+          "path": "api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.5.x.xml",
+          "startLine": 1274,
+          "endLine": 1274,
+          "reason": "changeSet createTable"
+        }
+      }
+    },
+    {
+      "type": "changeset.creates_table",
+      "neighborId": "liquibase.changeset:manoj (generated):1698595905189-47:api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.6.x.xml",
+      "neighborKind": "liquibase.changeset",
+      "neighborName": "manoj (generated):1698595905189-47",
+      "reason": "changeSet createTable",
+      "evidence": {
+        "count": 1,
+        "bestConfidence": "EXACT",
+        "primary": {
+          "path": "api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.6.x.xml",
+          "startLine": 1282,
+          "endLine": 1282,
+          "reason": "changeSet createTable"
+        }
+      }
+    },
+    {
+      "type": "changeset.creates_table",
+      "neighborId": "liquibase.changeset:rafal (generated):1773924875542-48:api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.9.x.xml",
+      "neighborKind": "liquibase.changeset",
+      "neighborName": "rafal (generated):1773924875542-48",
+      "reason": "changeSet createTable",
+      "evidence": {
+        "count": 1,
+        "bestConfidence": "EXACT",
+        "primary": {
+          "path": "api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.9.x.xml",
+          "startLine": 1304,
+          "endLine": 1304,
+          "reason": "changeSet createTable"
+        }
+      }
+    },
+    {
+      "type": "changeset.creates_table",
+      "neighborId": "liquibase.changeset:wikum (generated):1749621957093-48:liquibase/src/test/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-SNAPSHOT.xml",
+      "neighborKind": "liquibase.changeset",
+      "neighborName": "wikum (generated):1749621957093-48",
+      "reason": "changeSet createTable",
+      "evidence": {
+        "count": 1,
+        "bestConfidence": "EXACT",
+        "primary": {
+          "path": "liquibase/src/test/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-SNAPSHOT.xml",
+          "startLine": 1304,
+          "endLine": 1304,
+          "reason": "changeSet createTable"
+        }
+      }
+    },
+    {
+      "type": "changeset.creates_table",
+      "neighborId": "liquibase.changeset:wikum (generated):1749621957093-48:liquibase/src/test/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-UPDATED-SNAPSHOT.xml",
+      "neighborKind": "liquibase.changeset",
+      "neighborName": "wikum (generated):1749621957093-48",
+      "reason": "changeSet createTable",
+      "evidence": {
+        "count": 1,
+        "bestConfidence": "EXACT",
+        "primary": {
+          "path": "liquibase/src/test/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-UPDATED-SNAPSHOT.xml",
+          "startLine": 1304,
+          "endLine": 1304,
+          "reason": "changeSet createTable"
+        }
+      }
+    },
+    {
+      "type": "maps_to",
+      "neighborId": "jpa.entity:org.openmrs.GlobalProperty",
+      "neighborKind": "jpa.entity",
+      "neighborName": "GlobalProperty",
+      "reason": "null",
+      "evidence": {
+        "count": 1,
+        "bestConfidence": "EXACT",
+        "primary": {
+          "path": "api/src/main/resources/org/openmrs/api/db/hibernate/GlobalProperty.hbm.xml",
+          "startLine": 18,
+          "endLine": 52,
+          "reason": "Hibernate class mapping"
+        }
+      }
+    }
+  ],
+  "relationshipsDefaults": {
+    "direction": "INCOMING",
+    "confidence": "EXACT"
+  },
+  "evidence": {
+    "count": 11,
+    "bestConfidence": "EXACT",
+    "primary": {
+      "path": "api/src/main/resources/org/openmrs/api/db/hibernate/GlobalProperty.hbm.xml",
+      "startLine": 18,
+      "endLine": 52,
+      "reason": "Materialized db.table from object/relational mapping"
+    }
+  },
+  "responseConfidence": "EXACT",
+  "negativeConstraints": {
+    "clean": false,
+    "constraints": [
+      {
+        "code": "negative.do_not_edit_table_without_migration",
+        "severity": "DO_NOT",
+        "reason": "This table is defined by a Liquibase changeset; schema edits must go through a NEW changeset, not a hand edit of the table or an existing changeset.",
+        "confidence": "EXACT",
+        "evidence": [
+          {
+            "id": "liquibase.changeset:Wikum Weerakutti (generated):1749637305420-48:api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.7.x.xml",
+            "file": "api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.7.x.xml",
+            "line": 1303
+          },
+          {
+            "id": "liquibase.changeset:Wikum Weerakutti (generated):1753955105844-48:api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.8.x.xml",
+            "file": "api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.8.x.xml",
+            "line": 1303
+          },
+          {
+            "id": "liquibase.changeset:Wikum Weerakutti (generated):1753955105844-48:org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.8.x.xml",
+            "file": "org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.8.x.xml",
+            "line": 1
+          },
+          {
+            "id": "liquibase.changeset:danielkayiwa (generated):1644357630219-47:api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.5.x.xml",
+            "file": "api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.5.x.xml",
+            "line": 1273
+          },
+          {
+            "id": "liquibase.changeset:manoj (generated):1698595905189-47:api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.6.x.xml",
+            "file": "api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.6.x.xml",
+            "line": 1281
+          },
+          {
+            "id": "liquibase.changeset:rafal (generated):1773924875542-48:api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.9.x.xml",
+            "file": "api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.9.x.xml",
+            "line": 1303
+          },
+          {
+            "id": "liquibase.changeset:wikum (generated):1749621957093-48:liquibase/src/test/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-SNAPSHOT.xml",
+            "file": "liquibase/src/test/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-SNAPSHOT.xml",
+            "line": 1303
+          },
+          {
+            "id": "liquibase.changeset:wikum (generated):1749621957093-48:liquibase/src/test/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-UPDATED-SNAPSHOT.xml",
+            "file": "liquibase/src/test/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-UPDATED-SNAPSHOT.xml",
+            "line": 1303
+          }
+        ],
+        "evidenceDefaults": {
+          "type": "liquibase.changeset"
+        },
+        "evidenceTruncated": false,
+        "evidenceOmittedCount": 0
+      }
+    ],
+    "truncated": false,
+    "omittedCount": 0
+  },
+  "uncertainty": {
+    "clean": true,
+    "heuristicLinkCount": 0,
+    "inferredLinkCount": 0,
+    "interfaceDispatchCount": 0,
+    "truncated": false,
+    "omittedCount": 0
+  }
+}

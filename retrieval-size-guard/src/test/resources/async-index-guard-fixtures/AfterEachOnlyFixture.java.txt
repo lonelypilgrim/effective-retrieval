@@ -1,0 +1,18 @@
+package fixture;
+// MUST NOT FIRE: the release lives in @AfterEach, which the contract explicitly allows. An
+// off-by-one in annotation detection made this advertised shape fail outright.
+class AfterEachOnlyFixture {
+    @TempDir
+    Path projectRoot;
+    McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(factory);
+
+    @AfterEach
+    void releaseAsyncIndexWork() {
+        AsyncIndexReleaseFixture.awaitTerminal(mcp, projectRoot);
+    }
+
+    @Test
+    void indexesAndIsReleasedInTeardown() {
+        mcp.indexProject(projectRoot);
+    }
+}

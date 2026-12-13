@@ -1,0 +1,50 @@
+{
+  "generation": {
+    "artifactGenerationId": "generation-ae81d177-7cd1-4d00-9fde-5bd82dfa3c40",
+    "graphGenerationId": "generation-ae81d177-7cd1-4d00-9fde-5bd82dfa3c40",
+    "freshness": "FRESH"
+  },
+  "truncated": false,
+  "truncation": {
+    "droppedResults": 0
+  },
+  "responseConfidence": {
+    "highest": "EXACT",
+    "lowest": "EXACT",
+    "countsByBand": {
+      "EXACT": 1
+    }
+  },
+  "result": {
+    "id": "spring.bean:patientService",
+    "name": "patientService",
+    "qualifiedName": "org.openmrs.api.impl.PatientServiceImpl",
+    "kind": "spring.bean",
+    "module": "api",
+    "location": {
+      "path": "api/src/main/java/org/openmrs/api/impl/PatientServiceImpl.java",
+      "startLine": 90,
+      "endLine": 90,
+      "rangePrecision": "DECLARATION_LINE",
+      "coordinateSource": "PRIMARY_EVIDENCE"
+    },
+    "summary": "Spring annotation bean patientService",
+    "searchableText": "spring.bean:patientService patientService  org.openmrs.api.impl.PatientServiceImpl   org.springframework.stereotype.Service",
+    "fields": {
+      "architecturalRole": "role.service"
+    },
+    "producer": "spring-beans",
+    "generationId": "generation-ae81d177-7cd1-4d00-9fde-5bd82dfa3c40",
+    "evidence": [
+      {
+        "producer": "spring-beans",
+        "sourcePath": "api/src/main/java/org/openmrs/api/impl/PatientServiceImpl.java",
+        "lineStart": 90,
+        "lineEnd": 90,
+        "snippet": "patientService",
+        "reason": "Stored Lucene artifact lookup",
+        "confidence": "EXACT"
+      }
+    ]
+  }
+}

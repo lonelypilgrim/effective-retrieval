@@ -1,0 +1,54 @@
+{
+ "diagnostics": [
+  {
+   "code": "table.section_empty",
+   "generationId": "generation-1d17c2c3-cd71-4914-880a-5bc42f0cbb02",
+   "message": "One trace_from_table section is honestly empty for this idiom.",
+   "producer": "core-runtime",
+   "recommendedAction": "Inspect the trace request, controls, index freshness, or graph snapshot.",
+   "severity": "INFO"
+  },
+  {
+   "code": "table.no_covering_tests",
+   "generationId": "generation-1d17c2c3-cd71-4914-880a-5bc42f0cbb02",
+   "message": "No covering tests found (best-effort; interface/entity subjects yield empty coverage).",
+   "producer": "core-runtime",
+   "recommendedAction": "Inspect the trace request, controls, index freshness, or graph snapshot.",
+   "severity": "INFO"
+  }
+ ],
+ "entityRepositoryMappers": [
+  {
+   "entity": {
+    "advisory": false,
+    "artifactId": "jpa.entity:org.openmrs.Allergy",
+    "confidence": "EXACT",
+    "kind": "jpa.entity",
+    "linkType": "maps_to",
+    "producer": "jpa-hibernate",
+    "reason": "Explicit @Table(name) mapping",
+    "sourceLine": 37,
+    "sourceLineEnd": 37,
+    "sourcePath": "api/src/main/java/org/openmrs/Allergy.java"
+   }
+  }
+ ],
+ "freshnessState": "CURRENT",
+ "pageInfo": {
+  "byteEstimate": 220,
+  "hasMore": false,
+  "omittedCount": 0,
+  "returned": 1,
+  "tokenEstimate": 55,
+  "total": 1
+ },
+ "responseConfidence": {
+  "countsByBand": {
+   "EXACT": 1
+  },
+  "highest": "EXACT",
+  "lowest": "EXACT"
+ },
+ "subject": "db.table:catalog=@missing;schema=@missing;table=u:ALLERGY",
+ "truncated": false
+}

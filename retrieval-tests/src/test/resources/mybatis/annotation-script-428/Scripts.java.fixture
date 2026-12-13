@@ -1,0 +1,9 @@
+package demo;
+public class Scripts {
+    public static String trim() {
+        return "<script>SELECT id FROM <trim xmlns:x='urn:probe' x:prefixOverrides='audit.'>audit.trimmed_orders</trim></script>";
+    }
+    public static String rejected() {
+        return "<script>INSERT INTO leaked_write (id) VALUES (1)<selectKey>SELECT id FROM fake_key</selectKey></script>";
+    }
+}

@@ -1,0 +1,20 @@
+{
+  "$id": "artifact.schema.json",
+  "type": "object",
+  "required": [
+    "id",
+    "kind",
+    "name",
+    "producer",
+    "generationId",
+    "evidence"
+  ],
+  "properties": {
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "evidence.schema.json"
+      }
+    }
+  }
+}

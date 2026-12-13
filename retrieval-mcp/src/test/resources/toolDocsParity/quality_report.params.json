@@ -1,0 +1,1 @@
+{"type":"object","additionalProperties":false,"properties":{"projectRoot":{"type":"string","maxLength":4096},"baseRef":{"type":"string","maxLength":256}}}

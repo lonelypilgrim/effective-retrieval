@@ -1,0 +1,13 @@
+id: xml-fallback
+version: 0.1.0
+produces:
+  artifactKinds: [xml.element]
+  linkTypes: []
+  diagnostics:
+    - xml-fallback.parse_error
+    - xml-fallback.file_too_large
+    - xml-fallback.element_cap
+    - xml-fallback.malformed_settings
+consumes:
+  artifactKinds: []
+capabilities: [xml-fallback.model]

@@ -1,0 +1,19 @@
+package com.example.dao;
+
+import org.apache.ofbiz.entity.Delegator;
+import org.apache.ofbiz.entity.util.EntityQuery;
+
+public class ViewCall {
+
+    private final Delegator delegator;
+
+    public ViewCall(Delegator delegator) {
+        this.delegator = delegator;
+    }
+
+    // "OrderHeaderAndItems" is a declared <view-entity> → 0 tables, 0 edges,
+    // one view_entity_skipped (NOT entity_not_modeled).
+    public Object loadView() throws Exception {
+        return EntityQuery.use(delegator).from("OrderHeaderAndItems").queryList();
+    }
+}

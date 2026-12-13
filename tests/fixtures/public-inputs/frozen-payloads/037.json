@@ -1,0 +1,59 @@
+{
+  "generation": {
+    "artifactGenerationId": "generation-ae81d177-7cd1-4d00-9fde-5bd82dfa3c40",
+    "graphGenerationId": "generation-ae81d177-7cd1-4d00-9fde-5bd82dfa3c40",
+    "freshness": "FRESH"
+  },
+  "truncated": false,
+  "truncation": {
+    "droppedResults": 0
+  },
+  "responseConfidence": {
+    "highest": "EXACT",
+    "lowest": "EXACT",
+    "countsByBand": {
+      "EXACT": 1
+    }
+  },
+  "result": {
+    "id": "db.table:catalog=@missing;schema=@missing;table=u:GLOBAL_PROPERTY",
+    "name": "global_property",
+    "qualifiedName": "GLOBAL_PROPERTY",
+    "kind": "db.table",
+    "module": "root",
+    "location": {
+      "path": "api/src/main/resources/org/openmrs/api/db/hibernate/GlobalProperty.hbm.xml",
+      "startLine": 18,
+      "endLine": 52,
+      "rangePrecision": "ARTIFACT_RANGE",
+      "coordinateSource": "PRIMARY_EVIDENCE"
+    },
+    "summary": "Database table GLOBAL_PROPERTY",
+    "searchableText": "global_property GLOBAL_PROPERTY",
+    "fields": {
+      "architecturalRole": "role.data_store",
+      "catalogMissing": true,
+      "catalogQuoted": false,
+      "legacyId": "db.table:GLOBAL_PROPERTY",
+      "qualifierSource": "hibernate.xml",
+      "schemaMissing": true,
+      "schemaQuoted": false,
+      "tableNormalized": "GLOBAL_PROPERTY",
+      "tableOriginal": "GLOBAL_PROPERTY",
+      "tableQuoted": false
+    },
+    "producer": "jpa-hibernate",
+    "generationId": "generation-ae81d177-7cd1-4d00-9fde-5bd82dfa3c40",
+    "evidence": [
+      {
+        "producer": "jpa-hibernate",
+        "sourcePath": "api/src/main/resources/org/openmrs/api/db/hibernate/GlobalProperty.hbm.xml",
+        "lineStart": 18,
+        "lineEnd": 52,
+        "snippet": "global_property",
+        "reason": "Stored Lucene artifact lookup",
+        "confidence": "EXACT"
+      }
+    ]
+  }
+}

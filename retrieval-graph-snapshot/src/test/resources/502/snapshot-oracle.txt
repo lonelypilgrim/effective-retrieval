@@ -1,0 +1,7 @@
+# Feature 502 merge-base gzip oracle (T002). Inflated digests = merge-base content; re-capture only on a schema change (see Oracle502). file.sha256 = capture-JVM provenance.
+file.sha256=af111edaf251d3903172c1ffb58461d729d2883e2584d85431554437d225b163
+member.0.inflated.length=124
+member.0.inflated.sha256=d160ca13984e63480b682ddc6e59fe12b20326403cd4419da881b288cc3abfa7
+member.1.inflated.length=4086253
+member.1.inflated.sha256=5129670992b833bcc0b55c8595fdc0cc1fcc1c69b164042b7b1ddd18022ba69b
+members=2

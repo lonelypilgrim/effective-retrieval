@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- ...while a disagreeing HBM <class> maps the SAME FQN (com.acme.Order). HBM
+     carries no persistence-API namespace in v1, so it resolves to the jpa-unknown
+     band. The two same-id jpa.entity artifacts (from two extractors at two
+     relpaths) meet at dedup with differing bands (FR-003a / I-1). -->
+<hibernate-mapping package="com.acme">
+  <class name="Order" table="orders">
+  </class>
+</hibernate-mapping>

@@ -1,0 +1,21 @@
+# Example operator configuration for the sql-schema plugin.
+# Not consumed by tests directly (tests build pluginSettings maps
+# programmatically); kept for documentation only and referenced from
+# quickstart.md.
+pluginSettings:
+  sql-schema:
+    # List of project-root-relative directories to walk recursively.
+    roots:
+      - "database/schema"
+      - "extra/sql"
+    # File-extension suffixes; matching is case-insensitive.
+    extensions:
+      - ".sql"
+      - ".ddl"
+    # PathMatcher glob: patterns matched against forward-slash
+    # project-root-relative paths.
+    excludePatterns:
+      - "**/seed-*.sql"
+    # Regex pre-stripping pattern applied before CREATE TABLE parse.
+    # Capped at 64 KiB per statement.
+    ownerVariablePattern: "\\$\\{[^}]+\\}\\."

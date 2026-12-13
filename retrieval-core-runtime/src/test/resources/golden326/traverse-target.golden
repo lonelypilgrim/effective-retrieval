@@ -1,0 +1,14 @@
+snapshotPinned=true
+freshness=FRESH
+truncated=false
+diagnostics=[]
+pathCount=1
+path[0].artifactIds=[java.method:p.Chain#a(), java.method:p.Chain#b(), java.method:p.Chain#c(), java.method:p.Chain#d(), java.method:p.Chain#e(), java.method:p.Chain#f(), java.method:p.Chain#g()]
+path[0].linkTypes=[calls, calls, calls, calls, calls, calls]
+path[0].hopCount=6
+path[0].totalConfidence=1.000000
+path[0].sourceLocations=[src/p.Chain_a().java, src/p.Chain_b().java, src/p.Chain_c().java, src/p.Chain_d().java, src/p.Chain_e().java, src/p.Chain_f().java, src/p.Chain_g().java]
+path[0].linkReasons=[fixture link, fixture link, fixture link, fixture link, fixture link, fixture link]
+whyNot=null
+callerConfidences.size=0
+callerVia.size=0

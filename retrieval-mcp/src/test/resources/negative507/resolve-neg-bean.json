@@ -1,0 +1,1 @@
+{"nearMisses":[{"name":"acmeOrderService","distance":2,"artifactId":"spring.bean:acmeOrderService"}],"generationId":"gen-507-negative","freshness":"CURRENT","diagnostics":[{"code":"resolve.no_match","severity":"INFO","message":"No competing candidates matched the symbol name."}]}

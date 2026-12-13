@@ -1,0 +1,7 @@
+sourceRoots:
+  resource.main:
+    - src/main/resources
+pluginSettings:
+  mybatis:
+    identifierValues:
+      t.name: [cfg_table]

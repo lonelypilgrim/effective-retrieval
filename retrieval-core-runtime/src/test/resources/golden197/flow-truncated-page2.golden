@@ -1,0 +1,115 @@
+entryArtifactId=java.class:fixture.Entry
+generationId=generation-197
+freshnessState=CURRENT
+summary=3 flow step(s); more steps available
+steps[0].order=1
+steps[0].distance=2
+steps[0].sourceArtifactId=java.class:fixture.Alpha
+steps[0].artifactId=java.class:fixture.Beta
+steps[0].artifactKind=java.class
+steps[0].displayName=Beta
+steps[0].qualifiedName=fixture.Beta
+steps[0].architecturalRole=role.unknown
+steps[0].linkId=java.class:fixture.Alpha|calls|java.class:fixture.Beta
+steps[0].linkType=calls
+steps[0].confidence=EXACT
+steps[0].confidenceWeight=1.0
+steps[0].reason=fixture calls
+steps[0].producer=fixture-197
+steps[0].generationId=generation-197
+steps[0].sourceLocation=src/fixture/Beta.java:L1-L9
+steps[0].evidence[0].producer=fixture-197
+steps[0].evidence[0].sourcePath=src/fixture/links.txt
+steps[0].evidence[0].lineStart=1
+steps[0].evidence[0].lineEnd=1
+steps[0].evidence[0].snippet=calls
+steps[0].evidence[0].reason=fixture
+steps[0].evidence[0].confidence=EXACT
+steps[0].accessMode=null
+steps[1].order=2
+steps[1].distance=2
+steps[1].sourceArtifactId=java.class:fixture.Alpha
+steps[1].artifactId=java.class:fixture.Gamma
+steps[1].artifactKind=java.class
+steps[1].displayName=Gamma
+steps[1].qualifiedName=fixture.Gamma
+steps[1].architecturalRole=role.unknown
+steps[1].linkId=java.class:fixture.Alpha|calls|java.class:fixture.Gamma
+steps[1].linkType=calls
+steps[1].confidence=EXACT
+steps[1].confidenceWeight=1.0
+steps[1].reason=fixture calls
+steps[1].producer=fixture-197
+steps[1].generationId=generation-197
+steps[1].sourceLocation=null
+steps[1].evidence[0].producer=fixture-197
+steps[1].evidence[0].sourcePath=src/fixture/links.txt
+steps[1].evidence[0].lineStart=1
+steps[1].evidence[0].lineEnd=1
+steps[1].evidence[0].snippet=calls
+steps[1].evidence[0].reason=fixture
+steps[1].evidence[0].confidence=EXACT
+steps[1].accessMode=null
+steps[2].order=3
+steps[2].distance=2
+steps[2].sourceArtifactId=java.class:fixture.Alpha
+steps[2].artifactId=db.table:catalog=@missing;schema=@missing;table=u:FIXTURE_AUDIT
+steps[2].artifactKind=db.table
+steps[2].displayName=FIXTURE_AUDIT
+steps[2].qualifiedName=FIXTURE_AUDIT
+steps[2].architecturalRole=role.unknown
+steps[2].linkId=java.class:fixture.Alpha|reads|db.table:catalog=@missing;schema=@missing;table=u:FIXTURE_AUDIT
+steps[2].linkType=reads
+steps[2].confidence=EXACT
+steps[2].confidenceWeight=1.0
+steps[2].reason=fixture reads
+steps[2].producer=fixture-197
+steps[2].generationId=generation-197
+steps[2].sourceLocation=db/fixture-audit.sql:L1-L4
+steps[2].evidence[0].producer=fixture-197
+steps[2].evidence[0].sourcePath=src/fixture/links.txt
+steps[2].evidence[0].lineStart=1
+steps[2].evidence[0].lineEnd=1
+steps[2].evidence[0].snippet=reads
+steps[2].evidence[0].reason=fixture
+steps[2].evidence[0].confidence=EXACT
+steps[2].accessMode=read
+continuation.cursor=Z2VuZXJhdGlvbi0xOTd8NjUyMDI5MjE1fDY=
+continuation.offset=6
+continuation.followupQuery=explain flow java.class:fixture.Entry --cursor Z2VuZXJhdGlvbi0xOTd8NjUyMDI5MjE1fDY=
+continuation.narrowingHints=[lower max_depth, filter artifact kinds, filter link types, raise min_score]
+continuation.hasMore=true
+continuation.diagnostics=[flow.response_truncated]
+diagnostics[0].code=flow.cycle_detected
+diagnostics[0].severity=WARN
+diagnostics[0].message=A path-local cycle was detected and not expanded.
+diagnostics[0].affectedArtifactIds=[java.class:fixture.Entry]
+diagnostics[0].sourceLocation=null
+diagnostics[0].recommendedAction=Inspect the flow request, controls, index freshness, or graph snapshot.
+diagnostics[0].generationId=generation-197
+diagnostics[0].producer=core-runtime
+diagnostics[0].details={cycleCount=1}
+diagnostics[1].code=flow.response_truncated
+diagnostics[1].severity=INFO
+diagnostics[1].message=Flow response was truncated at a step boundary.
+diagnostics[1].affectedArtifactIds=[java.class:fixture.Entry]
+diagnostics[1].sourceLocation=null
+diagnostics[1].recommendedAction=Inspect the flow request, controls, index freshness, or graph snapshot.
+diagnostics[1].generationId=generation-197
+diagnostics[1].producer=core-runtime
+diagnostics[1].details={acceptedCount=8, nextOffset=6}
+responseConfidence.highest=EXACT
+responseConfidence.lowest=EXACT
+responseConfidence.countsByBand={EXACT=3}
+dataStoresReached[0].artifactId=db.table:catalog=@missing;schema=@missing;table=u:FIXTURE_AUDIT
+dataStoresReached[0].name=FIXTURE_AUDIT
+dataStoresReached[0].kind=db.table
+dataStoresReached[0].accessMode=read
+dataStoresReached[1].artifactId=db.table:catalog=@missing;schema=@missing;table=u:FIXTURE_META
+dataStoresReached[1].name=FIXTURE_META
+dataStoresReached[1].kind=db.table
+dataStoresReached[1].accessMode=null
+dataStoresReached[2].artifactId=db.table:catalog=@missing;schema=@missing;table=u:FIXTURE_ORDERS
+dataStoresReached[2].name=FIXTURE_ORDERS
+dataStoresReached[2].kind=db.table
+dataStoresReached[2].accessMode=both

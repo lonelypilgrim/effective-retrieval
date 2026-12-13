@@ -1,0 +1,53 @@
+generationId=generation-196
+summary=1 ranked result(s)
+truncated=true
+responseSizeBytes=502
+followupHandles=[test.junit.method:org.openmrs.api.OrderServiceTest#discontinue()]
+diagnostics=[RESPONSE_TRUNCATED_AT_ITEM_BOUNDARY]
+continuation.cursor=MQlnZW5lcmF0aW9uLTE5NgkyZGJkNWNlMmI3NzdhNGFmOTg1MjU1ZGJmNDdmYjhmZjAxYWJlOWU1NWU0NzRhZDFlNTZlM2NmMTBkODFlOTQ1CTEJYzcyYmRhOGEwNWJjOTAyZQ
+continuation.offset=1
+continuation.followupQuery=search 'OrderServiceTest discontinue' --cursor <pageInfo.cursor>
+continuation.narrowingHints=[raise min_score, filter artifact kind, lower max_results]
+continuation.hasMore=true
+continuation.diagnostics=[RESPONSE_TRUNCATED_AT_ITEM_BOUNDARY]
+responseConfidence.highest=EXACT
+responseConfidence.lowest=EXACT
+responseConfidence.countsByBand={EXACT=1}
+refinementHints[0].reason=search.query_expanded
+refinementHints[0].suggestedPatch={querySearched=[orderservicetest, order, service, test, discontinue]}
+refinementHints[0].expectedEffect=Query was expanded with camelCase/snake_case constituents; re-issue with a single expansion term to narrow results.
+refinementHints[1].reason=search.too_many_results
+refinementHints[1].suggestedPatch={cursor=MQlnZW5lcmF0aW9uLTE5NgkyZGJkNWNlMmI3NzdhNGFmOTg1MjU1ZGJmNDdmYjhmZjAxYWJlOWU1NWU0NzRhZDFlNTZlM2NmMTBkODFlOTQ1CTEJYzcyYmRhOGEwNWJjOTAyZQ}
+refinementHints[1].expectedEffect=Continue with the returned cursor or narrow the request before reading more results.
+refinementHints[2].reason=search.min_score_suggested
+refinementHints[2].suggestedPatch={minScore=0.25}
+refinementHints[2].expectedEffect=Raise the relevance threshold to reduce lower-confidence matches.
+pageInfo.total=2
+pageInfo.returned=1
+pageInfo.hasMore=true
+pageInfo.omittedCount=1
+pageInfo.cursor=MQlnZW5lcmF0aW9uLTE5NgkyZGJkNWNlMmI3NzdhNGFmOTg1MjU1ZGJmNDdmYjhmZjAxYWJlOWU1NWU0NzRhZDFlNTZlM2NmMTBkODFlOTQ1CTEJYzcyYmRhOGEwNWJjOTAyZQ
+pageInfo.byteEstimate=394
+pageInfo.tokenEstimate=99
+data[0].id=test.junit.method:org.openmrs.api.OrderServiceTest#discontinue()
+data[0].artifactId=test.junit.method:org.openmrs.api.OrderServiceTest#discontinue()
+data[0].name=discontinue
+data[0].qualifiedName=org.openmrs.api.OrderServiceTest#discontinue
+data[0].matchPhase=PROBE
+data[0].rank=1
+data[0].score=0.6859999999999999
+data[0].matchedFields=[nameNormalized, searchableText]
+data[0].sourceLocation=api/src/test/java/org/openmrs/api/OrderServiceTest.java
+data[0].evidenceAvailable=true
+data[0].explanation=Multi-token field-aware probe: type EXACT (simpleType 'orderservicetest'), member EXACT (name 'discontinue')
+data[0].confidence=EXACT
+data[0].matchedTokens=[orderservicetest, discontinue]
+data[0].kind=test.junit.method
+data[0].module=api
+data[0].moduleSource=DECLARED
+data[0].location.path=api/src/test/java/org/openmrs/api/OrderServiceTest.java
+data[0].location.startLine=1
+data[0].location.endLine=1
+data[0].location.rangePrecision=DECLARATION_LINE
+data[0].location.coordinateSource=PRIMARY_EVIDENCE
+data[0].contentMatch=null

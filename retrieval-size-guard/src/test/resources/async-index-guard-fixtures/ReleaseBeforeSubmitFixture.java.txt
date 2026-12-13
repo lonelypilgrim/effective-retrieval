@@ -1,0 +1,14 @@
+package fixture;
+// MUST FIRE (Opus review C4): the release is written BEFORE the only submit, so it waits for
+// nothing. Order matters, and a whole-body search cannot see order.
+class ReleaseBeforeSubmitFixture {
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void releasesBeforeItSubmits() {
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(factory);
+        AsyncIndexReleaseFixture.awaitTerminal(mcp, projectRoot);
+        mcp.indexProject(projectRoot);
+    }
+}

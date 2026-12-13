@@ -1,0 +1,15 @@
+package fixture;
+// MUST FIRE: the release names the right receiver but a different root -- one that is not a
+// @TempDir, so a rule that only knew @TempDir names treated it as "names no other root".
+class ReceiverLaunderFixture {
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void releasesTheReceiverOnANonTempDirRoot() throws Exception {
+        Path corpus = Files.createTempDirectory("corpus");
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(factory);
+        mcp.indexProject(projectRoot);
+        AsyncIndexReleaseFixture.awaitTerminal(mcp, corpus);
+    }
+}

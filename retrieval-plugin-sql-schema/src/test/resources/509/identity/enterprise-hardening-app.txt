@@ -1,0 +1,6 @@
+A [db.table:catalog=@missing;schema=@missing;table=u:ORDERS, db.table, root, ORDERS, ORDERS, Database table ORDERS, CREATE TABLE ORDERS (
+  ID BIGINT PRIMARY KEY
+);, db/migration/V1__orders.sql, {catalogMissing=true, catalogQuoted=false, legacyId=db.table:ORDERS, qualifierSource=sql.ddl, schemaMissing=true, schemaQuoted=false, tableNormalized=ORDERS, tableOriginal=ORDERS, tableProvenance=ddl, tableQuoted=false}, sql-schema, artifacts-1, [Evidence[producer=sql-schema, sourcePath=db/migration/V1__orders.sql, lineStart=1, lineEnd=3, snippet=CREATE TABLE ORDERS (
+  ID BIGINT PRIMARY KEY
+);, reason=DDL table declaration, confidence=EXACT, precision=EXACT_RANGE]]]
+ownerCapHits 0

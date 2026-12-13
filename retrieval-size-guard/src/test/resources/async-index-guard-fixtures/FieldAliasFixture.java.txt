@@ -1,0 +1,25 @@
+package fixture;
+// MUST NOT FIRE: the alias is hoisted to a field and assigned in @BeforeEach, which is an ordinary
+// way to write this, and the release awaits that alias.
+//
+// The facade is bound LOCALLY on purpose. An earlier version of this fixture field-assigned the
+// facade too, which meant the guard scored ZERO submit sites in it -- so it "passed" for a reason
+// unrelated to aliases and could not have caught an alias regression. A vacuous oracle, in the
+// fixture set built to prevent vacuous oracles.
+class FieldAliasFixture {
+    @TempDir
+    Path projectRoot;
+    private Path root;
+
+    @BeforeEach
+    void setUp() {
+        root = projectRoot.toAbsolutePath().normalize();
+    }
+
+    @Test
+    void releasesThroughTheHoistedAlias() {
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(factory);
+        mcp.indexProject(projectRoot);
+        AsyncIndexReleaseFixture.awaitTerminal(mcp, root);
+    }
+}

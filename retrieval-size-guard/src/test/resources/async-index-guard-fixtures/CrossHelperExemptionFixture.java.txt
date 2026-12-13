@@ -1,0 +1,25 @@
+package fixture;
+// MUST FIRE on the second call: a marker written for ONE helper's call must not absolve a DIFFERENT
+// helper's call below it. The intervening-site test previously saw only the same helper's sites.
+class CrossHelperExemptionFixture {
+    @TempDir
+    Path missingRoot;
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void aMarkerForOneHelperMustNotCoverAnother() {
+        McpToolGateway gateway = McpServerMain.gatewayForTier(true);
+        // async-index-release-exempt: ProjectRootGuard refuses this root synchronously, no job.
+        reindexRefused(gateway, missingRoot);
+        reindexReal(gateway, projectRoot);
+    }
+
+    private void reindexRefused(McpToolGateway gateway, Path root) {
+        gateway.invoke("manage_project_index", Map.of("action", "reindex", "projectRoot", root.toString()));
+    }
+
+    private void reindexReal(McpToolGateway gateway, Path root) {
+        gateway.invoke("manage_project_index", Map.of("action", "reindex", "projectRoot", root.toString()));
+    }
+}

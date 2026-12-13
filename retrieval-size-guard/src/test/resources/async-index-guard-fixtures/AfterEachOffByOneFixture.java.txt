@@ -1,0 +1,27 @@
+package fixture;
+// MUST FIRE on thisOneForgets: the same off-by-one shifted the @AfterEach flag onto the FOLLOWING
+// method, which laundered every site in the file. Ordinary teardown code reached it.
+class AfterEachOffByOneFixture {
+    @TempDir
+    Path projectRoot;
+    @TempDir
+    Path otherRoot;
+
+    @AfterEach
+    void closeGateway() {
+        System.out.println("no release here");
+    }
+
+    @Test
+    void thisOneReleasesProperly() {
+        McpRetrievalFacade a = McpRetrievalFacade.withRuntimeFactory(factory);
+        a.indexProject(projectRoot);
+        AsyncIndexReleaseFixture.awaitTerminal(a, projectRoot);
+    }
+
+    @Test
+    void thisOneForgets() {
+        McpRetrievalFacade b = McpRetrievalFacade.withRuntimeFactory(factory);
+        b.indexProject(otherRoot);
+    }
+}

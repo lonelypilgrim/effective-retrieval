@@ -1,0 +1,16 @@
+freshness=FRESH
+expansionCount=0
+truncated=false
+nodes.size=0
+buckets.size=0
+diagnostics.size=1
+diagnostics[0].code=graph_query.invalid_artifact_id
+diagnostics[0].severity=ERROR
+diagnostics[0].message=query_graph requires a non-blank 'from' artifact id (unless groupBy is set).
+diagnostics[0].affectedArtifactIds=[]
+diagnostics[0].sourceLocation=null
+diagnostics[0].evidence.size=0
+diagnostics[0].recommendedAction=Inspect the query_graph request, vocabulary, bounds, or index freshness.
+diagnostics[0].generationId=<gen:A>
+diagnostics[0].producer=core-runtime
+diagnostics[0].details.size=0

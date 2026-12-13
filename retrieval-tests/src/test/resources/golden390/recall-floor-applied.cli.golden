@@ -1,0 +1,15 @@
+2 ranked result(s)
+Confidence: highest=HEURISTIC, lowest=HEURISTIC, counts={HEURISTIC=2}
+Tokenization: identifier-aware
+Grounding: None of these tokens occurs as an identifier of any artifact in this index at generation gen-390. This is a fact about what was extracted, not about what the indexed program contains.
+  checkedTokens=[nosuchopenmrsmethodxyz, no, such, openmrs, xyz]
+  [1] java.method:com.acme.security.AccessGuard#authorizeUser() (BM25, confidence=HEURISTIC)
+      matchedTokens=[nosuchopenmrsmethodxyz, no, such, openmrs, method, xyz]
+  [2] java.method:com.acme.security.AccessGuard#hasPrivilege() (BM25, confidence=HEURISTIC)
+      matchedTokens=[nosuchopenmrsmethodxyz, no, such, openmrs, method, xyz]
+Refinement hints:
+  search.query_expanded patch={querySearched=[nosuchopenmrsmethodxyz, no, such, openmrs, method, xyz]} effect=Query was expanded with camelCase/snake_case constituents; re-issue with a single expansion term to narrow results.
+  bm25.recall_floor_applied patch={keptCount=2, query=NoSuchOpenmrsMethodXYZ} effect=Lexical BM25 matches were floored to HEURISTIC confidence (kept 2) instead of being withheld as an empty result.
+Diagnostics:
+  bm25.recall_floor_applied
+  retrieval.bm25_false_positive_risk

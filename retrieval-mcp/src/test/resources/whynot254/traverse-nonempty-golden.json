@@ -1,0 +1,1 @@
+{"generationId":"traverse:FRESH","data":[{"artifactIds":["java.class:a.b.Repo","java.class:a.b.RepoImpl"],"linkTypes":["implements"],"hopCount":1,"totalConfidence":1.0}],"summary":"1 path(s) found; complete.","truncated":false,"freshness":"FRESH","responseSizeBytes":271}

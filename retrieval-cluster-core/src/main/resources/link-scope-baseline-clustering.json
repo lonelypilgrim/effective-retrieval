@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "_README": [
+    "Feature 371 -- CLUSTERING's frozen followed-set. DATA, not a decision.",
+    "DERIVED BY RESOLVING CONSTANTS against master's full source, not by pattern-matching contribution",
+    "files. Three entries here -- bean.backs_action, class.implements_statement and the pair below --",
+    "were declared pre-371 through CONSTANTS rather than string literals, and a literal-only scan missed",
+    "them. The class.implements_statement omission actually broke clustering (ChainVerificationTest lost",
+    "the mybatis.statement nodes) before the build caught it.",
+    "LIFETIME: PERMANENT. This file does NOT die with the ranking flip. It exists so the clustering",
+    "projection keeps following exactly the link types, and filtering nodes by exactly the artifact",
+    "kinds, that it did before the tier vocabulary was shared out of this module.",
+    "Changing clustering's inputs is a separate, deliberate decision: delete this file then, do not",
+    "quietly widen it."
+  ],
+  "linkTypeTiers": {
+    "bean.backs_action": "STRUCTURAL_MEDIUM",
+    "calls": "STRUCTURAL_MEDIUM",
+    "class.implements_statement": "STRUCTURAL_MEDIUM",
+    "configured_as": "STRUCTURAL_MEDIUM",
+    "injects": "STRUCTURAL_STRONG",
+    "js.calls_endpoint": "CROSS_STACK",
+    "js.imports": "STRUCTURAL_MEDIUM",
+    "reads": "DATA_ACCESS",
+    "renders_template": "CROSS_STACK",
+    "security.protects": "CONFIG",
+    "template.loads_js": "CROSS_STACK",
+    "template.referenced_by": "CROSS_STACK",
+    "writes": "DATA_ACCESS"
+  },
+  "artifactKindToPlugin": {
+    "ftl.template": "freemarker",
+    "java.annotation": "java-source",
+    "java.annotation_member": "java-source",
+    "java.class": "java-source",
+    "java.constructor": "java-source",
+    "java.enum": "java-source",
+    "java.enum_constant": "java-source",
+    "java.field": "java-source",
+    "java.interface": "java-source",
+    "java.method": "java-source",
+    "java.record": "java-source",
+    "java.record_component": "java-source",
+    "js.file": "javascript",
+    "mybatis.statement": "mybatis",
+    "security.rule": "spring-security",
+    "spring.bean": "spring-beans",
+    "struts.action": "struts-xml"
+  }
+}

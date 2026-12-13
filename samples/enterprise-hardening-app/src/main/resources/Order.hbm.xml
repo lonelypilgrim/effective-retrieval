@@ -1,0 +1,3 @@
+<hibernate-mapping>
+  <class name="com.acme.orders.OrderEntity" table="ORDERS"/>
+</hibernate-mapping>

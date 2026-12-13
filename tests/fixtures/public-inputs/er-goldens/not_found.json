@@ -1,0 +1,6 @@
+{
+ "code": "graph_query.artifact_not_found",
+ "error": "invalid_parameters",
+ "message": "artifact not found: java.class:org.nope.Nothing.",
+ "tool": "query_graph"
+}

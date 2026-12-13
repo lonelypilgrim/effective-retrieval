@@ -1,0 +1,5 @@
+{
+  "$id": "graph-snapshot.v1",
+  "type": "object",
+  "required": ["schemaVersion", "generation", "artifacts", "links", "adjacency"]
+}

@@ -1,0 +1,5 @@
+CREATE TABLE DOCUMENT (
+    id BIGINT PRIMARY KEY,
+    title VARCHAR(255),
+    read_count INTEGER DEFAULT 0
+);

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.chain.DocumentDao">
+    <select id="getDocuments" resultType="java.util.Map">
+        SELECT id, title FROM DOCUMENT
+    </select>
+    <update id="markRead">
+        UPDATE DOCUMENT SET read_count = read_count + 1 WHERE id = #{id}
+    </update>
+</mapper>

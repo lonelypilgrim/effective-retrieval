@@ -1,0 +1,19 @@
+package fixture;
+// MUST NOT FIRE: the caller invokes the helper as `this.indexIt(...)` and releases correctly.
+// Excluding every qualified form hid the caller entirely, so the helper was reported as an
+// offender -- a false RED, which breaks the build rather than merely missing a defect.
+class ThisQualifiedCallerFixture {
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void callsTheHelperThroughThisAndReleases() {
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(factory);
+        this.indexIt(mcp);
+        AsyncIndexReleaseFixture.awaitTerminal(mcp, projectRoot);
+    }
+
+    private void indexIt(McpRetrievalFacade mcp) {
+        mcp.indexProject(projectRoot);
+    }
+}

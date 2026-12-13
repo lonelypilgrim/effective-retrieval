@@ -1,0 +1,6 @@
+name: rejected-license
+expected_status: fail
+rejected_scopes:
+  - compile
+  - runtime
+  - provided

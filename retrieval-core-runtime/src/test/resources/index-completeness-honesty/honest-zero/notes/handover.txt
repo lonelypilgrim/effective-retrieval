@@ -1,0 +1,10 @@
+Feature 345 — honest-zero fixture (spec P12 / FR-016).
+
+This tree deliberately carries NO retrieval-profile.yml: an empty profile is the default, and adding
+one would put a .yml file in the walk, which some extractors' filePatterns do claim — turning the
+denominator non-zero and destroying the very property this fixture exists to hold.
+
+Every file here has an extension (.dat, .txt) that no extractor's declared filePatterns claims. The
+run therefore produces zero artifacts with a completeness denominator of zero, which is FR-016's
+honest zero: INFO index.honest_zero plus honestZero == true on the census summary, no demotion, and
+an aggregate byte-identical to what this tree reports before feature 345 (SC-003).

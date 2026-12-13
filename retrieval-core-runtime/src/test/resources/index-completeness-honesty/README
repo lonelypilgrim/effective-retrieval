@@ -1,0 +1,4 @@
+Feature 345 fixtures. NO path here may contain "secret", end in ".key" or ".pem", or contain "/.env":
+ProjectProfileLoader.shouldExclude (profile/ProjectProfileLoader.java:267-273, applied at
+IndexingCoordinator.java:2825) drops such a file from the walk silently, so a fixture named that way
+would prove nothing while still passing. Do not name a fixture file Secret.java.

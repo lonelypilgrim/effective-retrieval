@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ContinuationMetadata",
+  "type": "object",
+  "required": ["offset", "hasMore"],
+  "properties": {
+    "cursor": { "type": "string" },
+    "offset": { "type": "integer", "minimum": 0 },
+    "followupQuery": { "type": "string" },
+    "narrowingHints": { "type": "array", "items": { "type": "string" } },
+    "hasMore": { "type": "boolean" },
+    "diagnostics": { "type": "array", "items": { "type": "string" } },
+    "omittedQueryCharacters": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Feature 386: CODE POINTS of query text withheld from the followupQuery echo by the envelope echo bound. Code points, not UTF-16 units, so a supplementary-plane query reports half its Java string length. The echo is all-or-nothing, so when present this equals the whole length of the EXECUTED query and followupQuery names it symbolically. Note the executed query is not always the caller\u0027s: under queryMode auto a query over 1,000 code points has already been reduced by the verbose-query guard, and this counts the reduced text. Absent when nothing was withheld; never zero, so its presence alone means the echo was withheld."
+    }
+  }
+}

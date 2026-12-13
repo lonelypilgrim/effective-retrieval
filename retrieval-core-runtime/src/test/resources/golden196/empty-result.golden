@@ -1,0 +1,17 @@
+generationId=generation-196
+summary=0 ranked result(s)
+truncated=false
+responseSizeBytes=2
+followupHandles=[]
+diagnostics=[retrieval.no_results]
+continuation=null
+responseConfidence.highest=null
+responseConfidence.lowest=null
+responseConfidence.countsByBand={}
+pageInfo.total=0
+pageInfo.returned=0
+pageInfo.hasMore=false
+pageInfo.omittedCount=0
+pageInfo.cursor=null
+pageInfo.byteEstimate=2
+pageInfo.tokenEstimate=1

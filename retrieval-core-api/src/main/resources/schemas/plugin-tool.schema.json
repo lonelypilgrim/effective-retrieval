@@ -1,0 +1,5 @@
+{
+  "$id": "plugin-tool.schema.json",
+  "type": "object",
+  "required": ["name", "description", "inputSchemaRef", "outputSchemaRef", "maxResponseSize", "documentationRefs"]
+}

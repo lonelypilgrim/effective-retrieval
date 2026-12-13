@@ -1,0 +1,4 @@
+<mapper namespace="demo.Orders">
+  <select id="bindRoot"><bind name="t" value="'x'"/>SELECT id FROM ${t.name}</select>
+  <select id="control">SELECT id FROM kept_table WHERE id = 1</select>
+</mapper>

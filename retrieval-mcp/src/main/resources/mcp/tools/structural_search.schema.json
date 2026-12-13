@@ -1,0 +1,371 @@
+{
+  "name": "structural_search",
+  "description": "Match artifacts by a structured predicate tree over kind (reserved leaf) and plugin-declared structural attributes, with glob values and AND/OR nesting. Advanced-tier; self-validates its nested parameters. The identical request shape is accepted by the CLI 'structural-search' verb via --query <json>.",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "match"
+    ],
+    "properties": {
+      "match": {
+        "$ref": "#/definitions/predicate",
+        "description": "Root predicate. Bounded: maximum depth 8, maximum node count 64 (leaves + operators); an over-sized tree is rejected with predicate_too_large."
+      },
+      "maxResults": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 50,
+        "description": "Upper bound on returned rows; excess is truncated with omitted-count metadata and a cursor."
+      },
+      "maxResponseSize": {
+        "type": "integer",
+        "minimum": 1024,
+        "default": 32768,
+        "description": "Serialized response byte cap; truncation is reported, never silent. Independent of maxResults."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque resumable cursor from a prior response's pageInfo."
+      },
+      "detailLevel": {
+        "type": "string",
+        "enum": [
+          "summary",
+          "standard",
+          "full"
+        ],
+        "default": "standard"
+      },
+      "responseFormat": {
+        "type": "string",
+        "enum": [
+          "json",
+          "markdown",
+          "plain"
+        ],
+        "default": "json"
+      }
+    },
+    "definitions": {
+      "predicate": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "AND"
+            ],
+            "properties": {
+              "AND": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/definitions/predicate"
+                },
+                "description": "All clauses must match. Empty array is malformed."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "OR"
+            ],
+            "properties": {
+              "OR": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/definitions/predicate"
+                },
+                "description": "At least one clause must match. Each OR-branch must be bounded (a kind leaf or a literal-bearing leaf), else unbounded_predicate."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A leaf: exactly one key->glob. Key is the reserved 'kind' or a declared structural attribute. Value is a glob (* any run, ? one char, case-sensitive). A metacharacter value on an EXACT-declared attribute is rejected (glob_on_exact_attribute)."
+          }
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "description": "Keys the shared serializer omits when empty are NOT listed as required: for data, diagnostics and responseConfidence an absent key is equivalent to null, and for collections to an empty one (absent = null = empty). A page carrying no rows omits data entirely rather than sending an empty array.",
+    "required": [
+      "generationId",
+      "summary",
+      "truncated",
+      "pageInfo"
+    ],
+    "properties": {
+      "generationId": {
+        "type": "string"
+      },
+      "freshness": {
+        "type": "string",
+        "enum": [
+          "PARTIAL",
+          "INVALID"
+        ],
+        "description": "533: present only when the generation this call read is degraded (PARTIAL or INVALID); the same string resolve_symbol returns for the same status. ABSENT on a clean or STALE generation."
+      },
+      "degradedCauses": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string"
+        },
+        "description": "533: present exactly when freshness is: why the generation is degraded, as the status's cause codes in order of first appearance (index.artifact_extraction_incomplete, index.implausible_histogram, chain.generation_drift, index.partial_index, index.coverage_violation, index.census_missing), or [index.degraded_cause_unrecorded] when none is recorded. Never empty."
+      },
+      "data": {
+        "type": "array",
+        "description": "Matched artifacts, ordered deterministically by qualifiedName, then name, then id.",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "kind",
+            "rank",
+            "score",
+            "confidence"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "qualifiedName": {
+              "type": "string"
+            },
+            "rank": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "score": {
+              "type": "number",
+              "description": "Advisory glob-specificity; NOT the contractual order."
+            },
+            "confidence": {
+              "type": "string",
+              "description": "EXACT for v1 coverage; lowest band among matched leaves."
+            },
+            "evidenceAvailable": {
+              "type": "boolean"
+            },
+            "location": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "startLine": {
+                  "type": "integer"
+                },
+                "endLine": {
+                  "type": "integer"
+                }
+              }
+            },
+            "matchedAttributes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "key",
+                  "matchedValues",
+                  "anyMatch"
+                ],
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "matchedValues": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "anyMatch": {
+                    "type": "boolean",
+                    "description": "true when the attribute is MULTI (any-match), per FR-005."
+                  }
+                }
+              }
+            }
+          },
+          "description": "Keys the shared serializer omits when empty are NOT listed as required: for matchedAttributes an absent key is equivalent to null, and for collections to an empty one (absent = null = empty)."
+        }
+      },
+      "summary": {
+        "type": "string"
+      },
+      "truncated": {
+        "type": "boolean"
+      },
+      "diagnostics": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Stable diagnostic codes (incl. the advisory structural_search.leading_wildcard_scan and any freshness state). 387: `retrieval.response_truncated` is appended when the gateway bounded the page (see `truncation`). Feature 394 adds `retrieval.refinement_hints_shed`: the gateway removed this page's `refinementHints` because they alone exceeded the response bound, and served the rows instead. It is how a caller tells that case from a producer that emitted no hints."
+      },
+      "responseConfidence": {
+        "type": "object",
+        "required": [
+          "highest",
+          "lowest",
+          "countsByBand"
+        ],
+        "properties": {
+          "highest": {
+            "type": "string"
+          },
+          "lowest": {
+            "type": "string"
+          },
+          "countsByBand": {
+            "type": "object"
+          }
+        }
+      },
+      "refinementHints": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string"
+            },
+            "suggestedPatch": {
+              "type": "object"
+            },
+            "expectedEffect": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "truncation": {
+        "type": "object",
+        "description": "387 (ROADMAP #280): present ONLY on a page the gateway bounded. The page is served IN ITS OWN SHAPE with `data` trimmed to the longest leading prefix that fits, `truncated` forced true, `pageInfo.returned` reconciled, `pageInfo.hasMore` true and no `continuation` when rows were withheld, and this record beside them; `droppedResults` counts ROWS withheld (data.length + droppedResults == the rows the tool produced). `reason`: `response_too_large` iff at least one row is served; `first_item_too_large` when the reserved envelope fits but no row does; `envelope_too_large` when the reserved envelope alone does not fit -- in that degenerate state the served object is the minimal survivor set {truncated, generationId, truncation, diagnostics, followUpHints} (tail-shed to fit, the first three never shed). In both zero-row states `data` is absent on the wire (absent == empty), and a `truncation` record beside `truncated: true` is what distinguishes them from a zero-hit page. There is no `result` wrapper on a bounded page. Feature 394 (ROADMAP #295): `refinementHints` may be ABSENT from a bounded page because the GATEWAY removed it, not because the producer emitted none -- when a page's advisory hints alone exceed the bound they are shed so the rows survive. Such a page is `truncated: true` with `reason` `response_too_large` and `droppedResults` counting only ROWS withheld (0 when the whole page is recovered), and it carries the `retrieval.refinement_hints_shed` diagnostic. Hints are shed ONLY when that recovers at least one row; a page already serving rows keeps them.",
+        "properties": {
+          "maxResponseSize": {
+            "type": "integer"
+          },
+          "measuredOriginalSize": {
+            "type": "integer"
+          },
+          "returnedSize": {
+            "type": "integer"
+          },
+          "sizeUnit": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "response_too_large",
+              "first_item_too_large",
+              "envelope_too_large"
+            ]
+          },
+          "droppedResults": {
+            "type": "integer",
+            "description": "Rows withheld by the gateway on this page."
+          }
+        }
+      },
+      "followUpHints": {
+        "type": "array",
+        "description": "387: present ONLY beside `truncation`. One `ADJUST_BOUNDS` hint whose `suggestedParameters.maxResults` is the page size that fit (K >= 1), or `maxResults: 1` with `detailLevel: standard` and a state-naming `reason` when no row fit; `targetTool` is this tool.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "targetTool": {
+              "type": "string"
+            },
+            "suggestedParameters": {
+              "type": "object"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "followupHandle": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "pageInfo": {
+        "type": "object",
+        "required": [
+          "total",
+          "returned",
+          "hasMore",
+          "omittedCount"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "returned": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "omittedCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "byteEstimate": {
+            "type": "integer"
+          },
+          "tokenEstimate": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  },
+  "x-error-codes": [
+    "structural_search.unknown_parameter",
+    "structural_search.invalid_match",
+    "structural_search.unknown_attribute",
+    "structural_search.attribute_kind_mismatch",
+    "structural_search.contradictory_kind",
+    "structural_search.glob_on_exact_attribute",
+    "structural_search.unbounded_predicate",
+    "structural_search.predicate_too_large",
+    "structural_search.malformed_predicate"
+  ],
+  "x-advisory-codes": [
+    "structural_search.leading_wildcard_scan"
+  ],
+  "x-bounds": {
+    "maxDepth": 8,
+    "maxNodes": 64
+  }
+}

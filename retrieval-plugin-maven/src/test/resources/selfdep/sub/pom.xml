@@ -1,0 +1,12 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <groupId>org.self</groupId>
+  <artifactId>self-sub</artifactId>
+  <version>1.0</version>
+  <dependencies>
+    <dependency>
+      <groupId>org.self</groupId>
+      <artifactId>self-sub</artifactId>
+      <version>1.0</version>
+    </dependency>
+  </dependencies>
+</project>

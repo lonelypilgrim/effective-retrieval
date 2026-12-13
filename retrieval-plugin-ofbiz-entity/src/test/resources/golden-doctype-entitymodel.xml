@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE entitymodel [
+  <!ENTITY xxe SYSTEM "file:///etc/passwd">
+]>
+<entitymodel>
+    <title>XXE probe — the &xxe; external entity must NEVER be fetched/inlined</title>
+    <entity entity-name="Secret" package-name="org.apache.ofbiz.secure">
+        <field name="id" type="id"/>
+    </entity>
+</entitymodel>

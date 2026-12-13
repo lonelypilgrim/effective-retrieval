@@ -1,0 +1,221 @@
+{
+  "version": "176-frozen",
+  "delimiter": "backtick",
+  "targetSyntax": "bare-atom",
+  "operations": [
+    "find",
+    "related",
+    "change-packet",
+    "trace",
+    "validate",
+    "tests-for",
+    "risk",
+    "explain"
+  ],
+  "keys": [
+    "target",
+    "to",
+    "budget",
+    "intent",
+    "kind",
+    "producer",
+    "path",
+    "module",
+    "depth",
+    "paths",
+    "direction",
+    "links",
+    "entrypoint",
+    "table",
+    "action",
+    "projectRoot",
+    "force",
+    "verbose",
+    "format",
+    "cursor"
+  ],
+  "tools": {
+    "search_artifacts": {
+      "op": "find",
+      "keys": [
+        "target",
+        "kind",
+        "producer",
+        "path",
+        "module",
+        "cursor",
+        "format"
+      ]
+    },
+    "search_source": {
+      "op": "find",
+      "keys": [
+        "target",
+        "path",
+        "format"
+      ]
+    },
+    "structural_search": {
+      "op": "find",
+      "keys": [
+        "cursor",
+        "format"
+      ]
+    },
+    "get_artifact": {
+      "op": "find",
+      "keys": [
+        "target",
+        "format"
+      ]
+    },
+    "get_code_fragment": {
+      "op": "find",
+      "keys": [
+        "target"
+      ]
+    },
+    "describe_artifact_structure": {
+      "op": "explain",
+      "keys": [
+        "target",
+        "format"
+      ]
+    },
+    "get_architecture": {
+      "op": "explain",
+      "keys": [
+        "projectRoot",
+        "format"
+      ]
+    },
+    "get_cluster_info": {
+      "op": "related",
+      "keys": [
+        "target"
+      ]
+    },
+    "get_plugin_info": {
+      "op": "explain",
+      "keys": [
+        "target"
+      ]
+    },
+    "assemble_fix_context": {
+      "op": "change-packet",
+      "keys": [
+        "target",
+        "budget",
+        "intent"
+      ]
+    },
+    "assemble_related_context": {
+      "op": "related",
+      "keys": [
+        "target",
+        "intent",
+        "kind"
+      ]
+    },
+    "traverse": {
+      "op": "trace",
+      "keys": [
+        "target",
+        "to",
+        "depth",
+        "paths",
+        "direction",
+        "links",
+        "format"
+      ]
+    },
+    "trace_boundary_flow": {
+      "op": "trace",
+      "keys": [
+        "entrypoint",
+        "table",
+        "depth"
+      ]
+    },
+    "impact": {
+      "op": "related",
+      "keys": [
+        "target",
+        "depth",
+        "format"
+      ]
+    },
+    "explain_related": {
+      "op": "explain",
+      "keys": [
+        "target",
+        "format"
+      ]
+    },
+    "recommend_tests": {
+      "op": "tests-for",
+      "keys": [
+        "target"
+      ]
+    },
+    "validate_refactoring": {
+      "op": "validate",
+      "keys": [
+        "target",
+        "intent"
+      ]
+    },
+    "quality_report": {
+      "op": "risk",
+      "keys": [
+        "projectRoot"
+      ]
+    },
+    "get_test_coverage": {
+      "op": "tests-for",
+      "keys": [
+        "target"
+      ]
+    },
+    "manage_project_index": {
+      "op": "explain",
+      "keys": [
+        "action",
+        "projectRoot",
+        "force",
+        "verbose"
+      ]
+    },
+    "manage_snapshot": {
+      "op": "explain",
+      "keys": [
+        "action",
+        "path"
+      ]
+    },
+    "find_unreferenced": {
+      "op": "find",
+      "keys": [
+        "kind",
+        "module",
+        "path",
+        "cursor",
+        "format"
+      ]
+    },
+    "explain_stack_trace": {
+      "op": "explain",
+      "keys": [
+        "target",
+        "format"
+      ]
+    },
+    "detect_smells": {
+      "op": "explain",
+      "keys": [
+        "kind",
+        "cursor"
+      ]
+    }
+  }
+}

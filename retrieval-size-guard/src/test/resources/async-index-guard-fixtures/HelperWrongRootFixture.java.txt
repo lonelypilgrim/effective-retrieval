@@ -1,0 +1,22 @@
+package fixture;
+// MUST FIRE: the helper submits projectRoot; its only caller awaits a DIFFERENT facade on a
+// DIFFERENT root. The helper-caller rule previously dropped the target-path and same-flow rules at
+// exactly the one level of indirection it follows.
+class HelperWrongRootFixture {
+    @TempDir
+    Path projectRoot;
+    @TempDir
+    Path otherRoot;
+
+    @Test
+    void callerReleasesSomethingElseEntirely() {
+        McpRetrievalFacade other = McpRetrievalFacade.withRuntimeFactory(factory);
+        indexIt();
+        AsyncIndexReleaseFixture.awaitTerminal(other, otherRoot);
+    }
+
+    private void indexIt() {
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(factory);
+        mcp.indexProject(projectRoot);
+    }
+}

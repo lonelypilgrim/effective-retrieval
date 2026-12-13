@@ -1,0 +1,26 @@
+[
+  {
+    "name": "compositeVsPrimitiveTrajectories",
+    "blockedItem": "empryo-rank-4",
+    "kind": "trajectory",
+    "note": "sessions with >=1 composite call vs sessions with >=1 call and none composite; zero-call sessions belong to neither"
+  },
+  {
+    "name": "repeatCallIncidence",
+    "blockedItem": "empryo-rank-7",
+    "kind": "repeat",
+    "note": "grouped by (tool, digest, generation) within a session; published as events and groups"
+  },
+  {
+    "name": "hitListFollowThrough",
+    "blockedItem": "roadmap-241",
+    "kind": "followThrough",
+    "note": "successful hit-list calls followed by ANY later successful fragment call in the same session and generation"
+  },
+  {
+    "name": "identifierShapedArrivals",
+    "blockedItem": "roadmap-247",
+    "kind": "identifierArrival",
+    "note": "calls on ANY predicate-bearing (tool, parameter) pair whose value satisfied matchesIdentifierGrammar. Published per pair AND as a total: the mapping names three pairs, so one pooled number under a source-search name would report one tool's rate as another's. The record must also carry neither containsPathSeparator nor containsGlobOrRegexMetacharacter -- defence against hand-edited records only, since the identifier grammar already excludes both"
+  }
+]

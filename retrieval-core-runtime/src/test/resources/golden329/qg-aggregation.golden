@@ -1,0 +1,7 @@
+freshness=FRESH
+expansionCount=2
+truncated=false
+nodes.size=0
+buckets.size=1
+buckets[0]=java.class|1
+diagnostics.size=0

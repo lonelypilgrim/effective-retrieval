@@ -1,0 +1,7 @@
+id: compatible-plugin
+version: 0.1.0
+compatible_core: "[0.1,1.0)"
+artifact_kinds:
+  - compatible.artifact
+link_types:
+  - compatible.links

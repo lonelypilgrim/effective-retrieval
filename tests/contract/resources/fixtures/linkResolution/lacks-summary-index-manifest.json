@@ -1,0 +1,52 @@
+{
+  "generationId" : "gen-264-lacks-summary",
+  "artifactCount" : 5,
+  "kindCounts" : {
+    "java.class" : 5
+  },
+  "pluginStatuses" : [ {
+    "pluginId" : "java-extractor",
+    "version" : "1.0.0",
+    "runStatus" : "COMPLETED",
+    "artifactCount" : 5,
+    "linkCount" : 0,
+    "diagnostics" : [ {
+      "code" : "java.external_dependency_target",
+      "severity" : "INFO",
+      "message" : "ext",
+      "affectedArtifactIds" : [ ],
+      "sourceLocation" : null,
+      "evidence" : [ ],
+      "recommendedAction" : "verify",
+      "generationId" : "gen-264-lacks-summary",
+      "producer" : "java-extractor",
+      "details" : { }
+    } ],
+    "diagnosticSummaries" : [ ]
+  } ],
+  "diagnostics" : [ {
+    "code" : "java.external_dependency_target",
+    "severity" : "INFO",
+    "message" : "ext",
+    "affectedArtifactIds" : [ ],
+    "sourceLocation" : null,
+    "evidence" : [ ],
+    "recommendedAction" : "verify",
+    "generationId" : "gen-264-lacks-summary",
+    "producer" : "java-extractor",
+    "details" : { }
+  } ],
+  "diagnosticSummaries" : [ ],
+  "completedAt" : "2026-06-20T00:00:00Z",
+  "rootOriginCounts" : { },
+  "profileRoots" : { },
+  "linkCount" : 0,
+  "linkTypeCounts" : { },
+  "activePlugins" : [ ],
+  "elapsedMillis" : 0,
+  "graphLinkCount" : null,
+  "frameworkSelections" : { },
+  "engineIndexSchemaVersion" : null,
+  "luceneMajorMinor" : null,
+  "producerBuild" : null
+}

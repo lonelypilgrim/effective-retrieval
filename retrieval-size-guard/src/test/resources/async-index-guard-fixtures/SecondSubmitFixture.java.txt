@@ -1,0 +1,17 @@
+package fixture;
+// MUST FIRE (Opus review C4): two submits, one release. The release covers the FIRST submit only --
+// the forced re-index after it starts a second job that is never released. Force-then-assert-RUNNING
+// is an established shape in this repo, so this is a live pattern, not a contrived one.
+class SecondSubmitFixture {
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void releasesTheFirstSubmitButNotTheSecond() {
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(factory);
+        mcp.indexProject(projectRoot);
+        AsyncIndexReleaseFixture.awaitTerminal(mcp, projectRoot);
+        RetrievalStatus forced = mcp.indexProject(projectRoot, true, 0);
+        assertThat(forced.state()).isEqualTo("RUNNING");
+    }
+}

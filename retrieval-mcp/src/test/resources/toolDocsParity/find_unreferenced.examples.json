@@ -1,0 +1,1 @@
+[{"description":"Dead-code candidates in one module","input":{"mode":"orphan","module":"org.openmrs.api*"}},{"description":"Service methods nobody calls","input":{"mode":"no_incoming","linkType":"calls","kind":"java.method"}},{"description":"Test-gap audit page 2","input":{"mode":"no_test","module":"org.openmrs.api*","limit":100,"cursor":"<nextCursor from page 1>"}}]

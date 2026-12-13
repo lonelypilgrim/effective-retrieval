@@ -1,0 +1,23 @@
+package com.example.dao;
+
+import java.util.List;
+import org.apache.ofbiz.entity.Delegator;
+import org.apache.ofbiz.entity.GenericValue;
+
+public class ValueTakingWrites {
+
+    private final Delegator delegator;
+
+    public ValueTakingWrites(Delegator delegator) {
+        this.delegator = delegator;
+    }
+
+    public void persist(GenericValue gv, List<GenericValue> list) throws Exception {
+        // value-taking writes: first arg is a GenericValue/collection, NOT an entity-name.
+        // 0 edges, 0 diagnostics.
+        delegator.store(gv);
+        delegator.storeAll(list);
+        delegator.removeValue(gv);
+        delegator.removeAll(list);
+    }
+}

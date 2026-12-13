@@ -1,0 +1,63 @@
+{
+  "schema": "er.366-tokens/1",
+  "tier": "T-B",
+  "producedBy": "retrieval-index-lucene/src/test/java/io/effective/retrieval/index/lucene/SavePatientContractionTokensTest.java",
+  "note": "Every value below is the PRODUCTION derivation — LuceneArtifactSearch.issuedBm25Tokens (:1941-1965), LuceneArtifactSearch.buildBm25FieldQuery (:2013-2031), IdentifierAnalyzers.forIndexing (:78-80) and forQuerying (:83-85) — never a re-derivation in the test. `sequence` is recorded data that NO assertion reads (FR-041); `set` is what A2, R4 and FR-003 are about.",
+  "query": "savePatient callers",
+  "issued": {
+    "legacy": {
+      "set": ["callers", "patient", "save", "savepatient"],
+      "sequence": ["savepatient", "callers", "save", "patient"]
+    },
+    "identifier-aware": {
+      "set": ["callers", "patient", "save", "savepatient"],
+      "sequence": ["savepatient", "save", "patient", "callers"]
+    }
+  },
+  "executedQuery": {
+    "legacy": {
+      "clauseCount": 12,
+      "occurs": ["SHOULD"],
+      "minimumNumberShouldMatch": 0,
+      "clauseQueryClasses": ["TermQuery"],
+      "fields": ["bodyText", "codeRefsText", "headingText"]
+    },
+    "identifier-aware": {
+      "clauseCount": 12,
+      "occurs": ["SHOULD"],
+      "minimumNumberShouldMatch": 0,
+      "clauseQueryClasses": ["TermQuery"],
+      "fields": ["bodyText", "codeRefsText", "headingText"]
+    }
+  },
+  "streams": [
+    {"input": "savePatient", "side": "index", "mode": "legacy", "terms": [{"term": "savepatient", "position": 0, "positionLength": 1}]},
+    {"input": "savePatient", "side": "query", "mode": "legacy", "terms": [{"term": "savepatient", "position": 0, "positionLength": 1}]},
+    {"input": "savePatientIdentifier", "side": "index", "mode": "legacy", "terms": [{"term": "savepatientidentifier", "position": 0, "positionLength": 1}]},
+    {"input": "savePatientIdentifier", "side": "query", "mode": "legacy", "terms": [{"term": "savepatientidentifier", "position": 0, "positionLength": 1}]},
+    {"input": "mergePatients", "side": "index", "mode": "legacy", "terms": [{"term": "mergepatients", "position": 0, "positionLength": 1}]},
+    {"input": "mergePatients", "side": "query", "mode": "legacy", "terms": [{"term": "mergepatients", "position": 0, "positionLength": 1}]},
+    {"input": "PatientServiceImpl", "side": "index", "mode": "legacy", "terms": [{"term": "patientserviceimpl", "position": 0, "positionLength": 1}]},
+    {"input": "PatientServiceImpl", "side": "query", "mode": "legacy", "terms": [{"term": "patientserviceimpl", "position": 0, "positionLength": 1}]},
+    {"input": "getCohortService", "side": "index", "mode": "legacy", "terms": [{"term": "getcohortservice", "position": 0, "positionLength": 1}]},
+    {"input": "getCohortService", "side": "query", "mode": "legacy", "terms": [{"term": "getcohortservice", "position": 0, "positionLength": 1}]},
+    {"input": "getAllergyId", "side": "index", "mode": "legacy", "terms": [{"term": "getallergyid", "position": 0, "positionLength": 1}]},
+    {"input": "getAllergyId", "side": "query", "mode": "legacy", "terms": [{"term": "getallergyid", "position": 0, "positionLength": 1}]},
+    {"input": "getRole", "side": "index", "mode": "legacy", "terms": [{"term": "getrole", "position": 0, "positionLength": 1}]},
+    {"input": "getRole", "side": "query", "mode": "legacy", "terms": [{"term": "getrole", "position": 0, "positionLength": 1}]},
+    {"input": "savePatient", "side": "index", "mode": "identifier-aware", "terms": [{"term": "savepatient", "position": 0, "positionLength": 2}, {"term": "save", "position": 0, "positionLength": 1}, {"term": "patient", "position": 1, "positionLength": 1}]},
+    {"input": "savePatient", "side": "query", "mode": "identifier-aware", "terms": [{"term": "savepatient", "position": 0, "positionLength": 2}, {"term": "save", "position": 0, "positionLength": 1}, {"term": "patient", "position": 1, "positionLength": 1}]},
+    {"input": "savePatientIdentifier", "side": "index", "mode": "identifier-aware", "terms": [{"term": "savepatientidentifier", "position": 0, "positionLength": 3}, {"term": "save", "position": 0, "positionLength": 1}, {"term": "patient", "position": 1, "positionLength": 1}, {"term": "identifier", "position": 2, "positionLength": 1}]},
+    {"input": "savePatientIdentifier", "side": "query", "mode": "identifier-aware", "terms": [{"term": "savepatientidentifier", "position": 0, "positionLength": 3}, {"term": "save", "position": 0, "positionLength": 1}, {"term": "patient", "position": 1, "positionLength": 1}, {"term": "identifier", "position": 2, "positionLength": 1}]},
+    {"input": "mergePatients", "side": "index", "mode": "identifier-aware", "terms": [{"term": "mergepatients", "position": 0, "positionLength": 2}, {"term": "merge", "position": 0, "positionLength": 1}, {"term": "patients", "position": 1, "positionLength": 1}]},
+    {"input": "mergePatients", "side": "query", "mode": "identifier-aware", "terms": [{"term": "mergepatients", "position": 0, "positionLength": 2}, {"term": "merge", "position": 0, "positionLength": 1}, {"term": "patients", "position": 1, "positionLength": 1}]},
+    {"input": "PatientServiceImpl", "side": "index", "mode": "identifier-aware", "terms": [{"term": "patientserviceimpl", "position": 0, "positionLength": 3}, {"term": "patient", "position": 0, "positionLength": 1}, {"term": "service", "position": 1, "positionLength": 1}, {"term": "impl", "position": 2, "positionLength": 1}]},
+    {"input": "PatientServiceImpl", "side": "query", "mode": "identifier-aware", "terms": [{"term": "patientserviceimpl", "position": 0, "positionLength": 3}, {"term": "patient", "position": 0, "positionLength": 1}, {"term": "service", "position": 1, "positionLength": 1}, {"term": "impl", "position": 2, "positionLength": 1}]},
+    {"input": "getCohortService", "side": "index", "mode": "identifier-aware", "terms": [{"term": "getcohortservice", "position": 0, "positionLength": 3}, {"term": "get", "position": 0, "positionLength": 1}, {"term": "cohort", "position": 1, "positionLength": 1}, {"term": "service", "position": 2, "positionLength": 1}]},
+    {"input": "getCohortService", "side": "query", "mode": "identifier-aware", "terms": [{"term": "getcohortservice", "position": 0, "positionLength": 3}, {"term": "get", "position": 0, "positionLength": 1}, {"term": "cohort", "position": 1, "positionLength": 1}, {"term": "service", "position": 2, "positionLength": 1}]},
+    {"input": "getAllergyId", "side": "index", "mode": "identifier-aware", "terms": [{"term": "getallergyid", "position": 0, "positionLength": 3}, {"term": "get", "position": 0, "positionLength": 1}, {"term": "allergy", "position": 1, "positionLength": 1}, {"term": "id", "position": 2, "positionLength": 1}]},
+    {"input": "getAllergyId", "side": "query", "mode": "identifier-aware", "terms": [{"term": "getallergyid", "position": 0, "positionLength": 3}, {"term": "get", "position": 0, "positionLength": 1}, {"term": "allergy", "position": 1, "positionLength": 1}, {"term": "id", "position": 2, "positionLength": 1}]},
+    {"input": "getRole", "side": "index", "mode": "identifier-aware", "terms": [{"term": "getrole", "position": 0, "positionLength": 2}, {"term": "get", "position": 0, "positionLength": 1}, {"term": "role", "position": 1, "positionLength": 1}]},
+    {"input": "getRole", "side": "query", "mode": "identifier-aware", "terms": [{"term": "getrole", "position": 0, "positionLength": 2}, {"term": "get", "position": 0, "positionLength": 1}, {"term": "role", "position": 1, "positionLength": 1}]}
+  ]
+}

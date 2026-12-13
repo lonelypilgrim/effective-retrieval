@@ -1,0 +1,1 @@
+[{"description":"Explain a pasted production NPE","input":{"stackTrace":"java.lang.RuntimeException: request failed\n\tat com.x.Web.handle(Web.java:12)\nCaused by: java.lang.NullPointerException\n\tat app//com.x.PatientService.save(PatientService.java:45)\n\t... 7 more"}}]

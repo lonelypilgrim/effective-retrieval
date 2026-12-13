@@ -1,0 +1,16 @@
+package fixture;
+// MUST FIRE: drives an async gateway reindex against a @TempDir and merely ASSERTS freshness.
+// Asserting a completion signal is not the same as waiting for one -- an earlier draft of the
+// gateway rule accepted the bare token FRESH anywhere in the file and would have passed this.
+class GatewayFreshAssertionFixture {
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void assertsFreshnessWithoutEverWaitingForIt() {
+        McpToolGateway gateway = McpServerMain.gatewayForTier(true);
+        gateway.invoke("manage_project_index",
+                Map.of("action", "reindex", "projectRoot", projectRoot.toString()));
+        assertThat(inspect(gateway).freshness()).isEqualTo("FRESH");
+    }
+}

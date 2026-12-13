@@ -1,0 +1,11 @@
+# Feature 101 drift fixture: a profile that DECLARES a valid manualLinks block so the additive-NONZERO
+# emission can be observed (the profile-gating lesson — without an opt-in block there is nothing to see).
+manualLinks:
+  - from: "config.property:db.timeout"
+    to: "spring.bean:dataSource"
+    type: "configures"
+    rationale: "Timeout property is read by dataSource on startup; manual domain knowledge."
+  - from: "spring.bean:dataSource"
+    to: "db.table:patients"
+    type: "manual.writes"
+    rationale: "dataSource is the exclusive writer to the patients table per the data-access policy."

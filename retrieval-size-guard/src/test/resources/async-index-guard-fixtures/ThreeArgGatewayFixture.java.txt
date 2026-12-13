@@ -1,0 +1,16 @@
+package fixture;
+// MUST FIRE (Opus review C2): the three-arg gatewayForTier over a facade bound on an EARLIER line.
+// audit.md names this form as async-when-the-facade-is, but an inline-only pattern never matched it,
+// so the file was not merely unflagged -- it was never examined at all.
+class ThreeArgGatewayFixture {
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void reindexesThroughAThreeArgGateway() {
+        McpRetrievalFacade facade = McpRetrievalFacade.withRuntimeFactory(factory);
+        McpToolGateway gateway = McpServerMain.gatewayForTier(true, facade, factory);
+        gateway.invoke("manage_project_index",
+                Map.of("action", "reindex", "projectRoot", projectRoot.toString()));
+    }
+}

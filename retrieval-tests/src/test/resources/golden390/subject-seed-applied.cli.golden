@@ -1,0 +1,19 @@
+2 ranked result(s)
+Confidence: highest=EXACT, lowest=EXACT, counts={EXACT=2}
+Tokenization: identifier-aware
+  [1] java.class:Orchestrator (PROBE, confidence=EXACT)
+      matchedTokens=[orchestrator]
+  [2] java.method:Client#run() (GRAPH, confidence=EXACT)
+Refinement hints:
+  search.kind_filter_suggested patch={kind=java.class} effect=Restrict results to the dominant artifact kind.
+  subject_seed.applied patch={skips=[], expansionActive=true, injectedCount=1, subjectIds=[java.class:Orchestrator], query=Orchestrator} effect=Subject-seeded graph expansion resolved 1 subject(s); injected 1 neighbour row(s).
+  member_seed.applied patch={query=Orchestrator, injectedCount=1, memberSeedCount=1, subjectIds=[java.class:Orchestrator]} effect=Member-aware subject seeding seeded 1 declared member(s); injected 1 neighbour row(s).
+  appendix_placement.applied patch={budget=10, offset=10, strategy=reserved-budget} effect=GRAPH appendix placed by 'reserved-budget': up to 10 graph row(s) reserved after the first 10 lexical row(s).
+  tie_break.applied patch={rule=subject-coupling, returned=1, considered=1} effect=Graph appendix ordered by 'subject-coupling': all 1 qualifying candidate(s) returned.
+  appendix_window.applied patch={monotonicityAffirmed=true, window=additive, rowsBeyondRequested=0} effect=Appendix window 'additive': 0 row(s) served beyond the requested 50; no row the expansion-off posture would have served was evicted.
+Diagnostics:
+  appendix_placement.applied
+  tie_break.applied
+  appendix_window.applied
+  subject_seed.applied
+  member_seed.applied

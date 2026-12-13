@@ -1,0 +1,53 @@
+{
+ "generationId": "generation-2ac4ec97-8a0d-4f4a-9080-08a97cd916b4",
+ "summary": "0 ranked result(s)",
+ "truncated": false,
+ "diagnostics": [
+  "subject_seed.no_subject",
+  "retrieval.bm25_suppressed"
+ ],
+ "refinementHints": [
+  {
+   "reason": "subject_seed.no_subject",
+   "suggestedPatch": {
+    "queryTerms": [
+     "nullpointerexception",
+     "null",
+     "pointer",
+     "exception",
+     "when",
+     "accessing",
+     "onetomany",
+     "one",
+     "to",
+     "many",
+     "relationship"
+    ],
+    "skips": [
+     {
+      "tokenSurface": "NullPointerException",
+      "reason": "UNRESOLVED"
+     },
+     {
+      "tokenSurface": "OneToMany",
+      "reason": "UNRESOLVED"
+     },
+     {
+      "tokenSurface": "Relationship",
+      "reason": "UNRESOLVED"
+     }
+    ]
+   },
+   "expectedEffect": "No identifier-shaped query token resolved distinctively to a subject."
+  }
+ ],
+ "pageInfo": {
+  "total": 0,
+  "returned": 0,
+  "hasMore": false,
+  "omittedCount": 0,
+  "byteEstimate": 2,
+  "tokenEstimate": 1
+ },
+ "tokenizationMode": "identifier-aware"
+}

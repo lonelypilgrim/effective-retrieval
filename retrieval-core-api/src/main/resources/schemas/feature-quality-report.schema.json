@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FeatureQualityReport",
+  "type": "object",
+  "required": ["featureScope", "baseRef", "productionJavaLoc", "executableTestLoc", "testToProductionRatio", "passed"],
+  "properties": {
+    "featureScope": { "type": "string" },
+    "baseRef": { "type": "string" },
+    "productionJavaLoc": { "type": "integer", "minimum": 0 },
+    "executableTestLoc": { "type": "integer", "minimum": 0 },
+    "testToProductionRatio": { "type": "number", "minimum": 0 },
+    "passed": { "type": "boolean" },
+    "excludedPaths": { "type": "array", "items": { "type": "string" } }
+  }
+}

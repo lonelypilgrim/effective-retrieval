@@ -1,0 +1,102 @@
+id: jpa-hibernate
+version: 0.1.0
+produces:
+  artifactKinds: [jpa.entity]
+  linkTypes: [maps_to]
+  diagnostics:
+    - io.parse_failure
+    - io.read_failure
+    - profile.source_root_missing
+    - profile.source_root_fallback
+    - jpa.annotation_unsupported
+    - jpa.annotation_unverified
+    - jpa.relationship_unresolved
+    - jpa.attribute_unresolved
+    - jpa.evidence_missing
+    - jpa.evidence_reduced_precision
+    - xml.missing_required_attribute
+    # Feature 122: persistence-API version-axis diagnostics.
+    - jpa-hibernate.framework_version_ambiguous
+    - jpa-hibernate.framework_version_unknown
+    - jpa-hibernate.framework_version_conflict
+# Feature 122 (FR-013/014, D10): persistence-API version bands. Loaded + validated by the
+# core-runtime FrameworkSupportLoader (Jackson YAML, FAIL_ON_UNKNOWN off). jpa-unknown / jpa-conflict
+# are RUNTIME SENTINELS, not declared bands.
+frameworkSupport:
+  - frameworkId: jakarta-persistence
+    axis: persistence-api
+    bands:
+      - id: jpa-jakarta
+        range: "[jakarta.persistence,)"
+        supportLevel: CURRENT
+        dialectId: jakarta-persistence-3
+      - id: jpa-javax
+        range: "(,javax.persistence]"
+        supportLevel: MAINTENANCE
+        dialectId: javax-persistence-2
+consumes:
+  artifactKinds: [java.class, db.table]
+capabilities: [jpa.hibernate-model]
+integrations:
+  - id: jpa-entity-to-table
+    sourceKind: jpa.entity
+    targetKind: db.table
+    linkType: maps_to
+    linkExtractionScope: PROJECT_WIDE
+surfaces:
+  - id: jpa.hibernate
+    artifactKinds: [jpa.entity]
+    linkTypes: [maps_to]
+    fileFamilies: [java-source, xml-config]
+    workflowRoles: [mapping, entity, persistence]
+    supportsEvidence: true
+    supportedControls: [max_results, max_response_size, min_score, path_filters]
+workflows:
+  - id: workflow.route_to_table.jpa-hibernate
+    version: 1
+    intentId: workflow.route_to_table
+    pluginId: jpa-hibernate
+    title: Resolve JPA or Hibernate entity to canonical table
+    priority: 45
+    requiredCapabilities: [jpa.hibernate-model]
+    optionalCapabilities: [java.source-model, sql.schema-model]
+    bounds:
+      maxResults: 10
+      maxResponseSize: 32768
+      maxDepth: 6
+      maxHops: 6
+      minScore: 0.25
+    steps:
+      - id: hibernate.find_entity
+        title: Find mapped entity
+        purpose: Resolve repository or DAO usage to the mapped database table.
+        dependsOn: [java.find_handler]
+        surfaceCapabilityIds: [jpa.hibernate]
+        canonicalTool: search_artifacts
+        pluginTool: jpa-hibernate.find_entity
+        artifactKinds: [jpa.entity]
+        linkTypes: [maps_to]
+        evidenceExpectations: [source_path, line_range, graph_path]
+    playbookRefs: [route-to-table-hibernate]
+playbooks:
+  - id: route-to-table-hibernate
+    workflowIntentId: workflow.route_to_table
+    title: Hibernate route-to-table mapping
+    documentationRef: route-to-table-hibernate
+    requiredCapabilities: [jpa.hibernate-model]
+    evidenceSemantics:
+      required: [source_path, line_range, graph_path]
+    diagnostics:
+      - io.parse_failure
+      - jpa.annotation_unsupported
+      - jpa.relationship_unresolved
+      - xml.missing_required_attribute
+    bounds:
+      defaultMaxResponseSize: 32768
+docs:
+  - id: overview
+    title: JPA Hibernate Retrieval Model
+    path: docs/overview.md
+  - id: route-to-table-hibernate
+    title: Hibernate Route-To-Table Playbook
+    path: docs/route-to-table.md

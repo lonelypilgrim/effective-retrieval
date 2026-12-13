@@ -1,0 +1,20 @@
+# Feature 121 — scorecard release-gate fixture profile.
+#
+# Top-level `sourceRoots` (feature 098) is read by ProjectProfileLoader.loadProfile.
+# java-source's default fallback is ONLY src/main/java (JavaSourceRootResolver.java:30),
+# so the test classes under src/test/java would NOT be indexed as java.method
+# siblings without an explicit java.test root here — and WITHOUT those siblings
+# the JUnit `same_method_as` link (JUnitSiblingLinkExtractor) and the sibling-
+# mediated `calls` coverage evidence (feature 118) cannot exist. We therefore
+# declare BOTH the main and test Java roots so real call-evidence coverage is
+# produced (memory note project_118_119_followons: test-root indexing for
+# unconfigured non-Maven projects is out-of-scope, so it MUST be configured).
+sourceRoots:
+  java.source:
+    - src/main/java
+  java.test:
+    - src/test/java
+pluginSettings:
+  # Clustering is opt-in; the scorecard probes do not need clusters — leave off for speed.
+  clustering:
+    enabled: false

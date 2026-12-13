@@ -1,0 +1,405 @@
+== target-rename
+status=ok
+subject=Subject[id=java.class:p.Target, name=Target, qualifiedName=Target, kind=java.class, containingTypeId=null, sourcePath=src/main/java/p/Target.java, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=rename
+overall=BREAKING
+finding.0=Finding[domain=web.servlet, severity=BREAKING, confidence=EXACT, dependentId=web.servlet:s, dependentKind=web.servlet, linkType=web.handled_by, via=[], evidence=Evidence[sourcePath=WEB-INF/web.xml, lineStart=42, lineEnd=44], note=web.handled_by binds to the FQN string; rename/delete breaks the web.xml <servlet-class> contract., remediation=update the <servlet-class> in web.xml.]
+finding.1=Finding[domain=spring.bean-config, severity=REVIEW, confidence=EXACT, dependentId=spring.bean:targetBean, dependentKind=spring.bean, linkType=configured_as, via=[], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=the bean definition references this artifact (class/factory-method); the change breaks the bean wiring., remediation=update the class=/factory-method in the bean definition.]
+finding.2=Finding[domain=spring.injection, severity=REVIEW, confidence=EXACT, dependentId=spring.bean:user, dependentKind=spring.bean, linkType=injects, via=[configured_as:spring.bean:targetBean], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=a rename breaks an FQN/by-name binding, but a by-TYPE-wired Spring bean may survive a rename; the graph cannot distinguish by-name vs by-type wiring (REVIEW)., remediation=update the ref=/bean id in the Spring config.]
+finding.3=Finding[domain=config.ref, severity=REVIEW, confidence=INFERRED, dependentId=config.property:p.target, dependentKind=config.property, linkType=configures, via=[], evidence=Evidence[sourcePath=config.properties, lineStart=42, lineEnd=44], note=configures is an INFERRED config.property→class name-match heuristic; surfaced as REVIEW, never BREAKING., remediation=review the config.property reference.]
+finding.4=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:q.C#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.5=Finding[domain=junit.caller, severity=REVIEW, confidence=HEURISTIC, dependentId=java.class:t.TargetTest, dependentKind=java.class, linkType=tests, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a covering test references this artifact; the change may break the test (HEURISTIC at class level)., remediation=update the referencing test.]
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={config.ref=1, java.caller=1, junit.caller=1, spring.bean-config=1, spring.injection=1, web.servlet=1}
+bySeverity={BREAKING=1, REVIEW=5}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=null
+delivery=null
+== target-delete
+status=ok
+subject=Subject[id=java.class:p.Target, name=Target, qualifiedName=Target, kind=java.class, containingTypeId=null, sourcePath=src/main/java/p/Target.java, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=delete
+overall=BREAKING
+finding.0=Finding[domain=spring.bean-config, severity=BREAKING, confidence=EXACT, dependentId=spring.bean:targetBean, dependentKind=spring.bean, linkType=configured_as, via=[], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=the bean definition references this artifact (class/factory-method); the change breaks the bean wiring., remediation=update the class=/factory-method in the bean definition.]
+finding.1=Finding[domain=spring.injection, severity=BREAKING, confidence=EXACT, dependentId=spring.bean:user, dependentKind=spring.bean, linkType=injects, via=[configured_as:spring.bean:targetBean], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=the injected dependency is removed; every injector breaks., remediation=update the ref=/bean id in the Spring config.]
+finding.2=Finding[domain=web.servlet, severity=BREAKING, confidence=EXACT, dependentId=web.servlet:s, dependentKind=web.servlet, linkType=web.handled_by, via=[], evidence=Evidence[sourcePath=WEB-INF/web.xml, lineStart=42, lineEnd=44], note=web.handled_by binds to the FQN string; rename/delete breaks the web.xml <servlet-class> contract., remediation=update the <servlet-class> in web.xml.]
+finding.3=Finding[domain=config.ref, severity=REVIEW, confidence=INFERRED, dependentId=config.property:p.target, dependentKind=config.property, linkType=configures, via=[], evidence=Evidence[sourcePath=config.properties, lineStart=42, lineEnd=44], note=configures is an INFERRED config.property→class name-match heuristic; surfaced as REVIEW, never BREAKING., remediation=review the config.property reference.]
+finding.4=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:q.C#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.5=Finding[domain=junit.caller, severity=REVIEW, confidence=HEURISTIC, dependentId=java.class:t.TargetTest, dependentKind=java.class, linkType=tests, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a covering test references this artifact; the change may break the test (HEURISTIC at class level)., remediation=update the referencing test.]
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={config.ref=1, java.caller=1, junit.caller=1, spring.bean-config=1, spring.injection=1, web.servlet=1}
+bySeverity={BREAKING=3, REVIEW=3}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=null
+delivery=null
+== target-move-pkg
+status=ok
+subject=Subject[id=java.class:p.Target, name=Target, qualifiedName=Target, kind=java.class, containingTypeId=null, sourcePath=src/main/java/p/Target.java, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=move
+overall=BREAKING
+finding.0=Finding[domain=web.servlet, severity=BREAKING, confidence=EXACT, dependentId=web.servlet:s, dependentKind=web.servlet, linkType=web.handled_by, via=[], evidence=Evidence[sourcePath=WEB-INF/web.xml, lineStart=42, lineEnd=44], note=web.handled_by binds to the FQN string; rename/delete breaks the web.xml <servlet-class> contract., remediation=update the <servlet-class> in web.xml.]
+finding.1=Finding[domain=spring.bean-config, severity=REVIEW, confidence=EXACT, dependentId=spring.bean:targetBean, dependentKind=spring.bean, linkType=configured_as, via=[], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=the bean definition references this artifact (class/factory-method); the change breaks the bean wiring., remediation=update the class=/factory-method in the bean definition.]
+finding.2=Finding[domain=spring.injection, severity=REVIEW, confidence=EXACT, dependentId=spring.bean:user, dependentKind=spring.bean, linkType=injects, via=[configured_as:spring.bean:targetBean], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=the injected dependency is removed; every injector breaks., remediation=update the ref=/bean id in the Spring config.]
+finding.3=Finding[domain=config.ref, severity=REVIEW, confidence=INFERRED, dependentId=config.property:p.target, dependentKind=config.property, linkType=configures, via=[], evidence=Evidence[sourcePath=config.properties, lineStart=42, lineEnd=44], note=configures is an INFERRED config.property→class name-match heuristic; surfaced as REVIEW, never BREAKING., remediation=review the config.property reference.]
+finding.4=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:q.C#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.5=Finding[domain=junit.caller, severity=REVIEW, confidence=HEURISTIC, dependentId=java.class:t.TargetTest, dependentKind=java.class, linkType=tests, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a covering test references this artifact; the change may break the test (HEURISTIC at class level)., remediation=update the referencing test.]
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={config.ref=1, java.caller=1, junit.caller=1, spring.bean-config=1, spring.injection=1, web.servlet=1}
+bySeverity={BREAKING=1, REVIEW=5}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=null
+delivery=null
+== target-move-same
+status=ok
+subject=Subject[id=java.class:p.Target, name=Target, qualifiedName=Target, kind=java.class, containingTypeId=null, sourcePath=src/main/java/p/Target.java, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=move
+overall=SAFE
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={}
+bySeverity={}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=same-FQN move breaks nothing the graph tracks (links are by id/FQN, not path).
+delivery=null
+== target-move-none
+status=ok
+subject=Subject[id=java.class:p.Target, name=Target, qualifiedName=Target, kind=java.class, containingTypeId=null, sourcePath=src/main/java/p/Target.java, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=move
+overall=BREAKING
+finding.0=Finding[domain=web.servlet, severity=BREAKING, confidence=EXACT, dependentId=web.servlet:s, dependentKind=web.servlet, linkType=web.handled_by, via=[], evidence=Evidence[sourcePath=WEB-INF/web.xml, lineStart=42, lineEnd=44], note=web.handled_by binds to the FQN string; rename/delete breaks the web.xml <servlet-class> contract., remediation=update the <servlet-class> in web.xml.]
+finding.1=Finding[domain=spring.bean-config, severity=REVIEW, confidence=EXACT, dependentId=spring.bean:targetBean, dependentKind=spring.bean, linkType=configured_as, via=[], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=the bean definition references this artifact (class/factory-method); the change breaks the bean wiring., remediation=update the class=/factory-method in the bean definition.]
+finding.2=Finding[domain=spring.injection, severity=REVIEW, confidence=EXACT, dependentId=spring.bean:user, dependentKind=spring.bean, linkType=injects, via=[configured_as:spring.bean:targetBean], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=the injected dependency is removed; every injector breaks., remediation=update the ref=/bean id in the Spring config.]
+finding.3=Finding[domain=config.ref, severity=REVIEW, confidence=INFERRED, dependentId=config.property:p.target, dependentKind=config.property, linkType=configures, via=[], evidence=Evidence[sourcePath=config.properties, lineStart=42, lineEnd=44], note=configures is an INFERRED config.property→class name-match heuristic; surfaced as REVIEW, never BREAKING., remediation=review the config.property reference.]
+finding.4=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:q.C#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.5=Finding[domain=junit.caller, severity=REVIEW, confidence=HEURISTIC, dependentId=java.class:t.TargetTest, dependentKind=java.class, linkType=tests, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a covering test references this artifact; the change may break the test (HEURISTIC at class level)., remediation=update the referencing test.]
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={config.ref=1, java.caller=1, junit.caller=1, spring.bean-config=1, spring.injection=1, web.servlet=1}
+bySeverity={BREAKING=1, REVIEW=5}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=move without newPath: the FQN-change could not be determined; listing the rename-row dependents.
+delivery=null
+== hub-rename
+status=ok
+subject=Subject[id=java.class:p.Hub, name=Hub, qualifiedName=Hub, kind=java.class, containingTypeId=null, sourcePath=src/main/java/p/Hub.java, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=rename
+overall=REVIEW
+finding.0=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C00#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.1=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C01#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.2=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C02#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.3=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C03#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.4=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C04#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.5=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C05#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.6=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C06#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.7=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C07#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.8=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C08#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.9=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C09#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.10=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C10#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.11=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C11#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.12=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C12#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.13=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C13#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.14=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C14#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.15=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C15#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.16=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C16#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.17=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C17#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.18=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C18#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.19=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C19#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.20=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C20#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.21=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C21#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.22=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C22#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.23=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C23#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.24=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C24#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.25=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C25#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.26=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C26#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.27=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C27#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.28=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C28#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.29=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C29#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.30=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C30#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.31=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C31#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.32=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C32#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.33=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C33#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.34=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C34#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.35=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C35#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.36=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C36#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.37=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C37#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.38=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C38#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.39=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C39#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.40=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C40#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.41=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C41#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.42=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C42#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.43=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C43#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.44=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C44#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.45=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C45#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.46=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C46#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.47=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C47#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.48=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C48#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+finding.49=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:h.C49#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+findingsTruncated=true
+omittedCount=2
+followupHandle=java.caller@after=java.method:h.C49#m()
+byDomain={java.caller=50}
+bySeverity={REVIEW=50}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=null
+delivery=null
+== api-delete
+status=ok
+subject=Subject[id=java.interface:p.Api, name=Api, qualifiedName=Api, kind=java.interface, containingTypeId=null, sourcePath=src/main/java/p/Api.java, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=delete
+overall=SAFE
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={}
+bySeverity={}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=null
+delivery=null
+== method-rename
+status=ok
+subject=Subject[id=java.method:p.Target#m(), name=m, qualifiedName=m, kind=java.method, containingTypeId=java.class:p.Target, sourcePath=src/main/java/p/Target.java, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=rename
+overall=REVIEW
+finding.0=Finding[domain=java.caller, severity=REVIEW, confidence=INFERRED, dependentId=java.method:q.C#m(), dependentKind=java.method, linkType=calls, via=[], evidence=Evidence[sourcePath=Link.java, lineStart=42, lineEnd=44], note=a bytecode-confirmed (compiler-grade EXACT) caller is auto-BREAKING — the change definitely breaks that exact call site; an INFERRED/HEURISTIC caller stays REVIEW (the graph cannot be certain the call resolves to this method)., remediation=update the calling site.]
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={java.caller=1}
+bySeverity={REVIEW=1}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=null
+delivery=null
+== bean-delete
+status=ok
+subject=Subject[id=spring.bean:targetBean, name=targetBean, qualifiedName=targetBean, kind=spring.bean, containingTypeId=null, sourcePath=spring/applicationContext.xml, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=delete
+overall=BREAKING
+finding.0=Finding[domain=spring.bean-config, severity=BREAKING, confidence=EXACT, dependentId=java.class:p.Target, dependentKind=java.class, linkType=configured_as, via=[], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=the bean definition references this artifact (class/factory-method); the change breaks the bean wiring., remediation=update the class=/factory-method in the bean definition.]
+finding.1=Finding[domain=spring.injection, severity=BREAKING, confidence=EXACT, dependentId=spring.bean:user, dependentKind=spring.bean, linkType=injects, via=[], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=the injected dependency is removed; every injector breaks., remediation=update the ref=/bean id in the Spring config.]
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={spring.bean-config=1, spring.injection=1}
+bySeverity={BREAKING=2}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=null
+delivery=null
+== entity-rename
+status=ok
+subject=Subject[id=jpa.entity:p.E, name=E, qualifiedName=E, kind=jpa.entity, containingTypeId=null, sourcePath=src/main/java/p/E.java, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=rename
+overall=REVIEW
+finding.0=Finding[domain=jpa.mapping, severity=REVIEW, confidence=EXACT, dependentId=db.table:T, dependentKind=db.table, linkType=maps_to, via=[], evidence=Evidence[sourcePath=hibernate/Mapping.hbm.xml, lineStart=42, lineEnd=44], note=the table is unchanged; the ORM mapping breaks only if the entity name is derived (REVIEW)., remediation=update the <class>/entity mapping in the ORM file.]
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={jpa.mapping=1}
+bySeverity={REVIEW=1}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=null
+delivery=null
+== table-delete
+status=ok
+subject=Subject[id=db.table:T, name=T, qualifiedName=T, kind=db.table, containingTypeId=null, sourcePath=schema.xml, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=delete
+overall=BREAKING
+finding.0=Finding[domain=jpa.mapping, severity=BREAKING, confidence=EXACT, dependentId=jpa.entity:p.E, dependentKind=jpa.entity, linkType=maps_to, via=[], evidence=Evidence[sourcePath=hibernate/Mapping.hbm.xml, lineStart=42, lineEnd=44], note=the entity/table mapping target moves or vanishes., remediation=update the <class>/entity mapping in the ORM file.]
+finding.1=Finding[domain=liquibase, severity=BREAKING, confidence=EXACT, dependentId=liquibase.changeset:c1, dependentKind=liquibase.changeset, linkType=changeset.creates_table, via=[], evidence=Evidence[sourcePath=liquibase/schema.xml, lineStart=42, lineEnd=44], note=the Liquibase create-table DDL names this table; rename/delete breaks the create/reference contract., remediation=update the create-table/changeset in the Liquibase changelog.]
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={jpa.mapping=1, liquibase=1}
+bySeverity={BREAKING=2}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=null
+delivery=null
+== target-rename/no-inferred
+status=ok
+subject=Subject[id=java.class:p.Target, name=Target, qualifiedName=Target, kind=java.class, containingTypeId=null, sourcePath=src/main/java/p/Target.java, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=rename
+overall=BREAKING
+finding.0=Finding[domain=web.servlet, severity=BREAKING, confidence=EXACT, dependentId=web.servlet:s, dependentKind=web.servlet, linkType=web.handled_by, via=[], evidence=Evidence[sourcePath=WEB-INF/web.xml, lineStart=42, lineEnd=44], note=web.handled_by binds to the FQN string; rename/delete breaks the web.xml <servlet-class> contract., remediation=update the <servlet-class> in web.xml.]
+finding.1=Finding[domain=spring.bean-config, severity=REVIEW, confidence=EXACT, dependentId=spring.bean:targetBean, dependentKind=spring.bean, linkType=configured_as, via=[], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=the bean definition references this artifact (class/factory-method); the change breaks the bean wiring., remediation=update the class=/factory-method in the bean definition.]
+finding.2=Finding[domain=spring.injection, severity=REVIEW, confidence=EXACT, dependentId=spring.bean:user, dependentKind=spring.bean, linkType=injects, via=[configured_as:spring.bean:targetBean], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=a rename breaks an FQN/by-name binding, but a by-TYPE-wired Spring bean may survive a rename; the graph cannot distinguish by-name vs by-type wiring (REVIEW)., remediation=update the ref=/bean id in the Spring config.]
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={spring.bean-config=1, spring.injection=1, web.servlet=1}
+bySeverity={BREAKING=1, REVIEW=2}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=null
+delivery=null
+== target-delete/no-inferred
+status=ok
+subject=Subject[id=java.class:p.Target, name=Target, qualifiedName=Target, kind=java.class, containingTypeId=null, sourcePath=src/main/java/p/Target.java, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=delete
+overall=BREAKING
+finding.0=Finding[domain=spring.bean-config, severity=BREAKING, confidence=EXACT, dependentId=spring.bean:targetBean, dependentKind=spring.bean, linkType=configured_as, via=[], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=the bean definition references this artifact (class/factory-method); the change breaks the bean wiring., remediation=update the class=/factory-method in the bean definition.]
+finding.1=Finding[domain=spring.injection, severity=BREAKING, confidence=EXACT, dependentId=spring.bean:user, dependentKind=spring.bean, linkType=injects, via=[configured_as:spring.bean:targetBean], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=the injected dependency is removed; every injector breaks., remediation=update the ref=/bean id in the Spring config.]
+finding.2=Finding[domain=web.servlet, severity=BREAKING, confidence=EXACT, dependentId=web.servlet:s, dependentKind=web.servlet, linkType=web.handled_by, via=[], evidence=Evidence[sourcePath=WEB-INF/web.xml, lineStart=42, lineEnd=44], note=web.handled_by binds to the FQN string; rename/delete breaks the web.xml <servlet-class> contract., remediation=update the <servlet-class> in web.xml.]
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={spring.bean-config=1, spring.injection=1, web.servlet=1}
+bySeverity={BREAKING=3}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=null
+delivery=null
+== target-move-pkg/no-inferred
+status=ok
+subject=Subject[id=java.class:p.Target, name=Target, qualifiedName=Target, kind=java.class, containingTypeId=null, sourcePath=src/main/java/p/Target.java, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=move
+overall=BREAKING
+finding.0=Finding[domain=web.servlet, severity=BREAKING, confidence=EXACT, dependentId=web.servlet:s, dependentKind=web.servlet, linkType=web.handled_by, via=[], evidence=Evidence[sourcePath=WEB-INF/web.xml, lineStart=42, lineEnd=44], note=web.handled_by binds to the FQN string; rename/delete breaks the web.xml <servlet-class> contract., remediation=update the <servlet-class> in web.xml.]
+finding.1=Finding[domain=spring.bean-config, severity=REVIEW, confidence=EXACT, dependentId=spring.bean:targetBean, dependentKind=spring.bean, linkType=configured_as, via=[], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=the bean definition references this artifact (class/factory-method); the change breaks the bean wiring., remediation=update the class=/factory-method in the bean definition.]
+finding.2=Finding[domain=spring.injection, severity=REVIEW, confidence=EXACT, dependentId=spring.bean:user, dependentKind=spring.bean, linkType=injects, via=[configured_as:spring.bean:targetBean], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=the injected dependency is removed; every injector breaks., remediation=update the ref=/bean id in the Spring config.]
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={spring.bean-config=1, spring.injection=1, web.servlet=1}
+bySeverity={BREAKING=1, REVIEW=2}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=null
+delivery=null
+== target-move-same/no-inferred
+status=ok
+subject=Subject[id=java.class:p.Target, name=Target, qualifiedName=Target, kind=java.class, containingTypeId=null, sourcePath=src/main/java/p/Target.java, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=move
+overall=SAFE
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={}
+bySeverity={}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=same-FQN move breaks nothing the graph tracks (links are by id/FQN, not path).
+delivery=null
+== target-move-none/no-inferred
+status=ok
+subject=Subject[id=java.class:p.Target, name=Target, qualifiedName=Target, kind=java.class, containingTypeId=null, sourcePath=src/main/java/p/Target.java, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=move
+overall=BREAKING
+finding.0=Finding[domain=web.servlet, severity=BREAKING, confidence=EXACT, dependentId=web.servlet:s, dependentKind=web.servlet, linkType=web.handled_by, via=[], evidence=Evidence[sourcePath=WEB-INF/web.xml, lineStart=42, lineEnd=44], note=web.handled_by binds to the FQN string; rename/delete breaks the web.xml <servlet-class> contract., remediation=update the <servlet-class> in web.xml.]
+finding.1=Finding[domain=spring.bean-config, severity=REVIEW, confidence=EXACT, dependentId=spring.bean:targetBean, dependentKind=spring.bean, linkType=configured_as, via=[], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=the bean definition references this artifact (class/factory-method); the change breaks the bean wiring., remediation=update the class=/factory-method in the bean definition.]
+finding.2=Finding[domain=spring.injection, severity=REVIEW, confidence=EXACT, dependentId=spring.bean:user, dependentKind=spring.bean, linkType=injects, via=[configured_as:spring.bean:targetBean], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=the injected dependency is removed; every injector breaks., remediation=update the ref=/bean id in the Spring config.]
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={spring.bean-config=1, spring.injection=1, web.servlet=1}
+bySeverity={BREAKING=1, REVIEW=2}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=move without newPath: the FQN-change could not be determined; listing the rename-row dependents.
+delivery=null
+== hub-rename/no-inferred
+status=ok
+subject=Subject[id=java.class:p.Hub, name=Hub, qualifiedName=Hub, kind=java.class, containingTypeId=null, sourcePath=src/main/java/p/Hub.java, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=rename
+overall=SAFE
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={}
+bySeverity={}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=null
+delivery=null
+== api-delete/no-inferred
+status=ok
+subject=Subject[id=java.interface:p.Api, name=Api, qualifiedName=Api, kind=java.interface, containingTypeId=null, sourcePath=src/main/java/p/Api.java, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=delete
+overall=SAFE
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={}
+bySeverity={}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=null
+delivery=null
+== method-rename/no-inferred
+status=ok
+subject=Subject[id=java.method:p.Target#m(), name=m, qualifiedName=m, kind=java.method, containingTypeId=java.class:p.Target, sourcePath=src/main/java/p/Target.java, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=rename
+overall=SAFE
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={}
+bySeverity={}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=null
+delivery=null
+== bean-delete/no-inferred
+status=ok
+subject=Subject[id=spring.bean:targetBean, name=targetBean, qualifiedName=targetBean, kind=spring.bean, containingTypeId=null, sourcePath=spring/applicationContext.xml, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=delete
+overall=BREAKING
+finding.0=Finding[domain=spring.bean-config, severity=BREAKING, confidence=EXACT, dependentId=java.class:p.Target, dependentKind=java.class, linkType=configured_as, via=[], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=the bean definition references this artifact (class/factory-method); the change breaks the bean wiring., remediation=update the class=/factory-method in the bean definition.]
+finding.1=Finding[domain=spring.injection, severity=BREAKING, confidence=EXACT, dependentId=spring.bean:user, dependentKind=spring.bean, linkType=injects, via=[], evidence=Evidence[sourcePath=spring/applicationContext.xml, lineStart=42, lineEnd=44], note=the injected dependency is removed; every injector breaks., remediation=update the ref=/bean id in the Spring config.]
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={spring.bean-config=1, spring.injection=1}
+bySeverity={BREAKING=2}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=null
+delivery=null
+== entity-rename/no-inferred
+status=ok
+subject=Subject[id=jpa.entity:p.E, name=E, qualifiedName=E, kind=jpa.entity, containingTypeId=null, sourcePath=src/main/java/p/E.java, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=rename
+overall=REVIEW
+finding.0=Finding[domain=jpa.mapping, severity=REVIEW, confidence=EXACT, dependentId=db.table:T, dependentKind=db.table, linkType=maps_to, via=[], evidence=Evidence[sourcePath=hibernate/Mapping.hbm.xml, lineStart=42, lineEnd=44], note=the table is unchanged; the ORM mapping breaks only if the entity name is derived (REVIEW)., remediation=update the <class>/entity mapping in the ORM file.]
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={jpa.mapping=1}
+bySeverity={REVIEW=1}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=null
+delivery=null
+== table-delete/no-inferred
+status=ok
+subject=Subject[id=db.table:T, name=T, qualifiedName=T, kind=db.table, containingTypeId=null, sourcePath=schema.xml, lineStart=10, lineEnd=20, confidence=EXACT]
+changeType=delete
+overall=BREAKING
+finding.0=Finding[domain=jpa.mapping, severity=BREAKING, confidence=EXACT, dependentId=jpa.entity:p.E, dependentKind=jpa.entity, linkType=maps_to, via=[], evidence=Evidence[sourcePath=hibernate/Mapping.hbm.xml, lineStart=42, lineEnd=44], note=the entity/table mapping target moves or vanishes., remediation=update the <class>/entity mapping in the ORM file.]
+finding.1=Finding[domain=liquibase, severity=BREAKING, confidence=EXACT, dependentId=liquibase.changeset:c1, dependentKind=liquibase.changeset, linkType=changeset.creates_table, via=[], evidence=Evidence[sourcePath=liquibase/schema.xml, lineStart=42, lineEnd=44], note=the Liquibase create-table DDL names this table; rename/delete breaks the create/reference contract., remediation=update the create-table/changeset in the Liquibase changelog.]
+findingsTruncated=false
+omittedCount=0
+followupHandle=null
+byDomain={jpa.mapping=1, liquibase=1}
+bySeverity={BREAKING=2}
+uncheckedDomains=[freemarker.template-refs, java.field-references, jsp, mybatis.mapper.not-present-in-index, reflection, spring.default-bean-naming, struts.action.not-present-in-index, template.property-refs, wiring.by-type-vs-by-name]
+missingEvidence=[]
+note=null
+delivery=null

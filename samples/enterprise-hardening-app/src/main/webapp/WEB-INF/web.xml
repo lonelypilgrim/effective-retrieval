@@ -1,0 +1,5 @@
+<web-app>
+  <servlet-mapping>
+    <url-pattern>/orders/*</url-pattern>
+  </servlet-mapping>
+</web-app>

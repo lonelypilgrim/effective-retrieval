@@ -1,0 +1,17 @@
+workflows:
+  - id: workflow.route_to_table.struts
+    intentId: workflow.route_to_table
+    title: Cyclic
+    requiredCapabilities: [struts.route-model]
+    steps:
+      - id: struts.first
+        title: First
+        purpose: first
+        dependsOn: [struts.second]
+        canonicalTool: search_artifacts
+      - id: struts.second
+        title: Second
+        purpose: second
+        dependsOn: [struts.first]
+        canonicalTool: search_artifacts
+

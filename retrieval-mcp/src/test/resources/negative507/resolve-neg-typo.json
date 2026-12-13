@@ -1,0 +1,1 @@
+{"nearMisses":[{"name":"SubmitOrderAction","distance":1,"artifactId":"java.class:com.acme.order.SubmitOrderAction"}],"generationId":"gen-507-negative","freshness":"CURRENT","diagnostics":[{"code":"resolve.no_match","severity":"INFO","message":"No competing candidates matched the symbol name."}]}

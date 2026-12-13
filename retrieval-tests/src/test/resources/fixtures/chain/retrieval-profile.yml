@@ -1,0 +1,26 @@
+# ProjectProfileLoader (retrieval-core-runtime/src/main/java/io/effective/
+# retrieval/core/runtime/profile/ProjectProfileLoader.java:21) reads ONLY
+# `pluginSettings` from this YAML. Top-level keys like `id`, `projectRoot`,
+# `sourceRoots`, `includePatterns`, `excludePatterns` are IGNORED at this
+# call path. Each plugin's root resolution falls back to its own
+# DEFAULT_ROOTS (e.g. struts-xml falls back to ["src/main/webapp/WEB-INF",
+# "src/main/resources"]; spring-beans falls back to "src/main/resources";
+# mybatis falls back to "src/main/resources"; java-source falls back to
+# "src/main/java"). The fixture layout matches every default EXCEPT
+# freemarker (default is "webapp/WEB-INF/templates") — overridden below.
+pluginSettings:
+  # Feature 069: clustering is OPT-IN (default off) after the 068 default-on regression.
+  # The chain fixture's US1/US6 FETCH_CLUSTER scenarios require a cluster snapshot, so it
+  # opts in here (ChainFixtureLoader wires the step; this flag tells the indexer to run it).
+  clustering:
+    enabled: true
+  # Round 3 CRITICAL fix: freemarker plugin's DEFAULT_ROOTS is
+  # "webapp/WEB-INF/templates" (FreeMarkerTemplateExtractor.java:31).
+  # The fixture places workspace.ftl at src/main/webapp/WEB-INF/ftl/ so the
+  # plugin MUST be told where to scan, or the template is never indexed
+  # and US1's renders_template assertion fails.
+  freemarker:
+    roots:
+      - src/main/webapp/WEB-INF/ftl
+    extensions:
+      - .ftl

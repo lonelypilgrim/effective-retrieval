@@ -1,0 +1,7 @@
+{
+  "queries": [
+    {"query": "java.class:com.example.orders.OrderService", "top": "java.class:com.example.orders.OrderService", "matchPhase": "EXACT", "score": 1.0},
+    {"query": "orderService", "top": "spring.bean:orderService", "matchPhase": "PROBE"},
+    {"query": "timeout", "top": "config.property:orders.timeout.ms", "matchPhase": "BM25"}
+  ]
+}

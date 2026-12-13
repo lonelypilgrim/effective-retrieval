@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>io.effective.retrieval</groupId>
+        <artifactId>effective-retrieval-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>retrieval-cluster-api</artifactId>
+    <name>Effective Retrieval Cluster API</name>
+    <properties>
+        <!-- BRANCH-coverage ratchet floor (feature 281 mechanism, closed by feature 322):
+             module measured 50.00% branch, floored DOWN to 0.50. Raise only after
+             re-measuring. Baseline: specs/322-coverage-instrument-truth/evidence.md -->
+        <jacoco.branch.minimum>0.50</jacoco.branch.minimum>
+        <!-- LINE-coverage ratchet floor (feature 322): module measured 100.00% line, so
+             floor(measured, 2dp) is 1.00. This is the ONLY zero-slack floor in the reactor and it is
+             deliberate, not an oversight: the module is 6 files at 100% and the ratchet keeps it there.
+             CONSEQUENCE, stated so nobody has to discover it: the next uncovered line added here fails
+             the build. The sanctioned move is to cover the line, or — if that is genuinely wrong for
+             the change — to lower this floor IN THE SAME COMMIT with the reason in the message, which
+             is a visible, reviewable act rather than a silent drift. Raise only after re-measuring.
+             Baseline: specs/322-coverage-instrument-truth/evidence.md -->
+        <jacoco.line.minimum>1.00</jacoco.line.minimum>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-core-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

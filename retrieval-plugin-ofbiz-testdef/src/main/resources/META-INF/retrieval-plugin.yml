@@ -1,0 +1,18 @@
+id: ofbiz-testdef
+version: 0.1.0
+produces:
+  artifactKinds: [test.suite.junit, test.junit.method]
+  linkTypes: [tests]
+  diagnostics:
+    - tests.production_target_unresolved
+    - ofbiz.testdef.external_class
+    - tests.recall_incomplete
+    - ofbiz.testdef.xml_parse_failure
+consumes:
+  artifactKinds: [java.class, java.method]
+integrations:
+  - id: ofbiz-testdef-suite-tests-class
+    sourceKind: test.junit.method
+    targetKind: java.class
+    linkType: tests
+    linkExtractionScope: PROJECT_WIDE

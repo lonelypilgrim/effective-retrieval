@@ -1,0 +1,4 @@
+package demo;
+public class EmptyProvider {
+    public static String provideSql() { return "SELECT * FROM empty_method_orders"; }
+}

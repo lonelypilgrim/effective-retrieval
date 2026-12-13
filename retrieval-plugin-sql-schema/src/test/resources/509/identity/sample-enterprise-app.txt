@@ -1,0 +1,8 @@
+A [db.table:catalog=@missing;schema=@missing;table=u:ORDERS, db.table, root, ORDERS, ORDERS, Database table ORDERS, CREATE TABLE ORDERS (
+  ID VARCHAR(64) PRIMARY KEY,
+  STATUS VARCHAR(32)
+);, db/schema.sql, {catalogMissing=true, catalogQuoted=false, legacyId=db.table:ORDERS, qualifierSource=sql.ddl, schemaMissing=true, schemaQuoted=false, tableNormalized=ORDERS, tableOriginal=ORDERS, tableProvenance=ddl, tableQuoted=false}, sql-schema, artifacts-1, [Evidence[producer=sql-schema, sourcePath=db/schema.sql, lineStart=1, lineEnd=4, snippet=CREATE TABLE ORDERS (
+  ID VARCHAR(64) PRIMARY KEY,
+  STATUS VARCHAR(32)
+);, reason=DDL table declaration, confidence=EXACT, precision=EXACT_RANGE]]]
+ownerCapHits 0

@@ -1,0 +1,4 @@
+Feature 345 — honest-zero fixture (spec P12 / FR-016). Second unclaimed-extension file, so the
+fixture proves "no file matched ANY type domain" rather than "the tree held one odd file".
+2026-08-16T00:00:00Z|sensor-a|0
+2026-08-16T00:05:00Z|sensor-b|0

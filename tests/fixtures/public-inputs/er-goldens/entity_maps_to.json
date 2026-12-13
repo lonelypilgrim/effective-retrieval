@@ -1,0 +1,15 @@
+{
+ "expansionCount": 2,
+ "freshness": "FRESH",
+ "mode": "nodes",
+ "nodes": [
+  {
+   "artifactId": "db.table:catalog=@missing;schema=@missing;table=u:ALLERGY_REACTION",
+   "depth": 1,
+   "kind": "db.table",
+   "module": "root",
+   "sourceLocation": "api/src/main/java/org/openmrs/AllergyReaction.java"
+  }
+ ],
+ "truncated": false
+}

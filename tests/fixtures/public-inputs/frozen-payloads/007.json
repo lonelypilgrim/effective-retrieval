@@ -1,0 +1,10 @@
+{
+  "projectRoot": "/home/maks/projects/openmrs-core",
+  "baseRef": "working-tree",
+  "productionJavaLoc": 48633,
+  "executableTestLoc": 48734,
+  "testToProductionRatio": "1.002",
+  "minimumRatio": "2.000",
+  "passed": false,
+  "testLocGap": 48532
+}

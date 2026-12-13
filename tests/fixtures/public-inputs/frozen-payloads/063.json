@@ -1,0 +1,135 @@
+{
+  "originArtifactId": "db.table:catalog=@missing;schema=@missing;table=u:GLOBAL_PROPERTY",
+  "impacted": [
+    {
+      "id": "jpa.entity:org.openmrs.GlobalProperty",
+      "name": "GlobalProperty",
+      "kind": "jpa.entity",
+      "location": {
+        "path": "api/src/main/resources/org/openmrs/api/db/hibernate/GlobalProperty.hbm.xml",
+        "rangePrecision": "FILE_ONLY",
+        "coordinateSource": "SOURCE_LOCATION_STRING"
+      },
+      "linkType": "maps_to"
+    },
+    {
+      "id": "liquibase.changeset:Wikum Weerakutti (generated):1749637305420-48:api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.7.x.xml",
+      "name": "Wikum Weerakutti (generated):1749637305420-48",
+      "kind": "liquibase.changeset",
+      "location": {
+        "path": "api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.7.x.xml",
+        "rangePrecision": "FILE_ONLY",
+        "coordinateSource": "SOURCE_LOCATION_STRING"
+      },
+      "linkType": "changeset.creates_table"
+    },
+    {
+      "id": "liquibase.changeset:Wikum Weerakutti (generated):1753955105844-48:api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.8.x.xml",
+      "name": "Wikum Weerakutti (generated):1753955105844-48",
+      "kind": "liquibase.changeset",
+      "location": {
+        "path": "api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.8.x.xml",
+        "rangePrecision": "FILE_ONLY",
+        "coordinateSource": "SOURCE_LOCATION_STRING"
+      },
+      "linkType": "changeset.creates_table"
+    },
+    {
+      "id": "liquibase.changeset:Wikum Weerakutti (generated):1753955105844-48:org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.8.x.xml",
+      "name": "Wikum Weerakutti (generated):1753955105844-48",
+      "kind": "liquibase.changeset",
+      "location": {
+        "path": "org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.8.x.xml",
+        "rangePrecision": "FILE_ONLY",
+        "coordinateSource": "SOURCE_LOCATION_STRING"
+      },
+      "linkType": "changeset.creates_table"
+    },
+    {
+      "id": "liquibase.changeset:danielkayiwa (generated):1644357630219-47:api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.5.x.xml",
+      "name": "danielkayiwa (generated):1644357630219-47",
+      "kind": "liquibase.changeset",
+      "location": {
+        "path": "api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.5.x.xml",
+        "rangePrecision": "FILE_ONLY",
+        "coordinateSource": "SOURCE_LOCATION_STRING"
+      },
+      "linkType": "changeset.creates_table"
+    },
+    {
+      "id": "liquibase.changeset:manoj (generated):1698595905189-47:api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.6.x.xml",
+      "name": "manoj (generated):1698595905189-47",
+      "kind": "liquibase.changeset",
+      "location": {
+        "path": "api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.6.x.xml",
+        "rangePrecision": "FILE_ONLY",
+        "coordinateSource": "SOURCE_LOCATION_STRING"
+      },
+      "linkType": "changeset.creates_table"
+    },
+    {
+      "id": "liquibase.changeset:rafal (generated):1773924875542-48:api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.9.x.xml",
+      "name": "rafal (generated):1773924875542-48",
+      "kind": "liquibase.changeset",
+      "location": {
+        "path": "api/src/main/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-2.9.x.xml",
+        "rangePrecision": "FILE_ONLY",
+        "coordinateSource": "SOURCE_LOCATION_STRING"
+      },
+      "linkType": "changeset.creates_table"
+    },
+    {
+      "id": "liquibase.changeset:wikum (generated):1749621957093-48:liquibase/src/test/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-SNAPSHOT.xml",
+      "name": "wikum (generated):1749621957093-48",
+      "kind": "liquibase.changeset",
+      "location": {
+        "path": "liquibase/src/test/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-SNAPSHOT.xml",
+        "rangePrecision": "FILE_ONLY",
+        "coordinateSource": "SOURCE_LOCATION_STRING"
+      },
+      "linkType": "changeset.creates_table"
+    },
+    {
+      "id": "liquibase.changeset:wikum (generated):1749621957093-48:liquibase/src/test/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-UPDATED-SNAPSHOT.xml",
+      "name": "wikum (generated):1749621957093-48",
+      "kind": "liquibase.changeset",
+      "location": {
+        "path": "liquibase/src/test/resources/org/openmrs/liquibase/snapshots/schema-only/liquibase-schema-only-UPDATED-SNAPSHOT.xml",
+        "rangePrecision": "FILE_ONLY",
+        "coordinateSource": "SOURCE_LOCATION_STRING"
+      },
+      "linkType": "changeset.creates_table"
+    }
+  ],
+  "impactedDefaults": {
+    "confidence": "EXACT",
+    "hopDistance": 1
+  },
+  "freshnessState": "CURRENT",
+  "responseConfidence": {
+    "highest": "EXACT",
+    "lowest": "EXACT",
+    "countsByBand": {
+      "EXACT": 9
+    }
+  },
+  "pageInfo": {
+    "total": 9,
+    "returned": 9,
+    "hasMore": false,
+    "omittedCount": 0,
+    "byteEstimate": 3710,
+    "tokenEstimate": 928
+  },
+  "uncertainty": {
+    "clean": true,
+    "heuristicLinkCount": 0,
+    "inferredLinkCount": 0,
+    "reasonSummary": [
+      "changeset.creates_table",
+      "maps_to"
+    ],
+    "truncated": false,
+    "omittedCount": 0
+  }
+}

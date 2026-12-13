@@ -1,0 +1,21 @@
+package fixture;
+// MUST NOT FIRE: a SYNCHRONOUS cli.indexProject(...) sits between the marker and the helper call it
+// belongs to. Seeding the intervening-site list without the async filters made that synchronous
+// call block the marker, reporting a correctly-exempted site -- a false RED.
+class SyncCallBetweenMarkerFixture {
+    @TempDir
+    Path missingRoot;
+
+    @Test
+    void aSynchronousCallMustNotBlockTheMarker() {
+        RetrievalCliFacade cli = RetrievalCliFacade.withRuntimeFactory(RetrievalRuntimeFactory.localDefault());
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(factory);
+        // async-index-release-exempt: ProjectRootGuard refuses this root synchronously, no job.
+        cli.indexProject(missingRoot);
+        submitRefused(mcp);
+    }
+
+    private void submitRefused(McpRetrievalFacade mcp) {
+        mcp.indexProject(missingRoot);
+    }
+}

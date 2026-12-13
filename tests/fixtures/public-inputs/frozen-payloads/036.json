@@ -1,0 +1,89 @@
+{
+  "generation": "generation-ae81d177-7cd1-4d00-9fde-5bd82dfa3c40",
+  "artifact": {
+    "id": "test.junit.method:org.openmrs.api.PatientServiceTest#shouldCreatePatient",
+    "name": "shouldCreatePatient",
+    "kind": "test.junit.method",
+    "module": "root",
+    "location": {
+      "path": "api/src/test/java/org/openmrs/api/PatientServiceTest.java",
+      "rangePrecision": "FILE_ONLY",
+      "coordinateSource": "SOURCE_LOCATION_STRING"
+    },
+    "summary": "JUnit test org.openmrs.api.PatientServiceTest#shouldCreatePatient",
+    "producer": "tests-junit"
+  },
+  "sections": [
+    {
+      "name": "identity",
+      "title": "Identity",
+      "items": [
+        {
+          "label": "method",
+          "kind": "fact",
+          "value": "shouldCreatePatient"
+        },
+        {
+          "label": "qualifiedName",
+          "kind": "fact",
+          "value": "org.openmrs.api.PatientServiceTest#shouldCreatePatient"
+        },
+        {
+          "label": "testClass",
+          "kind": "fact",
+          "value": "org.openmrs.api.PatientServiceTest"
+        },
+        {
+          "label": "line",
+          "kind": "fact",
+          "line": 223
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "direction": "OUTGOING",
+      "type": "same_method_as",
+      "neighborId": "java.method:org.openmrs.api.PatientServiceTest#shouldCreatePatient()",
+      "neighborKind": "java.method",
+      "neighborName": "shouldCreatePatient",
+      "confidence": "EXACT",
+      "reason": "JUnit test method bound to its java.method sibling by declaring class + method name",
+      "evidence": {
+        "count": 1,
+        "bestConfidence": "EXACT",
+        "primary": {
+          "path": "api/src/test/java/org/openmrs/api/PatientServiceTest.java",
+          "startLine": 223,
+          "endLine": 223,
+          "reason": "JUnit test method"
+        }
+      }
+    }
+  ],
+  "evidence": {
+    "count": 2,
+    "bestConfidence": "EXACT",
+    "primary": {
+      "path": "api/src/test/java/org/openmrs/api/PatientServiceTest.java",
+      "startLine": 223,
+      "endLine": 223,
+      "reason": "JUnit test method"
+    }
+  },
+  "responseConfidence": "EXACT",
+  "negativeConstraints": {
+    "clean": true,
+    "truncated": false,
+    "omittedCount": 0
+  },
+  "uncertainty": {
+    "clean": true,
+    "heuristicLinkCount": 0,
+    "inferredLinkCount": 0,
+    "interfaceDispatchCount": 0,
+    "truncated": false,
+    "omittedCount": 0
+  }
+}

@@ -1,0 +1,19 @@
+package fixture;
+// MUST FIRE (Opus review C1): identical to GatewayFreshAssertionFixture plus ONE ordinary for loop.
+// An earlier rule accepted any loop keyword within 900 chars of a completion token, so these four
+// lines of unremarkable test code were enough to silence it. The loop's own BODY must poll.
+class GatewayLoopDecoyFixture {
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void anOrdinaryLoopIsNotAPoll() {
+        McpToolGateway gateway = McpServerMain.gatewayForTier(true);
+        gateway.invoke("manage_project_index",
+                Map.of("action", "reindex", "projectRoot", projectRoot.toString()));
+        for (String key : Map.of("a", 1).keySet()) {
+            assertThat(key).isNotBlank();
+        }
+        assertThat(inspect(gateway).freshness()).isEqualTo("FRESH");
+    }
+}

@@ -1,0 +1,703 @@
+{
+  "name": "validate_refactoring",
+  "description": "Deterministic, no-LLM, evidence-backed PRE-FLIGHT contract-safety check before you rename, delete, change the signature of, or move a Java/framework subject (java.class, java.interface, java.enum, java.record, java.annotation, java.method, spring.bean, jpa.entity, db.table; java.field is unsupported). Projects already-persisted typed graph links into a BOUNDED list of contract-breakage findings, each with a severity band (SAFE|REVIEW|BREAKING), the underlying link confidence, the via hop path, evidence at the contract-declaration (edit) site, and a remediation hint; plus an overall rating (overall=SAFE iff zero findings were materialized and the envelope is deliverable). Mints NO new facts/links, re-runs NO resolver, calls NO LLM, emits NO scores. HONESTY (do NOT over-trust a SAFE verdict): what is NOT checked is named in uncheckedDomains \u2014 reflection, spring.default-bean-naming, wiring.by-type-vs-by-name, freemarker.template-refs (the graph carries no template->class edge, so FreeMarker is UNCHECKED in v1, never a finding), template.property-refs, jsp, java.field-references, and the absent *.not-present-in-index plugin domains. java.type-reference: for a Java type subject (java.class, java.interface, java.enum, java.record or java.annotation) rename, delete or package-changing move, every type whose source names the subject (an in-repo type-reference link, one carrying the sites facet, that is not import-only, or an extends/implements clause) is one finding; an EXACT link is BREAKING, INFERRED/HEURISTIC stays REVIEW. A type that names only a nested type is not a finding of the outer type (java.type-reference.nested-types), and an index without type-reference links answers from supertype clauses alone (java.type-reference.not-present-in-index). For java.caller, a bytecode-confirmed (compiler-grade EXACT) calls edge is auto-BREAKING (the change definitely breaks that exact call site); INFERRED/HEURISTIC calls callers stay REVIEW. Error statuses (never SAFE): validation.unsupported_subject_kind, validation.unsupported_change_type, validate_refactoring.not_indexed. Byte delivery never converts known breakage to SAFE: validate_refactoring.delivery_refused preserves known risk/counts when no complete prefix or required honesty envelope fits. The shared 262144-byte compact JSON content limit applies to CLI too; followupHandle is a count-cap diagnostic locator, not a supported continuation token.",
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "artifactId",
+      "changeType"
+    ],
+    "properties": {
+      "artifactId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "description": "The subject artifact id (java.class|java.interface|java.enum|java.record|java.annotation|java.method|spring.bean|jpa.entity|db.table)."
+      },
+      "changeType": {
+        "type": "string",
+        "enum": [
+          "rename",
+          "delete",
+          "signature-change",
+          "move"
+        ],
+        "description": "The planned change. signature-change is java.method-only; move is Java-type/jpa.entity-only (java.class, java.interface, java.enum, java.record, java.annotation)."
+      },
+      "newName": {
+        "type": "string",
+        "maxLength": 4096,
+        "description": "The rename target (simple name or FQN) for the collision probe."
+      },
+      "newSignature": {
+        "type": "string",
+        "maxLength": 4096,
+        "description": "simpleName(param-types-as-stored), no whitespace, generics verbatim (e.g. add(int,Allergy))."
+      },
+      "newPath": {
+        "type": "string",
+        "maxLength": 4096,
+        "description": "The move target path/FQN; a same-FQN move is SAFE."
+      },
+      "includeInferred": {
+        "type": "boolean",
+        "default": true,
+        "description": "When false, INFERRED/HEURISTIC findings (java.caller, class-level junit.caller, config.ref, java.type-reference) are dropped."
+      },
+      "projectRoot": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "description": "Optional explicit project root; defaults to the active binding."
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "description": "Bounded UTF8 of compact content text, excluding the enclosing JSON-RPC frame. Normal success, existing errors and explicit delivery refusal are disjoint. Empty values are omitted; expand whole findingsDefaults values before reading a finding. Summary covers delivered findings; missingEvidence and refusal knownSummary cover the materialized count-capped set. Output identities are bounded by total content bytes, not unsupported per-string limits.",
+    "required": [
+      "status",
+      "findingsTruncated",
+      "omittedCount"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "validation.unsupported_subject_kind",
+          "validation.unsupported_change_type",
+          "validate_refactoring.not_indexed",
+          "validate_refactoring.subject_not_found",
+          "validate_refactoring.delivery_refused"
+        ]
+      },
+      "recoveryHint": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 1024
+      },
+      "changeType": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "overall": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "SAFE",
+          "REVIEW",
+          "BREAKING",
+          null
+        ]
+      },
+      "subject": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "qualifiedName": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "containingTypeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourcePath": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lineStart": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "lineEnd": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "confidence": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "EXACT",
+              "MANUAL",
+              "INFERRED",
+              "HEURISTIC",
+              null
+            ]
+          }
+        }
+      },
+      "findings": {
+        "type": "array",
+        "maxItems": 650,
+        "items": {
+          "$ref": "#/$defs/finding"
+        }
+      },
+      "findingsTruncated": {
+        "type": "boolean"
+      },
+      "omittedCount": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "followupHandle": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "summary": {
+        "type": "object",
+        "properties": {
+          "byDomain": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 451
+            }
+          },
+          "bySeverity": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 451
+            }
+          }
+        }
+      },
+      "uncheckedDomains": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "missingEvidence": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "note": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 1024
+      },
+      "artifactGenerationId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "graphGenerationId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "findingsDefaults": {
+        "$ref": "#/$defs/finding"
+      },
+      "knownOverall": {
+        "type": "string",
+        "enum": [
+          "REVIEW",
+          "BREAKING"
+        ]
+      },
+      "knownSummary": {
+        "type": "object",
+        "required": [
+          "bySeverity"
+        ],
+        "properties": {
+          "byDomain": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 451
+            }
+          },
+          "bySeverity": {
+            "type": "object",
+            "required": [
+              "SAFE",
+              "REVIEW",
+              "BREAKING"
+            ],
+            "properties": {
+              "SAFE": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 451
+              },
+              "REVIEW": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 451
+              },
+              "BREAKING": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 451
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "missingEvidenceCount": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 451
+      },
+      "delivery": {
+        "$ref": "#/$defs/delivery"
+      }
+    },
+    "oneOf": [
+      {
+        "required": [
+          "subject",
+          "changeType",
+          "overall",
+          "uncheckedDomains"
+        ],
+        "properties": {
+          "status": {
+            "const": "ok"
+          },
+          "delivery": {
+            "properties": {
+              "reason": {
+                "const": "response_too_large"
+              },
+              "returnedFindings": {
+                "minimum": 1
+              },
+              "byteOmittedCount": {
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "knownOverall"
+              ]
+            },
+            {
+              "required": [
+                "knownSummary"
+              ]
+            },
+            {
+              "required": [
+                "missingEvidenceCount"
+              ]
+            }
+          ]
+        },
+        "description": "Keys the shared serializer omits when empty are NOT listed as required: for findings and missingEvidence an absent key is equivalent to null, and for collections to an empty one (absent = null = empty)."
+      },
+      {
+        "required": [
+          "recoveryHint"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "validation.unsupported_subject_kind",
+              "validation.unsupported_change_type",
+              "validate_refactoring.not_indexed",
+              "validate_refactoring.subject_not_found"
+            ]
+          },
+          "findingsTruncated": {
+            "const": false
+          },
+          "omittedCount": {
+            "const": 0
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "subject"
+              ]
+            },
+            {
+              "required": [
+                "changeType"
+              ]
+            },
+            {
+              "required": [
+                "overall"
+              ]
+            },
+            {
+              "required": [
+                "findings"
+              ]
+            },
+            {
+              "required": [
+                "findingsDefaults"
+              ]
+            },
+            {
+              "required": [
+                "summary"
+              ]
+            },
+            {
+              "required": [
+                "delivery"
+              ]
+            },
+            {
+              "required": [
+                "knownOverall"
+              ]
+            },
+            {
+              "required": [
+                "knownSummary"
+              ]
+            },
+            {
+              "required": [
+                "missingEvidenceCount"
+              ]
+            },
+            {
+              "required": [
+                "followupHandle"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "required": [
+          "recoveryHint",
+          "knownSummary",
+          "missingEvidenceCount",
+          "uncheckedDomains",
+          "delivery"
+        ],
+        "properties": {
+          "status": {
+            "const": "validate_refactoring.delivery_refused"
+          },
+          "findingsTruncated": {
+            "const": true
+          },
+          "delivery": {
+            "properties": {
+              "reason": {
+                "enum": [
+                  "first_finding_too_large",
+                  "envelope_too_large",
+                  "measurement_failed"
+                ]
+              },
+              "returnedFindings": {
+                "const": 0
+              }
+            }
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "delivery": {
+                "properties": {
+                  "materializedFindings": {
+                    "const": 0
+                  },
+                  "byteOmittedCount": {
+                    "const": 0
+                  }
+                }
+              },
+              "knownSummary": {
+                "properties": {
+                  "bySeverity": {
+                    "properties": {
+                      "SAFE": {
+                        "const": 0
+                      },
+                      "REVIEW": {
+                        "const": 0
+                      },
+                      "BREAKING": {
+                        "const": 0
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "knownOverall"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "knownOverall"
+            ],
+            "properties": {
+              "delivery": {
+                "properties": {
+                  "materializedFindings": {
+                    "minimum": 1
+                  },
+                  "byteOmittedCount": {
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "overall"
+              ]
+            },
+            {
+              "required": [
+                "findings"
+              ]
+            },
+            {
+              "required": [
+                "findingsDefaults"
+              ]
+            },
+            {
+              "required": [
+                "summary"
+              ]
+            },
+            {
+              "required": [
+                "followupHandle"
+              ]
+            },
+            {
+              "required": [
+                "resultHandle"
+              ]
+            },
+            {
+              "required": [
+                "nextCursor"
+              ]
+            },
+            {
+              "required": [
+                "missingEvidence"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "$defs": {
+      "finding": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "SAFE",
+              "REVIEW",
+              "BREAKING"
+            ]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "EXACT",
+              "MANUAL",
+              "INFERRED",
+              "HEURISTIC"
+            ]
+          },
+          "dependentId": {
+            "type": "string"
+          },
+          "dependentKind": {
+            "type": "string"
+          },
+          "linkType": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "via": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "sourcePath": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lineStart": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "lineEnd": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1024
+          },
+          "remediation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1024
+          }
+        }
+      },
+      "delivery": {
+        "type": "object",
+        "required": [
+          "reason",
+          "materializedFindings",
+          "returnedFindings",
+          "byteOmittedCount",
+          "capOmittedCount",
+          "scope"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "response_too_large",
+              "first_finding_too_large",
+              "envelope_too_large",
+              "measurement_failed"
+            ]
+          },
+          "materializedFindings": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 451
+          },
+          "returnedFindings": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 451
+          },
+          "byteOmittedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 451
+          },
+          "capOmittedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "omittedFields": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "enum": [
+                "subject",
+                "artifactGenerationId",
+                "graphGenerationId",
+                "note",
+                "missingEvidence"
+              ]
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,13 @@
+id: properties
+version: 0.1.0
+produces:
+  artifactKinds: [config.property, migration.risk]
+  linkTypes: [configures, has_risk]
+  diagnostics: [properties.malformed, properties.malformed_settings, properties.no_roots_match]
+capabilities: [config.property-model]
+integrations:
+  - id: property-to-consumer
+    sourceKind: config.property
+    targetKind: java.class
+    linkType: configures
+    linkExtractionScope: PROJECT_WIDE

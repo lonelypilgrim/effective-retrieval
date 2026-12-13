@@ -1,0 +1,15 @@
+package fixture;
+// MUST NOT FIRE: asserts the non-terminal RUNNING state first -- which is the whole point of the
+// test -- and only then releases. FR-003a says the release MOVES, it is never omitted.
+class RunningThenReleaseFixture {
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void observesRunningThenReleases() {
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(RetrievalRuntimeFactory.localDefault());
+        RetrievalStatus status = mcp.indexProject(projectRoot);
+        assertThat(status.state()).isEqualTo("RUNNING");
+        AsyncIndexReleaseFixture.awaitTerminal(mcp, projectRoot);
+    }
+}

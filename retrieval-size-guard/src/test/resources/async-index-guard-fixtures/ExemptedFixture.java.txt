@@ -1,0 +1,15 @@
+package fixture;
+// MUST NOT FIRE: a reason-bearing exemption marker. The reason is mandatory precisely so this
+// escape hatch cannot decay into the bare name list FR-007 forbids.
+class ExemptedFixture {
+    @TempDir
+    Path tempDir;
+
+    @Test
+    void indexesARootThatIsRefusedBeforeAnyJobIsSubmitted() {
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(RetrievalRuntimeFactory.localDefault());
+        // async-index-release-exempt: ProjectRootGuard refuses a non-existent root synchronously
+        // before asyncCoordinator.submit, so no job is ever created and nothing can write here.
+        mcp.indexProject(tempDir);
+    }
+}

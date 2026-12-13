@@ -1,0 +1,90 @@
+# Reference retrieval-profile.yml — single discovery point for all known
+# plugin settings exposed by effective-retrieval (features 037–044).
+#
+# Usage: copy this file to the ROOT of the project you want to index
+# (NOT into this repo) and edit the values to match that project's
+# directory layout. Drop the entries you don't need; absent keys fall
+# back to plugin defaults silently.
+#
+# Loading: feature 037's ProjectProfileLoader reads
+# `<projectRoot>/retrieval-profile.yml` exactly once per indexing session.
+# Changes require a re-index (or process restart for long-running MCP).
+#
+# Per-plugin behaviour on bad input:
+#   * Unknown plugin keys are silently ignored (forward compatibility).
+#   * Wrong types / out-of-range values emit one
+#     <pluginId>.malformed_settings WARN diagnostic and fall back to the
+#     plugin default.
+#   * All paths under `roots:` are project-root-relative. Absolute paths
+#     and entries containing `..` are rejected (one
+#     <pluginId>.malformed_settings WARN) — the whole roots list is
+#     replaced with the plugin defaults.
+#   * If every configured root resolves to a nonexistent directory, the
+#     plugin emits one <pluginId>.no_roots_match WARN and produces zero
+#     artifacts. Defaults missing on disk emit no diagnostic.
+#
+# Detailed reference for each block lives in the per-feature quickstart:
+#   * 037 ProjectProfileLoader        — specs/037-project-profile-loading/quickstart.md
+#   * 039 sql-schema                  — specs/039-sql-schema-config/quickstart.md
+#   * 040 search                      — specs/040-search-quality/quickstart.md
+#   * 042 freemarker                  — specs/042-freemarker-template-plugin/quickstart.md
+#   * 043 spring-security             — specs/043-spring-security-plugin/quickstart.md
+#   * 044 struts-xml                  — specs/044-struts-xml-plugin/quickstart.md
+
+pluginSettings:
+
+  # ---- 040 Search-quality (Lucene index tier, not a plugin) ----
+  # Defaults are sensible; override only when the test/production ranking
+  # mix is unusual for your codebase.
+  search:
+    # Multiplier applied to test-source artifacts (path contains
+    # /src/test/, /test/java/, or /test-resources/). Range [0.0, 1.0].
+    # Default 0.7. 1.0 = no deranking; 0.0 = tests scored to zero.
+    testDerankingFactor: 0.7
+
+  # ---- 039 SQL-Schema plugin ----
+  sql-schema:
+    # Directories to walk for DDL. Default ["db"].
+    roots:
+      - "db"
+    # File extensions to parse (case-insensitive). Default [".sql"].
+    extensions:
+      - ".sql"
+      - ".ddl"
+    # Optional glob excludes (java.nio PathMatcher syntax, project-root
+    # relative). Matched against the discovered file path.
+    excludePatterns:
+      - "**/seed-*.sql"
+    # Optional regex applied BEFORE CREATE TABLE parsing to strip
+    # owner-prefix tokens. Use when DDL uses ${OWNER}.table_name shape.
+    # Capped at 64 KiB per statement; pathological patterns emit one
+    # sql-schema.malformed_settings without crashing.
+    # ownerVariablePattern: '\$\{[^}]+\}\.'
+
+  # ---- 042 FreeMarker template plugin ----
+  freemarker:
+    # Defaults to ["webapp/WEB-INF/templates"]. Multi-module / non-Maven
+    # layouts MUST override.
+    roots:
+      - "src/main/webapp/WEB-INF/templates"
+    # Defaults to [".ftl"]. Add ".ftlh" if you mix HTML-escaped templates.
+    extensions:
+      - ".ftl"
+      - ".ftlh"
+
+  # ---- 043 Spring Security plugin ----
+  spring-security:
+    # Defaults to ["src/main/resources", "src/main/webapp/WEB-INF"].
+    # The plugin matches files whose NAME is applicationContext-security*.xml
+    # under any of these roots (filename pattern is hardcoded).
+    roots:
+      - "src/main/resources"
+
+  # ---- 044 Struts XML plugin ----
+  struts-xml:
+    # Defaults to ["src/main/webapp/WEB-INF", "src/main/resources"].
+    # The plugin matches files named struts.xml OR struts-<any>.xml
+    # (case-insensitive) under any of these roots.
+    roots:
+      - "src/main/resources"
+      - "src/main/webapp/WEB-INF"

@@ -1,0 +1,830 @@
+{
+  "schemaVersion": "graph-snapshot.v1",
+  "artifactGenerationId": "generation-07707309-c1a9-436d-80e4-b45ee073c6fd",
+  "graphGenerationId": "generation-07707309-c1a9-436d-80e4-b45ee073c6fd",
+  "artifacts": [
+    {
+      "id": "db.table:catalog=@missing;schema=@missing;table=u:KEPT_TABLE",
+      "kind": "db.table",
+      "module": "root",
+      "name": "kept_table",
+      "qualifiedName": "kept_table",
+      "summary": "Database table kept_table",
+      "searchableText": "",
+      "sourceLocation": "src/main/java/demo/Orders.java",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:KEPT_TABLE",
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "tableNormalized": "KEPT_TABLE",
+        "tableOriginal": "kept_table",
+        "tableProvenance": "mybatis.sql",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/java/demo/Orders.java",
+          "lineStart": 11,
+          "lineEnd": 11,
+          "snippet": "",
+          "reason": "SQL table reference",
+          "confidence": "INFERRED",
+          "precision": "EXACT_LINE"
+        }
+      ]
+    },
+    {
+      "id": "db.table:catalog=@missing;schema=@missing;table=u:KEY_TABLE",
+      "kind": "db.table",
+      "module": "root",
+      "name": "key_table",
+      "qualifiedName": "key_table",
+      "summary": "Database table key_table",
+      "searchableText": "",
+      "sourceLocation": "src/main/java/demo/Orders.java",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:KEY_TABLE",
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "tableNormalized": "KEY_TABLE",
+        "tableOriginal": "key_table",
+        "tableProvenance": "mybatis.sql",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/java/demo/Orders.java",
+          "lineStart": 9,
+          "lineEnd": 9,
+          "snippet": "",
+          "reason": "SQL table reference",
+          "confidence": "INFERRED",
+          "precision": "EXACT_LINE"
+        }
+      ]
+    },
+    {
+      "id": "db.table:catalog=@missing;schema=@missing;table=u:LEAKED_WRITE",
+      "kind": "db.table",
+      "module": "root",
+      "name": "leaked_write",
+      "qualifiedName": "leaked_write",
+      "summary": "Database table leaked_write",
+      "searchableText": "",
+      "sourceLocation": "src/main/java/demo/Scripts.java",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:LEAKED_WRITE",
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "tableNormalized": "LEAKED_WRITE",
+        "tableOriginal": "leaked_write",
+        "tableProvenance": "mybatis.sql",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/java/demo/Scripts.java",
+          "lineStart": 7,
+          "lineEnd": 7,
+          "snippet": "",
+          "reason": "SQL table reference",
+          "confidence": "INFERRED",
+          "precision": "EXACT_LINE"
+        }
+      ]
+    },
+    {
+      "id": "db.table:catalog=@missing;schema=@missing;table=u:TRIMMED_ORDERS",
+      "kind": "db.table",
+      "module": "root",
+      "name": "trimmed_orders",
+      "qualifiedName": "trimmed_orders",
+      "summary": "Database table trimmed_orders",
+      "searchableText": "",
+      "sourceLocation": "src/main/java/demo/Scripts.java",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:TRIMMED_ORDERS",
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "tableNormalized": "TRIMMED_ORDERS",
+        "tableOriginal": "trimmed_orders",
+        "tableProvenance": "mybatis.sql",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/java/demo/Scripts.java",
+          "lineStart": 4,
+          "lineEnd": 4,
+          "snippet": "",
+          "reason": "SQL table reference",
+          "confidence": "INFERRED",
+          "precision": "EXACT_LINE"
+        }
+      ]
+    },
+    {
+      "id": "db.table:catalog=@missing;schema=@missing;table=u:WRONG_ORDERS",
+      "kind": "db.table",
+      "module": "root",
+      "name": "wrong_orders",
+      "qualifiedName": "wrong_orders",
+      "summary": "Database table wrong_orders",
+      "searchableText": "",
+      "sourceLocation": "src/main/java/demo/Orders.java",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:WRONG_ORDERS",
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "tableNormalized": "WRONG_ORDERS",
+        "tableOriginal": "wrong_orders",
+        "tableProvenance": "mybatis.sql",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/java/demo/Orders.java",
+          "lineStart": 4,
+          "lineEnd": 4,
+          "snippet": "",
+          "reason": "SQL table reference",
+          "confidence": "INFERRED",
+          "precision": "EXACT_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.choose",
+      "kind": "mybatis.statement",
+      "module": "root",
+      "name": "choose",
+      "qualifiedName": "demo.Orders.choose",
+      "summary": "MyBatis statement choose",
+      "searchableText": "",
+      "sourceLocation": "src/main/java/demo/Orders.java",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "mybatis.analysis": {
+          "coverage": "COMPLETE",
+          "dependencies": [
+            {
+              "applicability": "COMMON",
+              "confidence": "INFERRED",
+              "direction": "reads",
+              "omittedSupportCount": 0,
+              "support": [
+                {
+                  "conditions": [
+                    {
+                      "branch": 0,
+                      "kind": "when",
+                      "lineEnd": 4,
+                      "lineStart": 4,
+                      "outcome": true,
+                      "path": "src/main/java/demo/Orders.java",
+                      "precision": "EXACT_LINE"
+                    }
+                  ],
+                  "confidence": "INFERRED",
+                  "evidence": {
+                    "lineEnd": 4,
+                    "lineStart": 4,
+                    "path": "src/main/java/demo/Orders.java",
+                    "precision": "EXACT_LINE"
+                  },
+                  "provenance": "JSQLPARSER",
+                  "variant": 0
+                }
+              ],
+              "targetId": "db.table:catalog=@missing;schema=@missing;table=u:WRONG_ORDERS"
+            }
+          ],
+          "origins": [
+            {
+              "kind": "select",
+              "lineEnd": 5,
+              "lineStart": 4,
+              "path": "src/main/java/demo/Orders.java",
+              "precision": "EXACT_RANGE"
+            }
+          ],
+          "reasonCodes": []
+        },
+        "mybatis.declaringPath": "src/main/java/demo/Orders.java",
+        "mybatis.declaringType": "demo.Orders",
+        "namespace": "demo.Orders",
+        "sql": "<script><choose><x:when xmlns:x='urn:probe' test='true'>SELECT id FROM wrong_orders</x:when><otherwise>SELECT id FROM real_orders</otherwise></choose></script>",
+        "sqlType": "SELECT",
+        "statementId": "choose",
+        "statementKind": "select",
+        "tables": [
+          "wrong_orders"
+        ]
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/java/demo/Orders.java",
+          "lineStart": 4,
+          "lineEnd": 5,
+          "snippet": "",
+          "reason": "MyBatis mapped statement",
+          "confidence": "EXACT",
+          "precision": "EXACT_RANGE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.control",
+      "kind": "mybatis.statement",
+      "module": "root",
+      "name": "control",
+      "qualifiedName": "demo.Orders.control",
+      "summary": "MyBatis statement control",
+      "searchableText": "",
+      "sourceLocation": "src/main/java/demo/Orders.java",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "mybatis.analysis": {
+          "coverage": "COMPLETE",
+          "dependencies": [
+            {
+              "applicability": "COMMON",
+              "confidence": "INFERRED",
+              "direction": "reads",
+              "omittedSupportCount": 0,
+              "support": [
+                {
+                  "conditions": [],
+                  "confidence": "INFERRED",
+                  "evidence": {
+                    "lineEnd": 11,
+                    "lineStart": 11,
+                    "path": "src/main/java/demo/Orders.java",
+                    "precision": "EXACT_LINE"
+                  },
+                  "provenance": "JSQLPARSER",
+                  "variant": 0
+                }
+              ],
+              "targetId": "db.table:catalog=@missing;schema=@missing;table=u:KEPT_TABLE"
+            }
+          ],
+          "origins": [
+            {
+              "kind": "select",
+              "lineEnd": 12,
+              "lineStart": 11,
+              "path": "src/main/java/demo/Orders.java",
+              "precision": "EXACT_RANGE"
+            }
+          ],
+          "reasonCodes": []
+        },
+        "mybatis.declaringPath": "src/main/java/demo/Orders.java",
+        "mybatis.declaringType": "demo.Orders",
+        "namespace": "demo.Orders",
+        "sql": "SELECT id FROM kept_table",
+        "sqlType": "SELECT",
+        "statementId": "control",
+        "statementKind": "select",
+        "tables": [
+          "kept_table"
+        ]
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/java/demo/Orders.java",
+          "lineStart": 11,
+          "lineEnd": 12,
+          "snippet": "",
+          "reason": "MyBatis mapped statement",
+          "confidence": "EXACT",
+          "precision": "EXACT_RANGE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.rejected",
+      "kind": "mybatis.statement",
+      "module": "root",
+      "name": "rejected",
+      "qualifiedName": "demo.Orders.rejected",
+      "summary": "MyBatis statement rejected",
+      "searchableText": "",
+      "sourceLocation": "src/main/java/demo/Orders.java",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "mybatis.analysis": {
+          "coverage": "COMPLETE",
+          "dependencies": [
+            {
+              "applicability": "COMMON",
+              "confidence": "INFERRED",
+              "direction": "writes",
+              "omittedSupportCount": 0,
+              "sourceInputs": [
+                "src/main/java/demo/Orders.java"
+              ],
+              "support": [
+                {
+                  "conditions": [],
+                  "confidence": "INFERRED",
+                  "evidence": {
+                    "lineEnd": 7,
+                    "lineStart": 7,
+                    "path": "src/main/java/demo/Scripts.java",
+                    "precision": "EXACT_LINE"
+                  },
+                  "provenance": "JSQLPARSER",
+                  "variant": 0
+                }
+              ],
+              "targetId": "db.table:catalog=@missing;schema=@missing;table=u:LEAKED_WRITE"
+            },
+            {
+              "applicability": "COMMON",
+              "confidence": "INFERRED",
+              "direction": "reads",
+              "omittedSupportCount": 0,
+              "support": [
+                {
+                  "conditions": [],
+                  "confidence": "INFERRED",
+                  "evidence": {
+                    "lineEnd": 9,
+                    "lineStart": 9,
+                    "path": "src/main/java/demo/Orders.java",
+                    "precision": "EXACT_LINE"
+                  },
+                  "keyOrder": "BEFORE",
+                  "provenance": "JSQLPARSER",
+                  "variant": 1
+                }
+              ],
+              "targetId": "db.table:catalog=@missing;schema=@missing;table=u:KEY_TABLE"
+            }
+          ],
+          "origins": [
+            {
+              "kind": "insert",
+              "lineEnd": 10,
+              "lineStart": 8,
+              "path": "src/main/java/demo/Orders.java",
+              "precision": "EXACT_RANGE",
+              "providerMethod": "rejected",
+              "providerType": "demo.Scripts"
+            }
+          ],
+          "providerMethod": "rejected",
+          "providerType": "demo.Scripts",
+          "reasonCodes": []
+        },
+        "mybatis.declaringPath": "src/main/java/demo/Orders.java",
+        "mybatis.declaringType": "demo.Orders",
+        "namespace": "demo.Orders",
+        "sql": "<script>INSERT INTO leaked_write (id) VALUES (1)<selectKey>SELECT id FROM fake_key</selectKey></script>",
+        "sqlType": "INSERT",
+        "statementId": "rejected",
+        "statementKind": "insert",
+        "tables": [
+          "key_table",
+          "leaked_write"
+        ]
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/java/demo/Orders.java",
+          "lineStart": 8,
+          "lineEnd": 10,
+          "snippet": "",
+          "reason": "MyBatis mapped statement",
+          "confidence": "EXACT",
+          "precision": "EXACT_RANGE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.trim",
+      "kind": "mybatis.statement",
+      "module": "root",
+      "name": "trim",
+      "qualifiedName": "demo.Orders.trim",
+      "summary": "MyBatis statement trim",
+      "searchableText": "",
+      "sourceLocation": "src/main/java/demo/Orders.java",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "mybatis.analysis": {
+          "coverage": "COMPLETE",
+          "dependencies": [
+            {
+              "applicability": "COMMON",
+              "confidence": "INFERRED",
+              "direction": "reads",
+              "omittedSupportCount": 0,
+              "sourceInputs": [
+                "src/main/java/demo/Orders.java"
+              ],
+              "support": [
+                {
+                  "conditions": [],
+                  "confidence": "INFERRED",
+                  "evidence": {
+                    "lineEnd": 4,
+                    "lineStart": 4,
+                    "path": "src/main/java/demo/Scripts.java",
+                    "precision": "EXACT_LINE"
+                  },
+                  "provenance": "JSQLPARSER",
+                  "variant": 0
+                }
+              ],
+              "targetId": "db.table:catalog=@missing;schema=@missing;table=u:TRIMMED_ORDERS"
+            }
+          ],
+          "origins": [
+            {
+              "kind": "select",
+              "lineEnd": 7,
+              "lineStart": 6,
+              "path": "src/main/java/demo/Orders.java",
+              "precision": "EXACT_RANGE",
+              "providerMethod": "trim",
+              "providerType": "demo.Scripts"
+            }
+          ],
+          "providerMethod": "trim",
+          "providerType": "demo.Scripts",
+          "reasonCodes": []
+        },
+        "mybatis.declaringPath": "src/main/java/demo/Orders.java",
+        "mybatis.declaringType": "demo.Orders",
+        "namespace": "demo.Orders",
+        "sql": "<script>SELECT id FROM <trim xmlns:x='urn:probe' x:prefixOverrides='audit.'>audit.trimmed_orders</trim></script>",
+        "sqlType": "SELECT",
+        "statementId": "trim",
+        "statementKind": "select",
+        "tables": [
+          "trimmed_orders"
+        ]
+      },
+      "producer": "mybatis",
+      "generationId": "artifacts-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/java/demo/Orders.java",
+          "lineStart": 6,
+          "lineEnd": 7,
+          "snippet": "",
+          "reason": "MyBatis mapped statement",
+          "confidence": "EXACT",
+          "precision": "EXACT_RANGE"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "mybatis.statement:demo.Orders.choose:reads:db.table:catalog=@missing;schema=@missing;table=u:WRONG_ORDERS",
+      "sourceId": "mybatis.statement:demo.Orders.choose",
+      "targetId": "db.table:catalog=@missing;schema=@missing;table=u:WRONG_ORDERS",
+      "type": "reads",
+      "confidence": "INFERRED",
+      "reason": "Statement reads wrong_orders",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:WRONG_ORDERS",
+        "mybatis.analysis": {
+          "applicability": "COMMON",
+          "confidence": "INFERRED",
+          "direction": "reads",
+          "omittedSupportCount": 0,
+          "support": [
+            {
+              "conditions": [
+                {
+                  "branch": 0,
+                  "kind": "when",
+                  "lineEnd": 4,
+                  "lineStart": 4,
+                  "outcome": true,
+                  "path": "src/main/java/demo/Orders.java",
+                  "precision": "EXACT_LINE"
+                }
+              ],
+              "confidence": "INFERRED",
+              "evidence": {
+                "lineEnd": 4,
+                "lineStart": 4,
+                "path": "src/main/java/demo/Orders.java",
+                "precision": "EXACT_LINE"
+              },
+              "provenance": "JSQLPARSER",
+              "variant": 0
+            }
+          ],
+          "targetId": "db.table:catalog=@missing;schema=@missing;table=u:WRONG_ORDERS"
+        },
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "table": "wrong_orders",
+        "tableNormalized": "WRONG_ORDERS",
+        "tableOriginal": "wrong_orders",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "graph-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/java/demo/Orders.java",
+          "lineStart": 4,
+          "lineEnd": 4,
+          "snippet": "",
+          "reason": "SQL table reference",
+          "confidence": "INFERRED",
+          "precision": "EXACT_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.control:reads:db.table:catalog=@missing;schema=@missing;table=u:KEPT_TABLE",
+      "sourceId": "mybatis.statement:demo.Orders.control",
+      "targetId": "db.table:catalog=@missing;schema=@missing;table=u:KEPT_TABLE",
+      "type": "reads",
+      "confidence": "INFERRED",
+      "reason": "Statement reads kept_table",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:KEPT_TABLE",
+        "mybatis.analysis": {
+          "applicability": "COMMON",
+          "confidence": "INFERRED",
+          "direction": "reads",
+          "omittedSupportCount": 0,
+          "support": [
+            {
+              "conditions": [],
+              "confidence": "INFERRED",
+              "evidence": {
+                "lineEnd": 11,
+                "lineStart": 11,
+                "path": "src/main/java/demo/Orders.java",
+                "precision": "EXACT_LINE"
+              },
+              "provenance": "JSQLPARSER",
+              "variant": 0
+            }
+          ],
+          "targetId": "db.table:catalog=@missing;schema=@missing;table=u:KEPT_TABLE"
+        },
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "table": "kept_table",
+        "tableNormalized": "KEPT_TABLE",
+        "tableOriginal": "kept_table",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "graph-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/java/demo/Orders.java",
+          "lineStart": 11,
+          "lineEnd": 11,
+          "snippet": "",
+          "reason": "SQL table reference",
+          "confidence": "INFERRED",
+          "precision": "EXACT_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.rejected:reads:db.table:catalog=@missing;schema=@missing;table=u:KEY_TABLE",
+      "sourceId": "mybatis.statement:demo.Orders.rejected",
+      "targetId": "db.table:catalog=@missing;schema=@missing;table=u:KEY_TABLE",
+      "type": "reads",
+      "confidence": "INFERRED",
+      "reason": "Statement reads key_table",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:KEY_TABLE",
+        "mybatis.analysis": {
+          "applicability": "COMMON",
+          "confidence": "INFERRED",
+          "direction": "reads",
+          "omittedSupportCount": 0,
+          "support": [
+            {
+              "conditions": [],
+              "confidence": "INFERRED",
+              "evidence": {
+                "lineEnd": 9,
+                "lineStart": 9,
+                "path": "src/main/java/demo/Orders.java",
+                "precision": "EXACT_LINE"
+              },
+              "keyOrder": "BEFORE",
+              "provenance": "JSQLPARSER",
+              "variant": 1
+            }
+          ],
+          "targetId": "db.table:catalog=@missing;schema=@missing;table=u:KEY_TABLE"
+        },
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "table": "key_table",
+        "tableNormalized": "KEY_TABLE",
+        "tableOriginal": "key_table",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "graph-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/java/demo/Orders.java",
+          "lineStart": 9,
+          "lineEnd": 9,
+          "snippet": "",
+          "reason": "SQL table reference",
+          "confidence": "INFERRED",
+          "precision": "EXACT_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.rejected:writes:db.table:catalog=@missing;schema=@missing;table=u:LEAKED_WRITE",
+      "sourceId": "mybatis.statement:demo.Orders.rejected",
+      "targetId": "db.table:catalog=@missing;schema=@missing;table=u:LEAKED_WRITE",
+      "type": "writes",
+      "confidence": "INFERRED",
+      "reason": "Statement writes leaked_write",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:LEAKED_WRITE",
+        "mybatis.analysis": {
+          "applicability": "COMMON",
+          "confidence": "INFERRED",
+          "direction": "writes",
+          "omittedSupportCount": 0,
+          "sourceInputs": [
+            "src/main/java/demo/Orders.java"
+          ],
+          "support": [
+            {
+              "conditions": [],
+              "confidence": "INFERRED",
+              "evidence": {
+                "lineEnd": 7,
+                "lineStart": 7,
+                "path": "src/main/java/demo/Scripts.java",
+                "precision": "EXACT_LINE"
+              },
+              "provenance": "JSQLPARSER",
+              "variant": 0
+            }
+          ],
+          "targetId": "db.table:catalog=@missing;schema=@missing;table=u:LEAKED_WRITE"
+        },
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "table": "leaked_write",
+        "tableNormalized": "LEAKED_WRITE",
+        "tableOriginal": "leaked_write",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "graph-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/java/demo/Scripts.java",
+          "lineStart": 7,
+          "lineEnd": 7,
+          "snippet": "",
+          "reason": "SQL table reference",
+          "confidence": "INFERRED",
+          "precision": "EXACT_LINE"
+        }
+      ]
+    },
+    {
+      "id": "mybatis.statement:demo.Orders.trim:reads:db.table:catalog=@missing;schema=@missing;table=u:TRIMMED_ORDERS",
+      "sourceId": "mybatis.statement:demo.Orders.trim",
+      "targetId": "db.table:catalog=@missing;schema=@missing;table=u:TRIMMED_ORDERS",
+      "type": "reads",
+      "confidence": "INFERRED",
+      "reason": "Statement reads trimmed_orders",
+      "fields": {
+        "architecturalRole": "role.unknown",
+        "catalogMissing": true,
+        "catalogQuoted": false,
+        "legacyId": "db.table:TRIMMED_ORDERS",
+        "mybatis.analysis": {
+          "applicability": "COMMON",
+          "confidence": "INFERRED",
+          "direction": "reads",
+          "omittedSupportCount": 0,
+          "sourceInputs": [
+            "src/main/java/demo/Orders.java"
+          ],
+          "support": [
+            {
+              "conditions": [],
+              "confidence": "INFERRED",
+              "evidence": {
+                "lineEnd": 4,
+                "lineStart": 4,
+                "path": "src/main/java/demo/Scripts.java",
+                "precision": "EXACT_LINE"
+              },
+              "provenance": "JSQLPARSER",
+              "variant": 0
+            }
+          ],
+          "targetId": "db.table:catalog=@missing;schema=@missing;table=u:TRIMMED_ORDERS"
+        },
+        "qualifierSource": "mybatis.sql",
+        "schemaMissing": true,
+        "schemaQuoted": false,
+        "table": "trimmed_orders",
+        "tableNormalized": "TRIMMED_ORDERS",
+        "tableOriginal": "trimmed_orders",
+        "tableQuoted": false
+      },
+      "producer": "mybatis",
+      "generationId": "graph-1",
+      "evidence": [
+        {
+          "producer": "mybatis",
+          "sourcePath": "src/main/java/demo/Scripts.java",
+          "lineStart": 4,
+          "lineEnd": 4,
+          "snippet": "",
+          "reason": "SQL table reference",
+          "confidence": "INFERRED",
+          "precision": "EXACT_LINE"
+        }
+      ]
+    }
+  ]
+}

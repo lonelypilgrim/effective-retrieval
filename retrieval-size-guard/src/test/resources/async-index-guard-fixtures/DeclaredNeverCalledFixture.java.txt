@@ -1,0 +1,18 @@
+package fixture;
+// MUST FIRE (Opus review C1): a release helper DECLARED and never called. plan.md's same-flow rule
+// says exactly this must not satisfy the release; an earlier pattern matched the signature itself.
+class DeclaredNeverCalledFixture {
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void reindexReportsRunning() {
+        McpToolGateway gateway = McpServerMain.gatewayWithRuntimeFactory(factory);
+        gateway.invoke("manage_project_index",
+                Map.of("action", "reindex", "projectRoot", projectRoot.toString()));
+    }
+
+    private void awaitTerminal(McpToolGateway gateway, Path root) {
+        throw new UnsupportedOperationException("not wired up yet");
+    }
+}

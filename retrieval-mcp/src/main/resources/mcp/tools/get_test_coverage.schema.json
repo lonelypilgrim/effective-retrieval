@@ -1,0 +1,382 @@
+{
+  "name": "get_test_coverage",
+  "description": "Deterministic, no-LLM confidence-labeled test->production coverage for ONE artifact. Reads the persisted graph (NOT a re-run resolver): for a test.junit.method subject it returns the production java.method s it COVERS via outgoing `calls` edges (single-implementor interface methods are credited to their impl per the persisted 064 redirect); for a java.method/java.class subject it returns the tests that COVER it via incoming `calls`/`tests` edges. Each entry is labeled evidence (call-evidence | naming-only) + confidence (EXACT|INFERRED|HEURISTIC). Naming-only FooTest->Foo coverage stays HEURISTIC and NEVER overrides or hides a call-evidence edge. Un-redirected interface call targets are reported as interfaceCoverage ambiguity, not fanned out to all implementors. Auto-improves as `calls` recall improves (it reads the graph, not the resolver). Entries are capped (truncated/omittedCount/followupHandle). Feature 230: a non-empty result also carries an additive `coverageSummary` (full pre-truncation total + top-10 byContainer with the distinct/omitted indicator + top-10 topEntries) so an agent can orient on the full distribution without paging; absent on empty. Returns test_coverage.not_indexed when nothing is bound/indexed or the subject is unknown.",
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "artifactId"
+    ],
+    "properties": {
+      "artifactId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "description": "The subject artifact id: a test.junit.method, java.method, or java.class id."
+      },
+      "projectRoot": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "description": "Optional explicit project root; defaults to the active binding."
+      },
+      "detailLevel": {
+        "type": "string",
+        "enum": [
+          "summary",
+          "standard",
+          "full"
+        ],
+        "default": "standard",
+        "description": "179: field-set shaping (replaces projection). standard (default) is a documented NO-OP for coverage (every field is load-bearing); an unknown value is rejected. (get_test_coverage is not a deferred-delivery tool, so no deliveryPolicy/include.)"
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "description": "Keys the shared serializer omits when empty are NOT listed as required: for entries an absent key is equivalent to null, and for collections to an empty one (absent = null = empty).",
+    "required": [
+      "status",
+      "subjectId",
+      "notes"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "test_coverage.not_indexed"
+        ]
+      },
+      "subjectId": {
+        "type": "string",
+        "maxLength": 4096
+      },
+      "subjectKind": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "direction": {
+        "type": "string",
+        "enum": [
+          "covers",
+          "covered_by",
+          ""
+        ]
+      },
+      "entries": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "required": [
+            "targetId",
+            "targetKind",
+            "evidence",
+            "confidence",
+            "interfaceCoverage"
+          ],
+          "properties": {
+            "targetId": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "targetKind": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "targetName": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "evidence": {
+              "type": "string",
+              "enum": [
+                "call-evidence",
+                "naming-only"
+              ]
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "EXACT",
+                "INFERRED",
+                "HEURISTIC"
+              ]
+            },
+            "interfaceCoverage": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "notes": {
+        "type": "object",
+        "required": [
+          "callEvidenceCount",
+          "namingOnlyCount",
+          "interfaceAmbiguityCount",
+          "droppedRedundantNaming"
+        ],
+        "properties": {
+          "callEvidenceCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "namingOnlyCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "interfaceAmbiguityCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "droppedRedundantNaming": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "truncated": {
+        "type": "boolean"
+      },
+      "omittedCount": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "followupHandle": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 4096
+      },
+      "pageInfo": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "083: unified bounded-collection envelope",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "returned": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "omittedCount": {
+            "type": "integer"
+          },
+          "cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "byteEstimate": {
+            "type": "integer"
+          },
+          "tokenEstimate": {
+            "type": "integer"
+          }
+        }
+      },
+      "packingEvidence": {
+        "type": "object",
+        "description": "Feature 156 (OBSERVABILITY-ONLY): a degenerate-scoreBasis packing-policy block, present ONLY on truncation (OPTIONAL; absent otherwise). scoreBasis is never 'multiplicity' (coverage multiplicity is structurally 1). Keys the shared serializer omits when empty are NOT listed as required: for weights and configWarnings an absent key is equivalent to null, and for collections to an empty one (absent = null = empty).",
+        "required": [
+          "scoreBasis",
+          "kept",
+          "dropped",
+          "byteTrimmed",
+          "topDropped"
+        ],
+        "properties": {
+          "scoreBasis": {
+            "type": "string",
+            "enum": [
+              "confidence",
+              "none"
+            ]
+          },
+          "kept": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dropped": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minKeptScore": {
+            "type": "integer"
+          },
+          "maxDroppedScore": {
+            "type": "integer"
+          },
+          "byteTrimmed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "topDropped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "weights": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "configWarnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "coverageSummary": {
+        "type": "object",
+        "description": "Feature 230 (ADDITIVE, OPTIONAL): the orientation aggregate computed over the FULL pre-truncation coverage set; present ONLY on a non-empty result (absent on empty / not_indexed). NOT in the top-level required set.",
+        "required": [
+          "total",
+          "byContainer",
+          "distinctContainerCount",
+          "byContainerOmittedCount",
+          "topEntries"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "byContainer": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "container",
+                "count"
+              ],
+              "properties": {
+                "container": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "distinctContainerCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "byContainerOmittedCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "topEntries": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "targetId",
+                "targetKind",
+                "evidence",
+                "confidence"
+              ],
+              "properties": {
+                "targetId": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "targetKind": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "evidence": {
+                  "type": "string",
+                  "enum": [
+                    "call-evidence",
+                    "naming-only"
+                  ]
+                },
+                "confidence": {
+                  "type": "string",
+                  "enum": [
+                    "EXACT",
+                    "INFERRED",
+                    "HEURISTIC"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "diagnostics": {
+        "type": "array",
+        "description": "Feature 200 (ADDITIVE, OPTIONAL): explanatory structured diagnostics for an honest-empty result. Present ONLY when the resolved subject genuinely has no entries (test_coverage.no_entries) or its kind has no coverage direction (test_coverage.subject_not_coverable); absent on covered subjects and on test_coverage.not_indexed. The shared index diagnostic index.coverage_empty_extractor (an extractor that emits coverage links ran and emitted none) is attached by the common path alongside them.",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "severity",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "test_coverage.no_entries",
+                "test_coverage.subject_not_coverable",
+                "index.coverage_empty_extractor"
+              ]
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "INFO",
+                "WARN",
+                "ERROR"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "affectedArtifactIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "producer": {
+              "type": "string"
+            },
+            "generationId": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "maxResponseBytes": 262144
+}

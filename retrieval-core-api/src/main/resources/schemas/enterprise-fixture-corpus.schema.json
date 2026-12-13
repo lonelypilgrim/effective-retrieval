@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EnterpriseFixtureCorpus",
+  "type": "object",
+  "required": ["name", "artifactCount", "linkCount", "technologyAreas"],
+  "properties": {
+    "name": { "type": "string" },
+    "artifactCount": { "type": "integer", "minimum": 0 },
+    "linkCount": { "type": "integer", "minimum": 0 },
+    "technologyAreas": { "type": "array", "items": { "type": "string" } }
+  }
+}

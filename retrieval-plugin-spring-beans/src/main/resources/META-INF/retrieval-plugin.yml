@@ -1,0 +1,98 @@
+id: spring-beans
+version: 0.1.0
+requires:
+  - type: PLUGIN
+    id: java-source
+    versionRange: "[0.1.0,1.0.0)"
+optional:
+  - type: CAPABILITY
+    id: config.property-model
+    degradeBehavior: Skip property-to-bean links
+produces:
+  artifactKinds: [spring.bean]
+  linkTypes: [configured_as, injects]
+  diagnostics:
+    - spring.duplicate_bean_name
+    - spring.duplicate_bean_alias
+    - spring.configured_as_unresolved
+    - spring.injection_ambiguous
+    - spring.injection_unresolved
+    - spring.qualifier_unresolved
+    - spring.annotation_unrecognized
+    - spring.meta_annotation_unsupported
+    - spring.bean_method_unsupported
+    - io.parse_failure
+    - io.read_failure
+    - profile.source_root_fallback
+    - profile.source_root_missing
+    - spring.evidence_reduced_precision
+    - xml.missing_required_attribute
+    - spring.mapping_path_unresolved
+integrations:
+  - id: spring-bean-to-java-class
+    sourceKind: spring.bean
+    targetKind: java.class
+    linkType: configured_as
+    linkExtractionScope: PROJECT_WIDE
+tools:
+  - name: spring-beans.list_beans
+    description: List Spring bean artifacts from the indexed graph
+    inputSchemaRef: schemas/spring-beans.list_beans.input.json
+    outputSchemaRef: schemas/spring-beans.list_beans.output.json
+    maxResponseSize: 32768
+    timeoutClass: FAST
+    documentationRefs: [overview]
+capabilities: [spring.beans-model]
+surfaces:
+  - id: spring.beans
+    artifactKinds: [spring.bean]
+    linkTypes: [configured_as, injects]
+    fileFamilies: [java-source, xml-config]
+    workflowRoles: [bean, wiring, dao]
+    supportsEvidence: true
+    supportedControls: [max_results, max_response_size, min_score, path_filters]
+workflows:
+  - id: workflow.route_to_table.spring-beans
+    version: 1
+    intentId: workflow.route_to_table
+    pluginId: spring-beans
+    title: Resolve Spring bean wiring for DAO access
+    priority: 60
+    requiredCapabilities: [spring.beans-model]
+    optionalCapabilities: [java.source-model, mybatis.mapper-model, jpa.hibernate-model]
+    bounds:
+      maxResults: 10
+      maxResponseSize: 32768
+      maxDepth: 6
+      maxHops: 6
+      minScore: 0.25
+    steps:
+      - id: spring.find_bean
+        title: Find Spring bean
+        purpose: Resolve bean wiring before DAO or repository mapping lookup.
+        dependsOn: [java.find_handler]
+        surfaceCapabilityIds: [spring.beans]
+        canonicalTool: search_artifacts
+        pluginTool: spring-beans.list_beans
+        artifactKinds: [spring.bean]
+        linkTypes: [configured_as, injects]
+        evidenceExpectations: [source_path, line_range, confidence]
+    playbookRefs: [route-to-table-spring]
+playbooks:
+  - id: route-to-table-spring
+    workflowIntentId: workflow.route_to_table
+    title: Spring bean wiring for route-to-table
+    documentationRef: route-to-table-spring
+    requiredCapabilities: [spring.beans-model]
+    evidenceSemantics:
+      required: [source_path, line_range, confidence]
+    diagnostics: [spring.configured_as_unresolved, spring.injection_ambiguous, spring.injection_unresolved, spring.qualifier_unresolved, xml.missing_required_attribute]
+    bounds:
+      defaultMaxResponseSize: 32768
+docs:
+  - id: overview
+    title: Spring Beans Retrieval Model
+    path: docs/overview.md
+  - id: route-to-table-spring
+    title: Spring Route-To-Table Playbook
+    path: docs/route-to-table.md

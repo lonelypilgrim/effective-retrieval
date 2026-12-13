@@ -1,0 +1,17 @@
+package fixture;
+// MUST FIRE: the loop reads status and names a completion signal, but it never STOPS on one -- it
+// is an assertion loop, not a poll. Reading status is not waiting for it.
+class LoopAssertionDecoyFixture {
+    @TempDir
+    Path projectRoot;
+
+    @Test
+    void assertsInsideALoopWithoutEverWaiting() {
+        McpToolGateway gateway = McpServerMain.gatewayForTier(true);
+        gateway.invoke("manage_project_index",
+                Map.of("action", "reindex", "projectRoot", projectRoot.toString()));
+        for (String name : List.of("a", "b")) {
+            assertThat(inspect(gateway).state()).isNotEqualTo("FAILED");
+        }
+    }
+}

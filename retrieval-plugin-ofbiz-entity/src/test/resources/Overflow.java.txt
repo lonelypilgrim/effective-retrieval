@@ -1,0 +1,29 @@
+package com.example.dao;
+
+import org.apache.ofbiz.entity.Delegator;
+
+public class Overflow {
+
+    private final Delegator delegator;
+
+    public Overflow(Delegator delegator) {
+        this.delegator = delegator;
+    }
+
+    // 12 HEURISTIC edges (>10 sample limit). Mix one create (writes) with 11 findOne (reads)
+    // so the reduced_precision total covers BOTH reads and writes (not reads-only).
+    public void run() {
+        delegator.findOne("OvA", false);
+        delegator.findOne("OvB", false);
+        delegator.findOne("OvC", false);
+        delegator.findOne("OvD", false);
+        delegator.findOne("OvE", false);
+        delegator.findOne("OvF", false);
+        delegator.findOne("OvG", false);
+        delegator.findOne("OvH", false);
+        delegator.findOne("OvI", false);
+        delegator.findOne("OvJ", false);
+        delegator.findOne("OvK", false);
+        delegator.create("OvWrite", "id", "1");
+    }
+}

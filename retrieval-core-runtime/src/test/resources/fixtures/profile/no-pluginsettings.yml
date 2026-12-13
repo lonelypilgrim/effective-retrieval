@@ -1,0 +1,4 @@
+other-section:
+  key: value
+source-roots:
+  java-source: ["src/main/java"]

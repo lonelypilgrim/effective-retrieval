@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+                           http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <bean id="workspaceAction" class="com.example.chain.WorkspaceAction">
+        <property name="documentService" ref="documentService"/>
+    </bean>
+
+    <bean id="documentService" class="com.example.chain.DocumentService">
+        <property name="documentDao" ref="documentDao"/>
+    </bean>
+
+    <bean id="documentDao" class="com.example.chain.DocumentDao"/>
+</beans>

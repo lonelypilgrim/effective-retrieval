@@ -1,0 +1,9 @@
+id: annotation-entrypoint
+version: 0.1.0
+produces:
+  artifactKinds: [entrypoint.annotated]
+  linkTypes: []
+  diagnostics: [annotation-entrypoint.malformed_settings, annotation-entrypoint.attribute_unresolved]
+consumes:
+  artifactKinds: [java.method, java.class]
+capabilities: [annotation-entrypoint.model]

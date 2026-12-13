@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<site-conf>
+  <request-map uri="submitOrder" method="post">
+    <event type="java" path="com.acme.order.OrderEvents" invoke="submit"/>
+    <response name="success" type="view" value="done"/>
+  </request-map>
+  <request-map uri="cancelOrder">
+    <event type="java"
+           path="com.acme.order.OrderEvents"
+           invoke="cancel"/>
+  </request-map>
+  <request-map uri="legacyExport">
+    <event type="java" path="com.acme.legacy.NotIndexedEvents" invoke="export"/>
+  </request-map>
+  <request-map uri="amendOrder">
+    <event type="java" path="com.acme.order.OrderEvents"/>
+    <event type="java" path="com.acme.order.OrderEvents" invoke="amend"/>
+  </request-map>
+  <request-map uri="submitOrder" method="post">
+    <event type="java" path="com.acme.order.OrderEvents" invoke="cancel"/>
+  </request-map>
+  <request-map uri="createAcmeOrder">
+    <event type="service" invoke="createAcmeOrder"/>
+  </request-map>
+</site-conf>

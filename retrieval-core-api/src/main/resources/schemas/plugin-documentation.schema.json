@@ -1,0 +1,5 @@
+{
+  "$id": "plugin-documentation.schema.json",
+  "type": "object",
+  "required": ["pluginId", "sections"]
+}

@@ -1,0 +1,70 @@
+{
+  "generationId" : "gen-264-baseline",
+  "artifactCount" : 5,
+  "kindCounts" : {
+    "java.class" : 5
+  },
+  "pluginStatuses" : [ ],
+  "diagnostics" : [ {
+    "code" : "java.external_dependency_target",
+    "severity" : "INFO",
+    "message" : "call resolved to a type outside project source roots",
+    "affectedArtifactIds" : [ ],
+    "sourceLocation" : null,
+    "evidence" : [ ],
+    "recommendedAction" : "verify",
+    "generationId" : "gen-264-baseline",
+    "producer" : "java-extractor",
+    "details" : { }
+  }, {
+    "code" : "java.external_dependency_target",
+    "severity" : "INFO",
+    "message" : "call resolved to a type outside project source roots (2)",
+    "affectedArtifactIds" : [ ],
+    "sourceLocation" : null,
+    "evidence" : [ ],
+    "recommendedAction" : "verify",
+    "generationId" : "gen-264-baseline",
+    "producer" : "java-extractor",
+    "details" : { }
+  }, {
+    "code" : "java.call_receiver_unresolved",
+    "severity" : "INFO",
+    "message" : "call-site receiver type could not be resolved",
+    "affectedArtifactIds" : [ ],
+    "sourceLocation" : null,
+    "evidence" : [ ],
+    "recommendedAction" : "verify",
+    "generationId" : "gen-264-baseline",
+    "producer" : "java-extractor",
+    "details" : { }
+  }, {
+    "code" : "java.recall.typed-miss",
+    "severity" : "INFO",
+    "message" : "type not typed-indexed because its file failed to parse",
+    "affectedArtifactIds" : [ ],
+    "sourceLocation" : null,
+    "evidence" : [ ],
+    "recommendedAction" : "verify",
+    "generationId" : "gen-264-baseline",
+    "producer" : "java-recall-miss-detector",
+    "details" : { }
+  } ],
+  "diagnosticSummaries" : [ ],
+  "completedAt" : "2026-06-20T00:00:00Z",
+  "rootOriginCounts" : { },
+  "profileRoots" : { },
+  "linkCount" : 100,
+  "linkTypeCounts" : {
+    "writes" : 30,
+    "calls" : 60,
+    "injects" : 10
+  },
+  "activePlugins" : [ "java-extractor" ],
+  "elapsedMillis" : 1234,
+  "graphLinkCount" : 80,
+  "frameworkSelections" : { },
+  "engineIndexSchemaVersion" : null,
+  "luceneMajorMinor" : null,
+  "producerBuild" : null
+}

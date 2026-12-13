@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.effective.retrieval</groupId>
+        <artifactId>effective-retrieval-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>retrieval-bom</artifactId>
+    <packaging>pom</packaging>
+
+    <name>Effective Retrieval BOM</name>
+    <description>Shared dependency versions and enterprise license policy metadata.</description>
+
+    <properties>
+        <license.allowlist>Apache-2.0,MIT,BSD,ISC</license.allowlist>
+        <license.test-scope.exceptions>JUnit</license.test-scope.exceptions>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.effective.retrieval</groupId>
+                <artifactId>retrieval-core-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.effective.retrieval</groupId>
+                <artifactId>retrieval-core-runtime</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.effective.retrieval</groupId>
+                <artifactId>retrieval-index-lucene</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.effective.retrieval</groupId>
+                <artifactId>retrieval-graph-snapshot</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.effective.retrieval</groupId>
+                <artifactId>retrieval-tests</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.effective.retrieval</groupId>
+                <artifactId>retrieval-cluster-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.effective.retrieval</groupId>
+                <artifactId>retrieval-cluster-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

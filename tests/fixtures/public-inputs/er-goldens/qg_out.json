@@ -1,0 +1,93 @@
+{
+ "completeness": {
+  "bounds": [
+   {
+    "name": "maxDepth",
+    "relaxable": true
+   }
+  ],
+  "posture": "open",
+  "state": "truncated"
+ },
+ "diagnostics": [
+  {
+   "code": "graph_query.truncated",
+   "details": {
+    "bound": "depth",
+    "expansionCount": 39,
+    "omittedCount": 0
+   },
+   "message": "result truncated by depth; 0 node(s) omitted",
+   "severity": "WARN"
+  }
+ ],
+ "expansionCount": 39,
+ "freshness": "FRESH",
+ "mode": "nodes",
+ "nodes": [
+  {
+   "artifactId": "java.constructor:org.openmrs.Patient#<init>()",
+   "depth": 1,
+   "kind": "java.constructor",
+   "sourceLocation": "api/src/main/java/org/openmrs/Patient.java"
+  },
+  {
+   "artifactId": "java.constructor:org.openmrs.Patient#<init>(Integer)",
+   "depth": 1,
+   "kind": "java.constructor",
+   "sourceLocation": "api/src/main/java/org/openmrs/Patient.java"
+  },
+  {
+   "artifactId": "java.constructor:org.openmrs.Patient#<init>(Patient)",
+   "depth": 1,
+   "kind": "java.constructor",
+   "sourceLocation": "api/src/main/java/org/openmrs/Patient.java"
+  },
+  {
+   "artifactId": "java.constructor:org.openmrs.Patient#<init>(Person)",
+   "depth": 1,
+   "kind": "java.constructor",
+   "sourceLocation": "api/src/main/java/org/openmrs/Patient.java"
+  },
+  {
+   "artifactId": "java.field:org.openmrs.Patient#allergyStatus",
+   "depth": 1,
+   "kind": "java.field",
+   "sourceLocation": "api/src/main/java/org/openmrs/Patient.java"
+  },
+  {
+   "artifactId": "java.field:org.openmrs.Patient#identifiers",
+   "depth": 1,
+   "kind": "java.field",
+   "sourceLocation": "api/src/main/java/org/openmrs/Patient.java"
+  },
+  {
+   "artifactId": "java.field:org.openmrs.Patient#patientId",
+   "depth": 1,
+   "kind": "java.field",
+   "sourceLocation": "api/src/main/java/org/openmrs/Patient.java"
+  },
+  {
+   "artifactId": "java.field:org.openmrs.Patient#serialVersionUID",
+   "depth": 1,
+   "kind": "java.field",
+   "sourceLocation": "api/src/main/java/org/openmrs/Patient.java"
+  },
+  {
+   "artifactId": "java.method:org.openmrs.Patient#addIdentifier(PatientIdentifier)",
+   "depth": 1,
+   "kind": "java.method",
+   "sourceLocation": "api/src/main/java/org/openmrs/Patient.java"
+  },
+  {
+   "artifactId": "java.method:org.openmrs.Patient#addIdentifiers(Collection<PatientIdentifier>)",
+   "depth": 1,
+   "kind": "java.method",
+   "sourceLocation": "api/src/main/java/org/openmrs/Patient.java"
+  }
+ ],
+ "nodesDefaults": {
+  "module": "api"
+ },
+ "truncated": true
+}

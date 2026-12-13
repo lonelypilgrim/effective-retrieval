@@ -1,0 +1,24 @@
+{
+  "generationId" : "gen-264-invariant",
+  "artifactCount" : 5,
+  "kindCounts" : {
+    "java.class" : 5
+  },
+  "pluginStatuses" : [ ],
+  "diagnostics" : [ ],
+  "diagnosticSummaries" : [ ],
+  "completedAt" : "2026-06-20T00:00:00Z",
+  "rootOriginCounts" : { },
+  "profileRoots" : { },
+  "linkCount" : 80,
+  "linkTypeCounts" : {
+    "calls" : 80
+  },
+  "activePlugins" : [ "java-extractor" ],
+  "elapsedMillis" : 1234,
+  "graphLinkCount" : 100,
+  "frameworkSelections" : { },
+  "engineIndexSchemaVersion" : null,
+  "luceneMajorMinor" : null,
+  "producerBuild" : null
+}

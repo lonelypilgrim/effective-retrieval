@@ -1,0 +1,22 @@
+package fixture;
+// MUST FIRE (Opus review C3): a reason-bearing marker on a FACADE call must not absolve an
+// unawaited GATEWAY reindex in a different method. The marker is scoped to its own submit site.
+class CrossRouteExemptionFixture {
+    @TempDir
+    Path tempDir;
+
+    @Test
+    void refusalOnAMissingRootIsASingleErrorEntry() {
+        McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(factory);
+        // async-index-release-exempt: ProjectRootGuard refuses a non-existent root synchronously
+        // before submit, so no job is ever created for this call.
+        mcp.indexProject(tempDir);
+    }
+
+    @Test
+    void aRealReindexReportsRunning() {
+        McpToolGateway gateway = McpServerMain.gatewayForTier(true);
+        gateway.invoke("manage_project_index",
+                Map.of("action", "reindex", "projectRoot", tempDir.toString()));
+    }
+}

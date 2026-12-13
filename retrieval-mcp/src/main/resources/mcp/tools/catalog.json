@@ -1,0 +1,574 @@
+{
+  "families": [
+    {
+      "id": "start",
+      "summary": "First calls for an unfamiliar codebase or a broad task.",
+      "primary": [
+        "get_architecture",
+        "search_artifacts"
+      ],
+      "secondary": [
+        "search_source"
+      ],
+      "recommendedNext": "manual",
+      "nextCallHint": "Call manual with a tool from this family to see its full docs."
+    },
+    {
+      "id": "inspect",
+      "summary": "Inspect one artifact in detail after a search.",
+      "primary": [
+        "describe_artifact_structure"
+      ],
+      "secondary": [
+        "get_code_fragment",
+        "get_artifact",
+        "get_cluster_info",
+        "structural_search",
+        "resolve_symbol"
+      ],
+      "recommendedNext": "routing",
+      "nextCallHint": "Call routing with a tool from this family to disambiguate near peers."
+    },
+    {
+      "id": "relate",
+      "summary": "Graph relationships, paths, impact, and boundary flow.",
+      "primary": [
+        "impact",
+        "traverse"
+      ],
+      "secondary": [
+        "explain_related",
+        "trace_boundary_flow",
+        "query_graph"
+      ],
+      "recommendedNext": "routing",
+      "nextCallHint": "Call routing with a tool from this family to pick the right graph tool."
+    },
+    {
+      "id": "assemble",
+      "summary": "Build a bounded context packet for a task.",
+      "primary": [
+        "assemble_related_context"
+      ],
+      "secondary": [
+        "assemble_fix_context",
+        "assemble_review_context"
+      ],
+      "recommendedNext": "manual",
+      "nextCallHint": "Call manual with a tool from this family to see its packet shape."
+    },
+    {
+      "id": "verify",
+      "summary": "Tests, coverage, and refactoring safety.",
+      "primary": [
+        "recommend_tests"
+      ],
+      "secondary": [
+        "get_test_coverage",
+        "validate_refactoring",
+        "check_facts"
+      ],
+      "recommendedNext": "manual",
+      "nextCallHint": "Call manual with a tool from this family before changing code."
+    },
+    {
+      "id": "audit",
+      "summary": "Project-level quality, smells, orphans, and stack traces.",
+      "primary": [
+        "detect_smells"
+      ],
+      "secondary": [
+        "find_unreferenced",
+        "quality_report",
+        "explain_stack_trace"
+      ],
+      "recommendedNext": "manual",
+      "nextCallHint": "Call manual with a tool from this family to scope an audit."
+    },
+    {
+      "id": "operate",
+      "summary": "Index and snapshot lifecycle operations.",
+      "primary": [
+        "manage_project_index"
+      ],
+      "secondary": [
+        "manage_snapshot"
+      ],
+      "recommendedNext": "params",
+      "nextCallHint": "Call params with a tool from this family to see its required action."
+    },
+    {
+      "id": "support",
+      "summary": "Tool docs, deferred results, and plugin metadata.",
+      "primary": [
+        "get_tool_docs"
+      ],
+      "secondary": [
+        "read_cached_result",
+        "get_plugin_info"
+      ],
+      "recommendedNext": "workflows",
+      "nextCallHint": "Call workflows, then a tool from this family, to chain a recipe."
+    }
+  ],
+  "workflows": [
+    {
+      "id": "understand-feature",
+      "title": "Understand a feature",
+      "steps": [
+        {
+          "tool": "get_architecture",
+          "purpose": "Orient: see the high-level structure."
+        },
+        {
+          "tool": "search_artifacts",
+          "purpose": "Find the seed artifacts for the feature."
+        },
+        {
+          "tool": "assemble_related_context",
+          "purpose": "Build a bounded working set."
+        },
+        {
+          "tool": "describe_artifact_structure",
+          "purpose": "Inspect the key artifact."
+        },
+        {
+          "tool": "get_code_fragment",
+          "purpose": "Read the exact source where needed."
+        }
+      ]
+    },
+    {
+      "id": "modify-method",
+      "title": "Modify one method",
+      "steps": [
+        {
+          "tool": "search_artifacts",
+          "purpose": "Find the method to change."
+        },
+        {
+          "tool": "assemble_fix_context",
+          "purpose": "Build the change packet."
+        },
+        {
+          "tool": "impact",
+          "purpose": "See the blast radius of the change."
+        },
+        {
+          "tool": "recommend_tests",
+          "purpose": "Find the tests to run or add."
+        },
+        {
+          "tool": "validate_refactoring",
+          "purpose": "Check refactoring safety."
+        }
+      ]
+    },
+    {
+      "id": "review-change",
+      "title": "Review a change",
+      "steps": [
+        {
+          "tool": "assemble_review_context",
+          "purpose": "Build the review packet."
+        },
+        {
+          "tool": "impact",
+          "purpose": "See the affected callers."
+        },
+        {
+          "tool": "recommend_tests",
+          "purpose": "Find the tests for the change."
+        }
+      ]
+    },
+    {
+      "id": "debug-stack-trace",
+      "title": "Debug a stack trace",
+      "steps": [
+        {
+          "tool": "explain_stack_trace",
+          "purpose": "Resolve the frames to artifacts."
+        },
+        {
+          "tool": "assemble_fix_context",
+          "purpose": "Build a packet for the frame."
+        },
+        {
+          "tool": "impact",
+          "purpose": "See the blast radius."
+        },
+        {
+          "tool": "recommend_tests",
+          "purpose": "Find the tests to add."
+        }
+      ]
+    },
+    {
+      "id": "audit-architecture",
+      "title": "Audit architecture",
+      "steps": [
+        {
+          "tool": "get_architecture",
+          "purpose": "Orient on the structure."
+        },
+        {
+          "tool": "detect_smells",
+          "purpose": "Find structural smells."
+        },
+        {
+          "tool": "find_unreferenced",
+          "purpose": "Find orphaned artifacts."
+        },
+        {
+          "tool": "quality_report",
+          "purpose": "Read the quality report."
+        }
+      ]
+    }
+  ],
+  "routing": {
+    "get_architecture": {
+      "whenToUse": "Orient on an unfamiliar codebase or a broad task before drilling in.",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "search_artifacts"
+      ],
+      "avoidWhen": "You already know the exact artifact you need.",
+      "nextCalls": [
+        "search_artifacts",
+        "assemble_related_context"
+      ]
+    },
+    "search_artifacts": {
+      "whenToUse": "Find typed artifacts (classes, methods, beans, tables, endpoints) by name or kind.",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "describe_artifact_structure",
+        "resolve_symbol"
+      ],
+      "avoidWhen": "You need full-text source matches rather than typed artifacts.",
+      "nextCalls": [
+        "describe_artifact_structure",
+        "assemble_related_context",
+        "resolve_symbol"
+      ]
+    },
+    "resolve_symbol": {
+      "whenToUse": "Resolve a symbol name in any common form to a unique artifact id (or honest candidates).",
+      "useInsteadOf": [
+        "search_artifacts"
+      ],
+      "pairsWith": [
+        "describe_artifact_structure",
+        "impact"
+      ],
+      "avoidWhen": "You need ranked text search or a structural predicate query.",
+      "nextCalls": [
+        "describe_artifact_structure",
+        "impact",
+        "traverse"
+      ]
+    },
+    "search_source": {
+      "whenToUse": "Lexical fallback over raw source text. Use ONLY when no typed plugin owns the domain, or search_artifacts returned nothing.",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "get_code_fragment"
+      ],
+      "avoidWhen": "search_artifacts can answer it. This tool is subordinate to search_artifacts and never outranks typed facts.",
+      "nextCalls": [
+        "get_code_fragment"
+      ]
+    },
+    "structural_search": {
+      "whenToUse": "Match artifacts by structural shape (kind plus declared attributes like parameterTypes, annotations, containingType), not by name text.",
+      "useInsteadOf": [
+        "search_artifacts"
+      ],
+      "pairsWith": [
+        "describe_artifact_structure"
+      ],
+      "avoidWhen": "A simple name or kind lookup with search_artifacts already finds the artifact.",
+      "nextCalls": [
+        "describe_artifact_structure",
+        "impact"
+      ]
+    },
+    "describe_artifact_structure": {
+      "whenToUse": "Inspect one artifact (members, relationships, evidence) for reasoning.",
+      "useInsteadOf": [
+        "get_artifact"
+      ],
+      "pairsWith": [
+        "get_code_fragment"
+      ],
+      "avoidWhen": "You only need the raw record or the exact source bytes.",
+      "nextCalls": [
+        "get_code_fragment",
+        "impact"
+      ]
+    },
+    "get_code_fragment": {
+      "whenToUse": "Read the exact source for a known artifact or location.",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "describe_artifact_structure"
+      ],
+      "avoidWhen": "You want structure or relationships, not raw source.",
+      "nextCalls": []
+    },
+    "get_artifact": {
+      "whenToUse": "Fetch one raw artifact record by id, mainly for debugging.",
+      "useInsteadOf": [],
+      "pairsWith": [],
+      "avoidWhen": "You are reasoning about structure; prefer the structured packet.",
+      "nextCalls": [
+        "describe_artifact_structure"
+      ]
+    },
+    "get_cluster_info": {
+      "whenToUse": "See the architecture neighborhood or cluster around an artifact.",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "get_architecture"
+      ],
+      "avoidWhen": "Clustering is not enabled for the project.",
+      "nextCalls": [
+        "describe_artifact_structure"
+      ]
+    },
+    "impact": {
+      "whenToUse": "See what could break if an artifact changes (reverse callers).",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "recommend_tests"
+      ],
+      "avoidWhen": "You want a forward path, not reverse dependents.",
+      "nextCalls": [
+        "recommend_tests"
+      ]
+    },
+    "traverse": {
+      "whenToUse": "Walk the dependency graph from an artifact, optionally to a target.",
+      "useInsteadOf": [
+        "query_graph"
+      ],
+      "pairsWith": [
+        "explain_related"
+      ],
+      "avoidWhen": "You need a proof trace with per-hop evidence.",
+      "nextCalls": [
+        "explain_related"
+      ]
+    },
+    "explain_related": {
+      "whenToUse": "Explain how two artifacts relate as a hop-by-hop proof trace.",
+      "useInsteadOf": [
+        "traverse"
+      ],
+      "pairsWith": [],
+      "avoidWhen": "You only need the raw path, not the evidence.",
+      "nextCalls": []
+    },
+    "trace_boundary_flow": {
+      "whenToUse": "Trace a flow from an entrypoint or reverse from a database table.",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "impact"
+      ],
+      "avoidWhen": "The change is local and has no boundary crossing.",
+      "nextCalls": [
+        "impact"
+      ]
+    },
+    "query_graph": {
+      "whenToUse": "Run an expert graph query when the focused tools are too narrow.",
+      "useInsteadOf": [],
+      "pairsWith": [],
+      "avoidWhen": "A focused tool like impact or traverse already answers the question.",
+      "nextCalls": [
+        "traverse"
+      ]
+    },
+    "assemble_related_context": {
+      "whenToUse": "Build a bounded context packet around an artifact for a task.",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "describe_artifact_structure"
+      ],
+      "avoidWhen": "You are fixing a specific defect or reviewing a diff.",
+      "nextCalls": [
+        "describe_artifact_structure"
+      ]
+    },
+    "assemble_fix_context": {
+      "whenToUse": "Build a focused packet to change or fix a specific artifact.",
+      "useInsteadOf": [
+        "assemble_related_context"
+      ],
+      "pairsWith": [
+        "impact"
+      ],
+      "avoidWhen": "You are reviewing a change rather than making one.",
+      "nextCalls": [
+        "impact",
+        "recommend_tests"
+      ]
+    },
+    "assemble_review_context": {
+      "whenToUse": "Build a packet to review a change or diff.",
+      "useInsteadOf": [
+        "assemble_related_context"
+      ],
+      "pairsWith": [
+        "impact"
+      ],
+      "avoidWhen": "You are authoring the change, not reviewing it.",
+      "nextCalls": [
+        "impact",
+        "recommend_tests"
+      ]
+    },
+    "recommend_tests": {
+      "whenToUse": "Find the tests to run or add for a change.",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "impact"
+      ],
+      "avoidWhen": "You only need coverage numbers, not test selection.",
+      "nextCalls": [
+        "get_test_coverage"
+      ]
+    },
+    "get_test_coverage": {
+      "whenToUse": "Read test coverage for an artifact or area.",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "recommend_tests"
+      ],
+      "avoidWhen": "You need which tests to add, not coverage figures.",
+      "nextCalls": [
+        "recommend_tests"
+      ]
+    },
+    "validate_refactoring": {
+      "whenToUse": "Check that a planned refactoring is structurally safe.",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "impact"
+      ],
+      "avoidWhen": "The change is not a refactoring.",
+      "nextCalls": [
+        "recommend_tests"
+      ]
+    },
+    "detect_smells": {
+      "whenToUse": "Find structural smells across the project.",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "quality_report"
+      ],
+      "avoidWhen": "You want orphan detection rather than smell detection.",
+      "nextCalls": [
+        "quality_report"
+      ]
+    },
+    "find_unreferenced": {
+      "whenToUse": "Find orphaned or unreferenced artifacts.",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "detect_smells"
+      ],
+      "avoidWhen": "You want quality scoring rather than orphan listing.",
+      "nextCalls": [
+        "quality_report"
+      ]
+    },
+    "quality_report": {
+      "whenToUse": "Produce a project graph-quality report for a base ref.",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "detect_smells"
+      ],
+      "avoidWhen": "You need a specific smell or orphan list, not a summary.",
+      "nextCalls": [
+        "detect_smells"
+      ]
+    },
+    "explain_stack_trace": {
+      "whenToUse": "Resolve stack-trace frames to artifacts for debugging.",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "assemble_fix_context"
+      ],
+      "avoidWhen": "You have no stack trace to resolve.",
+      "nextCalls": [
+        "assemble_fix_context"
+      ]
+    },
+    "manage_project_index": {
+      "whenToUse": "Inspect, reindex, bind, or diagnose the project index.",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "manage_snapshot"
+      ],
+      "avoidWhen": "You are querying retrieval results, not managing the index.",
+      "nextCalls": []
+    },
+    "manage_snapshot": {
+      "whenToUse": "Export or import an index snapshot bundle.",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "manage_project_index"
+      ],
+      "avoidWhen": "You only need to inspect or reindex.",
+      "nextCalls": [
+        "manage_project_index"
+      ]
+    },
+    "get_tool_docs": {
+      "whenToUse": "Get full docs, the family catalog, or workflow recipes for any tool.",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "get_plugin_info"
+      ],
+      "avoidWhen": "You already know the tool and its parameters.",
+      "nextCalls": []
+    },
+    "read_cached_result": {
+      "whenToUse": "Fetch a deferred or paged result by its handle.",
+      "useInsteadOf": [],
+      "pairsWith": [],
+      "avoidWhen": "You have no deferred handle to read.",
+      "nextCalls": []
+    },
+    "get_plugin_info": {
+      "whenToUse": "List installed plugins, their tools, or a plugin's docs.",
+      "useInsteadOf": [],
+      "pairsWith": [
+        "get_tool_docs"
+      ],
+      "avoidWhen": "You want tool docs rather than plugin metadata.",
+      "nextCalls": [
+        "get_tool_docs"
+      ]
+    },
+    "check_facts": {
+      "whenToUse": "Verify structural claims you are about to state - X calls Y, A writes to table B, C is not an endpoint - in ONE batched call before answering.",
+      "useInsteadOf": [
+        "traverse",
+        "query_graph"
+      ],
+      "pairsWith": [
+        "resolve_symbol",
+        "search_artifacts"
+      ],
+      "avoidWhen": "You want to DISCOVER structure rather than check an assertion you already have, or you need a claim about correctness or safety rather than graph structure.",
+      "nextCalls": [
+        "get_code_fragment",
+        "assemble_related_context"
+      ]
+    }
+  }
+}

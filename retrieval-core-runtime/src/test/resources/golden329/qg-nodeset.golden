@@ -1,0 +1,7 @@
+freshness=FRESH
+expansionCount=2
+truncated=false
+nodes.size=1
+nodes[0]=java.class:Callee|java.class|m|1|src/x.java
+buckets.size=0
+diagnostics.size=0

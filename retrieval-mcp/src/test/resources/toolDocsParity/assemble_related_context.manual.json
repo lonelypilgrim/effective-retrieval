@@ -1,0 +1,1 @@
+"Assemble one bounded working set for a task prompt or seed artifact, spanning related resources, relationship paths, and ready-to-call follow-up handles; a prompt over 25000 code points is refused, never truncated."
