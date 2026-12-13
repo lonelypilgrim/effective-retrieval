@@ -1,927 +1,639 @@
 # Effective Retrieval — Plugin System
 
-> How the plugin layer works, how to author and integrate a plugin, the current
-> plugin catalog, and how to configure plugins per project.
-> Architecture context: [`ARCHITECTURE.md`](ARCHITECTURE.md).
-
----
+Use this guide to build a plugin, connect its facts to other plugins, or configure
+the 25 shipped providers. [ARCHITECTURE.md](ARCHITECTURE.md) explains the runtime;
+[README.md](README.md) covers build and startup.
 
 ## AI Quick Card
 
-| Field | Value |
-|-------|-------|
-| **What a plugin is** | A self-contained module that owns knowledge of one technology/format and emits `Artifact`s + `Link`s from it |
-| **Discovery** | JVM `ServiceLoader<RetrievalPlugin>` — a `META-INF/services/io.effective.retrieval.core.api.plugin.RetrievalPlugin` file names the impl class |
-| **Contract module** | Plugins compile against `retrieval-core-api` **only** — never against core-runtime, Lucene, or another plugin's internals |
-| **Entry interface** | `io.effective.retrieval.core.api.plugin.RetrievalPlugin` |
-| **Registration record** | `PluginDescriptor` (id, version, deps, artifactKinds, linkTypes, diagnostics, configSchema, …) |
-| **Extraction** | `ArtifactExtractor.extract(projectRoot, ctx)` → nodes; `LinkExtractor.extract(ctx)` → edges |
-| **Cross-plugin rule** | Interact only through **public artifact IDs**, registered kinds/types, and `ArtifactLookup` — no private casts |
-| **Specialized vs generic** | *Specialized* = deep framework semantics (Spring, MyBatis, JPA). *Generic* = format/heuristic (properties, markdown, xml-fallback, lexical-join) |
-| **Per-project config** | `retrieval-profile.yml` → `pluginSettings.<namespace>` block per plugin |
-| **Failure model** | A failed plugin publishes **no** partial artifacts; it emits a diagnostic naming the plugin, state, and recovery |
-
----
+| Field | Contract |
+|---|---|
+| Purpose | Technology-owned extraction of artifacts, relationships and evidence |
+| Discovery | JVM `ServiceLoader<RetrievalPlugin>`; **25** shipped providers |
+| API | `retrieval-core-api`; Java-aware plugins may also use `retrieval-java-parse` |
+| Entry point | `io.effective.retrieval.core.api.plugin.RetrievalPlugin` |
+| Required method | `descriptor()`; extraction and other hooks have defaults |
+| Configuration | Project-root `retrieval-profile.yml`, usually `pluginSettings.<pluginId>` |
+| Integration | Public artifact IDs, `ArtifactLookup` and declared kinds/link types |
+| Execution | Trusted in-process code; SDK admission checks are not a process sandbox |
 
 ## Table of Contents
 
 1. [Design & Boundaries](#1-design--boundaries)
-2. [The `RetrievalPlugin` SPI](#2-the-retrievalplugin-spi)
-3. [The `PluginDescriptor`](#3-the-plugindescriptor)
+2. [The RetrievalPlugin SPI](#2-the-retrievalplugin-spi)
+3. [The PluginDescriptor](#3-the-plugindescriptor)
 4. [Extraction Contracts](#4-extraction-contracts)
 5. [Plugin Lifecycle](#5-plugin-lifecycle)
 6. [Authoring a Plugin](#6-authoring-a-plugin)
 7. [Integrating with Other Plugins](#7-integrating-with-other-plugins)
 8. [Plugin Catalog](#8-plugin-catalog)
 9. [Per-Project Configuration](#9-per-project-configuration)
+   - [Inspect settings](#inspect-available-settings)
+   - [Roots and discovery](#root-resolution-and-the-name-walk)
+   - [File selection](#file-selection-and-secret-skip)
+   - [Activation](#how-plugins-are-enabled-disabled-and-tuned)
+   - [Plugin settings](#plugin-settings-reference)
+   - [Java parsing and search](#java-parsing-and-search-settings)
+   - [Examples](#examples)
+   - [Troubleshooting](#apply-and-diagnose-changes)
 10. [Rules Checklist](#10-rules-checklist)
-
----
 
 ## 1. Design & Boundaries
 
-The platform is **plugin-first** (Constitution Principle I): all Java-stack
-technology knowledge lives in plugins; the core provides only shared runtime —
-artifact/graph storage, schema registration, plugin loading, indexing
-orchestration, and MCP/CLI transport.
+A plugin owns a technology's parsing, conventions, artifacts, relationships and
+diagnostics. Core owns storage, indexing orchestration, registries and retrieval.
 
-**Hard boundaries (enforced in code review):**
+- Depend on public core APIs, a format parser as needed, and the shared Java parse
+  seam when applicable. Do not depend on core-runtime, Lucene/graph stores or
+  another framework plugin's implementation.
+- Declare required dependencies only when the plugin cannot operate without them.
+  Optional integrations must preserve useful standalone output.
+- Integrate through public IDs, kinds, link types and lookup interfaces. Keep
+  framework decisions out of core switches and registries.
+- Preserve source evidence and honest confidence. Parsing a configuration file
+  does not make a name-based resolution exact.
+- Honor file admission before reading or emitting facts. Bound parsing and
+  diagnostic output; XML parsers must disable external entity/network DTD access.
 
-- Core modules (`retrieval-core-*`, `retrieval-index-lucene`,
-  `retrieval-graph-snapshot`) **do not import** any `retrieval-plugin-*` package.
-- A plugin depends on `retrieval-core-api` and may declare *optional*
-  integration with other plugins, but **must still produce useful artifacts when
-  optional plugins are absent**.
-- Cross-plugin behavior flows through registered artifact kinds, link types,
-  schemas, and graph queries — never private type casts or package coupling.
-- Each plugin is independently buildable, testable, and documentable.
-- Plugins run **local code under least privilege**: no reading outside configured
-  roots, no intentional secret indexing, no network egress of project content
-  unless the profile explicitly enables it. XML parsers must disable external
-  entity/DTD resolution.
+Kinds and relationship types are extensible string contracts. New names should
+avoid collisions; existing shared types such as `calls`, `reads` and `writes`
+are intentional public vocabulary. The engineering rules are in the
+plugin SDK rider.
 
-Namespaced strings are the vocabulary: artifact kinds (`java.class`,
-`spring.bean`, `db.table`), link types (`injects`, `renders`, `writes`), and
-confidence values (`EXACT`, `INFERRED`, `HEURISTIC`, `MANUAL`). Closed enums for
-plugin-defined kinds/types are **forbidden** in core APIs.
+## 2. The RetrievalPlugin SPI
 
----
+The [current interface](retrieval-core-api/src/main/java/io/effective/retrieval/core/api/plugin/RetrievalPlugin.java)
+is authoritative. Only `descriptor()` is required:
 
-## 2. The `RetrievalPlugin` SPI
-
-`io.effective.retrieval.core.api.plugin.RetrievalPlugin` — one method is
-required, the rest are opt-in defaults:
-
-```java
-public interface RetrievalPlugin {
-    PluginDescriptor descriptor();                              // REQUIRED
-
-    default List<ArtifactExtractor> artifactExtractors();       // nodes
-    default List<LinkExtractor> linkExtractors();               // edges
-    default List<RoleClassifier> roleClassifiers();             // sub-typing / role provenance
-    default String summarize(Artifact artifact);                // deterministic, ≤2ms, never throws
-    default List<EntrypointKindDeclaration> entrypointKinds();  // which kinds are trace entrypoints
-    default Optional<VersionConflictPlan> versionConflictPlan();      // same-id dedup conflict data
-    default Optional<ResolutionKeyDeriver> resolutionKeyDeriver();    // bounded incremental re-link
-    default Set<String> crossFileAggregateKinds();              // kinds assembled from per-file contributions
-}
-```
-
-| Extension point | Purpose |
-|-----------------|---------|
-| `descriptor()` | Identity + declared contracts (see §3). The only required method. |
-| `artifactExtractors()` | Produce graph **nodes** from project files. |
-| `linkExtractors()` | Produce typed graph **edges** (may cross plugins via public IDs). |
-| `roleClassifiers()` | Attach role/sub-type provenance to artifacts (e.g. config `role`). |
-| `summarize(artifact)` | Build a deterministic one-paragraph summary from structured fields (no LLM, no I/O). Runs before persistence. |
-| `entrypointKinds()` | Declare which artifact kinds are entrypoints and the link-type chain that resolves their handler — consumed by `trace_boundary_flow`. |
-| `versionConflictPlan()` | Optional data for the core same-id dedup conflict hook (core never names framework types). |
-| `resolutionKeyDeriver()` | Optional deriver enabling bounded incremental re-link (re-parse only the change-set closure). |
-| `crossFileAggregateKinds()` | Kinds whose one record is assembled from **per-file contributions** (feature 499; see §4). Empty by default. |
-
-### `LinkTypeSemanticContribution` (feature 371) — what your link types *mean*
-
-A **separate** `ServiceLoader` SPI, registered under
-`META-INF/services/io.effective.retrieval.core.api.plugin.LinkTypeSemanticContribution`, not a method
-on `RetrievalPlugin`:
-
-```java
-public interface LinkTypeSemanticContribution {
-    String pluginId();
-    Map<String, LinkTypeTier> linkTypeTiers();   // your link types -> a core-owned semantic tier
-    Set<String> ownedArtifactKinds();            // the kinds clustering treats as nodes
-    default List<PacketExpansionDeclaration> packetExpansions() { return List.of(); }  // feature 501
-    default Set<String> appendixFollows() { return Set.of(); }                          // feature 526
-    default Map<String, List<String>> servedLinkFields() { return Map.of(); }           // feature 529
-}
-```
-
-`LinkTypeTier` is core-owned and framework-agnostic — `STRUCTURAL_STRONG, CROSS_STACK, DATA_ACCESS,
-STRUCTURAL_MEDIUM, TEST, CONFIG, WEAK`. **Core owns the vocabulary; your plugin owns the membership.**
-That split is what lets a generic core consumer follow your edges without core naming them, which
-Principle II forbids.
-
-**Rules.** You may only declare link types your own `descriptor().linkTypes()` lists — a declaration
-for a type you do not own is ignored with a `linktype.group.unowned` diagnostic. Two plugins declaring
-the same type at the *same* tier is agreement, not a conflict (`has_risk` has four owners); at
-*different* tiers the lexicographically smaller `pluginId` wins and a `linktype.group.conflict`
-diagnostic is emitted.
-
-**Why an SPI rather than a field on `EdgeTypeDeclaration`.** That record already carries two additive
-opt-ins — `reportWhenDropped` (268) and `negativeClaimPosture` (321) — and **zero plugins populate
-either**. An optional record component defaults quietly to nothing; an SPI method is a positive act.
-Feature 371 is graded on population for that reason.
-
-**What declaring gets you today.** The graph appendix follows tier-declared types when
-`semanticGroupExpand` is on (default off). Tiers do not drive packet expansion. That is a separate,
-explicit opt-in, described next. Run `er link-census` to see, per link type, what was produced and which
-operations follow it.
-
-**Packet expansion (feature 501).** `packetExpansions()` lets your plugin ask `assemble_related_context`
-to follow one of your link types. Each `PacketExpansionDeclaration(linkType, intent, direction, weightBp)`
-names a `MODIFY` or `UNDERSTAND` intent, an `INCOMING` or `OUTGOING` direction, and a weight from 1 to
-10000. A declaration takes effect for every project, on the default path. It is plugin data, not a profile
-setting or a request control (`assemble_related_context` still accepts no retrieval controls, ROADMAP
-`#119`). java-source declares `references_type` (7000), `extends` (8000) and `implements` (8000), all
-`MODIFY`/`INCOMING`, so a `modify` packet for a type shows its dependents.
-
-How a declared link is walked:
-- It is followed from the seeds only (hop 1), never from a candidate the walk discovered.
-- Import-only links (`defaultWalk: exclude`) and links inside one source file (the type's own tree) are
-  never walked.
-- A candidate that only declared links reached is served but not expanded further: the **leaf rule**. If a
-  baseline link also reaches it at the same hop, it is expanded as before.
-- A declared link to a seed is eligible as a relationship path, carrying its evidence.
-
-Declarations are checked once, at runtime construction. Each refusal is ignored and reported with a code:
-
-| Code | When |
+| Hook | When to implement it |
 |---|---|
-| `linktype.packet.unowned` | the link type is not in your `descriptor().linkTypes()` |
-| `linktype.packet.conflict` | two owners declare the same (type, intent, direction) with different weights; the smaller `pluginId` wins |
-| `linktype.packet.baseline_collision` | the frozen ranking baseline already follows the type |
-| `linktype.packet.unsupported` | the declaration is `UNDERSTAND`/`INCOMING`, which the understand walk never reads |
+| `descriptor()` | Identity, produced contracts and integration/configuration metadata |
+| `artifactExtractors()` | Parse files into `Artifact` nodes |
+| `linkExtractors()` | Resolve typed relationships between artifacts |
+| `roleClassifiers()` | Assign plugin-owned architectural roles with provenance |
+| `summarize(artifact)` | Deterministic summary from structured fields; no network, LLM or extra I/O; preserve a safe fallback |
+| `entrypointKinds()` | Declare entrypoint kinds and handler-resolution chains |
+| `structuralPlausibilityRules()` | Declare coverage expectations between your kinds and link families |
+| `versionConflictPlan()` | Supply data for generic framework-version conflict handling |
+| `indexInputFingerprint(profile)` | Fingerprint an effective built-in default not already represented by profile inputs |
+| `reboundArtifactIds(artifacts, priorIds)` | Declare derived identities invalidated by changed bindings |
+| `reboundArtifactIds(artifacts, RebindingContext)` | Use exact prior facts while retaining the same rebind/shrink protocol |
+| `resolutionKeyDeriver()` | Map artifacts to resolution keys for safe bounded re-link |
+| `crossFileAggregateKinds()` | Declare owned kinds assembled from file-local contributions |
 
-Every accepted declaration appears in `er link-census` as `packet-<intent>:<direction>:<pluginId>`. A
-packet that no declared link reaches is byte-identical to one built with no declarations.
+### LinkTypeSemanticContribution
 
-**Appendix follows (feature 526).** `appendixFollows()` names link types the search graph appendix should
-walk in reverse, from a seed to the artifacts that link to it. Use it when a search that finds the target of
-your link should also show its source: entrypoint-xml declares its three handler links, so a search that
-finds a handler method or bean also serves the XML entries it handles as `GRAPH` rows. Feature 527 added one
-handler link each from jaxrs (`jaxrs.endpoint.handled_by`: a resource method serves its endpoint), web-xml
-(`web.routes_to`: a servlet or filter serves its URL mappings) and scheduling (`scheduling.runs`: a scheduled
-method, or its class when the method is unresolved, serves the schedule that runs it). The handler links of the
-annotation-entrypoint, spring-beans (`spring.endpoint.handled_by`), web-xml (`web.handled_by`) and struts-xml
-(`bean.backs_action`) plugins are already in the frozen eight, so they are not declared. A declared type is
-followed whenever `graphExpand` is on (the served default), independent of `semanticGroupExpand`. Only the
-scope widens: the seeds, the per-seed quota and its fill, the global cap of 25 and the placement are the
-walk's own, and the row's rationale is the usual `graph-expanded from <seed> via <linkType> (<CONFIDENCE>)`.
-An `INFERRED` link scores 0.85 of its seed, so `EXACT` neighbours win the cap first.
+A separate [ServiceLoader SPI](retrieval-core-api/src/main/java/io/effective/retrieval/core/api/plugin/LinkTypeSemanticContribution.java)
+describes how generic consumers use your relationships. Register its provider in
+`META-INF/services/io.effective.retrieval.core.api.plugin.LinkTypeSemanticContribution`.
 
-Declarations are resolved in the same scan as packet expansion. Two owners of one type is agreement: the
-smaller `pluginId` is recorded, with no diagnostic. Each refusal is ignored and reported:
-
-| Code | When |
+| Method | Meaning |
 |---|---|
-| `linktype.appendix.unowned` | the link type is not in your `descriptor().linkTypes()` |
-| `linktype.appendix.baseline_collision` | the frozen appendix scope already follows the type |
+| `pluginId()` | Owning plugin; also used for deterministic conflict handling |
+| `linkTypeTiers()` | Owned types mapped to core semantic tiers |
+| `ownedArtifactKinds()` | Kinds included in clustering projections |
+| `packetExpansions()` | Explicit default context-packet following rules: type, intent, direction and weight |
+| `appendixFollows()` | Additional reverse follows when search `graphExpand` is enabled |
+| `servedLinkFields()` | Owned link fields that graph responses may expose, in declared order |
 
-An accepted type appears in `er link-census` as `graph-appendix` followed by `graph-appendix:<pluginId>`.
+Core tiers are `STRUCTURAL_STRONG`, `CROSS_STACK`, `DATA_ACCESS`,
+`STRUCTURAL_MEDIUM`, `TEST`, `CONFIG` and `WEAK`. Declaring a tier does not itself
+make every graph operation follow that type. Semantic-group expansion, packet
+expansion and appendix following are distinct controls.
 
-**Served link fields (feature 529).** `servedLinkFields()` maps each of your link types to the ordered
-`Link.fields` keys that graph responses may serve. Where an `impact` row, a `traverse` path edge or path-mode hop,
-or an `explain_related` proof hop crosses such a link, the response carries `linkFields`: an object of the declared
-keys present on that link, in declared order (a null or blank value is absent; a list is served as a list). On
-`traverse` path rows it is a list parallel to `linkTypes`, with `{}` for an edge without fields, and the key is
-present only when at least one edge has fields; markdown and plain `impact` print a `- fields: k=v; k=v` line (a
-list joined by `, `). Nothing else changes: no walk, row, order or score, and a row that crosses no declared link
-is byte-identical. Undeclared keys, such as the pipeline-stamped `architecturalRole`, are never served. Core names
-no key: the output schemas describe the envelope only, and the keys are documented here, with their plugin.
+Only owned link types are accepted. Invalid/unowned declarations produce coded
+diagnostics; conflicting declarations use deterministic resolution. Reserved
+facet keys cannot be redeclared as arbitrary served fields. Check `link-census`
+and the relevant query response to confirm a new relationship is consumed.
 
-spring-beans declares `verb`, `clientPath`, `matchedPattern` for `feign.http.invokes` (the request line's verb,
-its path as written, and the endpoint pattern it matched) and `clientPath`, `matchedPattern` for
-`spring.http.invokes` (the path recovered from the `RestTemplate`/`WebClient` call and the pattern it matched).
+## 3. The PluginDescriptor
 
-Declarations are resolved in the same scan; the first owner in `pluginId` order is recorded. A key is trimmed and a
-duplicate collapses to its first occurrence. Each refusal is ignored and reported, and none fails startup:
+[PluginDescriptor](retrieval-core-api/src/main/java/io/effective/retrieval/core/api/model/PluginDescriptor.java)
+is a record with convenience constructors for smaller declarations:
 
-| Code | When |
+| Fields | Responsibility |
 |---|---|
-| `linktype.fields.unowned` | the link type is not in your `descriptor().linkTypes()` (one line per declared key) |
-| `linktype.fields.reserved_key` | the key is one core reads itself: `sites`, `members`, `defaultWalk` (`LinkFacetFields`) |
-| `linktype.fields.blank_key` | the key is blank |
+| `id`, `version` | Stable producer identity and extraction implementation version |
+| `required`, `optional` | Plugin/capability dependencies |
+| `artifactKinds`, `linkTypes`, `diagnostics` | Public vocabulary produced by the plugin |
+| `integrations` | Declared cross-plugin integration metadata |
+| `tools`, `documentation`, `surfaces`, `workflows`, `playbooks` | Descriptions for tooling and documentation; metadata alone does not register a handler |
+| `capabilities` | Generic runtime opt-ins, including incremental safety tokens |
+| `configSchema` | Advertised keys, value types, defaults and descriptions |
+| `edgeTypeDeclarations` | Optional relationship metadata; bare declarations derive from `linkTypes` when omitted |
+| `structuralAttributes` | Plugin-owned attributes exposed to structural search |
 
-All non-`descriptor()` methods default to empty/no-op, so a minimal plugin
-overrides only what it needs.
-
----
-
-## 3. The `PluginDescriptor`
-
-`descriptor()` returns one `PluginDescriptor` record. Core builds its schema
-registry, edge-type registry, entrypoint registry, and config validation from
-these declarations. Fields:
-
-| Field | Meaning |
-|-------|---------|
-| `id` | Namespaced plugin id, e.g. `spring.beans`, `java.source`. Stable — used as the artifact/link **producer**. |
-| `version` | Plugin version. Bump it when extraction changes so the next CLI or MCP refresh rebuilds the old facts. |
-| `required` | `PluginDependency` list — startup **fails fast** if a required plugin is missing or the core API version is incompatible. |
-| `optional` | Optional plugin integrations — used when present, gracefully absent otherwise. |
-| `artifactKinds` | Namespaced kinds this plugin may emit. |
-| `linkTypes` | Namespaced link types this plugin may emit. **Emitted links must stay within this set.** |
-| `diagnostics` | Stable diagnostic codes this plugin can raise. |
-| `integrations` | `PluginIntegrationRule`s describing cross-plugin behavior. |
-| `tools` | `PluginToolDescriptor`s — MCP tools the plugin contributes. |
-| `documentation` | `PluginDocumentation` entries surfaced via `get_plugin_info` / `get_tool_docs`. |
-| `surfaces` / `workflows` / `playbooks` / `capabilities` | Agent-facing surface capability + recommended-workflow metadata. |
-| `configSchema` | `PluginConfigKey` list — self-describing config keys (validated by `PluginConfigValidator`). |
-| `edgeTypeDeclarations` | Optional per-edge metadata; when empty, core derives bare-name declarations from `linkTypes()`. |
-| `structuralAttributes` | `StructuralAttribute` declarations that make the plugin's attributes structurally searchable (`structural_search`). |
-
-The record ships back-compat constructor overloads (10/14/15/16-arg), so adding
-a new descriptor capability never breaks existing plugins.
-
-**Fail-fast startup:** missing required plugin, incompatible core API version, or
-conflicting schema/edge-type registrations abort startup with a diagnostic
-rather than producing an inconsistent graph.
-
----
+Keep emitted kinds/types and their declarations synchronized. Bump the plugin
+version when extraction output or identity behavior changes so cached facts are
+not silently reused under an old implementation.
 
 ## 4. Extraction Contracts
 
 ### ArtifactExtractor (nodes)
 
 ```java
-public interface ArtifactExtractor {
-    List<Artifact> extract(Path projectRoot, ExtractionContext context);
-}
+List<Artifact> extract(Path projectRoot, ExtractionContext context);
 ```
 
-Reads selected files (within configured roots) and returns evidence-backed
-`Artifact`s. Every artifact must carry a deterministic ID, a declared kind, the
-producer, and source evidence (project-root-relative path + 1-based inclusive
-line range, or an explicit approximate/partial marker per
-`evidence-rules.md`).
+Use `context.accepts(projectRoot, file)` before reading/emitting a walked file.
+This checks real-path containment as well as installed project/plugin selectors.
+The relative-string overload alone does not perform the real-path check.
 
-### Cross-file aggregate records (feature 499)
+Artifacts require a deterministic kind-prefixed ID, producer, nonblank summary,
+generation token and nonempty evidence. Store project-relative source paths and
+1-based inclusive lines when known. Declare `FILE_LEVEL` when only the file is
+known; do not manufacture a declaration range. Preserve stable ordering.
 
-Some records are facts about the whole project rather than about one file: `external.java.type` names a type
-declared outside the repository, and its evidence lists every in-tree site that referenced it. A per-file-safe
-plugin that minted such a record once per run would give the fact cache a record under one "owning" file only, so
-an incremental run could narrow its evidence, duplicate a site, keep a stale one, or lose the record and its edges.
+For Java ASTs, use the shared parse service/state; cached ASTs are read-only.
+Use the SDK's safe XML utilities. `XmlStaxStackParser`/`XmlStartTagLines` locate the
+opening `<` line of a multiline start tag; StAX's current location can point past
+its closing `>`. Keep identity rules separate from location improvements.
 
-Declare the kind in `crossFileAggregateKinds()` and emit one **contribution** per (id, file) instead:
+### Cross-file aggregate records
 
-- every contribution of an id carries **identical** non-evidence content (`kind`, `module`, `name`,
-  `qualifiedName`, `summary`, `searchableText`, `sourceLocation`, `fields`, `producer`); only `evidence` (that
-  file's sites) and `generationId` may differ;
-- each contribution's evidence should be `AggregateEvidence.assemble(...)` of its sites (collapsed, totally
-  ordered, capped at `AggregateEvidence.CAP`), the same rule the platform applies to the union, so capping per
-  file loses nothing.
-
-Before its ordinary duplicate merge, the platform replaces each conforming id group with **one** record:
-- the shared identity;
-- the assembled evidence union;
-- the generation id of the contribution that holds the union's first entry.
-
-This is **silent**: no `index.duplicate_artifact_merged` WARN and no `duplicateOccurrenceCount`. Plugin-status
-artifact counts, the coverage census and `role.unknown` count each id once. A group that breaks the contract
-(any non-evidence difference) falls back to the ordinary, visible merge. Because the fact cache keeps each file's
-own contribution, every single-file incremental edit gives the record a forced rebuild gives. Declaring a kind
-changes the cached shape, so bump the plugin version in the same change.
-
-Two limits:
-- **Declare only kinds your plugin produces.** A declared kind is matched on `kind` whichever plugin emitted the
-  artifact.
-- **Some role diagnostics count per contribution.** `role.invalid`, `role.ambiguous` and `role.failed` are still
-  raised once per contribution, so a role classifier for an aggregate kind would report once per file. Only
-  `role.unknown` is de-duplicated.
+A kind in `crossFileAggregateKinds()` is emitted once per `(artifact ID, source
+file)` contribution. Evidence belongs to that file; all other components must
+agree for the identity. Core assembles contributions through `AggregateEvidence`
+with deterministic ordering and caps. Do not pre-merge evidence across files
+before it enters the per-file cache. Declare only kinds the plugin produces.
+`java-source` uses this for `external.java.type`.
 
 ### LinkExtractor (edges)
 
 ```java
-public interface LinkExtractor {
-    List<Link> extract(LinkContext context);
-    default boolean boundedRelinkSafe(LinkContext context) { return false; }
-}
+List<Link> extract(LinkContext context);
 ```
 
-Emits typed `Link`s between artifact IDs. `LinkContext` provides `ArtifactLookup`
-so a plugin can resolve targets produced by *other* plugins through public IDs.
-Every link carries a type (within the descriptor's `linkTypes`), a confidence
-value, and evidence; inferred edges expose their resolution strategy and
-candidate count.
+`LinkContext` extends `ExtractionContext` and supplies the artifact set and scope.
+Resolve targets through `ArtifactLookup` and public contracts. A link requires
+source/target IDs, declared type, confidence, reason, producer and evidence.
+Ambiguous/unresolved bindings must not be promoted to exact links.
 
-`boundedRelinkSafe` defaults to `false` (safe re-link-all). A source-file-local,
-re-parsing extractor may opt in (recording its consulted resolution keys via
-`LinkContext.recordResolutionKeys`) so the incremental path re-parses only the
-change-set closure — but it **must** return `false` when a resolution mode the
-closure cannot cover (e.g. a type-hierarchy symbol solver) is active.
+For a dependency read used to compute another file's facts, call
+`acceptsProjectInput(projectRoot, file)`. It enforces project admission, secret-skip
+and path safety while intentionally ignoring the current changed-file/plugin
+emission selector. Record the true project-input dependency; do not label such
+analysis file-local merely because its emitted artifact has one source path.
+Call `context.recordProjectInputDependence()` when a computed fact depends on
+another admitted project input, and declare the applicable capability below.
 
-### Skip diagnostics become receipts (feature 533)
+### Incremental safety
 
-When an extractor gives up on a file, the diagnostic it emits is recorded as a **skip receipt**: one row per
-(plugin, path, code), queryable by path or as a listing (`manage_project_index action=receipts`,
-`index receipts`). Receipts are taken before any `budgetDiagnostics` sampling, so a budget that keeps one sample
-still leaves a receipt for every file. They never change a generation's state. Core recognises a skip by rule,
-never by plugin id:
-
-| Signal | Category |
+| Opt-in | Obligation |
 |---|---|
-| `details.skipReason` = `too_large` | `too_large` |
-| `details.skipReason` = `parse_failure` or `parse_failed` | `parse_failed` |
-| `details.skipReason` = `unreadable` | `unreadable` |
-| any other string `details.skipReason` | `other` |
-| otherwise, the code's local name (after the first `.`, with `-` and `.` read as `_`) ends in `file_too_large` | `too_large` |
-| … ends in `parse_failure`, `parse_failed` or `parse_error` | `parse_failed` |
-| … ends in `read_failure` or `read_failed` | `unreadable` |
+| `IncrementalCapabilities.PER_FILE_SAFE` | Every extractor honors admission and emits only file-local facts |
+| `IncrementalCapabilities.PROJECT_INPUTS` | Declare cross-file project-input analysis that must be recomputed on indexing attempts |
+| `IncrementalCapabilities.BOUNDED_RELINK_SAFE` | Plugin supports resolution-aware link closure; each eligible extractor must still opt in |
+| `LinkExtractor.boundedRelinkSafe(context)` | True only for a source-file-local emitter whose active resolution mode is covered |
+| `LinkExtractor.boundedOwnedLinkTypes(context)` | Complete explicit owned type set; empty means fall back to unrestricted re-link |
+| `LinkContext.recordResolutionKeys(file, keys)` | Record every consulted resolution key, including misses, for the next closure |
 
-Anything else is not a skip. The path is a string `details.path` if present, else `sourceLocation`; either may be
-absolute under the project root or project-relative. A skip with no path under the root is counted per plugin and
-category as *unattributed*, never given an invented path. A plugin that wants its skips recorded therefore names
-the code by the suffix rule, or sets `details.skipReason`, and carries the file's path.
+Leave opt-ins absent until fixtures prove incremental/full fact equivalence,
+including deletion, unchanged files and failed extraction. Re-link is per
+extractor: bounding a re-parsing emitter must not restrict artifact-driven emitters.
 
----
+### Skip diagnostics become receipts
+
+Emit a diagnostic with the plugin producer, source path and an actionable reason
+when processing skips a file. Supported `details.skipReason` values or the
+recognized diagnostic suffixes classify skips into `too_large`, `parse_failed`,
+`unreadable` or `other`; see
+[SkipReceiptRules](retrieval-core-api/src/main/java/io/effective/retrieval/core/api/plugin/skip/SkipReceiptRules.java).
+Core observes diagnostics before sampling, so a sampled display is not the skip
+population. Receipt attribution can be unknown/unavailable; zero artifacts is
+not enough to infer that a file was successfully processed.
 
 ## 5. Plugin Lifecycle
 
-```mermaid
-flowchart LR
-    A["JVM ServiceLoader<br/>discovers plugins"] --> B["descriptor() collected"]
-    B --> C["Validate deps + API version<br/>+ schema/edge-type registries<br/>(fail fast on conflict)"]
-    C --> D["File selection<br/>(profile roots/patterns)"]
-    D --> E["artifactExtractors()<br/>→ nodes + summarize() + roles"]
-    E --> F["linkExtractors()<br/>→ edges (cross-plugin via IDs)"]
-    F --> G["Persist: Lucene index<br/>+ graph snapshot (+ clusters)"]
-    G --> H["Served via MCP / CLI<br/>with evidence + confidence"]
-```
+1. Discover providers and validate descriptors/dependencies.
+2. Register contracts and prepare project settings, selectors and parse state.
+3. Run artifact extraction, then linking/role/aggregation phases.
+4. Evaluate diagnostics, coverage and publication guards; publish or refuse a generation.
 
-Isolation: a plugin that throws during extraction publishes **no** partial
-artifacts for that run; the coordinator records a diagnostic identifying the
-plugin, its lifecycle state, and the recovery action. Incremental runs skip a
-plugin entirely when no file in its declared **type domain** changed.
+Plugins are trusted code in the host JVM. SDK selectors constrain cooperating
+extractors; they do not prevent arbitrary filesystem/network calls by a plugin.
+There is no process-level failure or resource sandbox.
 
----
+Do not assume failed extraction rolls back every previously returned fact. The
+coordinator can publish surviving facts from an incomplete first extraction as a
+degraded generation, or refuse replacement and keep a prior generation serving.
+Inspect plugin outcomes, generation health and diagnostics. Required dependency
+and metadata conflicts can prevent startup; optional absence must remain useful.
 
 ## 6. Authoring a Plugin
 
-Minimal steps to add a new technology/format plugin:
+### Minimal working example
 
-1. **Create a Maven module** `retrieval-plugin-<name>`, depending on
-   `retrieval-core-api` (and the `retrieval-java-parse` seam only if you need
-   Java ASTs). Do **not** depend on core-runtime, Lucene, graph-snapshot, or
-   another plugin's implementation.
-2. **Implement `RetrievalPlugin`.** Return a `PluginDescriptor` with a
-   namespaced `id`, your `artifactKinds`, `linkTypes`, `diagnostics`, and
-   (optionally) `configSchema`.
-3. **Implement `ArtifactExtractor`(s)** — parse your files, emit
-   evidence-backed artifacts with deterministic IDs and namespaced kinds.
-4. **Implement `LinkExtractor`(s)** — emit typed links; resolve cross-plugin
-   targets through `ArtifactLookup` and public IDs.
-5. **Override `summarize()`** to produce a deterministic, search-friendly
-   summary from your structured fields (optional but recommended).
-6. **Register via ServiceLoader:** add
+This plugin indexes the identity of one `example.txt` file, with honest file-level
+evidence. It deliberately performs no content parsing or incremental opt-in.
+Use it as wiring, then add your format's bounded parser and link extraction.
+
+Place it at
+`retrieval-plugin-example-text/src/main/java/org/example/retrieval/ExampleTextPlugin.java`:
+
+```java
+package org.example.retrieval;
+
+import io.effective.retrieval.core.api.model.Artifact;
+import io.effective.retrieval.core.api.model.Confidence;
+import io.effective.retrieval.core.api.model.Evidence;
+import io.effective.retrieval.core.api.model.EvidencePrecision;
+import io.effective.retrieval.core.api.model.PluginDescriptor;
+import io.effective.retrieval.core.api.plugin.ArtifactExtractor;
+import io.effective.retrieval.core.api.plugin.ExtractionContext;
+import io.effective.retrieval.core.api.plugin.RetrievalPlugin;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+
+public final class ExampleTextPlugin implements RetrievalPlugin {
+    private static final String ID = "example-text";
+
+    @Override
+    public PluginDescriptor descriptor() {
+        return new PluginDescriptor(ID, "0.1.0", List.of(), List.of(),
+                List.of("example.document"), List.of(), List.of(),
+                List.of(), List.of(), List.of());
+    }
+
+    @Override
+    public List<ArtifactExtractor> artifactExtractors() {
+        return List.of(this::extract);
+    }
+
+    private List<Artifact> extract(Path root, ExtractionContext context) {
+        Path file = root.resolve("example.txt");
+        if (!Files.isRegularFile(file) || !context.accepts(root, file)) {
+            return List.of();
+        }
+        Evidence evidence = new Evidence(ID, "example.txt", null, null, null,
+                "File exists in the admitted project scope", Confidence.EXACT,
+                EvidencePrecision.FILE_LEVEL);
+        return List.of(new Artifact("example.document:example.txt", "example.document",
+                "root", "example.txt", "example.txt", "Example text file", "",
+                "example.txt", Map.of("extension", "txt"), ID, "artifacts-1",
+                List.of(evidence)));
+    }
+}
+```
+
+### Wire it into the build
+
+1. Create `retrieval-plugin-example-text/pom.xml`, inheriting
+   `io.effective.retrieval:effective-retrieval-parent:0.1.0-SNAPSHOT` and depending
+   on `io.effective.retrieval:retrieval-core-api`. An
+   [existing plugin POM](retrieval-plugin-properties/pom.xml) is a small template.
+2. Add the module to the root reactor and a dependency in
+   [retrieval-distribution/pom.xml](retrieval-distribution/pom.xml).
+3. Add the provider file
    `src/main/resources/META-INF/services/io.effective.retrieval.core.api.plugin.RetrievalPlugin`
-   containing the fully-qualified impl class name.
-7. **Add the module to the root `pom.xml`** reactor and to
-   `retrieval-distribution` so it ships in the shaded jar.
-8. **Write tests** — artifact-extraction + link-extraction unit tests, and a
-   graph-fixture integration test over `samples/`. Meet the **2:1 test-to-prod
-   LOC** budget (Constitution Principle IV) or record why not in the plan.
+   containing `org.example.retrieval.ExampleTextPlugin` on its own line.
+4. For new settings, advertise `PluginConfigKey` entries in `configSchema` and
+   read them inside the plugin/SDK, keeping defaults and malformed-value behavior explicit.
+5. Add precise extraction, link and graph-fixture tests. Cover missing/malformed
+   files, exclusions, unsafe paths, optional dependencies, evidence and confidence.
+   Add incremental/full and deletion fixtures before declaring incremental safety.
+6. Run `./mvnw -pl retrieval-plugin-example-text -am test`, then
+   `./mvnw clean verify` to exercise distribution discovery, shared contracts and
+   coverage. Update inventories, root docs and applicable quality-gate wiring.
 
-Golden/fixture tests are required whenever you add or change artifact IDs,
-schema fields, link types, or confidence rules.
-
-### XML producers: cite the start tag's opening line (feature 504)
-
-After a StAX `START_ELEMENT`, `reader.getLocation()` is just past the start tag's
-`>`, so a start tag split over several lines would be cited from its **last** line.
-Do not use that number as an element's start line. Use the SDK instead:
-
-- **`XmlStaxStackParser`**: `XmlStaxVisitor.onElementStart` already receives the
-  opening `<` line. A visitor that also needs the start tag's last line (for
-  example an id discriminator) reads `reader.getLocation().getLineNumber()`
-  during the callback. `onElementEnd` is the closing-tag line, as before.
-  Before 504 `lineNumber` was the tag's last line: an out-of-tree visitor that
-  derived ids from it should read the tag-end line as above and bump its
-  version.
-- **Your own StAX loop**: open the reader with
-  `XmlStartTagLines.open(factory, bytes)` (or `open(factory, text)` when you
-  already hold the decoded text) and use it for every call. At a
-  `START_ELEMENT`, use `startLine().orElse(tagEndLine)`. The walk back from
-  `>` to `<` is exact, because a well-formed start tag contains no raw `<`.
-- **`startLine()` is empty** when the charset is unknown, for a start tag
-  beyond the first byte the parser's strict reader rejects (tags before that
-  byte are still located; the parse then fails as it always did), or when DTD
-  support and entity replacement are both on and the DTD declares an entity
-  containing markup. Fall back to the tag-end
-  line, which is what was recorded before. A text that disagrees with the
-  parser throws `XMLStreamException`; report it as your parse failure.
-- **Evidence shape**: an element's own range is `[<, closing line]`. A record
-  for the start tag alone is `[<, tag end]`: build `EXACT_RANGE` when the two
-  differ and keep `EXACT_LINE` when they are equal, as two literal
-  `Evidence` constructions (the precision roster counts them).
-- **Ids do not move**: a line embedded in an id stays the tag-end line it has
-  always been. When your output changes, bump the plugin version so an
-  upgraded install re-extracts.
-
----
+Changed IDs, schema fields, link semantics and confidence need explicit fixture
+or golden coverage. The engineering budget is 2:1 executable-test-to-production
+Java LOC, with justified plan exceptions; test behavior, not only parser construction.
 
 ## 7. Integrating with Other Plugins
 
-Cross-plugin composition is how end-to-end traces (URL → controller → service →
-table) are built without any plugin importing another:
+Declare required/optional dependencies and integration metadata, then resolve
+public artifacts through `ArtifactLookup`. A plugin may emit its own useful
+artifacts when an optional target producer is absent, while omitting unresolved
+links. Do not create a fake exact target merely to complete a desired path.
 
-- **Declare** the relationship in the descriptor: `optional` dependency +
-  `integrations` (`PluginIntegrationRule`).
-- **Link across** by targeting the *public artifact ID* another plugin produces
-  (looked up via `ArtifactLookup`), using a link type in **your** `linkTypes`.
-- **Degrade gracefully:** if the optional plugin is absent, your plugin still
-  emits its own artifacts and any links whose targets it can resolve alone.
-- **Entrypoint chains:** contribute `entrypointKinds()` so `trace_boundary_flow`
-  can walk from your entrypoint kind through a declared link-type chain into
-  handlers produced by other plugins (e.g. XML entrypoint → service-def →
-  `db.table` terminal).
+Entrypoint declarations supply handler-resolution chains for `trace_boundary_flow`.
+Semantic contributions opt owned relationships into selected generic consumers.
+For example, framework entrypoints can connect to Java handlers, persistence
+mappings and shared table identities without those producers importing each other.
 
-Example integration surfaces already in the tree: annotation/XML entrypoints →
-Spring beans → JPA/MyBatis → SQL/Liquibase `db.table`, and the default-excluded
-`lexical.*` cross-tier join that links config keys to classes.
+### Shared vocabulary (cross-plugin convergence)
 
----
+- **`db.table` has six declaring producers:** `sql-schema`, `jpa-hibernate`,
+  `mybatis`, `ofbiz-entity`, `properties` and `liquibase`.
+- **`reads` / `writes`** are shared by `mybatis`, `ofbiz-entity`, `properties`
+  and `entrypoint-xml`; producers must agree on target identity/semantics.
+- **`test.junit.method` / `tests`** are shared by `tests-junit` and `ofbiz-testdef`.
+- **`migration.risk` / `has_risk`** are shared by `java-source`, `spring-security`,
+  `struts-xml` and `properties`.
+- **`SearchLiteralFields`** reserves `bodyStringLiterals`,
+  `distinctiveStringLiterals`, `annotationValues` and `value` for literal-content
+  support. These fields must contain actual source literals, not identity metadata.
+- **`LinkFacetFields`** reserves `defaultWalk` and `sites`. Default-excluded
+  links can be admitted by explicit scopes/widening controls; leaf behavior and
+  served `linkSites`/`linkFields` depend on the consumer contract.
+
+Identity convergence is exact-ID based. Similar names alone do not merge nodes.
 
 ## 8. Plugin Catalog
 
 <!-- CATALOG:BEGIN -->
-**25 plugins.** All ship in the shaded `retrieval-distribution` jar and load via
-ServiceLoader; a plugin is *active* when matching files exist (discovery-gated)
-unless marked opt-in below. Artifact-kind and link-type strings are verbatim.
+**25 plugins** ship in the shaded distribution. The module for each ID is
+`retrieval-plugin-<id>`. All are discovered; matching inputs/settings determine
+what they produce. Specialized providers own framework/format semantics;
+generic providers use shared format or configured rules.
 
 ### Specialized plugins (deep framework/format semantics) — 19
 
-| Plugin id | Purpose | Artifact kinds | Link types | Notes |
-|-----------|---------|----------------|------------|-------|
-| `java-source` | Java source → class/member nodes + call/inheritance edges (JavaParser + optional ASM) | `java.class` `java.interface` `java.enum` `java.record` `java.annotation` `java.method` `java.constructor` `java.field` `java.enum_constant` `java.record_component` `java.annotation_member` `migration.risk` | `calls` `declares` `extends` `implements` `overrides` `has_risk` `references_type` | Foundational substrate most plugins build on; `*.java` locked; member and type artifacts carry search-only `bodyStringLiterals` (470); `references_type` (490; type-level sources, `members`, leaf walk since 492) is a name-resolved in-repo type reference, on by default since 492 (`pluginSettings.java-source.referencesType: off` turns it off) |
-| `spring-beans` | Spring beans (annotations + XML) & MVC endpoints; HTTP client → endpoint links | `spring.bean` `spring.endpoint` | `configured_as` `injects` `spring.endpoint.handled_by` `spring.http.invokes` `feign.http.invokes` | **requires** `java-source`; entrypoint kind `spring.endpoint` |
-| `jaxrs` | JAX-RS (`@Path`/`@GET`) resource classes and interfaces → HTTP routes | `jaxrs.endpoint` `jaxrs.application` | `jaxrs.endpoint.handled_by` `jaxrs.endpoint.mounted_under` | entrypoint kind `jaxrs.endpoint`; appendix follow `jaxrs.endpoint.handled_by` (527); **does NOT require `java-source`** (FR-024 — without it, endpoints still mint and only `handled_by` is absent); `PER_FILE_SAFE` |
-| `spring-data-jpa` | Spring Data repositories ↔ entities | `springdata.repository` | `repository_for_entity` `queries_entity` | |
-| `spring-security` | Spring Security `<intercept-url>` access rules + risk | `security.rule` `migration.risk` | `security.protects` `has_risk` | default files `applicationContext-security*.xml` |
-| `jpa-hibernate` | JPA `@Entity` + Hibernate HBM → entities & tables | `jpa.entity` `db.table` | `maps_to` `references_entity` | requires `java-source`; optional cap `sql.schema-model`; supplies `versionConflictPlan()` |
-| `mybatis` | XML and Java annotation mapper statements ↔ tables | `mybatis.statement` `mybatis.mapper` `db.table` | `reads` `writes` `class.implements_statement` | optional `spring-beans` |
-| `sql-schema` | SQL DDL (`CREATE TABLE`) → tables; `ALTER TABLE` / `CREATE INDEX` / `MERGE` → scripts | `db.table` `sql.script` | `table.read_by` `table.written_by` `script.creates_table` `script.references_table` | declares capability `sql.schema-model` |
-| `liquibase` | Liquibase XML changelogs → tables + changesets | `db.table` `liquibase.changeset` | `changeset.creates_table` | optional `sql-schema`, `jpa-hibernate` |
-| `tests-junit` | JUnit test methods → production code | `test.junit.method` | `tests` `same_method_as` | requires `java-source` |
-| `freemarker` | `.ftl` templates + inbound render / JS-load edges | `ftl.template` | `template.referenced_by` `template.loads_js` | name-walk: every `*.ftl` (or the active selector) outside resolved roots; pruned, non-test; suppressed only by `pluginSettings.freemarker.roots` (466) |
-| `struts-xml` | Struts action mappings → beans/templates + risk | `struts.action` `migration.risk` | `bean.backs_action` `renders_template` `has_risk` | |
-| `web-xml` | `web.xml` servlets/filters/listeners + routing | `web.servlet` `web.filter` `web.listener` `web.mapping` | `web.routes_to` `web.handled_by` | entrypoint kind `web.mapping` (2-hop); appendix follow `web.routes_to` (527); name-walk: every `web.xml` outside resolved roots; pruned, non-test; suppressed only by `pluginSettings.web-xml.roots` (477) |
-| `javascript` | JS/TS files, AJAX endpoint calls, ES imports | `js.file` | `js.calls_endpoint` `js.imports` | default `*.js,*.ts,*.jsx,*.tsx,…`; name-walk: JS family under a `webapp`/`static` dir below the project root, outside resolved roots; suppressed only by `pluginSettings.javascript.roots` (466) |
-| `maven` | Maven reactor module dependency graph | `build.maven.module` | `declares_dependency` `parent_of` `aggregates` | |
-| `scheduling` | Spring `@Scheduled` methods + Quartz jobs | `scheduling.scheduled_method` `scheduling.quartz_job` | `scheduling.runs` | entrypoint kinds (both); appendix follow `scheduling.runs` (527) |
-| `javadoc` | Generated Javadoc HTML → doc artifacts bridged to `java.*` | `javadoc.class` `javadoc.method` | `documents` `javadoc.references` | Jsoup; roots `target/site/apidocs`, … |
-| `ofbiz-entity` | Apache OFBiz `entitymodel*.xml` + delegator calls → tables | `db.table` | `reads` `writes` | discovery-gated on entitymodel XML |
-| `ofbiz-testdef` | OFBiz `testdef/*.xml` suites → test→prod links | `test.suite.junit` `test.junit.method` | `tests` | co-owns `test.junit.method` / `tests` |
-
-**Native Feign request lines (`feign.http.invokes`, feature 522).** An interface method carrying
-`@RequestLine("VERB /path …")` (OpenFeign's native contract) links from its own `java.method` to every route
-endpoint that serves it (in practice a `jaxrs.endpoint` or `spring.endpoint`). Like 344's join, it selects by the
-`urlPatterns` field, never by kind. The rule:
-
-- **Paths.** Both sides are normalised the same way: the query is cut, a leading `/` is added, repeated and
-  trailing slashes go, and every `{…}` variable (including a JAX-RS regex variable) becomes `{}`. So
-  `/v1/runreports/{reportName}` meets `/v1/runreports/{name}`, but a literal segment never meets a template
-  segment.
-- **Verbs.** An endpoint accepts its `httpMethods` and `derivedHttpMethods` (JAX-RS publishes HEAD for a GET
-  there), or every verb when `httpMethods` is empty (a Spring mapping that names no method). The JAX-RS plugin
-  never mints an endpoint without verbs, because a sub-resource locator is not an endpoint.
-- **Links and diagnostics.**
-  - Confidence is `INFERRED`, with the annotation's line as evidence.
-  - Several matched endpoints all get a link, plus one `feign.http.invokes_ambiguous` WARN.
-  - A non-literal value gets no link and one `feign.request_line_not_literal` INFO.
-
-**Limits.**
-
-- The link asserts the route only: no base URL, host, port or authentication.
-- There is no constant folding.
-- A literal client path never meets a template server segment.
-- spring-beans must be active on the project.
-
-`spring.http.invokes` (344) is a separate contract: RestTemplate, WebClient and `@FeignClient`, matched
-character for character with no verb check.
-
-**Census.** On the Fineract sample, 56 of 77 request lines link (60 links, 41 endpoints; 4 lines match two
-resources each and carry the WARN). Of the other 21, 19 call actuator, Swagger, OAuth2, TestRail and mock-server
-paths that no resource serves, and two are templated client paths (`/v1/{entityPath}/downloadtemplate`) whose server
-routes all spell that segment literally, so no route matches (a variable never equals a literal segment).
+| Plugin id | Purpose | Artifact kinds | Link types |
+|---|---|---|---|
+| `freemarker` | Template identity and render/script relationships | `ftl.template` | `template.referenced_by` `template.loads_js` |
+| `java-source` | Java types/members, calls, inheritance, type references and external types | `java.class` `java.interface` `java.enum` `java.record` `java.annotation` `java.method` `java.constructor` `java.field` `java.enum_constant` `java.record_component` `java.annotation_member` `migration.risk` `external.java.type` | `calls` `declares` `has_risk` `extends` `implements` `overrides` `exits_repository` `references_type` |
+| `javadoc` | Generated Javadoc HTML and code references | `javadoc.class` `javadoc.method` | `documents` `javadoc.references` |
+| `javascript` | JavaScript files, imports and endpoint references | `js.file` | `js.calls_endpoint` `js.imports` |
+| `jaxrs` | JAX-RS routes and application mounts | `jaxrs.endpoint` `jaxrs.application` | `jaxrs.endpoint.handled_by` `jaxrs.endpoint.mounted_under` |
+| `jpa-hibernate` | JPA/Hibernate mappings and tables | `jpa.entity` `db.table` | `maps_to` `references_entity` |
+| `liquibase` | Changelog changesets and created tables | `db.table` `liquibase.changeset` | `changeset.creates_table` |
+| `maven` | Maven modules, parents, aggregation and dependencies | `build.maven.module` | `declares_dependency` `parent_of` `aggregates` |
+| `mybatis` | XML/annotation mappers and SQL table access | `mybatis.statement` `mybatis.mapper` `db.table` | `reads` `writes` `class.implements_statement` |
+| `ofbiz-entity` | OFBiz entities/views and table access | `db.table` | `reads` `writes` |
+| `ofbiz-testdef` | OFBiz test suites and test links | `test.suite.junit` `test.junit.method` | `tests` |
+| `scheduling` | Spring schedules and Quartz jobs | `scheduling.scheduled_method` `scheduling.quartz_job` | `scheduling.runs` |
+| `spring-beans` | Spring beans, MVC endpoints and HTTP client joins | `spring.bean` `spring.endpoint` | `configured_as` `injects` `spring.endpoint.handled_by` `spring.http.invokes` `feign.http.invokes` |
+| `spring-data-jpa` | Repository/entity associations | `springdata.repository` | `repository_for_entity` `queries_entity` |
+| `spring-security` | XML security rules and migration risks | `security.rule` `migration.risk` | `security.protects` `has_risk` |
+| `sql-schema` | SQL tables and schema-changing scripts | `db.table` `sql.script` | `table.read_by` `table.written_by` `script.creates_table` `script.references_table` |
+| `struts-xml` | Struts actions, backing beans and rendered templates | `struts.action` `migration.risk` | `bean.backs_action` `renders_template` `has_risk` |
+| `tests-junit` | JUnit tests and production-code associations | `test.junit.method` | `tests` `same_method_as` |
+| `web-xml` | Servlet/filter/listener declarations and routes | `web.servlet` `web.filter` `web.listener` `web.mapping` | `web.routes_to` `web.handled_by` |
 
 ### Generic & framework-agnostic plugins (format/heuristic/config-driven) — 6
 
-| Plugin id | Purpose | Artifact kinds | Link types | Activation |
-|-----------|---------|----------------|------------|------------|
-| `properties` | `.properties` config entries, their targets, and SQL-shaped values | `config.property` `migration.risk` `db.table` | `configures` `has_risk` `reads` `writes` | ON; `*.properties` locked; `redactKeyPatterns` default set |
-| `markdown` | Markdown docs → file/section artifacts + cross-doc links + doc-trust model | `doc.file` `doc.section` | `doc.contains` `doc.references` `doc.supersedes` `doc.superseded_by` | ON (CommonMark) |
-| `annotation-entrypoint` | Framework-agnostic: mints entrypoints from **config-declared** trigger annotations | `entrypoint.annotated` | `entrypoint.annotated.handled_by` | **Opt-in** — inert unless `pluginSettings.annotation-entrypoint.annotations` is set |
-| `entrypoint-xml` | Framework-agnostic XML-DSL entrypoint fallback driven by profile `rules` | `entrypoint.profile` `entrypoint.profile.service` `entrypoint.profile.service_route` | `entrypoint.profile.handled_by` `entrypoint.profile.handler_bean` `entrypoint.profile.service.handled_by` `entrypoint.profile.service_route.invokes_service` `writes` | **Opt-in** — requires `java-source`; inert unless `rules` set. A handler value that names no indexed class resolves by `spring.bean` name or alias (`handler_bean`); `methodAttribute` is optional. Declares its three handler links as appendix follows (526), so a search that finds a handler serves its entries |
-| `xml-fallback` | Generic catch-all indexer for unmodeled XML | `xml.element` | *(none)* | **Opt-in** — mints nothing unless `pluginSettings.xml-fallback.files` globs are set |
-| `lexical-join` | Cross-tier lexical (name-match) **inference links only**, no artifacts | *(none)* | `lexical.resolves_config_key` `lexical.binds_class` | **Default-excluded** — links minted but `lexical.*` edges are hidden from traversal/impact until query-time `includeLexical` opt-in |
+| Plugin id | Purpose | Artifact kinds | Link types |
+|---|---|---|---|
+| `annotation-entrypoint` | Configured trigger annotations | `entrypoint.annotated` | `entrypoint.annotated.handled_by` |
+| `entrypoint-xml` | Configured XML entrypoint/service rules | `entrypoint.profile` `entrypoint.profile.service` `entrypoint.profile.service_route` | `entrypoint.profile.handled_by` `entrypoint.profile.service.handled_by` `entrypoint.profile.service_route.invokes_service` `writes` `entrypoint.profile.handler_bean` |
+| `lexical-join` | Name-based relationships across existing artifacts | — | `lexical.resolves_config_key` `lexical.binds_class` |
+| `markdown` | Markdown documents, sections, links and trust metadata | `doc.file` `doc.section` | `doc.contains` `doc.references` `doc.superseded_by` `doc.supersedes` |
+| `properties` | Property entries, configuration targets, SQL-shaped values and risks | `config.property` `migration.risk` `db.table` | `configures` `has_risk` `reads` `writes` |
+| `xml-fallback` | Configured generic XML elements | `xml.element` | — |
 
-### Shared vocabulary (cross-plugin convergence)
+<!-- CATALOG:END -->
 
-Some kinds/types are intentionally co-produced so independent plugins converge on
-the same graph node via exact-ID dedup:
-
-- **`db.table`** has **five** producers — `sql-schema`, `jpa-hibernate`,
-  `mybatis`, `ofbiz-entity`, `properties` — converging by exact ID.
-- **`reads` / `writes`** are MyBatis-owned, co-produced by `ofbiz-entity`,
-  `properties`, `entrypoint-xml`.
-- **`tests` / `test.junit.method`** are co-owned by `tests-junit` and `ofbiz-testdef`.
-- **`migration.risk` / `has_risk`** are shared by `java-source`,
-  `spring-security`, `struts-xml`, `properties` (via `MigrationRiskFields`).
-- **Literal content (472)** uses the reserved field keys in core-api's
-  `SearchLiteralFields`: `bodyStringLiterals`, `distinctiveStringLiterals`,
-  `annotationValues` and `value`. A plugin that writes source literals under one of
-  these keys gets the BM25 suppression policy's verbatim-token support. A composite
-  query token found verbatim there keeps a `java.*`/`test.*` row that the name test
-  would drop. The values are stored at index time, apart from the BM25 flatten, and
-  never hold the artifact's own identity or structure fields. They are code the
-  developer wrote, so they may still name types: an annotation's `Foo.class`, or an
-  initializer's `new Bar()`. A map item contributes only its `value` entry.
-  `java-source` binds its `JavaArtifactFields` constants to these keys. `value` is a
-  generic name, and a `java.*`/`test.*` producer that writes a top-level `value` opts
-  its text in.
-- **Link facets (490)** use the reserved `Link.fields` keys in core-api's
-  `LinkFacetFields`. `defaultWalk: "exclude"` keeps a link out of every unscoped
-  walk and every liveness count (`impact`, `traverse`, `query_graph`,
-  `trace_path`, `reaches`, flow explanation, `find_unreferenced`, the orphan and
-  untested-impact smells). A request that names the link's type in an explicit
-  link scope admits it, and so does the surface's widen control (`impact`'s
-  `includeImportOnly`). `sites` is a sorted list of site-kind strings. `traverse`
-  and `explain_related` copy it onto the row that crossed the link as `linkSites`.
-  Core reads only these keys and names no plugin link type. `graph-snapshot`'s
-  `DefaultWalkPolicy` is the one predicate, and `DefaultWalkPolicyCallSitesTest`
-  pins its callers. `defaultWalk: "leaf"` (492) keeps a link in every walk and
-  count, but the unscoped reverse walk (`impact`, `assemble_review_context`,
-  the untested-impact smell) reports the link's source as a row without
-  expanding through it (the exact leaf rule, ARCHITECTURE.md). `members` (492) is
-  a sorted list of the source's member ids that hold the link's sites; `impact`
-  copies it onto the row as `linkMembers`. `java-source` sets all four keys on
-  `references_type`: one link per (dependent type, target type), `defaultWalk`
-  `exclude` for an import-only link (`importOnly: true`) and `leaf` otherwise.
-  Two read models consume it (493). `validate_refactoring`'s
-  `java.type-reference` domain reads incoming non-import-only links plus
-  `extends`/`implements`. `check_facts depends-only-on` adds non-import-only
-  targets and removes provably unused imports. Neither names the link type
-  or reads `importOnly`. Both read the core-api `LinkFacetFields` keys
-  only, so any plugin's link carrying a non-empty `sites` list opts in as a
-  type reference. `defaultWalk: "exclude"` marks such a link import-only
-  (`LinkFacetFields` Javadoc, the consumer contract).
-
-MyBatis analyzes bounded SQL shapes from mapper XML and supported Java annotations. It uses JSqlParser for physical table roles and guarded regex recovery when the parser cannot analyze a safe source span. Selected XML `<selectKey>` and Java `@SelectKey` SQL contribute table reads and writes to the owning insert or update. Statement structure reports coverage, conditional dependencies and source evidence, including the key’s BEFORE or AFTER order. For a source-bound provider annotation, ER analyzes a uniquely named public static zero-argument method with a single source-proved String return. The evidence includes the provider and relevant binding files. Unsupported providers and drivers retain incomplete coverage. Analysis never executes application code.
-
-Use `pluginSettings.mybatis.filePatterns` to select XML filenames. Java declarations use the project’s eligible Java roots. Optional `databaseId` selects a database variant, and `identifierValues` lists finite nonsecret identifiers for specific substitutions. An unknown identifier leaves that part unresolved while independent table references remain available.
-
-SQL scripts (509): sql-schema reads `ALTER TABLE`, `CREATE INDEX` and `MERGE` statements as well as `CREATE TABLE`. A SQL file with at least one of them becomes a `sql.script` artifact. Its `tableRefs` field records each table it touches, with the verbs, statement ranges (at most eight) and statement count. `script.creates_table` points at each table the script creates. `script.references_table` points at each table it changes, but only when a `db.table` with exactly that id is indexed; a miss yields no link and no diagnostic. A file with only `CREATE TABLE` statements gets no script, so its output is unchanged. A script never mints a `db.table` for a table it only references. `CREATE TABLE IF NOT EXISTS x` names `x` (before 509 it named a table `IF`; the upgrade withdraws that id).
+**Native Feign request lines (`feign.http.invokes`).** Spring's plugin joins an
+interface method with literal `@RequestLine("VERB /path")` to endpoints exposing
+`urlPatterns`, including `jaxrs.endpoint` and `spring.endpoint`. It strips query
+strings, normalizes slashes and replaces template variables with `{}`. Verbs
+match `httpMethods` plus `derivedHttpMethods`; an empty method set accepts any
+verb. Links are `INFERRED`; multiple matches add `feign.http.invokes_ambiguous`.
+Non-literal annotation values add `feign.request_line_not_literal` and no link.
+This establishes a route match, not a base URL/host/authentication match. There
+is no constant folding, and literal path segments do not match template segments.
+The spring-beans producer must be active. `spring.http.invokes` is a separate,
+character-for-character path contract without this verb/template normalization.
 
 ### Dependency edges between plugins
 
-- **Hard `required`** (startup fails if absent): `spring-beans`, `jpa-hibernate`,
-  `tests-junit`, `entrypoint-xml` → `java-source`.
-- **`optional`** (used when present, graceful otherwise): `mybatis`→`spring-beans`;
-  `liquibase`→`sql-schema`,`jpa-hibernate`; `jpa-hibernate`→cap `sql.schema-model`.
-<!-- CATALOG:END -->
-
----
+Required dependencies are descriptor contracts, not merely shared vocabulary.
+For example, `spring-beans`, `jpa-hibernate` and `tests-junit` require
+`java-source`. JAX-RS can emit endpoints without Java-source, omitting handler
+links when their Java targets are unavailable. Check the provider's descriptor
+when choosing an optional integration; a shared `db.table` kind is not itself a
+required-plugin dependency.
 
 ## 9. Per-Project Configuration
 
-Repository-specific conventions live in a **`retrieval-profile.yml`** at the
-project root (`<projectRoot>/retrieval-profile.yml`), loaded once per indexing
-session by `ProjectProfileLoader` (changes require a re-index or MCP restart). An
-absent file is fine — plugins auto-discover from standard layout. Malformed YAML
-is non-fatal: it raises a `profile.settings_malformed` warning and the indexer
-proceeds with defaults. **Top-level keys the loader actually reads:**
+### Profile shape
 
-| Key | Type | Meaning |
-|-----|------|---------|
-| `include` | glob list | Project-root-relative include globs (e.g. `src/main/java/**/*.java`). |
-| `exclude` | glob list | Project-root-relative exclude globs (e.g. `target/**`). Secret-shaped paths (`*.key`, `*.pem`, `.env*`, and non-code files *named* `*secret*`; see [Secret-skip](#secret-skip)) are excluded regardless. Hidden dirs are excluded only while no `include`/`exclude` is configured (the default excludes). |
-| `sourceRoots` | map<kind, path list> | Named roots by **canonical kind** (see below); plugins consult these instead of hard-coding one layout. |
-| `pluginSettings` | map<namespace, object> | **Per-plugin config, namespaced by plugin id**, plus pseudo-blocks `clustering`, `search`, `java-parse` (see below). |
-| `manualLinks` | list | Operator-declared links `{from, to, type, rationale}` (`MANUAL` confidence) for facts no extractor can infer. |
+Create `retrieval-profile.yml` at the root of the project being indexed.
+[ProjectProfileLoader](retrieval-core-runtime/src/main/java/io/effective/retrieval/core/runtime/profile/ProjectProfileLoader.java)
+reads these top-level keys:
 
-> Note: the in-memory `ProjectProfile` record also carries `id` and a derived
-> `profileHash` (a mismatch raises `snapshot.profile_changed` on the next index).
-> Some checked-in fixtures show a fuller `id/projectRoot/includePatterns/…`
-> shape — treat those as illustrative; the loader contract is the keys above.
-> All profile validation is **non-fatal** (WARN + drop): non-relative paths,
-> `..` traversal, and leading-`/` globs are diagnosed via `ProfileDiagnosticCodes`.
+| Key | Shape | Purpose |
+|---|---|---|
+| `sourceRoots` | Map of known root kind to relative path lists | Shared source/resource roots |
+| `include` | List of project-relative Ant globs | Optional project-wide allow-list |
+| `exclude` | List of project-relative Ant globs | Project-wide exclusions; exclude wins |
+| `pluginSettings` | Map of namespaces to settings | Plugin-specific settings plus shared `search`, `clustering`, `java-parse` blocks |
+| `manualLinks` | List of `{from, to, type, rationale}` | Explicit operator links with `MANUAL` confidence |
 
-**`sourceRoots` canonical kinds:** `java.source`, `java.test`, `resource.main`,
-`resource.test`, `web.resource`, `sql.source`, `jsp.source`, `ftl.source`,
-`generated.source`. Legacy aliases are accepted (`java`→`java.source`,
-`tests`→`java.test`, `resources`→`resource.main`, `testResources`→`resource.test`).
+The profile's internal `id`/derived hash and Java record field names are not
+extra YAML configuration keys. Missing configuration uses defaults. Malformed
+YAML/shapes/unsafe entries produce diagnostics and can fall back to defaults or
+drop entries; a job continuing does not prove that every setting was accepted.
 
-### Secret-skip
+### Inspect available settings
 
-Before any `include`/`exclude` glob, every file is tested by one always-on rule,
-`ProjectProfileLoader.shouldExclude` (feature 098; narrowed by feature 467). It feeds indexing (every
-plugin's `accepts`), incremental change detection, the cached-artifact filters, and `search_source`,
-which reports a skipped file under narrowing as `source.excluded_by_rule` with `ruleKind=secret_skip`.
-The path is first lowercased, `\` becomes `/`, and trailing `/` are stripped. A file is then skipped
-when any of these holds:
+```bash
+./index.sh /absolute/path/to/project plugins config-schema mybatis --format json
+./index.sh /absolute/path/to/project plugins root-scope mybatis --format json
+```
 
-1. its **file name** (the last path segment) contains `secret` and its extension is **not** a code
-   extension (below). The extension is the text after the name's last `.`, unless that `.` is the
-   first character; a name with no extension (`secrets`, `deploy/secret_key`) is not code, so it is
-   skipped;
-2. the path ends with `.key`;
-3. the path ends with `.pem`;
-4. some segment starts with `.env`, **including at the project root** (`.env`, `.env.local`).
+The CLI exposes descriptor-advertised schemas and root-scope metadata. The
+advanced MCP `get_plugin_info` surface also exposes plugin information. Some
+providers have an empty advertised schema even though SDK/specialized settings
+exist; use the provider's source and diagnostics for those cases.
 
-The code extensions are a closed list, not configurable:
-
-| Family | Extensions |
-|---|---|
-| JVM source | `java`, `kt`, `kts`, `groovy`, `scala` |
-| JS/TS | `js`, `mjs`, `cjs`, `jsx`, `ts`, `tsx` |
-| Templates | `ftl`, `ftlh`, `ftlx`, `jsp`, `jspx`, `jspf`, `tag`, `tagx`, `vm` |
-
-So `SharedConsumerSecret.java` and `secret/SecretManagerServices.java` are indexed and searchable,
-while `application-secret.properties`, `secrets.yml`, `client_secret.json` and
-`entitymodel-secret.xml` stay skipped.
-
-- **Directory names no longer count.** Before feature 467 any path *containing* `secret` was
-  skipped, which hid whole source packages. Now `secret/config.properties` is indexed. If a
-  directory holds real secrets under neutral file names, exclude it in the profile
-  (`exclude: ["deploy/secret/**"]`).
-- **Code files named `*secret*` are indexed and searchable.** That includes files that
-  conventionally hold credentials, such as `config/secrets.js` or `secrets.groovy`; `search_source`
-  returns their raw lines. Exclude such a file in the profile if it holds credentials.
-- **A project-root `.env` is now skipped.** Before feature 467 only a `.env` in a subdirectory was.
-- **It cannot be overridden.** It runs first, so a profile `include` cannot re-admit a skipped file.
-- **Upgrade.** No plugin version changes. Newly admitted files are absent from an older index, so the
-  next run sees them as added files and fully re-extracts (`index.incremental_fallback`); it is never
-  a NOOP that leaves them out.
+Unknown keys in a plugin with a schema produce `<id>.unknown_setting`. Common
+framework keys `roots`, `include`, `exclude`, `filePatterns` are accepted by the
+validator; actual effect requires the plugin's extraction path to consume them.
+A namespace or flag that happens to validate is not a global activation control.
 
 ### Root resolution and the name-walk
 
-A file-walking plugin resolves its roots in this order: `pluginSettings.<id>.roots` (when present
-and valid), else the matching `sourceRoots` kinds, else the plugin's default roots. When
-`sourceRoots` supplies roots, the plugin's defaults are displaced and `<id>.defaults_displaced` is
-reported.
+For plugins using `PluginRootResolver`, precedence is:
 
-Three plugins **union a name-walk** with those roots through the shared `PluginNameWalk` SDK helper:
-`freemarker` and `javascript` (feature 466) and `web-xml` (feature 150, moved onto the helper by 477).
-Two others walk with their own code and stay that way, because neither fits the helper: `markdown` has
-no project-root walk at all (it walks its configured `docsRoots`), and `javadoc` walks the project tree
-for *directories* named like its roots and descends into `target/` on purpose, where generated Javadoc
-lives. **The rest of this section describes the three helper walks.** Their walk covers the whole project tree. It never descends into a
-pruned directory (`PrunedDirectoryNames`: hidden directories, `target/`, `build/`, `node_modules/`,
-…) or into a resolved root, whose files the rooted walk already extracts. A file is a candidate only
-if all of these hold:
+1. Valid `pluginSettings.<id>.roots` override.
+2. Matching named `sourceRoots` kinds.
+3. Plugin defaults and applicable layout discovery.
 
-1. its name matches the plugin's file family: `*.ftl` or the active `filePatterns` / `extensions`
-   selector for FreeMarker, the JS family under a `webapp` or `static` ancestor directory for
-   JavaScript, and the `filePatterns` selector (default `web.xml`) for `web-xml`, with no ancestor rule;
-2. it is not test-scoped (`TestScopePredicate`);
-3. its real path stays inside the project root (symlinks cannot escape).
+Known kinds are `java.source`, `java.test`, `resource.main`, `resource.test`,
+`web.resource`, `sql.source`, `jsp.source`, `ftl.source` and `generated.source`.
+Use relative paths; absolute/`..` escapes and symlink escapes are refused or
+reported. Valid configured roots that do not exist do not silently regain the
+default roots; malformed roots can fall back. Inspect `<id>.no_roots_match`,
+`<id>.malformed_settings`, `<id>.defaults_displaced` and root-origin metadata.
 
-The profile selector (`include` / `exclude`, the extraction context's `accepts`) then runs exactly
-once per candidate, in sorted path order. Walked artifacts are appended after the rooted ones, except
-in `web-xml`, which sorts the rooted and walked files as one list by relative path and de-duplicates a
-file that overlapping default roots both contain.
+FreeMarker, JavaScript and web-xml also use `PluginNameWalk` to find eligible
+files outside resolved roots. A `sourceRoots` declaration alone does not bound
+that walk. A valid per-plugin `roots` override suppresses it, even when those
+roots are missing. The walk prunes hidden/build/dependency directories, rejects
+unsafe paths and test-scoped candidates, and applies project/plugin selectors.
+JavaScript's additional walk is limited to `webapp`/`static` ancestry.
 
-- **One suppression rule.** For all three, the walk is skipped only when the plugin's scope comes
-  entirely from a valid `pluginSettings.<id>.roots` (even when every configured root is missing, which
-  reports `<id>.no_roots_match`). That setting is their exact-scope control. A malformed value falls back
-  to the defaults, and the walk runs.
-- **Profile `sourceRoots` do not bound the helper walks.** A `sourceRoots` entry adds roots, but files
-  outside them are still walked. To fix a plugin's scope exactly, set `pluginSettings.<id>.roots`.
-- **Upgrading `web-xml` to 0.2.0 (477).** The version change forces one full re-extraction. A test-scoped
-  `web.xml` outside the resolved roots (for example `src/test/resources/web.xml`), or anything outside a
-  configured `pluginSettings.web-xml.roots`, loses its artifacts. Before 477 the walk read these files.
-  The plugin declares exactly those artifacts withdrawn (`reboundArtifactIds`), so the shrink guard
-  publishes the upgrade without `--force` and still refuses any other loss. This needs the fact cache:
-  a workspace whose fact cache is missing has no prior facts to prove the loss, so the shrink guard
-  refuses the upgrade until it is re-run with `--force`.
-- **`<id>.defaults_displaced` does not mean those files are skipped** for the three helper walks. The
-  walk still admits files under the displaced defaults: FreeMarker and `web-xml` anywhere, JavaScript
-  under a `webapp`/`static` ancestor.
-- **`profile.files_excluded`.** Walked candidates that `include`/`exclude` rejects count toward it.
-  On the incremental lane, unchanged walked files that the changed-file selector rejects count too,
-  exactly as unchanged rooted files already do. Projects with an `include` allow-list can therefore
-  see the count grow. For `web-xml` (477) the count can fall instead: the walk no longer re-offers files
-  inside the resolved roots, and it never offers a test-scoped file.
-- **Upgrade.** FreeMarker and JavaScript moved to `0.2.0` (466) and `web-xml` moved to `0.2.0` (477). The first run against an older index fully
-  re-extracts (`index.incremental_fallback` with `reason=plugin_version_changed`); later runs are
-  incremental or NOOP as before.
+Markdown uses its own `docsRoots` (files or directories); Javadoc searches for
+Javadoc directories, including generated output. Do not apply one plugin's root
+semantics to another merely because both accept a `roots`-shaped setting.
+
+<a id="secret-skip"></a>
+
+### File selection and secret-skip
+
+Global include/exclude patterns match **project-relative paths**, without a
+leading slash. Plugin include/exclude further narrows admitted inputs; it cannot
+restore a globally excluded file. `filePatterns` matches **file names**, not
+paths, and still respects content/format recognition. Java-source and properties
+keep their supported extension families locked.
+
+Default build/hidden-directory exclusions apply when no user include/exclude
+patterns are configured. If you supply those patterns, explicitly retain the
+exclusions you need. Discovery helpers can additionally prune directories.
+
+Always-on secret-skip rejects `.key`, `.pem`, `.env`/`.env.*` and non-code files
+whose **file name** contains `secret`. A directory named `secrets` alone does not
+exclude all descendants; recognized code extensions are exempt from the
+name-containing-secret rule. This is a file-admission rule, not general content
+redaction or a guarantee that all credentials are detected.
 
 ### How plugins are enabled, disabled, and tuned
 
-There is **no global plugin on/off key**. Enablement = presence on the classpath
-(ServiceLoader); the shipped distribution loads all 25. Activation is then:
+There is **no global plugin on/off key**, and no universal
+`pluginSettings.<id>.enabled`. Classpath presence determines discovery. Ordinary
+providers produce facts when their input families are present.
 
-- **Discovery-gated** — most plugins activate automatically when matching files
-  exist and silently produce zero artifacts otherwise.
-- **Opt-in via inertness** — `xml-fallback` (`files`), `entrypoint-xml` (`rules`),
-  and `annotation-entrypoint` (`annotations`) mint nothing until their
-  `pluginSettings.<id>` block is configured.
-- **Default-excluded via query gating** — `lexical-join` always mints its
-  `lexical.*` links, but they're hidden from traversal/impact until the
-  query-time `includeLexical` opt-in.
-- **On by default, off by setting** — `java-source`'s `references_type` links
-  (490; default on since 492's registered gate) are minted unless
-  `pluginSettings.java-source.referencesType` is `off`/`false`, which restores
-  the pre-490 index exactly; `on`/`true` or an absent key mint them, and any
-  other value reports `java-source.malformed_settings` and is treated as off
-  (the conservative, pre-490 index). A malformed `pluginSettings.java-source`
-  block as a whole (not a map) reports the same diagnostic and falls back to
-  every key's default, so `referencesType` is then on. A plugin whose
-  effective index input comes from a built-in default (not a profile key)
-  reports it through `RetrievalPlugin.indexInputFingerprint(profile)`, so a
-  changed default moves `ProfileInputHash` and forces a full rebuild.
+| Provider/control | Activation or default |
+|---|---|
+| `annotation-entrypoint` | Inert until `annotations` is configured |
+| `entrypoint-xml` | Inert until `rules` is configured |
+| `xml-fallback` | Inert until `files` globs are configured |
+| `lexical-join` | Emits lexical links; ordinary graph walks exclude them unless their widening controls admit them |
+| `java-source.referencesType` | Type-reference links default on; `false`/`off` disables this relationship family |
+| `clustering.enabled` | Shared index-time clustering defaults false |
 
-Tune a plugin through the keys it declares in its `configSchema`, namespaced as
-`pluginSettings.<pluginId>.<key>`. `PluginConfigValidator` runs on the indexing
-path and reports any unknown key as `<id>.unknown_setting` (plugins with no
-schema are skipped, so there are no false positives). The framework whitelist
-`roots, include, exclude, filePatterns` is always accepted.
+To narrow extraction, use the file/root controls supported by the provider.
+Removing a provider from a custom distribution also requires checking dependent
+plugins. `roots: []` is not a universal disable switch.
 
-**Pseudo-plugin blocks** (not real plugins, but configured the same way):
+### Plugin settings reference
 
-- `pluginSettings.clustering.enabled` — index-time clustering (boolean).
-- `pluginSettings.search.testDerankingFactor` — Lucene tier knob, `[0.0, 1.0]`, default `0.7`.
-- `pluginSettings.search.affixPrefixes` / `pluginSettings.search.affixSuffixes` — the generic Java
-  OO/layering/role affixes stripped to compute a query's **domain core**, so a search for `Order`
-  still reaches `AbstractOrderServiceImpl`. Lists of lowercase strings; defaults are
-  `[abstract, base, default, generic, simple]` and
-  `[impl, dao, repository, service, controller, manager, provider, factory, bean, entity, dto, vo]`.
-  Framework PRODUCT names (Spring/JPA/MyBatis…) are deliberately excluded so the defaults are not
-  corpus-tuned. These drive **matching**, not deranking: a shared `service` does not by itself push a
-  row down. Measured on the 43 Java tasks of SWE-bench Multilingual, **0 of 121** top-5 results
-  matched their query through an affix constituent alone, so affix-based deranking had nothing to
-  correct there; a corpus with heavier `*Service`/`*Manager` naming may differ, which is what these
-  keys are for.
-- `pluginSettings.search.tokenization` — how the three weighted BM25F fields are analyzed. A
-  **string**, one of `legacy` or `identifier-aware` (**default**); `true` is a malformed value, not a
-  synonym. Under `identifier-aware` a word-delimiter chain splits identifiers on case changes,
-  digits and separators **on the index side**, keeping the undivided original beside its parts, and
-  the query-time camelCase expander is not used — running both would double-expand.
-  **Changing this requires a re-index, and it happens by itself:** the resolved mode is part of the
-  persisted indexing-input fingerprint, so the next `index` run takes the full-rebuild branch with
-  reason `profile_input_changed`. The mode is also stamped into the index commit metadata and
-  compared at open; an index built under the other mode is **refused**, never served. `searchableText`
-  and every keyword field stay on stock analysis under both modes, which is what leaves Exact / Probe
-  / CONTENT and every structured filter unmoved.
-- `pluginSettings.java-parse` — Java parse backend: `bytecodeRoots`,
-  `dependencyJars`, `enrichers.asm`, `languageLevel`, `backend`, `symbolSolver`, and
-  `redactKeyPatterns` (field values and body literals; see "Java body literals" below).
-  **Auto-discovery rule (315): each declared list suppresses auto-discovery for its own lane and no
-  other.** A non-empty `bytecodeRoots` suppresses compiled-output *directory* detection; a non-empty
-  `dependencyJars` suppresses in-tree *jar* discovery. Neither suppresses the other — before feature
-  315 declaring `bytecodeRoots` silently switched off in-tree jar discovery too, so following ER's own
-  out-of-tree remedy cost the operator every dependency jar. An absent field and an explicit `[]` are
-  indistinguishable and both mean "not declared". When the jar lane runs, one bounded
-  `java-parse.dependency_jars_autodetected` INFO reports how many jars were admitted (with a 20-entry
-  sample); no diagnostic at all means none were.
-  **Parse cache and size keys (347, 379, 484, 486).** The run's parse cache admits units first-fit,
-  with no eviction, until a byte budget of
-  `floor((maxHeap − occupied heap) × parseCacheHeapShare ÷ retained bytes per source byte)` source
-  bytes is resident. The ratio is measured per tree shape: cached trees share one empty list for
-  every node's empty child, comment and observer lists (486), which lowers it from 484's 24 to
-  `ParseService.RETAINED_BYTES_PER_SOURCE_BYTE_COMPACTED` (18, measured on WFLY and CAMEL). If the JVM refuses that compaction, or
-  `-Der.parse.astCompaction=off` is set, trees are left as parsed, the ratio is 24, and the INFO
-  record says `astCompaction: off`. Cached trees are read-only: a plugin that needs to change a node
-  clones it first. `AstTreeMutationGuardTest` pattern-checks production sources for the write calls
-  (setters, adders, node-list writes, re-parenting constructors, `replace`, comment and observer
-  changes); a write through a local alias is left to review. Occupied heap is the tenured pools' usage when the run's cache is created, so a
-  server already holding bound projects gets a smaller budget; when more than half of the maximum
-  heap is occupied, the budget is 0 and nothing is cached. It keeps every admitted unit until
-  link extraction ends, unless a full garbage collection happens during the run: then it drops its
-  parsed units and admits no more (G1, Parallel and Serial; other collectors have no such signal).
-  That release is not an out-of-memory guard: it helps only when the first full collection frees
-  enough, and occupancy includes garbage the collector has not reached yet.
-  A unit that does not fit is still returned, just not kept. The `java.parse.parse-cache` manifest
-  INFO reports the configuration and the budget ceiling (occupancy 0). The four keys:
-  - `parseCacheHeapShare` (decimal, `0 < v ≤ 0.9`, default `0.4`). `0` is rejected, not read as
-    "cache nothing".
-  - `parseCacheMaxEntries` (default `0` = no entry cap). It applies together with the budget; it is
-    never an LRU capacity. `1` keeps a single unit. Before 484 the default was `512`, and `0` meant
-    a heap-unbounded cache; no setting restores that.
-  - `parseUncacheMinBytes` (default `65536`). Files at or above it are parsed without comment
-    attribution, and `0` attributes comments everywhere. **The name is historical:** since 484 it
-    has no effect on caching, so there is no wipe and no exclusion.
-  - `parseMaxFileBytes` (default `524288`, `0` = never refuse). It must stay strictly above
-    `parseUncacheMinBytes` when positive; otherwise both keys fall back to their defaults with a
-    WARN.
+Settings below are under `pluginSettings.<id>`. Use `config-schema` for advertised
+types/defaults; root and file selection behavior is described above.
 
-  Any malformed value gives the `java-parse` malformed-settings WARN and falls back to the key's
-  default.
+| Plugin(s) | Relevant settings |
+|---|---|
+| `java-source` | `referencesType`; Java file family is fixed |
+| `spring-beans`, `jaxrs` | No plugin-specific schema advertised; input admission and integration availability still matter |
+| `mybatis` | `filePatterns`, `databaseId`, finite nonsecret `identifierValues` for symbolic SQL identifiers |
+| `jpa-hibernate`, `spring-data-jpa`, `spring-security` | `filePatterns` and supported root/selection controls |
+| `sql-schema` | `roots`, `extensions` (no advertised schema at present) |
+| `liquibase` | `filePatterns`, `changelogs`, `searchPath` |
+| `ofbiz-entity` | `filePatterns`; `ofbiz-testdef` has no plugin-specific schema advertised |
+| `tests-junit` | Test-root discovery and shared source roots; no plugin-specific schema advertised |
+| `freemarker` | `filePatterns`, `extensions`, `scriptSrcInterpolationPrefixes` |
+| `javascript` | `filePatterns`, `extensions`, `maxFileSizeBytes` |
+| `struts-xml` | `filePatterns`, `resolveByActionPath`, `actionPathPatterns` |
+| `web-xml`, `maven`, `scheduling` | `filePatterns` |
+| `properties` | `redactKeyPatterns`; property file family is fixed |
+| `markdown` | `docsRoots`, `filePatterns`, heading/body/file/reference caps, default kind/status, archive/rejected controls and `docs.rules` |
+| `javadoc` | `roots`, `filePatterns`, class/method body, file-byte and reference caps |
+| `annotation-entrypoint` | `annotations`, `attributeMapping` |
+| `entrypoint-xml` | `rules` describing XML entrypoint/service extraction |
+| `xml-fallback` | `files`, `maxElementsPerFile`, `redactKeyPatterns` |
+| `lexical-join` | No plugin-specific schema advertised; lexical inclusion is a query-time concern |
 
-**Redaction is per-plugin, not global** — `properties.redactKeyPatterns`
-(default `password, passwd, secret, token, api[._-]?key, credential`) and
-`xml-fallback.redactKeyPatterns` (cannot be disabled).
+### Java parsing and search settings
 
-**Java type names (519).** A Java type's `qualifiedName`, and every id built from it, is its package
-followed by every type that lexically encloses it, through method and constructor bodies, initializers,
-lambdas, anonymous class bodies and enum-constant bodies: a class declared in `Journal.post()` of
-`com.acme` is `com.acme.Journal.Draft`, and its method is `java.method:com.acme.Journal.Draft#total()`.
-Before 519 the name stopped at the first body (`com.acme.Draft`), which no source spelling reaches and
-which could share an id with a top-level `com.acme.Draft`. Such types carry `localType: true`; type
-resolution sees one only from its owner's body, never through the package or an import.
+`java-parse`, `search` and `clustering` are shared configuration namespaces, not
+additional ServiceLoader plugin IDs.
 
-**Java body literals (470).** `java.method`, `java.constructor` and type artifacts carry
-`bodyStringLiterals`: the string literals and text blocks of the member body (for a type, of its
-initializer blocks), in source order, each value once. It is search text only (BM25 over
-`searchableText`); it feeds no link, no CONTENT-phase field and no lexical join. A literal is dropped
-when it is blank, holds no letter or digit, or already sits in feature 287's
-`distinctiveStringLiterals`. Caps: 1,024 characters per literal, 4,096 per member (then
-`bodyStringLiteralsTruncated: true`; the key is absent otherwise). Nested and local types are walked
-as their own artifacts; lambdas and anonymous class bodies belong to the enclosing member.
-`java.field` `value` is capped at 16,384 characters (was 2,000) and carries `valueTruncated: true`
-only when cut. Both use `pluginSettings.java-parse.redactKeyPatterns` (same default as
-`properties`): a body literal is withheld when it sits inside the initializer of a matching variable,
-the value of an assignment to a matching name, any argument of a call or construction whose method or
-type name matches, or the argument right after a matching string-literal key
-(`put("db.password", value)`), what a method whose name matches returns (`getPassword()`), and any
-operand of a call or `==`/`!=` whose receiver or another operand is a matching variable, field or
-getter (`password.equals("x")`). A value withheld once is withheld at every other occurrence in the
-same member, but not in other members of the file: a constant redacted as a field value is still
-searchable where another method passes it as a plain argument. Only key names are matched, never values, so a credential under an
-unmatched name such as `Authorization` is not caught by the default set — add a pattern for it.
-Also not covered: key/value pairs in array initializers; assertion and stub chains, where the
-credential sits inside an earlier call of the chain (`assertThat(u.getPassword()).isEqualTo("x")`,
-`when(r.getToken()).thenReturn("x")`, `doReturn("x").when(s).getPassword()`); a cast or transformed
-receiver (`((String) password).equals("x")`, `password.trim().equals("x")`); `switch` case labels;
-a `java.field` `value` is redacted by the
-field's own name only (`Map.of("db.password", "x")` keeps `"x"`); and feature 287's
-`distinctiveStringLiterals` is never redacted. Patterns match anywhere in a name, so `token` also
-withholds literals passed alongside `tokenizer` or `nextToken()`: the rule errs toward hiding.
+| Namespace/key | Current behavior |
+|---|---|
+| `search.tokenization` | `identifier-aware` default; `legacy` supported. Index input and open-time compatibility check; re-index after changing |
+| `search.testDerankingFactor` | Default `0.7`, valid range `[0,1]` |
+| `search.affixPrefixes`, `search.affixSuffixes` | Domain-core matching affixes; changing them is configuration, not a framework-specific core rule |
+| `java-parse.languageLevel`, `backend` | Default `auto` / `javaparser` |
+| `java-parse.enrichers.asm` | Auto; explicit bytecode inputs can improve resolution |
+| `java-parse.enrichers.symbolSolver` | Explicit on/off override; legacy Java-source symbol-solver settings remain supported |
+| `java-parse.bytecodeRoots`, `dependencyJars` | Nonempty lists suppress autodiscovery only for their own directory/JAR lane; `[]` behaves like absent |
+| `java-parse.externalDependencyRoots` | Explicit allow-list for out-of-tree dependency paths; no blanket external access |
+| `java-parse.parseMaxFileBytes` | Default 524288 bytes; sources at/above the threshold are skipped with diagnostics |
+| `java-parse.parseCacheHeapShare` | Default `0.4`; cache admission uses a bounded share of available JVM heap |
+| `java-parse.parseCacheMaxEntries` | Default `0` means no entry-count cap; the byte budget still applies |
+| `java-parse.parseUncacheMinBytes` | Default 65536; disables comment attribution at/above this size; `0` attributes all comments. Historical name: no longer controls caching |
+| `java-parse.redactKeyPatterns` | Name-based redaction for eligible Java field/body literal extraction |
+
+Cached ASTs are shared read-only and released at the end of their phase or under
+the cache's memory rules. Redaction is scoped to supported literal contexts and
+matching names; it is not arbitrary value/secret detection. The properties and
+XML fallback producers have their own redaction settings.
 
 ### Examples
 
-Minimal — a standard Maven project auto-discovers from `<modules>`,
+Minimal: keep layout defaults and opt into clustering.
 
 ```yaml
-# retrieval-profile.yml — opt into index-time clustering (default OFF)
 pluginSettings:
   clustering:
     enabled: true
 ```
 
-Composed — roots, globs, manual link, and per-plugin config (keys verbatim from
-repo fixtures):
+A project with explicit source/config locations and opt-in fallback extraction:
 
 ```yaml
 sourceRoots:
   java.source: [src/main/java]
-  java.test:   [src/test/java]
-include:
-  - src/main/java/**/*.java
-exclude:
-  - target/**
-manualLinks:
-  - from: java.class:com.example.Foo
-    to: db.table:FOO
-    type: reads
-    rationale: reflective access not statically visible
+  java.test: [src/test/java]
+  resource.main: [src/main/resources]
 pluginSettings:
-  clustering:
-    enabled: true
-  search:
-    testDerankingFactor: 0.7
-    tokenization: identifier-aware   # the DEFAULT; or: legacy (re-index required; it self-heals)
-    affixSuffixes: [impl, dao, service, controller, manager, factory]   # domain-core stripping
-    affixPrefixes: [abstract, base, default, generic, simple]
   sql-schema:
-    roots: ["db"]
-    extensions: [".sql", ".ddl"]
+    roots: [db]
+    extensions: [.sql, .ddl]
+  mybatis:
+    roots: [config/mappers]
+    filePatterns: ["*Mapper.xml"]
+    databaseId: postgres
+  annotation-entrypoint:
+    annotations: [com.example.JobHandler]
   xml-fallback:
-    files: ["config/**/*.xml"]   # opt-in: without this, xml-fallback mints nothing
+    files: ["config/custom/**/*.xml"]
+  java-source:
+    referencesType: false
+  search:
+    tokenization: identifier-aware
+manualLinks:
+  - from: java.class:com.example.OrderService
+    to: db.table:ORDERS
+    type: reads
+    rationale: reviewed reflective access
 ```
 
-Safety: profiles preserve root-origin metadata; XML/XML-like plugins use safe
-DOCTYPE handling (external entity/network DTD resolution off unless a profile
-opts into a local, reviewed source); plugins never read outside configured roots.
+Manual links require real valid endpoint identities and a rationale; an accepted
+YAML shape does not establish that the referenced artifacts exist.
 
----
+A deliberate global allow-list, separate from the example above:
+
+```yaml
+include: ["src/**", "config/**", "db/**"]
+exclude: ["**/target/**", "**/build/**", "**/node_modules/**", "**/.*/**"]
+```
+
+This excludes root README/docs and any other family outside the allow-list. Add
+all desired families or omit the allow-list to retain layout defaults.
+
+### Apply and diagnose changes
+
+1. Save the profile before indexing; re-index after changing extraction settings.
+   Plugin/profile/input fingerprints control reuse; changed analysis shape can
+   require a full rebuild. A process restart alone does not regenerate facts.
+2. Inspect status, plugin diagnostics and root-origin/coverage metadata.
+3. Check admission before debugging a parser: correct project root, existing
+   roots, include/exclude, file-name patterns and safe paths.
+4. Check optional integration availability and unresolved target diagnostics.
+5. For skipped files, inspect persisted receipts through the advanced MCP
+   `manage_project_index action=receipts` surface. Distinguish unknown attribution
+   from a recorded skip or processing with zero artifacts.
+
+CLI diagnostic recipes and field contracts are available through `tool-docs` and
+the operator guide. Do not add an unadvertised
+`--project-root` flag to a command; `index.sh` supplies the root for its supported
+launch forms.
 
 ## 10. Rules Checklist
 
-For any plugin change, reviewers verify:
-
-- [ ] Core modules still don't depend on plugin modules.
-- [ ] All plugin-defined kinds/link types are **namespaced strings**.
-- [ ] Every emitted artifact and link carries **evidence + confidence**.
-- [ ] Emitted link types are a subset of the descriptor's `linkTypes`.
-- [ ] Graph-impact behavior is covered by **fixture tests** over `samples/`.
-- [ ] Tests use exact/behavior-focused assertions and meet the **2:1** budget.
-- [ ] Optional-plugin absence degrades gracefully (still emits own artifacts).
-- [ ] XML parsing uses safe DOCTYPE/entity handling; no reads outside roots.
-- [ ] The plugin is registered via `META-INF/services` and added to the reactor + distribution.
-
----
-
-*See also: [`ARCHITECTURE.md`](ARCHITECTURE.md) (module map, pipelines),
-(evidence precision), and
-(surface contracts).*
+- [ ] Core remains independent of framework plugin implementations.
+- [ ] IDs, produced kinds/types, settings and dependencies are declared consistently.
+- [ ] Evidence, precision, confidence and ambiguity match observable source facts.
+- [ ] Extraction honors project/plugin admission and safe input paths.
+- [ ] Parsers bound work and disable unsafe external XML/entity access.
+- [ ] Optional integrations remain useful when absent.
+- [ ] Incremental claims have full/incremental/deletion/failure fixtures.
+- [ ] ServiceLoader, reactor and distribution wiring are exercised.
+- [ ] Tests assert exact graph behavior, diagnostics and negative cases.
+- [ ] Catalog, configuration reference and root counts match the implementation.
