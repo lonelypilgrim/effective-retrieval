@@ -1,15 +1,17 @@
 """One agent request for direct Java callers using an ER publication."""
-import hashlib
-import json
 from pathlib import Path
 import re
 import zlib
 
-from caller_evidence import Evidence, Unavailable, publication
+import decisions
+from decisions import digest
+from working_tree import compare_tree
+from caller_evidence import link_health, published_hashes, Evidence, NativeEvidence, Unavailable, publication
 from compact import IndexUnavailable, merge_flat_row, require
 from lookup_service import StaleResponse, check_binding, codes, encode, error, relative
 
 PROPERTIES = {
+    **decisions.FIELDS,
     "name": dict(type="string", description="Case-sensitive Java method name"),
     "owner": dict(type="string", description="Simple or qualified owner"),
     "signature": dict(type="string", description="Exact signature such as save(String)"),
@@ -43,6 +45,7 @@ def validate(args):
     if "path" in args:
         require(relative(args["path"]))
     require(args.get("scope","all") in PROPERTIES["scope"]["enum"])
+    decisions.validate(args)
 
 
 def candidate(row):
@@ -103,10 +106,6 @@ def matches(row, args):
             and args.get("path",row["path"]) == row["path"])
 
 
-def digest(data):
-    return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(",",":")).encode()).hexdigest()
-
-
 def paginate(meta, rows, unresolved, key, token, identity, limit, budget):
     seed = digest([identity, meta, rows, unresolved])
     count = len(rows)+len(unresolved)
@@ -131,13 +130,16 @@ def paginate(meta, rows, unresolved, key, token, identity, limit, budget):
             page["next"] = "Repeat with cursor and unchanged arguments."
         if stop == offset and count:
             break
+        if "intent" in meta:
+            decisions.decide(page)
         if len(encode(page).encode()) <= budget:
             return page
     raise Unavailable("increase_max_bytes")
 
 
 class Callers:
-    def __init__(self,root,backend):
+    def __init__(self,root,backend,*,force_check=False):
+        self.force_check = force_check
         self.root = root
         self.backend = backend
         self.snapshots = None
@@ -146,6 +148,9 @@ class Callers:
         try:
             validate(args)
         except (ValueError,KeyError,TypeError):
+            if isinstance(args,dict) and args.keys() & {"intent","selection","callers"}:
+                return error("invalid_request","Use intent=callers with optional scope=all, tests or production, "
+                             "or intent=declaration without scope. Check name, selection and filters.")
             return error("invalid_request","Check method name, owner, signature, scope and bounds.")
         signal = None
         try:
@@ -160,6 +165,7 @@ class Callers:
             if code == "incomplete_extraction":
                 code, signal = "publication_changed", "extraction.incomplete"
             hint = {"invalid_cursor":"Restart the walk with the original request.",
+                    "invalid_selection":"Repeat without selection or cursor and choose again.",
                     "increase_max_bytes":"Increase maxBytes up to 65536.",
                     "declaration_limit":"Name inventory exceeds 16 pages before filtering. Inspect source with a literal search."}.get(
                         code,"Refresh the index and verify source coverage.")
@@ -180,26 +186,64 @@ class Callers:
         require(gen and gen == binding["graphGenerationId"] and binding["projectRoot"] == self.root
                 and binding["state"] == "SUCCEEDED" and binding["freshness"] == "FRESH")
         info = publication(self.root,gen)
+        tree = None
+        if self.force_check or getattr(self.backend, "check_tree", False) is True:
+            try:
+                if link_health(self.root,gen):
+                    published = published_hashes(self.root,gen,info,self.backend,self.snapshots)
+                    tree = compare_tree(self.root,published)
+                else:
+                    tree = dict(status="incomplete",limits=["failed_link_extraction"])
+            except (OSError,EOFError,zlib.error,ValueError,TypeError,KeyError,AttributeError,
+                    IndexError,RuntimeError,OverflowError,RecursionError):
+                tree = dict(status="incomplete",limits=["inventory_unavailable"])
+            require(publication(self.root,gen)==info)
+            if tree["status"] != "current":
+                code = "tree_changed" if tree["status"]=="changed" else "tree_incomplete"
+                hint = "Use current text leads. Check scope and refresh before citing callers."
+                if "failed_link_extraction" in tree.get("limits",[]):
+                    hint = "Use current text leads. Fix extraction errors and refresh before citing callers."
+                return dict(error(code,hint),tree=tree)
         rows = inventory(self.backend,args["name"],gen)
         eligible = [r for r in rows if matches(r,args)]
         scope = args.get("scope","all")
         meta = dict(generation=gen, scope=scope, coverage="open", status="no_target",
                     next="Check name, owner, exact signature and declaration line.")
-        evidence = Evidence(self.root,gen,info,self.snapshots) if eligible else None
+        if tree:
+            meta["tree"] = tree
+        native = getattr(self.backend, "native_callers", False) is True
+        intent = args.get("intent")
+        if intent:
+            meta["intent"] = intent
+            if intent == "declaration":
+                meta["scope"] = "indexed Java declarations"
+        if native and eligible:
+            evidence = NativeEvidence(self.root, gen, info, self.backend, eligible, eager=not intent)
+        else:
+            evidence = Evidence(self.root,gen,info,self.snapshots) if eligible else None
         options = [evidence.target(row) for row in eligible]
         options = [row for row in options if row["line"] == args.get("line",row["line"])]
+        if intent:
+            options = decisions.choose(options,args,self.root,info,native)
         key, output, unresolved = "choices", options, []
         if len(options) > 1:
             meta.update(status="ambiguous",next="Select an owner and exact signature from choices.")
+            if intent:
+                meta["next"] = "Ask which owner and signature. Repeat with its selection and no cursor."
         elif options:
             selected = options[0]
-            key = "sites"
-            output,unresolved = evidence.sites(selected,scope)
+            if intent == "declaration":
+                output = []
+                meta.update(status="declaration",target=selected,
+                            next="Check source for visibility and context. Calls were not inspected.")
+            else:
+                key = "sites"
+                output,unresolved = evidence.sites(selected,scope,detailed=intent=="callers")
+                meta.update(status="verified" if output else "no_verified_sites",target=selected,
+                            verifiedCount=len(output),unresolvedCount=len(unresolved),
+                            next="Confirm context in source. Static coverage may be incomplete.")
             again = inventory(self.backend,selected["owner"]+"#"+selected["signature"],gen,exact=True)
             require(again == [{k:v for k,v in selected.items() if k!="line"}])
-            meta.update(status="verified" if output else "no_verified_sites",target=selected,
-                        verifiedCount=len(output),unresolvedCount=len(unresolved),
-                        next="Confirm context in source. Static coverage may be incomplete.")
         require(publication(self.root,gen)==info)
         if not unresolved and meta["status"] in ("no_target","no_verified_sites"):
             if binding.get("completeness",{}).get("partialWalk") is True:
@@ -212,5 +256,9 @@ class Callers:
             hashes = {p:evidence.files[p][0] for p in evidence.sources} if evidence else {}
             return dict(meta, hashes=hashes, sites=output if key=="sites" else [])
         identity = [self.root, info, {k:v for k,v in args.items() if k!="cursor"}]
+        if tree:
+            identity.append("checked")
+        if native:
+            identity.append("native")
         return paginate(meta,output,unresolved,key,args.get("cursor"),identity,
                         args.get("limit",10),args.get("maxBytes",8192))

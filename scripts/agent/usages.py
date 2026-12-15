@@ -34,7 +34,7 @@ def render(graph, leads, files, limits, limit, budget):
         meta["next"] = "Use find_callers to select a declaration. Only text leads are shown."
     elif graph["status"]=="error":
         meta["next"] = "Check index freshness. Only current text leads are shown."
-    for field in ("target","generation","unresolvedCount","diagnostics"):
+    for field in ("tree","target","generation","unresolvedCount","diagnostics"):
         if field in graph and (field != "diagnostics" or not (leads or graph.get("sites"))):
             meta[field] = graph[field]
 

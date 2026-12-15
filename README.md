@@ -93,7 +93,17 @@ for detailed memory-policy and troubleshooting rules.
 
 ### Agent lookup
 
-Use the optional [local CLI and MCP companion](scripts/agent/README.md#lookup-by-file-symbol-literal-or-description) to start with one query. It chooses a search mode and returns bounded source locations. [File mode](scripts/agent/README.md#find-files-in-the-working-tree) finds current paths without indexing. Run [--project](scripts/agent/README.md#select-a-project-once) to check the selected root and index freshness. For direct Java invocations, use [find_callers](scripts/agent/README.md#find-direct-java-callers) with a method name and optional owner, signature or test scope. Use [find_usages](scripts/agent/README.md#combine-direct-calls-and-current-java-text) to include matching lines from the working tree. Use [--batch](scripts/agent/README.md#repeat-queries-in-one-process) for repeated terminal queries. For an empty search, [check the suggested follow-up](scripts/agent/README.md#recover-from-a-miss). The companion is separate from the packaged tool catalog.
+Use the optional [local CLI and MCP companion](scripts/agent/README.md#lookup-by-file-symbol-literal-or-description) to start with one query. It chooses a search mode and returns bounded source locations. [File mode](scripts/agent/README.md#find-files-in-the-working-tree) finds current paths without indexing. Run [--project](scripts/agent/README.md#select-a-project-once) to check the selected root and index freshness.
+
+For direct Java invocations, use [find_callers](scripts/agent/README.md#find-direct-java-callers) with a method name and optional owner, signature or test scope. Add [--intent declaration or --intent callers](scripts/agent/README.md#choose-a-declaration-before-citing) for explicit overload choices and guidance on what the agent can cite. If the companion reports `snapshot_limit`, try [--native-callers](scripts/agent/README.md#read-large-indexes-in-java) with a matching JAR. Use [find_usages](scripts/agent/README.md#combine-direct-calls-and-current-java-text) to include matching lines from the working tree.
+
+For a Spring MVC route, try [trace_service_candidates](scripts/agent/README.md#trace-a-service-interface) after a full index. It follows static interface overrides and distinguishes repository call evidence from source observations. Use `--trace-service /books --verb GET` or enable `--service-flows` for MCP.
+
+For a proposed Java change, the experimental [find_change_tests](scripts/agent/README.md#choose-tests-for-a-java-edit) operation returns cited JUnit paths to a selected method. It runs no tests. Enable it explicitly with `--change-tests` for MCP or use `--tests-for NAME` on the CLI.
+
+After editing Java, use [--check-tree](scripts/agent/README.md#check-the-java-tree-before-citing) to detect changed, added and removed sources before citing callers. Use `--usages` for current text when proof is stale. For incremental diagnostic parity, the indexer offers `ER_STRICT_INCREMENTAL_DIAGNOSTICS=1` with full plugin processing and incremental Lucene writes on eligible changes.
+
+With `--intent callers`, [repeated calls](scripts/agent/README.md#read-repeated-calls-on-a-line) can include method columns. Heuristic receiver locations remain unverified. For a small display, [--brief](scripts/agent/README.md#fit-evidence-in-a-small-display) returns whole citations within 1,200 bytes or an explicit refusal. Use [--batch](scripts/agent/README.md#repeat-queries-in-one-process) for repeated terminal queries. For an empty search, [check the suggested follow-up](scripts/agent/README.md#recover-from-a-miss). The companion is separate from the packaged tool catalog.
 
 ### MCP server
 

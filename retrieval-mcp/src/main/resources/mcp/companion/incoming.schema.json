@@ -1,0 +1,27 @@
+{
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["rootHash", "generation", "ids"],
+    "oneOf": [
+      {"required": ["relation"], "properties": {"relation": {"const": "inventory"}, "ids": {"maxItems": 0}}},
+      {"required": ["relation"], "properties": {"relation": {"const": "calls"}, "ids": {"minItems": 1, "maxItems": 1}}},
+      {"not": {"required": ["relation"]}, "properties": {"ids": {"minItems": 1}}}
+    ],
+    "properties": {
+      "rootHash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+      "generation": {"type": "string", "minLength": 1, "maxLength": 256},
+      "ids": {"type": "array", "minItems": 0, "maxItems": 800, "uniqueItems": true,
+              "items": {"type": "string", "minLength": 1, "maxLength": 4096}},
+      "relation": {"type": "string", "enum": ["calls", "inventory"]}
+    }
+  },
+  "outputSchema": {
+    "oneOf": [
+      {"type": "object", "additionalProperties": false, "required": ["payload"],
+       "properties": {"payload": {"type": "string", "contentEncoding": "base64"}}},
+      {"type": "object", "additionalProperties": false, "required": ["status"],
+       "properties": {"status": {"const": "unavailable"}}}
+    ]
+  }
+}

@@ -1,10 +1,12 @@
 """Bounded, read-only adapter for the local ER graph publication and Java source evidence."""
+import base64
 import gzip
 import hashlib
 import io
 import json
 import re
 
+import columns
 from compact import bounded_file, require
 from lookup_service import relative
 
@@ -27,6 +29,22 @@ def distinct(items):
 
 def parse(data):
     return json.loads(data.decode("utf-8"), object_pairs_hook=distinct)
+
+
+def link_health(root, generation, *, full=False):
+    """A fresh digest can coexist with an old edge after linker recovery."""
+    maximum = 16 * 1024 * 1024
+    raw = bounded_file(root, ".effective-retrieval/index-manifest.json", maximum)
+    require(raw and len(raw) <= maximum)
+    manifest = parse(raw)
+    require(manifest["generationId"] == generation and isinstance(manifest["diagnostics"], list))
+    for row in manifest["diagnostics"]:
+        require(isinstance(row["code"], str) and isinstance(row["severity"], str))
+        if full and row["code"] == "index.incremental_reindex":
+            return False
+        if row["code"] == "index.extractor_failed" and row["severity"] == "ERROR":
+            return False
+    return True
 
 
 def publication(root, generation):
@@ -115,7 +133,10 @@ def target_proof(fields, identity, confidence):
     # JavaCallResolver.withRetarget and .minted deliberately clear heuristic
     # candidates. The direct edge and mandatory resolution are checked separately.
     lane = fields.get("targetPrecision")
-    if lane in ("bytecode-confirmed", "bytecode-minted"):
+    bytecode = ("bytecode-confirmed", "bytecode-minted")
+    if lane in bytecode or fields.get("resolutionStrategy") in bytecode:
+        if lane not in bytecode:
+            return False
         expected = "EXACT" if lane == "bytecode-confirmed" else "INFERRED"
         return (fields.get("resolutionStrategy") == lane and confidence == expected
                 and count == 0 and ids == [])
@@ -128,8 +149,22 @@ def position(row, field):
     return value
 
 
+def published_hashes(root, gen, info, backend, reuse):
+    if getattr(backend,"native_callers",False) is True:
+        page,pin = NativeEvidence.projection(root,gen,backend,[],"inventory")
+        require(not page["artifacts"] and not page["links"])
+        backend.evidence_pin = pin
+        return page["files"]
+    cache = snapshot(root, "fact-cache.json.gz", info["cacheBytes"], reuse)
+    require(cache["header"]["ownerGenerationId"] == gen and cache["header"]["cacheSchemaVersion"] == "173.1")
+    entries = cache["entries"]
+    require(isinstance(entries,dict))
+    return {p:entry["contentHash"] for p,entry in entries.items() if p.endswith(".java")}
+
+
 class Evidence:
-    def __init__(self, root, generation, info, reuse=None):
+    native = False
+    def __init__(self, root, generation, info, reuse=None, *, retain_artifacts=False):
         self.root = root
         self.generation = generation
         cache = snapshot(root, "fact-cache.json.gz", info["cacheBytes"], reuse)
@@ -146,6 +181,8 @@ class Evidence:
         graph = snapshot(root, "graph-snapshot.json", info["graphBytes"], reuse)
         require(graph["schemaVersion"] == "graph-snapshot.v1")
         require(graph["artifactGenerationId"] == graph["graphGenerationId"] == generation)
+        if retain_artifacts:
+            self.artifacts = graph["artifacts"]
         self.methods = {}
         for row in graph["artifacts"]:
             if row["kind"] == "java.method":
@@ -155,6 +192,7 @@ class Evidence:
         require(isinstance(self.links, list))
         self.sources = {}
         self.masked = {}
+        self.uncertain = {}
         self.remaining = MAX_TOTAL
         self.outside_scope = False
 
@@ -172,6 +210,10 @@ class Evidence:
             source = raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
             self.sources[path] = source.split("\n")
             self.masked[path] = strip_noise(source).split("\n")
+            # Text blocks and Java Unicode escapes can change the lexical state of
+            # subsequent lines. Do not infer new columns or chain leads past either.
+            self.uncertain[path] = next((n for n,s in enumerate(self.sources[path],1)
+                                         if '"""' in s or "\\u" in s),len(self.sources[path])+1)
         return self.sources[path]
 
     def method(self, identity):
@@ -211,9 +253,10 @@ class Evidence:
                     link["evidence"][0] in edge["evidence"] for link in matches))
         require(all(any(item in link["evidence"] for link in matches) for item in edge["evidence"]))
 
-    def sites(self, target, scope):
+    def sites(self, target, scope, *, detailed=False, edges=None):
         verified, unresolved, seen = [], [], set()
-        for edge in self.links:
+        pattern = re.compile(r"(?<![\w$])" + re.escape(target["name"]) + r"\s*\(")
+        for edge in (self.links if edges is None else edges):
             if edge["type"] != "calls" or edge["targetId"] != target["id"]:
                 continue
             self.confirm_extraction(edge)
@@ -225,6 +268,8 @@ class Evidence:
                 continue
             reason = dict(caller=caller, reason="unsupported_proof")
             fields = edge.get("fields", {})
+            if detailed and type(test) is bool and edge.get("confidence")=="HEURISTIC":
+                reason.update(columns.chain(self,edge,target,pattern))
             if (type(test) is not bool or edge.get("producer") != "java-source"
                     or edge.get("confidence") not in CONFIDENCE or not edge.get("id")
                     or fields.get("callKind") != "method" or fields.get("invocationForm") != "direct"
@@ -235,6 +280,9 @@ class Evidence:
                 continue
             row, lines, start, end = self.method(caller)
             path = row["sourceLocation"]
+            paired = (columns.group(edge,target,path,lines,self.masked[path],start,
+                                    min(end,self.uncertain[path]-1),pattern,self.native)
+                      if detailed and fields["sourcePath"]==path else {})
             for index, item in enumerate(edge["evidence"]):
                 a, b = item.get("lineStart"), item.get("lineEnd")
                 if (type(a) is not int or type(b) is not int or not start <= a <= b <= end
@@ -243,21 +291,113 @@ class Evidence:
                         or item.get("confidence") not in CONFIDENCE):
                     unresolved.append(reason)
                     continue
-                text = "\n".join(self.masked[path][a-1:b])
-                pattern = r"(?<![\w$])" + re.escape(target["name"]) + r"\s*\("
-                matches = list(re.finditer(pattern, text))
-                if len(matches) != 1 or (caller == target["id"] and a <= target["line"] <= b):
-                    unresolved.append(dict(caller=caller, reason="indistinct_site"))
-                    continue
-                key = caller, path, a, b
+                column = None
+                if a == b and a in paired:
+                    column = paired[a].get(index)
+                    if column is None:
+                        unresolved.append(dict(caller=caller, reason="indistinct_site"))
+                        continue
+                    line = a
+                else:
+                    text = "\n".join(self.masked[path][a-1:b])
+                    matches = list(pattern.finditer(text))
+                    if len(matches) != 1 or (caller == target["id"] and a <= target["line"] <= b):
+                        unresolved.append(dict(caller=caller, reason="indistinct_site"))
+                        continue
+                    line = a + text[:matches[0].start()].count("\n")
+                key = caller, path, a, b, column
                 if key in seen:
                     continue
                 seen.add(key)
-                line = a + text[:matches[0].start()].count("\n")
                 snippet = "\n".join(lines[line-1:b]).strip()
                 verified.append(dict(caller=caller, path=path, startLine=a, line=line, endLine=b, test=test,
                                      snippet=snippet[:240], snippetClipped=len(snippet)>240,
                                      proof=edge["id"], evidenceIndex=index, producer="java-source",
                                      confidence=edge["confidence"], evidenceConfidence=item["confidence"]))
-        verified.sort(key=lambda x:(x["path"],x["line"],x["endLine"],x["caller"]))
+                if column is not None:
+                    verified[-1]["column"] = column
+        verified.sort(key=lambda x:(x["path"],x["line"],x["endLine"],x["caller"],x.get("column",0)))
         return verified, sorted(unresolved,key=lambda x:x["caller"])
+
+
+class NativeEvidence(Evidence):
+    """Use a generation-bound Java projection, retaining all source and token checks."""
+    native = True
+
+    def __init__(self, root, generation, info, backend, eligible, *, eager=True):
+        self.root = root
+        self.generation = generation
+        self.incremental = bool(info.get("priorGenerationId"))
+        self.backend = backend
+        self.sources = {}
+        self.masked = {}
+        self.uncertain = {}
+        self.remaining = MAX_TOTAL
+        self.outside_scope = False
+        self.files = {}
+        self.methods = {}
+        ids = [row["id"] for row in eligible]
+        self._load(ids, eager and len(ids) == 1)
+
+    @staticmethod
+    def projection(root, generation, backend, ids, relation):
+        root_hash = hashlib.sha256(root.encode()).hexdigest()
+        request = dict(generation=generation, rootHash=root_hash, ids=ids)
+        if relation:
+            request["relation"] = relation
+        require(len(json.dumps(request).encode()) < 1024 * 1024 - 512)
+        reply, _, _ = backend.call_tool("incoming_evidence", request)
+        require(isinstance(reply, dict) and set(reply) == {"payload"})
+        data = reply["payload"]
+        require(isinstance(data, str) and len(data) <= 8 * 1024 * 1024)
+        page = parse(base64.b64decode(data, validate=True))
+        require(isinstance(page, dict) and set(page) ==
+                {"rootHash", "generation", "digests", "ids", "files", "artifacts", "links"})
+        require(page["rootHash"] == root_hash and page["generation"] == generation
+                and page["ids"] == ids and isinstance(page["files"], dict)
+                and isinstance(page["artifacts"], list) and isinstance(page["links"], list))
+        digests = page["digests"]
+        require(isinstance(digests, list) and len(digests) == 2
+                and all(isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value) for value in digests))
+        identity = (root_hash, generation)
+        pin = backend.evidence_pin
+        require(pin is None or pin[0] != identity or pin[1] == tuple(digests))
+        return page, (identity, tuple(digests))
+
+    def _load(self, ids, incoming):
+        page, pin = self.projection(self.root, self.generation, self.backend, ids, "calls" if incoming else None)
+        self.links = page["links"]
+        self.loaded = ids[0] if incoming else None
+        require(len(self.links) <= 10_000 and (incoming or not self.links))
+        expected = set(ids)
+        for edge in self.links:
+            require(edge["targetId"] == self.loaded and edge["type"] == "calls"
+                    and isinstance(edge["sourceId"], str) and edge["sourceId"])
+            expected.add(edge["sourceId"])
+        seen = set()
+        for row in page["artifacts"]:
+            identifier, path = row["id"], row["sourceLocation"]
+            require(identifier in expected and identifier not in seen and relative(path))
+            seen.add(identifier)
+            digest = page["files"][path]
+            require(re.fullmatch("sha256:[0-9a-f]{64}", digest))
+            known, members = self.files.setdefault(path, (digest, set()))
+            require(known == digest)
+            members.add(identifier)
+            if row["kind"] == "java.method":
+                require(self.methods.setdefault(identifier, row) == row)
+        require(seen == expected and set(ids) <= self.methods.keys())
+        self.backend.evidence_pin = pin
+
+    def sites(self, target, scope, *, detailed=False):
+        # A declaration line may narrow several choices to one. Fetch only that target's edges.
+        if self.loaded is None:
+            self._load([target["id"]], True)
+        require(self.loaded == target["id"])
+        return super().sites(target, scope, detailed=detailed)
+
+    def confirm_extraction(self, edge):
+        # The native reader compares the current file's raw links before projecting
+        # any older edge. Never accept a carried ID on a full publication.
+        require(isinstance(edge["generationId"], str) and edge["generationId"]
+                and (edge["generationId"] == self.generation or self.incremental))
