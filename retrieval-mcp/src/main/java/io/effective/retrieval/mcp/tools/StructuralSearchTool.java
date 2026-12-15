@@ -127,10 +127,8 @@ public class StructuralSearchTool {
         if (parsed.reject() != null) {
             return parsed.reject();
         }
-        StructuralSearchOutcome outcome = facade.structuralSearch(parsed.request());
-        // Feature 533 (FR-007): the degraded state, read once per call after the search. The CLI verb shares
-        // toPayload and is not decorated.
-        return DegradedSearchState.decorate(toPayload(outcome, parsed.detailLevel()), facade.servedStatus());
+        var page = facade.structuralPage(parsed.request());
+        return DegradedSearchState.decorate(toPayload(page.result(), parsed.detailLevel()), page.status());
     }
 
     /**

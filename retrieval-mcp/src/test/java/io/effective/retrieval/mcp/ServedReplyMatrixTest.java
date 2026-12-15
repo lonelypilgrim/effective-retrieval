@@ -182,7 +182,7 @@ class ServedReplyMatrixTest {
                     if (served.names().contains(origin) && !delivered) {
                         unmet.add(tool + "/origin=" + origin);
                     }
-                    // An explicit defer caches ANY canonical payload (final gate r2/r3). An origin that serves a
+                    // Except for coverage, explicit deferral includes failures. An origin that serves a
                     // NOT_FOUND state obliges that reply delivered, held to a branch its not-found states use; and
                     // every branch an origin serves on the shared fixture outside its deferral states obliges a
                     // delivery held to that branch (a byte-bound refusal is direct-only: CAPPED, not F1).
@@ -190,7 +190,13 @@ class ServedReplyMatrixTest {
                     Set<Integer> nfBranches = new TreeSet<>();
                     own.stream().filter(s -> s.kinds().contains(ServedReplyStates.Kind.NOT_FOUND))
                             .forEach(s -> nfBranches.add(s.branch()));
-                    if (!nfBranches.isEmpty() && states.stream().noneMatch(s -> s.tool().equals(tool)
+                    if (origin.equals("get_test_coverage")) {
+                        // Unlike other producers a coverage failure has no verified delivery identity.
+                        if (own.stream().noneMatch(s -> s.name().equals("directFailure")
+                                && s.kinds().contains(ServedReplyStates.Kind.NOT_FOUND) && s.branch() == 0)) {
+                            unmet.add(tool + "/origin=" + origin + "/DIRECT_FAILURE");
+                        }
+                    } else if (!nfBranches.isEmpty() && states.stream().noneMatch(s -> s.tool().equals(tool)
                             && origin.equals(s.origin()) && s.kinds().contains(ServedReplyStates.Kind.NOT_FOUND)
                             && nfBranches.contains(s.originBranch()))) {
                         unmet.add(tool + "/origin=" + origin + "/NOT_FOUND");

@@ -1,5 +1,7 @@
 package io.effective.retrieval.mcp;
 
+import io.effective.retrieval.core.runtime.index.DegradationCauses;
+import io.effective.retrieval.mcp.madd.MaddDeliveryDecision;
 import io.effective.retrieval.mcp.render.RenderDispatch;
 import io.effective.retrieval.mcp.render.SearchResultsRenderer;
 import io.effective.retrieval.mcp.tools.DegradedSearchState;
@@ -31,14 +33,21 @@ final class SearchArtifactsRegistration {
     static Function<Map<String, Object>, Object> handler(SearchArtifactsTool tool) {
         return input -> {
             RenderControls render = RenderControls.of(input);
-            return RenderDispatch.wrap(
-                    tool::handle,
-                    (result, fmt) -> new SearchResultsRenderer(fmt).render(result),
-                    // Markdown/plain render the record and ignore `render`: groupBy is inert there.
-                    // Feature 533 (FR-007): the degraded state, read once per call after the search.
+            var page = tool.handlePage(input);
+            // RenderDispatch always returns a map here, either the JSON projection or the text envelope.
+            @SuppressWarnings("unchecked")
+            var body = (Map<String, Object>) RenderDispatch.wrap(
+                    ignored -> page.result(),
+                    (result, fmt) -> {
+                        var causes = DegradationCauses.of(page.status());
+                        String warning = causes.isEmpty() ? ""
+                                : "Index " + page.status().freshness() + " (" + String.join(", ", causes) + ")\n";
+                        return warning + new SearchResultsRenderer(fmt).render(result);
+                    },
                     (result, isJson) -> DegradedSearchState.decorate(SearchArtifactsTool.toPayload(result, render),
-                            tool.servedStatus()))
-                    .apply(input);
+                            page.status())).apply(input);
+            return new StampedPayload(body, new MaddDeliveryDecision.Stamp(page.binding(),
+                    page.status().artifactGenerationId(), page.status().graphGenerationId()));
         };
     }
 }

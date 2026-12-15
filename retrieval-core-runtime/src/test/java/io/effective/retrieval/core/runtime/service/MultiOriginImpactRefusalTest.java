@@ -183,8 +183,8 @@ class MultiOriginImpactRefusalTest {
         ImpactResult page = service.impact(ids(List.of(B, A), 2, null));
 
         assertThat(page.impacted()).extracting(ImpactHop::artifactId).containsExactly(T, C1);
-        assertThat(page.continuation().cursor())
-                .isEqualTo(OriginCursor.encode(OriginCursor.fingerprint(List.of(A, B)), 2));
+        String decoded = new String(Base64.getDecoder().decode(page.continuation().cursor()), StandardCharsets.US_ASCII);
+        assertThat(decoded).matches("o2[|][0-9a-f]{64}[|]2");
         assertThat(page.pageInfo().cursor()).isEqualTo(page.continuation().cursor());
     }
 
@@ -211,17 +211,17 @@ class MultiOriginImpactRefusalTest {
         assertThat(replay.impacted()).extracting(ImpactHop::artifactId).containsExactly(C2, Z);
         assertThat(replay.diagnostics()).extracting(Diagnostic::code)
                 .doesNotContain("impact.cursor_origin_mismatch", "impact.invalid_cursor");
-        assertThat(replay.continuation().cursor()).isEqualTo(OriginCursor.encode(OriginCursor.fingerprint(
-                List.of(A, B)), 4));
+        assertThat(replay.continuation().cursor())
+                .isEqualTo(service.impact(ids(List.of(A, B), 2, cursor)).continuation().cursor());
     }
 
     @Test
     void anUnknownCursorVersionIsInvalidAndServesPageOne() {
         RetrievalService service = ImpactOriginsGraphFixture.indexed(projectRoot);
-        String fingerprint = OriginCursor.fingerprint(List.of(A, B));
-        String v2 = Base64.getEncoder().encodeToString(("o2|" + fingerprint + "|2").getBytes(StandardCharsets.UTF_8));
+        String fingerprint = "0".repeat(64);
+        String unknown = Base64.getEncoder().encodeToString(("o3|" + fingerprint + "|2").getBytes(StandardCharsets.UTF_8));
 
-        ImpactResult result = service.impact(ids(List.of(A, B), 2, v2));
+        ImpactResult result = service.impact(ids(List.of(A, B), 2, unknown));
 
         assertThat(result.impacted()).extracting(ImpactHop::artifactId).containsExactly(T, C1);
         assertThat(result.diagnostics()).filteredOn(d -> d.code().equals("impact.invalid_cursor"))
@@ -231,19 +231,19 @@ class MultiOriginImpactRefusalTest {
     }
 
     @Test
-    void aCursorPastTheLastRowServesAnEmptyFinalPage() {
+    void aCursorPastTheLastRowRestartsWithADiagnostic() {
         RetrievalService service = ImpactOriginsGraphFixture.indexed(projectRoot);
-        String past = OriginCursor.encode(OriginCursor.fingerprint(List.of(A, B)), 40);
+        var first = service.impact(ids(List.of(A, B), 2, null));
+        var token = new String(Base64.getDecoder().decode(first.continuation().cursor()), StandardCharsets.US_ASCII);
+        String past = OriginCursor.encode(token.split("[|]")[1], 40);
 
         ImpactResult result = service.impact(ids(List.of(A, B), 2, past));
 
-        assertThat(result.impacted()).isEmpty();
-        assertThat(result.continuation()).isNull();
-        assertThat(result.pageInfo().total()).isEqualTo(5);
-        assertThat(result.pageInfo().returned()).isZero();
-        assertThat(result.pageInfo().hasMore()).isFalse();
+        assertThat(result.impacted()).isEqualTo(first.impacted());
+        assertThat(result.pageInfo()).isEqualTo(first.pageInfo());
+        assertThat(result.continuation()).isEqualTo(first.continuation());
         assertThat(result.diagnostics()).extracting(Diagnostic::code)
-                .doesNotContain("impact.cursor_origin_mismatch", "impact.invalid_cursor");
+                .contains("impact.invalid_cursor").doesNotContain("impact.cursor_origin_mismatch");
     }
 
     private static void assertEmptyRefusal(ImpactResult result, GenerationFreshnessState freshness) {

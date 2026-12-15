@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import io.effective.retrieval.core.api.model.PluginToolDescriptor;
 import io.effective.retrieval.core.runtime.output.ResponseJson;
 import io.effective.retrieval.mcp.McpResponseTruncator;
+import io.effective.retrieval.core.runtime.index.GenerationPublication;
 import io.effective.retrieval.mcp.madd.CacheEntry;
 import io.effective.retrieval.mcp.madd.DeferredDeliveryEnvelope;
 import io.effective.retrieval.mcp.madd.MaddContext;
@@ -40,7 +41,7 @@ public class ReadCachedResultTool {
             "Serve a previously deferred tool result from cache by its resultHandle, without "
                     + "re-running the tool (full, sectioned, or summary delivery).";
     static final String MANUAL = DESCRIPTION + " Canonical full/standard payloads use the originating tool's "
-            + "output schema. For find_unreferenced or recommend_tests full/standard without include, omit maxResponseSize or pass "
+            + "output schema. For find_unreferenced, recommend_tests or get_test_coverage full/standard without include, omit maxResponseSize or pass "
             + "an integral numeric value 4096..2147483647; the effective ceiling is min(request/origin,262144). "
             + "Invalid overrides return JSON-RPC -32602 with the originating tool prefix .invalid_read_bound after stale/expired "
             + "checks and before TTL renewal. Other tools and summary/include keep their existing override policy. "
@@ -48,10 +49,12 @@ public class ReadCachedResultTool {
             + "Its summary removes results/defaults/cursor and declares delivery.mode=summary,resumable=false; fetch "
             + "the same handle standard/full before continuing. Oversized summaries refuse explicitly. Reads never "
             + "rerun the originating handler or change cached canonical bytes. Recommendation reads return canonical "
-            + "delivery whole or recommend_tests.delivery_refused with reason=read_bound_too_small; refetch the "
+            + "delivery whole if it fits. If needed omit only the optional testReferences section from a success. "
+            + "If still oversized return recommend_tests.delivery_refused with reason=read_bound_too_small. Refetch the "
             + "same handle without maxResponseSize for its canonical delivery, which may already be partial/refused. "
             + "Delivery distinguishes canonical byte loss from recommendations withheld by this smaller read. "
-            + "Explicit include is a partial section view outside the complete-payload guarantee.";
+            + "Coverage requires standard or full delivery without include. Retry refused reads without a size override. "
+            + "Other origins may allow partial section views with include.";
 
     /** Top-level scaffolding keys always retained on a sectioned slice (R7). */
     private static final Set<String> SCAFFOLDING = Set.of("snapshotId", "meta");
@@ -109,11 +112,35 @@ public class ReadCachedResultTool {
                     "Graph generation changed since this handle was minted.");
         }
 
+        if (entry.epochGuard() != null && (!epochMatches(entry, currentBinding)
+                || !java.util.Objects.equals(currentBinding, context.currentBinding()))) {
+            return staleOrExpired("stale", handle, entry,
+                    "The original serving generation or project binding is no longer active.");
+        }
+
         // Narrow complete-page policy: bad recommendation/negative-search bounds never renew a handle's TTL.
         if (strictFullRead(entry, delivery, values)) strictReadBound(values, entry);
         // Valid → extend the sliding TTL and serve.
         cache.touch(handle);
         return serve(entry, delivery, values);
+    }
+
+    /** Only inspect the server's already matched project root, never a request argument. */
+    private static boolean epochMatches(CacheEntry entry, String binding) {
+        if (binding == null || binding.isBlank()) return false;
+        try {
+            var root = java.nio.file.Path.of(binding);
+            if (!root.isAbsolute() || !GenerationPublication.hasReceipt(root)) {
+                return entry.epochGuard().value() == null;
+            }
+            var state = GenerationPublication.inspect(root);
+            return !state.incomplete() && state.servingEpoch() != null
+                    && state.servingEpoch().equals(entry.epochGuard().value())
+                    && state.generation().equals(entry.artifactGenerationId())
+                    && state.generation().equals(entry.graphGenerationId());
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
     }
 
     private Object serve(CacheEntry entry, String delivery, Map<String, Object> values) {
@@ -123,6 +150,13 @@ public class ReadCachedResultTool {
                 ? (List<String>) (List<?>) list
                 : List.of();
 
+        if ("get_test_coverage".equals(entry.toolName())) {
+            if (values.containsKey("include") || "summary".equals(delivery)
+                    || canonicalBytes.length > strictReadBound(values, entry)) {
+                return McpResponseTruncator.coverageRefusal();
+            }
+            return parse(canonicalBytes);
+        }
         if (!include.isEmpty()) {
             return sliceSections(entry, canonicalBytes, include);
         }
@@ -148,6 +182,13 @@ public class ReadCachedResultTool {
         if ("recommend_tests".equals(entry.toolName())) {
             // Canonical bytes are already compacted; count those exact content bytes, then return their parsed tree unchanged.
             if (canonicalBytes.length <= hardBound) return canonical;
+            if (canonical instanceof Map<?,?> reply
+                    && io.effective.retrieval.core.runtime.recommendtests.RecommendationPayload.hasOptionalReferences(reply)) {
+                var original = new LinkedHashMap<>(reply);
+                original.remove("testReferences");
+                if (ResponseJson.toJsonRaw(original).getBytes(StandardCharsets.UTF_8).length <= hardBound)
+                    return original;
+            }
             return io.effective.retrieval.core.runtime.recommendtests.RecommendationPayload.readRefusal(
                     canonical instanceof Map<?, ?> map ? map : Map.of());
         }
@@ -156,7 +197,7 @@ public class ReadCachedResultTool {
     }
 
     private static boolean strictFullRead(CacheEntry entry, String delivery, Map<String, Object> values) {
-        return Set.of("find_unreferenced", "recommend_tests").contains(entry.toolName()) && !"summary".equals(delivery)
+        return Set.of("find_unreferenced", "recommend_tests", "get_test_coverage").contains(entry.toolName()) && !"summary".equals(delivery)
                 && !(values.get("include") instanceof List<?> list && !list.isEmpty());
     }
 
@@ -208,6 +249,11 @@ public class ReadCachedResultTool {
         Map<String, Object> sliced = new LinkedHashMap<>();
         Map<String, Object> full = asMap(parse(canonicalBytes));
         Set<String> carried = carriedWith(include);
+        // A section with search rows must disclose the same degradation as the original page.
+        if ("search_artifacts".equals(entry.toolName()) && (include.contains("data") || include.contains("files"))) {
+            carried.add("freshness");
+            carried.add("degradedCauses");
+        }
         for (String key : full.keySet()) {
             if (carried.contains(key) || SCAFFOLDING.contains(key)) {
                 sliced.put(key, full.get(key));

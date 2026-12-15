@@ -2050,13 +2050,13 @@ public class RetrievalService implements ArtifactLookup {
      * {@code test_coverage.not_indexed} (never throws).
      */
     public io.effective.retrieval.core.runtime.coverage.TestCoverageView getTestCoverage(String subjectId) {
-        return readVerified(() -> getTestCoverageVerified(subjectId));
+        return readVerified(() -> testCoverageService.coverage(projectRoot, subjectId, graphSnapshotStore, manifestStore));
     }
 
-    private io.effective.retrieval.core.runtime.coverage.TestCoverageView getTestCoverageVerified(String subjectId) {
-        // Feature 259 lane (caveat): pass the manifest store so the read model can surface the persisted
-        // recall-incompleteness signal as the test_coverage.recall_lower_bound caveat (FR-013/FR-018).
-        return testCoverageService.coverage(projectRoot, subjectId, graphSnapshotStore, manifestStore);
+    /** Keep both the continuation and deferred response bound to one verified publication. */
+    public io.effective.retrieval.core.runtime.coverage.CoveragePageRead getTestCoveragePage(
+            String subjectId, io.effective.retrieval.core.runtime.coverage.CoveragePageRequest request) {
+        return readVerified(() -> testCoverageService.page(projectRoot, subjectId, graphSnapshotStore, manifestStore, request));
     }
 
     /**

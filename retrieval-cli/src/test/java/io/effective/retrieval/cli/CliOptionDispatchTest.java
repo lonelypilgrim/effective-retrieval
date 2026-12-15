@@ -54,7 +54,7 @@ class CliOptionDispatchTest {
                 driver("search", "searchForAgent", "search", "OrderService"),
                 driver("source-search", null, "source-search", "needle434", "--project-root", "$ROOT"),
                 driver("architecture", "getArchitecture", "architecture"),
-                driver("test-coverage", "getTestCoverage", "test-coverage", A),
+                driver("test-coverage", "coveragePage", "test-coverage", A),
                 driver("fix-context", "assembleFixContext", "fix-context", A),
                 driver("risk", "risk", "risk", A),
                 driver("related-context", "assembleRelatedContext", "related-context", "explain OrderService"),
@@ -268,7 +268,7 @@ class CliOptionDispatchTest {
     static Stream<Arguments> honoredRootPaths() {
         return Stream.of(
                 Arguments.of("getArchitecture", 0, new String[]{"architecture"}),
-                Arguments.of("getTestCoverage", 1, new String[]{"test-coverage", A}),
+                Arguments.of("coveragePage", 1, new String[]{"test-coverage", A}),
                 Arguments.of("assembleFixContext", 3, new String[]{"fix-context", A}),
                 Arguments.of("risk", 1, new String[]{"risk", A}),
                 Arguments.of("assembleRelatedContext", 1, new String[]{"related-context", "explain Orders"}),

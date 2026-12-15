@@ -19,7 +19,7 @@ import org.openjdk.jol.vm.VirtualMachine;
  * {@link InMemoryGraphSnapshot}. <strong>Test-scoped.</strong> Production Java LOC added by this
  * feature is 0 (FR-010 / SC-005); this class lives in {@code src/test/java} and exists only
  * because {@code InMemoryGraphSnapshot} is package-private ({@code InMemoryGraphSnapshot.java:48}),
- * so no other package can read its 26 columns.
+ * so no other package can read its 28 columns.
  *
  * <h2>What JOL is and is not</h2>
  *
@@ -32,8 +32,8 @@ import org.openjdk.jol.vm.VirtualMachine;
  *
  * <ul>
  *   <li>{@link #censusPerBucket} — <em>left</em>. Fresh visited set. Charges the instance header,
- *       then the 26 column referents in source declaration order, then the four residual field
- *       roots. Produces 26 column rows + 6 named residual line-items.
+ *       then the 28 column referents in source declaration order, then the four residual field
+ *       roots. Produces 28 column rows + 6 named residual line-items.
  *   <li>{@link #censusWholeInstance} — <em>right</em>. A <strong>second</strong> invocation with a
  *       <strong>new</strong> visited set, rooted at the snapshot, following every instance field
  *       into <strong>one</strong> running total. It never reads the per-bucket accumulator.
@@ -115,14 +115,14 @@ final class SnapshotColumnHeapWalker {
     private static final VirtualMachine ORACLE;
 
     /**
-     * The 26 census columns, derived by reflection over {@code InMemoryGraphSnapshot}'s declared
+     * The 28 census columns, derived by reflection over {@code InMemoryGraphSnapshot}'s declared
      * instance fields in declaration order, MINUS exactly the four {@link #RESIDUAL_FIELD_NAMES}.
      *
      * <p>Deliberately not a hardcoded name list and deliberately not a <em>visibility</em> filter.
      * Filtering by visibility would be wrong twice over: it would pull the four private residual
      * fields in as columns, and a later-added <em>private</em> field would vanish into
      * {@code instance header} instead of failing the census loudly. Subtracting four known names
-     * means a 27th field of any visibility lands here and breaks the count assertion.
+     * means a 29th field of any visibility lands here and breaks the count assertion.
      */
     static final List<Field> COLUMN_FIELDS;
 
@@ -131,7 +131,7 @@ final class SnapshotColumnHeapWalker {
     /** The four residual-field {@link Field}s, in {@link #RESIDUAL_FIELD_NAMES} order. */
     private static final List<Field> RESIDUAL_FIELDS;
 
-    /** All 30 instance fields (26 columns + 4 residual), used as the whole-instance walk's roots. */
+    /** All 32 instance fields (28 columns + 4 residual), used as the whole-instance walk's roots. */
     private static final List<Field> ALL_INSTANCE_FIELDS;
 
     private static final Map<Class<?>, Field[]> REFERENT_FIELD_CACHE = new HashMap<>();
@@ -183,7 +183,7 @@ final class SnapshotColumnHeapWalker {
     record Cardinality(int n, int d, int c) {
     }
 
-    /** One of the 26 SC-001 column rows. */
+    /** One of the 28 SC-001 column rows. */
     record ColumnRow(String name, long exclusiveBytes, Cardinality cardinality) {
     }
 
@@ -191,7 +191,7 @@ final class SnapshotColumnHeapWalker {
     record LineItem(String name, long exclusiveBytes) {
     }
 
-    /** The left side: 26 column rows + the closed residual bucket. */
+    /** The left side: 28 column rows + the closed residual bucket. */
     static final class Census {
         private final List<ColumnRow> columns;
         private final List<LineItem> residual;
@@ -280,7 +280,7 @@ final class SnapshotColumnHeapWalker {
             return residual.stream().mapToLong(LineItem::exclusiveBytes).sum();
         }
 
-        /** SC-002 left side: Σ(26 columns) + Σ(6 closed residual line-items). Nothing subtracted. */
+        /** SC-002 left side: Σ(28 columns) + Σ(6 closed residual line-items). Nothing subtracted. */
         long leftTotal() {
             return columnTotal() + residualTotal();
         }
@@ -457,7 +457,7 @@ final class SnapshotColumnHeapWalker {
             charged.put(snapshot, indexOf(LI_INSTANCE_HEADER));
             bucketBytes[indexOf(LI_INSTANCE_HEADER)] += ORACLE.sizeOf(snapshot);
 
-            // The 26 columns, in source declaration order. Each root is drained to completion before
+            // The 28 columns, in source declaration order. Each root is drained to completion before
             // the next begins, which is what makes first-visit ownership follow declaration order
             // exactly rather than depending on DFS interleaving (FR-003 / FR-004).
             for (int i = 0; i < columnCount; i++) {
@@ -542,7 +542,7 @@ final class SnapshotColumnHeapWalker {
          * it simply never reaches them — so the only way omission is observable is by diffing
          * <em>instance-reachable</em> (the right-hand walk's object set) against <em>charged</em>.
          * That diff is this method, and asserting the identity of what it names is what stops a
-         * "size == 26" or bare "it threw" test from standing in for it.
+         * "size == 28" or bare "it threw" test from standing in for it.
          */
         Census finish(WholeInstanceWalk right, Options options) {
             List<String> unmatched = new ArrayList<>();
@@ -749,7 +749,7 @@ final class SnapshotColumnHeapWalker {
             sb.append(String.format("  %-24s %14d%n", li.name(), li.exclusiveBytes()));
         }
         sb.append("  excludedCategoryCounts: ").append(c.excludedCategoryCounts()).append('\n');
-        sb.append(String.format("%-26s %14d%n", "LEFT  (26 cols + residual)", run.leftTotal()));
+        sb.append(String.format("%-26s %14d%n", "LEFT  (28 cols + residual)", run.leftTotal()));
         sb.append(String.format("%-26s %14d%n", "RIGHT (whole-instance walk)", run.rightTotal()));
         sb.append(String.format("%-26s %14s%n", "SC-002 left == right", run.identityHolds()));
         sb.append(String.format("%-26s %14d%n", "reached objects", run.reachedObjectCount()));

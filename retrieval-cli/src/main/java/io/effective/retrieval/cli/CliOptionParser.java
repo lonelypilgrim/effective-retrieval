@@ -16,7 +16,7 @@ final class CliOptionParser {
     // Feature 207: --include-tests is a valueless opt-out flag for `find-unreferenced` (productionOnly=false).
     // Feature 287: --include-lexical opts into the `lexical.` cross-tier link tier for impact/traverse
     // (default OFF ⇒ byte-identical to the pre-feature build).
-    private static final java.util.Set<String> VALUELESS_FLAGS = java.util.Set.of("--include-fuzzy",
+    private static final java.util.Set<String> VALUELESS_FLAGS = java.util.Set.of("--caller-targets", "--include-fuzzy",
             "--overwrite", "--no-inferred", "--explain", "--rank-explanation", "--force", "--degraded-ok",
             "--include-tests", "--graph-expand", "--no-graph-expand", "--impl-expand",
             "--recall-floor", "--no-role-demote",
@@ -55,7 +55,7 @@ final class CliOptionParser {
                     + "--max-items-per-section --max-outgoing-links --max-response-size --max-sections")),
             Map.entry("diagnostics", options("--format")),
             Map.entry("explain flow", options("--format --max-hops --max-paths --max-response-size --max-results --min-score")),
-            Map.entry("explain related", options("--direction --format --max-depth --max-paths --style")),
+            Map.entry("explain related", options("--direction --format --link-types --max-depth --max-paths --style")),
             Map.entry("explain-stack-trace", options("--file --format --text")),
             Map.entry("find-unreferenced", options("--cursor --format --include-tests --kind --limit --link-type --mode --module --path")),
             Map.entry("fix-context", options("--format --intent --project-root --token-budget")),
@@ -74,7 +74,7 @@ final class CliOptionParser {
             Map.entry("recommend-tests", options("--format --max-tests-per-tier --no-extended --project-root")),
             Map.entry("related-context", options("--format --intent --max-artifacts --max-links --max-paths --max-response-size "
                     + "--project-root --seeds")),
-            Map.entry("resolve", options("--format --kind --limit --name")),
+            Map.entry("resolve", options("--caller-targets --caller-page --format --kind --limit --name")),
             Map.entry("risk", options("--format --project-root")),
             Map.entry("search", options("--appendix-placement --appendix-window --bm25-tail --collapse-members --cursor --detailLevel "
                     + "--doc-sink --explain --format --graph-expand --group-by --impl-expand --include-fuzzy "
@@ -92,7 +92,7 @@ final class CliOptionParser {
             Map.entry("status", options("--format")),
             Map.entry("structural-search", options("--cursor --detail-level --format --max-response-size --max-results --query")),
             Map.entry("switch-project", options("--format")),
-            Map.entry("test-coverage", options("--format --project-root")),
+            Map.entry("test-coverage", options("--cursor --format --project-root")),
             Map.entry("tool-docs", options("--section")),
             Map.entry("trace", options("--format")),
             Map.entry("trace-boundary-flow", options("--cursor --entrypoint --format --max-depth --max-results --method --table")),
@@ -152,8 +152,15 @@ final class CliOptionParser {
         return positionals;
     }
 
+    static Set<String> explainLinkTypes(String raw) {
+        if (raw == null || raw.isEmpty()) return Set.of();
+        return io.effective.retrieval.core.runtime.explain.ExplainRelatedRequest
+                .normalizeScope(List.of(raw.split(",", -1)));
+    }
+
     static Map<String, String> parse(String name, String[] args) {
         Set<String> supported = domain(name);
+        boolean paging = "resolve".equals(name) && java.util.Arrays.asList(args).contains("--caller-page");
         Map<String, String> values = new LinkedHashMap<>();
         for (int i = 0; i < args.length; i++) {
             String option = args[i];
@@ -161,6 +168,9 @@ final class CliOptionParser {
                 throw new IllegalArgumentException("Unexpected argument: " + option);
             }
             requireSupported(name, supported, option);
+            if (paging && values.containsKey(option)) {
+                throw new IllegalArgumentException("Do not repeat " + option + " when paging caller targets.");
+            }
             // One compatibility exception: bare negation or the historically accepted literal true.
             if (option.equals("--no-extended")) {
                 if (i + 1 < args.length && !args[i + 1].startsWith("--")) {
@@ -181,6 +191,9 @@ final class CliOptionParser {
                 throw new IllegalArgumentException("Missing value for " + option);
             }
             String value = args[++i];
+            if ("explain related".equals(name) && "--link-types".equals(option) && values.containsKey(option)) {
+                throw new IllegalArgumentException("Provide --link-types once as a comma-separated list");
+            }
             values.merge(option, value, (earlier, later) -> REPEATABLE.containsKey(option)
                     ? earlier + REPEATABLE.get(option) + later : later);
         }

@@ -73,7 +73,7 @@ final class ServedReplyCoverageFixture implements AutoCloseable {
         return "test.junit.method:example.GreeterTest#greets" + i + "()";
     }
 
-    private static RetrievalPlugin plugin() {
+    static RetrievalPlugin plugin() {
         return new RetrievalPlugin() {
             @Override
             public PluginDescriptor descriptor() {

@@ -60,13 +60,17 @@ public final class TestCoverageReadModel {
     // sibling). Traversed (bounded) to surface the test's real production-call coverage.
     static final String LINK_SAME_METHOD_AS = "same_method_as";
 
-    /**
-     * Feature 259 lane (caveat) — set for the duration of one {@link #coverage} call: true when the indexed
-     * graph carries a persisted, GENERIC recall-incompleteness signal (FR-018). A transient field is safe
-     * because coverage composition is single-threaded per call (the recommend/coverage services are
-     * stateless and resolve one snapshot per call). Defaults false on the back-compat 2-arg path.
-     */
-    private boolean recallSignalPresent;
+    private final boolean recallSignalPresent;
+    private final boolean sliceAfterDiagnostics;
+
+    public TestCoverageReadModel() {
+        this(false, false);
+    }
+
+    private TestCoverageReadModel(boolean recallSignalPresent, boolean sliceAfterDiagnostics) {
+        this.recallSignalPresent = recallSignalPresent;
+        this.sliceAfterDiagnostics = sliceAfterDiagnostics;
+    }
 
     /**
      * Compose the bounded coverage view for {@code subjectId}. Never throws on degenerate inputs (null/empty
@@ -103,7 +107,18 @@ public final class TestCoverageReadModel {
      */
     public TestCoverageView coverage(GraphSnapshot snapshot, String subjectId,
                                      List<Diagnostic> persistedRecallSignals, IndexStateSignal indexState) {
-        this.recallSignalPresent = hasRecallSignal(persistedRecallSignals);
+        return new TestCoverageReadModel(hasRecallSignal(persistedRecallSignals), false)
+                .read(snapshot, subjectId, indexState);
+    }
+
+    TestCoverageView page(GraphSnapshot snapshot, String subjectId, List<Diagnostic> signals,
+                          IndexStateSignal state, String root, CoveragePageRequest request) {
+        if (request.invalid()) return CoveragePager.invalid();
+        var full = new TestCoverageReadModel(hasRecallSignal(signals), true).read(snapshot, subjectId, state);
+        return CoveragePager.select(full, snapshot, root, request);
+    }
+
+    private TestCoverageView read(GraphSnapshot snapshot, String subjectId, IndexStateSignal indexState) {
         IndexStateSignal state = indexState == null ? IndexStateSignal.UNKNOWN : indexState;
         // Feature 345 (T069, FR-024). This predicate used to read `snapshot.artifactCount() == 0L`, which
         // answered `not_indexed` for a generation that is bound, readable and honestly labelled INVALID
@@ -391,7 +406,7 @@ public final class TestCoverageReadModel {
         all.sort(ENTRY_ORDER);
 
         int total = all.size();
-        boolean truncated = total > MAX_COVERAGE_ENTRIES;
+        boolean truncated = !sliceAfterDiagnostics && total > MAX_COVERAGE_ENTRIES;
         List<CoverageEntry> capped = truncated ? new ArrayList<>(all.subList(0, MAX_COVERAGE_ENTRIES)) : all;
         int omitted = truncated ? total - MAX_COVERAGE_ENTRIES : 0;
         String followup = truncated && !capped.isEmpty()
@@ -426,6 +441,8 @@ public final class TestCoverageReadModel {
         // -sorted `all` list, then ATTACH it LATE — after enforceResponseSize + withPageInfo — so it reflects
         // the full set yet survives the byte-ceiling rebuild + the pageInfo copy. Absent on empty (AC3).
         TestCoverageView.CoverageSummary summary = CoverageSummaryBuilder.build(all);
+        // The client path must see final diagnostics and the full summary before checking wire bytes.
+        if (sliceAfterDiagnostics) return all.isEmpty() ? withPageInfo(view) : view.withCoverageSummary(summary);
         return withPageInfo(enforceResponseSize(view, all)).withCoverageSummary(summary);
     }
 
@@ -469,7 +486,7 @@ public final class TestCoverageReadModel {
      * {@code confidenceRank} (NOT a fabricated P, NOT 0); {@code minKeptScore}/{@code maxDroppedScore} carry
      * the boundary {@code confidenceRank} (omitted when {@code "none"}). DEFAULT weights echo (no handle).
      */
-    private static PackingEvidence degenerateEvidence(List<CoverageEntry> kept, List<CoverageEntry> dropped,
+    static PackingEvidence degenerateEvidence(List<CoverageEntry> kept, List<CoverageEntry> dropped,
                                                       int omitted, int byteTrimmed) {
         Set<Integer> bands = new java.util.HashSet<>();
         for (CoverageEntry e : kept) {
@@ -495,7 +512,7 @@ public final class TestCoverageReadModel {
         return b.build();
     }
 
-    private static Notes countNotes(List<CoverageEntry> entries, int interfaceAmbiguity,
+    static Notes countNotes(List<CoverageEntry> entries, int interfaceAmbiguity,
                                     int droppedRedundantNaming) {
         int call = 0;
         int naming = 0;

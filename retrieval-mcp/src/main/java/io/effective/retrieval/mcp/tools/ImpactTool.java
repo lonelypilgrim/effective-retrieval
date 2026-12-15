@@ -47,6 +47,10 @@ public class ImpactTool {
     }
 
     public ImpactResult handle(Map<String, Object> input) {
+        return facade.impact(parse(input));
+    }
+
+    public static ImpactQuery parse(Map<String, Object> input) {
         Map<String, Object> values = input == null ? Map.of() : input;
         RetrievalControls defaults = RetrievalControls.defaults();
         // Feature 179 (US5/FR-038): STANDARD (the single default) is a documented NO-OP for impact, but an
@@ -73,7 +77,7 @@ public class ImpactTool {
                 .withIncludeMay(bool(values, "includeMay", false))
                 // Feature 490 (FR-013a): admit links marked defaultWalk=exclude (import-only references).
                 .withIncludeImportOnly(bool(values, "includeImportOnly", false));
-        return facade.impact(query(values, controls));
+        return query(values, controls);
     }
 
     /**

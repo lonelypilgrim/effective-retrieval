@@ -49,6 +49,12 @@ public final class ImpactOriginsGraphFixture {
 
     /** The fixture graph plus {@code extraArtifacts} and {@code extraLinks}. */
     public static RetrievalService indexed(Path projectRoot, List<Artifact> extraArtifacts, List<Link> extraLinks) {
+        return indexed(projectRoot, extraArtifacts, extraLinks, new LuceneArtifactSearch(),
+                new GraphSnapshotStore(), "generation-1");
+    }
+
+    public static RetrievalService indexed(Path projectRoot, List<Artifact> extraArtifacts, List<Link> extraLinks,
+            LuceneArtifactSearch lucene, GraphSnapshotStore graphStore, String generation) {
         List<Artifact> artifacts = new ArrayList<>(List.of(artifact(T, "java.class", "T"),
                 artifact(A, "java.method", "a"), artifact(B, "java.method", "b"), artifact(C1, "java.method", "c"),
                 artifact(C2, "java.method", "c"), artifact(Z, "java.method", "z"), artifact(D, "java.method", "d"),
@@ -65,13 +71,11 @@ public final class ImpactOriginsGraphFixture {
                 }
             }
         }
-        LuceneArtifactSearch lucene = new LuceneArtifactSearch();
-        GraphSnapshotStore graphStore = new GraphSnapshotStore();
         IndexingManifestStore manifestStore = new IndexingManifestStore();
-        lucene.index(artifacts, "generation-1");
+        lucene.index(artifacts, generation);
         graphStore.save(IndexingCoordinator.graphSnapshotPath(projectRoot),
-                graphStore.build("generation-1", "generation-1", artifacts, links));
-        manifestStore.save(IndexingCoordinator.manifestPath(projectRoot), new IndexingManifest("generation-1",
+                graphStore.build(generation, generation, artifacts, links));
+        manifestStore.save(IndexingCoordinator.manifestPath(projectRoot), new IndexingManifest(generation,
                 artifacts.size(), Map.of(), List.of(), List.of(), "2026-12-03T00:00:00Z"));
         return new RetrievalService(null, lucene, new GraphTraversalService(), graphStore, manifestStore,
                 projectRoot);

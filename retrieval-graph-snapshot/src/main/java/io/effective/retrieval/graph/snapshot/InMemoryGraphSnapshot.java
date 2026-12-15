@@ -95,6 +95,10 @@ final class InMemoryGraphSnapshot implements GraphSnapshot {
     @SuppressWarnings("rawtypes")
     final List[] linkEvidence;
 
+    // One-based handles leave zero as the end marker, including for the first artifact.
+    private final Map<String, Integer> firstAtSource = new HashMap<>();
+    private final int[] nextAtSource;
+
     // Feature 268 (FR-011): the immutable dropped-link capture (links pruned in Pass 2 for an absent
     // source/target). Always non-null (empty when no drops); hasDroppedLinkCapture() is always true for
     // this backend so "captured-empty" is distinguishable from "no capture" (a non-capturing backend).
@@ -137,6 +141,14 @@ final class InMemoryGraphSnapshot implements GraphSnapshot {
             artifactProducers[h] = a.producer();
             artifactGenerationIds[h] = a.generationId();
             artifactEvidence[h] = a.evidence();
+        }
+
+        nextAtSource = new int[artifactCount];
+        for (int h = artifactCount - 1; h >= 0; h--) {
+            String location = artifactSourceLocations[h];
+            if (location == null || location.isBlank()) continue;
+            Integer next = firstAtSource.put(location, h + 1);
+            if (next != null) nextAtSource[h] = next;
         }
 
         // ===== Pass 2: finalize dedup'd link list + allocate link-attribute arrays =====
@@ -302,6 +314,27 @@ final class InMemoryGraphSnapshot implements GraphSnapshot {
             return false;
         }
         return idToHandle.containsKey(id);
+    }
+
+    @Override
+    public Optional<Iterable<Artifact>> artifactsAtSource(String location) {
+        int first = firstAtSource.getOrDefault(location, 0);
+        return Optional.of(() -> new Iterator<Artifact>() {
+            private int cursor = first;
+
+            @Override
+            public boolean hasNext() {
+                return cursor != 0;
+            }
+
+            @Override
+            public Artifact next() {
+                if (!hasNext()) throw new NoSuchElementException();
+                int handle = cursor - 1;
+                cursor = nextAtSource[handle];
+                return materializeArtifact(handle);
+            }
+        });
     }
 
     @Override

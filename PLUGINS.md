@@ -203,6 +203,18 @@ Core observes diagnostics before sampling, so a sampled display is not the skip
 population. Receipt attribution can be unknown/unavailable; zero artifacts is
 not enough to infer that a file was successfully processed.
 
+A producer with an exhaustive set of simple, case-sensitive input extensions
+can override `RetrievalPlugin.receiptInputSuffixes()`. Include every supported
+root, configuration and auxiliary file type. Leave the default empty if unsure.
+For example, the annotation entrypoint, JAX-RS and JUnit extractors require
+`.java`. This rules out a text file. A Java filename alone still yields
+`MATCH_UNKNOWN` when no evidence establishes processing.
+
+The generation stores these exclusions only for unresolved domains. Recorded
+production, skips, domain matches and resolved profile patterns take precedence.
+This hook grants no extraction reuse and contributes no coverage counts.
+Old snapshots retain their original answers until reindexed.
+
 ## 5. Plugin Lifecycle
 
 1. Discover providers and validate descriptors/dependencies.
@@ -527,6 +539,53 @@ types/defaults; root and file selection behavior is described above.
 | `entrypoint-xml` | `rules` describing XML entrypoint/service extraction |
 | `xml-fallback` | `files`, `maxElementsPerFile`, `redactKeyPatterns` |
 | `lexical-join` | No plugin-specific schema advertised; lexical inclusion is a query-time concern |
+
+### Property file discovery
+
+With **no retrieval-profile.yml**, the properties plugin also looks for direct
+`*.properties` files at the project root, in `conf`, and in
+`src/main/webapp/WEB-INF` at the project and detected module roots. It infers
+modules from main resource or Java source roots with the standard Maven suffix.
+It never recursively searches these additional locations. It skips hidden files,
+generated directories and symlinks on this path. Any existing profile, even an
+empty one, keeps the established resource-root behavior. Adding a profile for a
+different setting can therefore remove these automatic discoveries. Include all
+desired property roots explicitly to retain them.
+
+```yaml
+pluginSettings:
+  properties:
+    roots: [src/main/resources, conf, web/src/main/webapp/WEB-INF]
+    include: ["src/main/resources/**", "conf/*.properties", "web/src/main/webapp/WEB-INF/*.properties"]
+    exclude: ["conf/private.properties"]
+```
+
+Explicit roots replace defaults and use the existing recursive root walker.
+Global exclusions and secret-file checks still apply. An override with no
+existing directories does not grant access elsewhere. Key-based redaction
+applies to logical declarations, including continuations and escaped keys.
+A custom `redactKeyPatterns` replaces the built-ins. Ordinary values are
+searchable. Exclude private files or configure suitable key patterns. The
+canonical source of a duplicate key is the first path in lexical order, even
+when it came from an additional location.
+
+The extra scan considers at most 2,048 inferred main-root entries, 64 module
+locations, 4,096 direct entries per directory, and the first 128 candidate
+files in relative name order. An overflowing directory contributes no files.
+An input above 256 KiB or 512 physical lines contributes no new declarations.
+Keys longer than 8,192 Java character units and ambiguous protected keys
+are omitted with a bounded `properties.malformed` warning on every root.
+After a line overflow, the next edit rechecks this plugin's files to keep the
+warning current. Normal per-file reuse resumes once all inputs fit.
+The supplemental limits are independent of the incremental change set. Look for
+`properties.discovery_limited` when a limit applies or secure directory handles
+are unavailable. Specify a narrower root when needed. On
+`properties.discovery_changed`, check access and retry on a stable tree.
+
+Reindex after upgrading to properties 0.2.0. Inventory or profile changes may
+require a full rebuild. Content edits within the same selection can reuse
+unchanged facts. For rollback restore the previous JAR and profile and force
+a rebuild on the prior configuration.
 
 ### Java parsing and search settings
 

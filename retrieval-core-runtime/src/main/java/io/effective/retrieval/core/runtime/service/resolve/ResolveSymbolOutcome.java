@@ -1,5 +1,6 @@
 package io.effective.retrieval.core.runtime.service.resolve;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.effective.retrieval.core.api.model.Diagnostic;
 import io.effective.retrieval.core.api.model.GenerationFreshnessState;
 import io.effective.retrieval.index.lucene.NearMissCandidate;
@@ -27,8 +28,18 @@ public record ResolveSymbolOutcome(
         GenerationFreshnessState freshness,
         List<Diagnostic> diagnostics,
         List<NearMissCandidate> nearMisses,
-        List<TokenNearMissCandidate> tokenNearMisses
+        List<TokenNearMissCandidate> tokenNearMisses,
+        @JsonInclude(JsonInclude.Include.NON_NULL) String nextCallerPage,
+        @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean callerPageRejected
 ) {
+    public ResolveSymbolOutcome(Variant variant, ResolvedRef unique, List<ResolvedRef> candidates,
+            int omittedCount, boolean truncated, String generationId, GenerationFreshnessState freshness,
+            List<Diagnostic> diagnostics, List<NearMissCandidate> nearMisses,
+            List<TokenNearMissCandidate> tokenNearMisses) {
+        this(variant, unique, candidates, omittedCount, truncated, generationId, freshness, diagnostics,
+                nearMisses, tokenNearMisses, null, false);
+    }
+
     public enum Variant {
         UNIQUE, CANDIDATES, NONE
     }

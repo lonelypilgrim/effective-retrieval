@@ -21,6 +21,14 @@ class ResolveCommandTest {
     Path projectRoot;
 
     @Test
+    void usageExplainsCallerTargetKindAndSelection() {
+        var result = CliTestFixture.run(null);
+        assertThat(result.exitCode()).isEqualTo(2);
+        assertThat(result.stderr()).contains("resolve --name <symbol>", "--caller-targets", "java.method");
+        assertThat(result.stdout()).isEmpty();
+    }
+
+    @Test
     void resolveVerbDispatchesWithSharedPayload() throws Exception {
         RetrievalService service = ResolveCliTestSupport.indexedService(projectRoot, List.of(
                 ResolveCliTestSupport.javaClass("java.class:a.A", "A", "a.A")));

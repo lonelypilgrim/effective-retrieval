@@ -21,12 +21,28 @@ public class McpResponseTruncator {
         this.sizer = Objects.requireNonNull(sizer, "sizer");
     }
 
+    public static Map<String,Object> coverageRefusal() {
+        return Map.of("status", "test_coverage.delivery_refused", "subjectId", "unavailable",
+                "notes", Map.of("callEvidenceCount", 0, "namingOnlyCount", 0,
+                        "interfaceAmbiguityCount", 0, "droppedRedundantNaming", 0),
+                "message", "Read the same handle with full delivery without include or maxResponseSize, "
+                        + "or restart with a narrower subject.");
+    }
+
     public Object enforce(PluginToolDescriptor descriptor, Object result) {
         return enforce(descriptor, result, null);
     }
 
     public Object enforce(PluginToolDescriptor descriptor, Object result, Map<String, Object> arguments) {
         Objects.requireNonNull(descriptor, "descriptor");
+        if ("explain_related".equals(descriptor.name()) && result instanceof Map<?, ?> page) {
+            if (page instanceof RenderedProof proof) {
+                return new ProofResponseBounder(sizer, descriptor.maxResponseSize()).rendered(proof);
+            }
+            if (ProofResponseBounder.target(page)) {
+                return new ProofResponseBounder(sizer, descriptor.maxResponseSize()).bound(page);
+            }
+        }
         if (result instanceof McpBoundedToolResponse response) {
             return response;
         }
@@ -34,6 +50,7 @@ public class McpResponseTruncator {
         if (!original.exceededLimit() && original.bytes() <= descriptor.maxResponseSize()) {
             return result;
         }
+        if ("get_test_coverage".equals(descriptor.name())) return coverageRefusal();
         // Re-estimate without limit to get the real original size for metadata
         McpResponseSizer.SizeEstimate fullOriginal = original.exceededLimit()
                 ? sizer.estimate(result)

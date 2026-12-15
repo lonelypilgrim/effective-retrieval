@@ -467,7 +467,7 @@ public final class ReviewContextAssembler {
         return out;
     }
 
-    private static int itemCount(TargetReview r) {
+    static int itemCount(TargetReview r) {
         int c = 0;
         for (int s = 0; s < SLOT_COUNT; s++) {
             c += slotSize(r, s);

@@ -191,6 +191,42 @@ class ExplainRelatedCliTest {
         }
     }
 
+    @Test
+    void explicitEmptyCsvIsTheDefaultWalk() throws Exception {
+        CapturingFacade facade = new CapturingFacade();
+        Invocation plain = invoke(facade, "explain", "from", "to");
+        Invocation empty = invoke(facade, "explain", "from", "to", "--link-types", "");
+        assertThat(empty.exitCode()).isZero();
+        assertThat(empty.stdout()).isEqualTo(plain.stdout());
+        assertThat(facade.request).isEqualTo(ExplainRelatedRequest.of("from", "to"));
+    }
+
+    @Test
+    void malformedOrRepeatedCsvNeverExecutesOrWidens() {
+        for (String csv : List.of(" ", ",", "calls,", ",calls", "calls,,other", "one, ,two")) {
+            CapturingFacade facade = new CapturingFacade();
+            Invocation invalid = invoke(facade, "explain", "from", "to", "--link-types", csv);
+            assertThat(invalid.exitCode()).as(csv).isEqualTo(2);
+            assertThat(invalid.stdout()).isEmpty();
+            assertThat(facade.request).isNull();
+        }
+        CapturingFacade facade = new CapturingFacade();
+        assertThat(invoke(facade, "explain", "from", "to", "--link-types", "calls",
+                "--link-types", "other").exitCode()).isEqualTo(2);
+        assertThat(facade.request).isNull();
+        assertThat(invoke(facade, "explain", "from", "--link-types", "calls").exitCode()).isEqualTo(2);
+        assertThat(facade.flowQuery).isNull();
+    }
+
+    @Test
+    void csvIsTrimmedDeduplicatedAndPreservesTypeCase() {
+        CapturingFacade facade = new CapturingFacade();
+        Invocation inv = invoke(facade, "explain", "from", "to", "--link-types", " calls ,other,calls,Other");
+        assertThat(inv.exitCode()).isZero();
+        assertThat(facade.request.allowedLinkTypes()).containsExactlyInAnyOrder("calls", "other", "Other");
+        assertThat(facade.flowQuery).isNull();
+    }
+
     private record Invocation(int exitCode, String stdout) {}
 
     private static Invocation invoke(RetrievalCliFacade facade, String... args) {

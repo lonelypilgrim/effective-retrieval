@@ -72,11 +72,11 @@ public class PropertiesArtifactExtractor {
             context.budgetDiagnostics(MALFORMED_DIAGNOSTIC, MALFORMED_DIAGNOSTIC_LIMIT);
         }
         List<Artifact> artifacts = new ArrayList<>();
-        Set<String> emittedRiskIds = new HashSet<>();
-        List<Path> roots = PluginRootResolver.resolve(context == null ? null : context.projectProfile(), PLUGIN_ID,
+        var scope = PluginRootResolver.resolveScope(context == null ? null : context.projectProfile(), PLUGIN_ID,
                 projectRoot, RESOURCE_ROOTS, context == null ? null : context::emit,
                 ProjectProfileRootKinds.RESOURCE_MAIN,
                 ProjectProfileRootKinds.RESOURCE_TEST);
+        List<Path> roots = scope.includedPaths();
         // Feature 098/100: project-wide file selection (accept-all when unset / context null → back-compat).
         // Feature 100 (FR-016): use pathAwareAcceptor (shared helper) instead of inlined lambda.
         java.util.function.Predicate<String> accept = context == null
@@ -97,8 +97,12 @@ public class PropertiesArtifactExtractor {
                 totalMatchingFiles += countMatchingFiles(root, filePatternSelector);
             }
             for (Path file : propertiesFiles(root, projectRoot, accept)) {
-                read(projectRoot, file, artifacts, context, emittedRiskIds, includeMigrationRisks, redactPatterns);
+                read(projectRoot, file, artifacts, context, includeMigrationRisks, redactPatterns);
             }
+        }
+        if (!scope.fromPluginSettings()) {
+            SupplementalProperties.extract(projectRoot, context, roots, accept, (path, lines) ->
+                    parse(path, lines, artifacts, context, includeMigrationRisks, redactPatterns));
         }
         if (filePatternsExplicitlyConfigured && !roots.isEmpty() && totalMatchingFiles == 0
                 && context != null) {
@@ -154,11 +158,6 @@ public class PropertiesArtifactExtractor {
         return SecretValueRedactor.resolveKeyPatterns(stringListSetting(context, "redactKeyPatterns")).patterns();
     }
 
-    /** Redact-by-key (deterministic), else length-cap. Never inspects value content for secrets. */
-    private static String scrubValue(String key, String value, List<Pattern> redactPatterns) {
-        return SecretValueRedactor.scrub(key, value, redactPatterns);
-    }
-
     /**
      * Resolves the FilePatternSelector for properties files.
      * filePatterns is LOCKED to *.properties in v1 — always returns the default selector.
@@ -208,7 +207,7 @@ public class PropertiesArtifactExtractor {
     }
 
     private void read(Path projectRoot, Path file, List<Artifact> artifacts, ExtractionContext context,
-            Set<String> emittedRiskIds, boolean includeMigrationRisks, List<Pattern> redactPatterns) {
+            boolean includeMigrationRisks, List<Pattern> redactPatterns) {
         String relativePath = projectRoot.relativize(file).toString();
         List<String> lines;
         try {
@@ -216,26 +215,25 @@ public class PropertiesArtifactExtractor {
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
         }
+        parse(relativePath, lines, artifacts, context, includeMigrationRisks, redactPatterns);
+    }
+
+    private void parse(String relativePath, List<String> lines, List<Artifact> artifacts, ExtractionContext context,
+                       boolean includeMigrationRisks, List<Pattern> redactPatterns) {
+        Set<String> emittedRiskIds = new HashSet<>();
         for (int i = 0; i < lines.size(); i++) {
-            String line = lines.get(i).strip();
-            if (line.isEmpty() || line.startsWith("#") || line.startsWith("!")) {
+            if (LogicalProperty.ignorablePrefix(lines.get(i))) {
                 continue;
             }
             int lineNumber = i + 1;
-            int separator = separatorIndex(line);
-            // A bare key with no separator is a valid property (empty value), per java.util.Properties.
-            String key = separator < 0 ? line : line.substring(0, separator).strip();
+            LogicalProperty declaration = LogicalProperty.read(lines, i, redactPatterns);
+            i = declaration.lastIndex();
+            String key = declaration.key();
             if (key.isEmpty()) {
-                // Separator present but no key (e.g. "=value") — genuinely malformed.
-                if (context != null) {
-                    context.emitBudgeted(malformed(relativePath, lineNumber));
-                }
+                if (context != null) context.emitBudgeted(malformed(relativePath, lineNumber));
                 continue;
             }
-            String value = separator < 0 ? "" : line.substring(separator + 1).strip();
-            // G1: the value is scrubbed (redacted-by-key or length-capped) before it is ever appended
-            // to searchableText or exposed as a field. Evidence.snippet() stays key-only (see below).
-            String scrubbed = scrubValue(key, value, redactPatterns);
+            String scrubbed = declaration.scrubbed();
             String searchableText = scrubbed.isEmpty() ? key : key + " " + scrubbed;
             // Evidence snippet/summary/name/qualifiedName remain key-only — never the raw or scrubbed value.
             Evidence evidence = new Evidence(PRODUCER, relativePath, lineNumber, lineNumber,
@@ -253,7 +251,7 @@ public class PropertiesArtifactExtractor {
                     fields, PRODUCER, GENERATION_ID, List.of(evidence));
             artifacts.add(property);
             if (includeMigrationRisks) {
-                Artifact risk = versionConstraintRisk(property, key, value, emittedRiskIds);
+                Artifact risk = versionConstraintRisk(property, key, scrubbed, emittedRiskIds);
                 if (risk != null) {
                     artifacts.add(risk);
                 }
@@ -323,21 +321,9 @@ public class PropertiesArtifactExtractor {
         }
     }
 
-    private static int separatorIndex(String line) {
-        int equals = line.indexOf('=');
-        int colon = line.indexOf(':');
-        if (equals < 0) {
-            return colon;
-        }
-        if (colon < 0) {
-            return equals;
-        }
-        return Math.min(equals, colon);
-    }
-
     private Diagnostic malformed(String relativePath, int lineNumber) {
         return new Diagnostic(MALFORMED_DIAGNOSTIC, DiagnosticSeverity.WARN,
-                "Malformed property line (separator with no key) at " + relativePath + ":" + lineNumber,
+                "Malformed property declaration at " + relativePath + ":" + lineNumber,
                 List.of(), relativePath, List.of(),
                 "Use key=value or key:value, or comment the line with # or !.",
                 GENERATION_ID, PRODUCER, Map.of("path", relativePath, "line", lineNumber));

@@ -108,6 +108,15 @@ public interface GraphSnapshot {
     Iterable<Artifact> artifacts();
 
     /**
+     * Exact source-location lookup in snapshot order, without a graph scan.
+     * Empty optional means unsupported. An available lookup returns an empty
+     * iterable for unknown, null or blank locations. Materialize only on demand.
+     */
+    default Optional<Iterable<Artifact>> artifactsAtSource(String location) {
+        return Optional.empty();
+    }
+
+    /**
      * Outgoing neighbors of {@code id} (target artifact ids of links where
      * {@code id} is the source). Per-source order is CSR insertion order.
      *

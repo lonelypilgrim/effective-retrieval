@@ -367,7 +367,8 @@ class DeclaredDefaultParityTest {
         // Feature 506: 86 -> 87, search_artifacts.docSink with declared default false (agrees with the record).
         // Feature 508: 87 -> 88, search_artifacts.bm25Tail with declared default false (agrees with the record).
         // Feature 531: 88 -> 89, impact.seedsFromDiff with declared default false (agrees with the record).
-        assertThat(rows).as("P-DEFAULT is the 89 declared defaults (ratchet)").hasSize(89);
+        // Feature 544: coverage delivery defaults to direct even with auto enabled globally.
+        assertThat(rows).as("P-DEFAULT is the 90 declared defaults (ratchet)").hasSize(90);
         assertThat(witnessed)
                 .as("FR-010a floor: an empty witnessed set makes FR-010 vacuous and S1 unrunnable")
                 .isNotEmpty();

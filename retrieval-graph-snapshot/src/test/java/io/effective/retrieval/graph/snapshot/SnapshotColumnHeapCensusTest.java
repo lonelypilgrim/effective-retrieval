@@ -51,7 +51,7 @@ import org.junit.jupiter.api.Test;
 @DisplayName("342 snapshot column heap census (CI-bound synthetics)")
 class SnapshotColumnHeapCensusTest {
 
-    /** The 26 columns at {@code InMemoryGraphSnapshot.java:55-96}, in source declaration order. */
+    /** The 28 columns at {@code InMemoryGraphSnapshot.java:55-96}, in source declaration order. */
     private static final List<String> EXPECTED_COLUMNS = List.of(
             "idTable", "idToHandle",
             "forwardOffsets", "forwardNeighbors", "reverseOffsets", "reverseNeighbors",
@@ -59,7 +59,8 @@ class SnapshotColumnHeapCensusTest {
             "artifactSummaries", "artifactSourceLocations", "artifactFields", "artifactProducers",
             "artifactGenerationIds", "artifactEvidence",
             "linkIds", "linkSourceHandles", "linkTargetHandles", "linkTypes", "linkConfidences",
-            "linkReasons", "linkFields", "linkProducers", "linkGenerationIds", "linkEvidence");
+            "linkReasons", "linkFields", "linkProducers", "linkGenerationIds", "linkEvidence",
+            "firstAtSource", "nextAtSource");
 
     /** The 14 {@code String[]} columns that carry FR-006 N/D/C. */
     private static final List<String> STRING_ARRAY_COLUMNS = List.of(
@@ -77,8 +78,8 @@ class SnapshotColumnHeapCensusTest {
     // ===========================================================================================
 
     @Test
-    @DisplayName("T007 SC-001: 26 column rows in declaration order + one closed residual bucket")
-    void censusHasTwentySixColumnsAndOneClosedResidualBucket() {
+    @DisplayName("T007 SC-001: 28 column rows in declaration order + one closed residual bucket")
+    void censusHasTwentyEightColumnsAndOneClosedResidualBucket() {
         CensusRun run = SnapshotColumnHeapWalker.run(twoArtifactSnapshot());
         Census census = run.census();
 
@@ -110,11 +111,11 @@ class SnapshotColumnHeapCensusTest {
             }
         }
 
-        // The walker derives; this test pins. A 27th field of ANY visibility lands in the derived
+        // The walker derives; this test pins. A 29th field of ANY visibility lands in the derived
         // column list and breaks this count, which is the point: it must fail the census loudly
         // rather than vanish into `instance header`. Filtering by visibility instead would pull the
         // four private residual fields in as columns AND swallow a later private field silently.
-        assertThat(SnapshotColumnHeapWalker.COLUMN_NAMES).hasSize(26);
+        assertThat(SnapshotColumnHeapWalker.COLUMN_NAMES).hasSize(28);
         assertThat(SnapshotColumnHeapWalker.COLUMN_NAMES).containsExactlyElementsOf(EXPECTED_COLUMNS);
 
         List<String> excluded = declared.stream()
@@ -126,7 +127,7 @@ class SnapshotColumnHeapCensusTest {
         // residual line-item names.
         assertThat(EXPECTED_RESIDUAL_LINE_ITEMS.subList(0, 4))
                 .isEqualTo(SnapshotColumnHeapWalker.RESIDUAL_FIELD_NAMES);
-        assertThat(declared).hasSize(30);
+        assertThat(declared).hasSize(32);
     }
 
     // ===========================================================================================
@@ -134,7 +135,7 @@ class SnapshotColumnHeapCensusTest {
     // ===========================================================================================
 
     @Test
-    @DisplayName("T009 SC-002: Σ26 columns + Σ6 residual == a separate whole-instance walk, exactly")
+    @DisplayName("T009 SC-002: Σ28 columns + Σ6 residual == a separate whole-instance walk, exactly")
     void perBucketTotalEqualsIndependentWholeInstanceWalk() {
         InMemoryGraphSnapshot snapshot = twoArtifactSnapshot();
         CensusRun run = SnapshotColumnHeapWalker.run(snapshot);
@@ -338,7 +339,7 @@ class SnapshotColumnHeapCensusTest {
         CensusRun run = SnapshotColumnHeapWalker.run(snapshot);
         Census census = run.census();
 
-        assertThat(census.columns()).hasSize(26);
+        assertThat(census.columns()).hasSize(28);
         assertThat(census.residualLineItems()).extracting(LineItem::name)
                 .containsExactlyElementsOf(EXPECTED_RESIDUAL_LINE_ITEMS);
         assertThat(census.lineItem("instance header").exclusiveBytes())
@@ -431,7 +432,7 @@ class SnapshotColumnHeapCensusTest {
                 .build();
         assertThat(snapshot.artifactSummaries[0]).isSameAs(uniqueSummary);
 
-        // A `visitList.size() == 26` check or a bare "it threw" assertion would satisfy this test
+        // A `visitList.size() == 28` check or a bare "it threw" assertion would satisfy this test
         // while the omitted objects were silently dropped — which is the complement residual the
         // spec already rejected, reappearing at task level. Asserting the IDENTITY of what the
         // failure names is what forces the walker to diff instance-reachable against charged.

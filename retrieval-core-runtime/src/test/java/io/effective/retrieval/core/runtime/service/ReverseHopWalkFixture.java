@@ -111,8 +111,19 @@ public final class ReverseHopWalkFixture {
 
     /** The fixture graph served with {@code projection} (the factory's wiring: one GraphTraversalService). */
     public static RetrievalService service(Path projectRoot, LinkFieldProjection projection) {
+        return service(projectRoot, projection, links());
+    }
+
+    /** 539 adds a one-hop shortcut and an antiparallel decoy only to the scoped-walk fixture. */
+    public static RetrievalService withShortcuts(Path projectRoot) {
+        List<Link> graph = new ArrayList<>(links());
+        graph.add(link(P1, P3, FEIGN, Confidence.EXACT, Map.of(), 71));
+        graph.add(link(P2, P1, FEIGN, Confidence.EXACT, Map.of(), 72));
+        return service(projectRoot, PROJECTION, graph);
+    }
+
+    private static RetrievalService service(Path projectRoot, LinkFieldProjection projection, List<Link> links) {
         List<Artifact> artifacts = artifacts();
-        List<Link> links = links();
         LuceneArtifactSearch lucene = new LuceneArtifactSearch();
         GraphSnapshotStore graphStore = new GraphSnapshotStore();
         IndexingManifestStore manifestStore = new IndexingManifestStore();

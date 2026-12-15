@@ -20,8 +20,10 @@ import io.effective.retrieval.core.runtime.impact.ImpactKindHistogram;
 import io.effective.retrieval.core.runtime.impact.diff.DiffSeeds;
 import io.effective.retrieval.core.runtime.impact.diff.GitDiffReader;
 import io.effective.retrieval.core.runtime.impact.diff.IndexedFileHashes;
+import io.effective.retrieval.core.runtime.impact.multi.ImpactFingerprint;
 import io.effective.retrieval.core.runtime.impact.multi.OriginCursor;
 import io.effective.retrieval.core.runtime.impact.multi.OriginMerge;
+import io.effective.retrieval.core.runtime.index.GenerationPublication;
 import io.effective.retrieval.core.runtime.index.StructuralPlausibilityRegistry;
 import io.effective.retrieval.core.runtime.shaping.ResponseEstimator;
 import io.effective.retrieval.core.runtime.structure.UncertaintyViewMapper;
@@ -74,14 +76,31 @@ final class MultiOriginImpact {
                     DiagnosticSeverity.WARN, "Impact analysis requires an indexed project.", generationId));
         }
         RetrievalControls controls = query.controls();
-        if (query.artifactIds() != null) {
-            return explicit(query, controls, status, freshness, generationId);
+        var root = callbacks.projectRoot();
+        String epoch = null;
+        if (GenerationPublication.hasReceipt(root)) {
+            var publication = GenerationPublication.inspect(root);
+            if (publication.incomplete() || !generationId.equals(publication.generation())
+                    || publication.servingEpoch() == null) {
+                throw GenerationPublication.failure(generationId, "read", null);
+            }
+            epoch = publication.servingEpoch();
         }
-        return fromDiff(query, controls, status, freshness, generationId);
+        ImpactResult result = query.artifactIds() != null
+                ? explicit(query, controls, status, freshness, generationId, epoch)
+                : fromDiff(query, controls, status, freshness, generationId, epoch);
+        if (result.origins().identity() == null) return result;
+        // readVerified protects receipt-backed calls. Also check directly wired and legacy readers.
+        RetrievalStatus after = callbacks.status();
+        if (!generationId.equals(after.artifactGenerationId()) || !generationId.equals(after.graphGenerationId())
+                || callbacks.impactFreshness(after) != freshness || (epoch != null) != GenerationPublication.hasReceipt(root)) {
+            return refusal(GenerationFreshnessState.STALE, null, ownershipFailure(generationId));
+        }
+        return result;
     }
 
     private ImpactResult explicit(ImpactQuery query, RetrievalControls controls, RetrievalStatus status,
-            GenerationFreshnessState freshness, String generationId) {
+            GenerationFreshnessState freshness, String generationId, String epoch) {
         TreeSet<String> ids = new TreeSet<>();
         for (String id : query.artifactIds()) {
             if (id == null || id.isBlank()) {
@@ -107,11 +126,11 @@ final class MultiOriginImpact {
         }
         return merged(List.copyOf(ids), Map.of(), null, snapshot, controls, query, status,
                 callbacks.snapshotIsStale(snapshot) ? GenerationFreshnessState.STALE : freshness, diagnostics,
-                generationId);
+                generationId, epoch);
     }
 
     private ImpactResult fromDiff(ImpactQuery query, RetrievalControls controls, RetrievalStatus status,
-            GenerationFreshnessState freshness, String generationId) {
+            GenerationFreshnessState freshness, String generationId, String epoch) {
         DiffSeedRequest request = query.diffSeeds();
         GitDiffReader reader = new GitDiffReader(callbacks.processLauncher(), "git");
         GitDiffReader.Outcome outcome = reader.read(callbacks.projectRoot(), request);
@@ -174,18 +193,19 @@ final class MultiOriginImpact {
             return refusal(effective, summary, diagnostics);
         }
         return merged(List.copyOf(seeds.seeds().keySet()), seeds.seeds(), summary, snapshot, controls, query, status,
-                effective, diagnostics, generationId);
+                effective, diagnostics, generationId, epoch);
     }
 
     private ImpactResult merged(List<String> requested, Map<String, List<SeedRange>> seededBy, DiffSummary summary,
             GraphSnapshot snapshot, RetrievalControls controls, ImpactQuery query, RetrievalStatus status,
-            GenerationFreshnessState freshness, List<Diagnostic> diagnostics, String generationId) {
+            GenerationFreshnessState freshness, List<Diagnostic> diagnostics, String generationId, String epoch) {
+        var settings = readModel.settings();
         Map<String, ImpactReadModel.OriginContribution> byRequested = new LinkedHashMap<>();
         TreeMap<String, OriginMerge.Contribution> byResolved = new TreeMap<>();
         boolean budgetOrCycle = false;
         for (String id : requested) {
             ImpactReadModel.OriginContribution contribution = readModel.contribution(snapshot, id, controls,
-                    generationId);
+                    generationId, settings);
             byRequested.put(id, contribution);
             diagnostics.addAll(contribution.resolutionDiagnostics());
             if (contribution.status().equals(ImpactOrigin.RESOLVED)
@@ -200,7 +220,7 @@ final class MultiOriginImpact {
             }
         }
         OriginMerge.Result merge = OriginMerge.merge(List.copyOf(byResolved.values()), byResolved.keySet(),
-                readModel.impactOrder());
+                readModel.impactOrder(settings));
         diagnostics.addAll(merge.diagnostics());
 
         List<ImpactOrigin> entries = new ArrayList<>(requested.size());
@@ -213,10 +233,13 @@ final class MultiOriginImpact {
                     resolved ? merge.reachedBy().get(contribution.resolvedId()) : null,
                     seeds == null ? null : seeds.ranges(), seeds == null ? null : seeds.total()));
         }
-        ImpactOrigins origins = new ImpactOrigins(ImpactOrigins.ORIGIN_CAP, entries, summary);
-
-        String fingerprint = OriginCursor.fingerprint(List.copyOf(byResolved.keySet()));
-        OriginCursor.Decoded cursor = OriginCursor.decode(query.cursor(), fingerprint);
+        String fingerprint = ImpactFingerprint.of(callbacks.projectRoot(), snapshot.artifactGenerationId(),
+                snapshot.graphGenerationId(), epoch, byResolved.keySet(), controls, settings.nodeBudget(),
+                settings.kinds(), query.diffSeeds(), summary, seededBy);
+        var identity = new ImpactOrigins.CursorIdentity(fingerprint, snapshot.artifactGenerationId(),
+                snapshot.graphGenerationId(), epoch);
+        ImpactOrigins origins = new ImpactOrigins(ImpactOrigins.ORIGIN_CAP, entries, summary, identity);
+        OriginCursor.Decoded cursor = OriginCursor.decode(query.cursor(), fingerprint, merge.rows().size());
         if (cursor.mismatch()) {
             diagnostics.add(readModel.cursorMismatch(generationId));
         } else if (cursor.invalid()) {
@@ -288,11 +311,21 @@ final class MultiOriginImpact {
                     "Graph snapshot is missing or unreadable.", generationId));
             return null;
         }
-        if (callbacks.snapshotIsStale(snapshot) && freshness != GenerationFreshnessState.STALE) {
-            diagnostics.add(callbacks.diagnostic("retrieval.stale_generation", DiagnosticSeverity.WARN,
-                    "Lucene and loaded graph snapshot generations differ.", generationId));
+        if (snapshot == null || status.artifactGenerationId() == null || generationId.isBlank()
+                || !generationId.equals(status.graphGenerationId()) || !generationId.equals(snapshot.artifactGenerationId())
+                || !generationId.equals(snapshot.graphGenerationId()) || callbacks.snapshotIsStale(snapshot)
+                || freshness == GenerationFreshnessState.STALE) {
+            diagnostics.clear();
+            diagnostics.add(ownershipFailure(generationId));
+            return null;
         }
         return snapshot;
+    }
+
+    private Diagnostic ownershipFailure(String generationId) {
+        return diagnostic("retrieval.stale_generation", DiagnosticSeverity.WARN,
+                "The impact graph and active index could not be verified as one generation.",
+                "Retry after indexing finishes or re-index the project.", generationId, Map.of());
     }
 
     private Diagnostic capExceeded(int requested, String generationId, String remedy) {

@@ -115,7 +115,7 @@ final class ServedReplyStates {
 
     /** MADD origins delivered through read_cached_result besides impact's three delivery levels. */
     static final List<String> DELIVERY_ORIGINS = List.of("assemble_fix_context", "assemble_related_context",
-            "describe_artifact_structure", "explain_stack_trace", "recommend_tests", "search_artifacts",
+            "describe_artifact_structure", "explain_stack_trace", "get_test_coverage", "recommend_tests", "search_artifacts",
             "search_source", "trace_boundary_flow", "traverse");
 
     /** The primary row array of each tool whose success branch declares top-level arrays (FR-003 rows/zero). */
@@ -494,6 +494,15 @@ final class ServedReplyStates {
 
         // explain_related: with `to` it answers paths (branch 0); without, it answers a downstream flow (branch 1,
         // added by plan D5 for that family)
+        // 539: Even the self-reference explanation echoes both endpoint IDs. The byte
+        // bound must distinguish an undeliverable explanation from a negative answer.
+        String oversizedSelf = "java.class:" + "界".repeat(12_000);
+        st("explain_related", "oversizeSelf").req(Map.of("from", oversizedSelf, "to", oversizedSelf))
+                .branch(2).proof("no whyNot survives an oversized explanation",
+                        r -> "explanation_too_large".equals(r.path("reason").asText())
+                                && r.path("truncated").asBoolean() && !r.has("whyNot") && !r.has("paths")
+                                && r.path("returnedPaths").asInt(-1) == 0 && r.path("omittedPaths").asInt(-1) == 0)
+                .add();
         st("explain_related", "path").req(Map.of("from", R, "to", CTOR)).kinds(Kind.ROWS, Kind.CLEAN)
                 .proof("paths present", has("/paths")).add();
         st("explain_related", "noPath").req(Map.of("from", M, "to", R)).kinds(Kind.ZERO)
@@ -615,7 +624,12 @@ final class ServedReplyStates {
         st("get_test_coverage", "uncovered").req(Map.of("artifactId", Z)).kinds(Kind.ZERO, Kind.DIAG, Kind.LAST)
                 .proof("test_coverage.no_entries", code("test_coverage.no_entries")).add();
         st("get_test_coverage", "notFound").req(Map.of("artifactId", X)).kinds(Kind.NOT_FOUND, Kind.CLEAN)
-                .proof("no subjectKind", absent("/subjectKind")).add();
+                .proof("unknown coverage subject", text("/status", "test_coverage.not_indexed")).add();
+        st("get_test_coverage", "deferral").req(Map.of("artifactId", C, "deliveryPolicy", "defer"))
+                .branch(1).produce("get_test_coverage.handle", "/resultHandle").proof("deferred", deferred()).add();
+        st("get_test_coverage", "directFailure").req(Map.of("artifactId", X, "deliveryPolicy", "defer"))
+                .kinds(Kind.NOT_FOUND).proof("no handle on failure", r -> !r.has("resultHandle")
+                        && "test_coverage.not_indexed".equals(r.path("status").asText())).add();
         detailLevels("get_test_coverage", Map.of("artifactId", C));
 
         // get_tool_docs (projection per section; plan D5 branch per section family)
@@ -937,14 +951,14 @@ final class ServedReplyStates {
             }
             delivery.add();
         }
-        // An explicit deliveryPolicy=defer caches ANY canonical payload, a not-found one included (final gate r2).
+        // Except for coverage, explicit deferral includes not-found replies. Coverage fails directly.
         // Each origin's own not-found request is deferred and read back, held to the origin branch that reply is
         // served on, with the origin state's own proof; ServedReplyMatrixTest derives this obligation.
         for (String origin : new TreeSet<>(MaddDeliveryDecision.SUPPORTED_TOOLS)) {
             State nf = originNotFound(origin);
             boolean delivered = states.stream().anyMatch(s -> s.tool().equals("read_cached_result")
                     && origin.equals(s.origin()) && s.kinds().contains(Kind.NOT_FOUND));
-            if (nf == null || delivered) {
+            if (nf == null || delivered || origin.equals("get_test_coverage")) {
                 continue;
             }
             State deferral = states.stream().filter(s -> s.id().equals(origin + "/deferral")).findFirst()

@@ -31,9 +31,9 @@ public final class DefaultWalkPolicy {
     }
 
     /**
-     * Feature 492 (research R4): whether the link is marked {@code defaultWalk: "leaf"}. Only the unscoped reverse
-     * walk reads it ({@code GraphTraversalService.findImpactedScoped}); every other walker treats a leaf link as
-     * one that counts.
+     * Feature 492 (research R4): whether the link is marked {@code defaultWalk: "leaf"}. The unscoped reverse walk
+     * uses this to stop expansion. Feature 541 also requires it as a positive qualifier for a one-hop
+     * test reference, alongside use sites and producer confirmation.
      */
     public static boolean leaf(Link link) {
         return link != null && link.fields() != null

@@ -3,11 +3,15 @@ package io.effective.retrieval.core.runtime.index.receipts;
 import io.effective.retrieval.core.api.model.IndexDiagnosticCodes;
 import io.effective.retrieval.core.api.plugin.skip.SkipCategory;
 import io.effective.retrieval.core.runtime.index.CoverageCensus;
+import io.effective.retrieval.core.runtime.index.GenerationPublication;
 import io.effective.retrieval.core.runtime.index.IndexingCoordinator;
+import io.effective.retrieval.core.runtime.index.IndexingException;
 import io.effective.retrieval.core.runtime.index.IndexingManifest;
 import io.effective.retrieval.core.runtime.index.IndexingManifestStore;
 
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -17,14 +21,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BiFunction;
 
 /**
  * Feature 533 (US3, FR-014, FR-014a, contracts/receipts.md): the one implementation behind
  * {@code manage_project_index action=receipts} and {@code index receipts}.
  *
- * <p>A lookup answers from the generation's persisted set only: the project root is used lexically to normalise the
- * path, and the only files read are the manifest and the sidecar in the workspace (through {@link #query}'s reader).
- * Whether a file exists on disk now never changes an answer.
+ * <p>A lookup answers from the generation's persisted set only. The workspace publication is verified around
+ * the manifest and sidecar reads. Paths are normalised lexically without consulting current source files.
  *
  * <p>Every refusal is a payload {@code {"error": "<code>", "message": "…"}}, so the MCP tool and the CLI return the
  * same body.
@@ -34,11 +38,12 @@ public final class SkipReceiptQuery {
     public static final int DEFAULT_LIMIT = 50;
     public static final int MAX_LIMIT = 500;
 
-    /** The four wire spellings of {@code RECEIPTS_UNAVAILABLE.reason}, plus a project that was never indexed. */
+    /** Query-level reasons for {@code RECEIPTS_UNAVAILABLE}. The summary can also supply a carry-forward reason. */
     public static final String NOT_INDEXED = "not_indexed";
     public static final String PRE_FEATURE = "pre_feature";
     public static final String SIDECAR_MISSING = "sidecar_missing";
     public static final String DIGEST_MISMATCH = "digest_mismatch";
+    public static final String PUBLICATION_UNAVAILABLE = "publication_unavailable";
 
     /** The arguments; every one optional. */
     public record Request(String path, String reason, String plugin, String cursor, Integer limit) {
@@ -70,7 +75,7 @@ public final class SkipReceiptQuery {
     /** Runs {@code request} against the project's persisted workspace. */
     public static Map<String, Object> run(Path projectRoot, Request request) {
         Path workspace = IndexingCoordinator.workspacePath(projectRoot);
-        return query(projectRoot, request, new Reader() {
+        return queryVerified(projectRoot, request, new Reader() {
             @Override
             public Optional<Generation> generation() {
                 Path file = IndexingCoordinator.manifestPath(projectRoot);
@@ -94,8 +99,23 @@ public final class SkipReceiptQuery {
         });
     }
 
+    static Map<String, Object> queryVerified(Path projectRoot, Request request, Reader reader) {
+        return validated(projectRoot, request, (r, path) -> {
+            try {
+                return GenerationPublication.readVerified(projectRoot, () -> answer(projectRoot, r, path, reader));
+            } catch (IndexingException ex) {
+                return unavailable(PUBLICATION_UNAVAILABLE);
+            }
+        });
+    }
+
     /** The query over {@code reader}; {@code projectRoot} is only normalised against, never read. */
     public static Map<String, Object> query(Path projectRoot, Request request, Reader reader) {
+        return validated(projectRoot, request, (r, path) -> answer(projectRoot, r, path, reader));
+    }
+
+    private static Map<String, Object> validated(Path projectRoot, Request request,
+            BiFunction<Request, String, Map<String, Object>> read) {
         Request r = request == null ? Request.listing() : request;
         boolean lookup = r.path() != null;
         if (lookup && (r.reason() != null || r.plugin() != null || r.cursor() != null || r.limit() != null)) {
@@ -120,6 +140,10 @@ public final class SkipReceiptQuery {
             }
         }
 
+        return read.apply(r, relative);
+    }
+
+    private static Map<String, Object> answer(Path root, Request r, String relative, Reader reader) {
         Optional<Generation> generation = reader.generation();
         if (generation.isEmpty()) {
             return unavailable(NOT_INDEXED);
@@ -135,8 +159,8 @@ public final class SkipReceiptQuery {
         if (set.isEmpty()) {
             return unavailable(reader.sidecarExists() ? DIGEST_MISMATCH : SIDECAR_MISSING);
         }
-        return lookup ? lookup(set.get(), relative)
-                : listing(set.get(), summary, r, generation.get().generationId());
+        return relative != null ? lookup(set.get(), relative)
+                : listing(root, set.get(), summary, r, generation.get().generationId());
     }
 
     /**
@@ -179,7 +203,9 @@ public final class SkipReceiptQuery {
                 outcome = "SKIPPED";
             } else if (row.matchedBy().contains(plugin)) {
                 outcome = "PROCESSED_EMPTY";
-            } else if (set.undeterminedDomainPlugins().contains(plugin)) {
+            } else if (set.undeterminedDomainPlugins().contains(plugin)
+                    && (!set.inputSuffixes().containsKey(plugin)
+                    || set.inputSuffixes().get(plugin).stream().anyMatch(path::endsWith))) {
                 outcome = "MATCH_UNKNOWN";
             } else {
                 continue;
@@ -208,8 +234,8 @@ public final class SkipReceiptQuery {
         return payload;
     }
 
-    private static Map<String, Object> listing(ReceiptSet set, ReceiptSummary summary, Request request,
-            String generationId) {
+    private static Map<String, Object> listing(Path root, ReceiptSet set, ReceiptSummary summary,
+            Request request, String generationId) {
         Optional<SkipCategory> reason = request.reason() == null ? Optional.empty()
                 : SkipCategory.fromWire(request.reason());
         List<SkipReceipt> filtered = set.receipts().stream()
@@ -218,15 +244,15 @@ public final class SkipReceiptQuery {
                 .toList();
         int offset = 0;
         if (request.cursor() != null) {
-            Optional<Integer> decoded = decodeCursor(request.cursor(), summary.sidecarSha256());
-            if (decoded.isEmpty() || decoded.get() > filtered.size()) {
+            Optional<Integer> decoded = decodeCursor(request, root, generationId, summary.sidecarSha256());
+            if (decoded.isEmpty() || decoded.get() >= filtered.size()) {
                 return refusal(IndexDiagnosticCodes.RECEIPT_CURSOR_STALE,
-                        "The cursor belongs to another receipt set; restart the listing without a cursor.");
+                        "Invalid cursor for this project, generation, receipt set or filters. Restart the listing without a cursor.");
             }
             offset = decoded.get();
         }
         int limit = request.limit() == null ? DEFAULT_LIMIT : request.limit();
-        int end = Math.min(filtered.size(), offset + limit);
+        int end = offset + Math.min(filtered.size() - offset, limit);
 
         Map<String, Object> totals = new LinkedHashMap<>();
         totals.put("rowCount", summary.rowCount());
@@ -250,25 +276,44 @@ public final class SkipReceiptQuery {
             return item;
         }).toList());
         if (end < filtered.size()) {
-            payload.put("nextCursor", encodeCursor(end, summary.sidecarSha256()));
+            payload.put("nextCursor", encodeCursor(end, root, generationId, summary.sidecarSha256(),
+                    request.reason(), request.plugin()));
         }
         return payload;
     }
 
-    static String encodeCursor(int offset, String sha256) {
-        return Base64.getUrlEncoder().withoutPadding()
-                .encodeToString((offset + ":" + sha256).getBytes(StandardCharsets.UTF_8));
+    // Public consistency check only. Version, offset and SHA-256 occupy 37 bytes (50 unpadded characters).
+    static String encodeCursor(int offset, Path root, String generation, String sha256, String reason, String plugin) {
+        ByteBuffer token = ByteBuffer.allocate(37).put((byte) 1).putInt(offset);
+        MessageDigest digest = SkipReceiptSidecar.sha256();
+        digest.update(token.array(), 0, token.position());
+        update(digest, root.toAbsolutePath().normalize().toString());
+        update(digest, generation);
+        update(digest, sha256);
+        update(digest, reason);
+        update(digest, plugin);
+        token.put(digest.digest());
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(token.array());
     }
 
-    private static Optional<Integer> decodeCursor(String cursor, String sha256) {
+    private static void update(MessageDigest digest, String value) {
+        byte[] bytes = value == null ? null : value.getBytes(StandardCharsets.UTF_8);
+        digest.update(ByteBuffer.allocate(4).putInt(bytes == null ? -1 : bytes.length).array());
+        if (bytes != null) {
+            digest.update(bytes);
+        }
+    }
+
+    private static Optional<Integer> decodeCursor(Request request, Path root, String generation, String sha256) {
+        String cursor = request.cursor();
+        if (cursor.length() != 50) {
+            return Optional.empty();
+        }
         try {
-            String raw = new String(Base64.getUrlDecoder().decode(cursor), StandardCharsets.UTF_8);
-            int colon = raw.indexOf(':');
-            if (colon < 1 || !raw.substring(colon + 1).equals(sha256)) {
-                return Optional.empty();
-            }
-            int offset = Integer.parseInt(raw.substring(0, colon));
-            return offset < 0 ? Optional.empty() : Optional.of(offset);
+            int offset = ByteBuffer.wrap(Base64.getUrlDecoder().decode(cursor)).getInt(1);
+            return offset > 0 && cursor.equals(encodeCursor(offset, root, generation, sha256,
+                    request.reason(), request.plugin()))
+                    ? Optional.of(offset) : Optional.empty();
         } catch (IllegalArgumentException ex) {
             return Optional.empty();
         }

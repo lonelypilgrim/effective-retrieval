@@ -39,8 +39,8 @@ class ImpactRowsOriginsTruncationTest {
     private static final String A = "java.method:com.acme.A#a()";
     private static final String B = "java.method:com.acme.B#b()";
     private static final String MISSING = "java.method:com.acme.Missing#m()";
-    /** The read model fingerprints the ascending resolved ids; the NOT_FOUND origin has none. */
-    private static final String FINGERPRINT = OriginCursor.fingerprint(List.of(A, B));
+    /** Only the producer knows the full traversal identity. */
+    private static final String FINGERPRINT = "0123456789abcdef".repeat(4);
     private static final int BOUND = 8_192;
 
     private final McpResponseTruncator truncator = new McpResponseTruncator();
@@ -77,7 +77,7 @@ class ImpactRowsOriginsTruncationTest {
         assertThat(served.path("followUpHints").get(0).path("suggestedParameters").path("cursor").asText())
                 .isEqualTo(next);
 
-        assertThat(decodedText(next)).isEqualTo("o1|" + FINGERPRINT + "|" + (20 + kept));
+        assertThat(decodedText(next)).isEqualTo("o2|" + FINGERPRINT + "|" + (20 + kept));
         assertThat(OriginCursor.decode(next, FINGERPRINT)).isEqualTo(new OriginCursor.Decoded(20 + kept, false, false));
     }
 
@@ -126,8 +126,8 @@ class ImpactRowsOriginsTruncationTest {
                 continuation.put("cursor", single(100));
             }
             case "otherOriginSet" -> {
-                info.put("cursor", OriginCursor.encode(OriginCursor.fingerprint(List.of(A)), 100));
-                continuation.put("cursor", OriginCursor.encode(OriginCursor.fingerprint(List.of(A)), 100));
+                info.put("cursor", OriginCursor.encode("a".repeat(64), 100));
+                continuation.put("cursor", OriginCursor.encode("a".repeat(64), 100));
             }
             case "originLostItsResolvedId" -> map(origins(payload).get(0)).remove("resolvedId");
             default -> throw new AssertionError(defect);
@@ -169,6 +169,66 @@ class ImpactRowsOriginsTruncationTest {
         assertThat(OriginCursor.isMultiCursor(next)).isFalse();
         assertThat(served.path("continuation").path("followupQuery").asText())
                 .isEqualTo("impact '" + A + "' --cursor " + next);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"noDigest", "malformed", "noOrigins", "terminalCursor", "terminalContinuation",
+            "missingCursor", "missingContinuation", "contradictoryOffset", "singleAndMulti"})
+    void noCursorCanBeRecoveredFromAnIncompleteOrContradictoryCarrier(String defect) throws Exception {
+        boolean terminal = !defect.startsWith("missing") && !defect.equals("contradictoryOffset");
+        var result = multiResult(terminal ? 100 : 150, 20, 80);
+        var payload = ImpactTool.toPayload(result);
+        switch (defect) {
+            case "noDigest" -> payload.remove("cursorFingerprint");
+            case "malformed" -> payload.put("cursorFingerprint", "x".repeat(64));
+            case "noOrigins" -> payload.remove("origins");
+            case "terminalCursor" -> map(payload.get("pageInfo")).put("cursor", OriginCursor.encode(FINGERPRINT, 100));
+            case "terminalContinuation" -> payload.put("continuation", Map.of("cursor", OriginCursor.encode(FINGERPRINT, 100)));
+            case "missingCursor" -> map(payload.get("pageInfo")).remove("cursor");
+            case "missingContinuation" -> payload.remove("continuation");
+            case "contradictoryOffset" -> map(payload.get("continuation")).put("offset", 7);
+            case "singleAndMulti" -> payload.put("originArtifactId", A);
+            default -> throw new AssertionError(defect);
+        }
+        JsonNode cut = wire(bound(payload));
+        assertThat(cut.path("impacted").size()).isBetween(1, 79);
+        assertThat(cut.has("continuation")).isFalse();
+        assertThat(cut.path("pageInfo").has("cursor")).isFalse();
+        assertThat(cut.path("pageInfo").has("total")).isFalse();
+        assertThat(cut.path("pageInfo").path("hasMore").asBoolean()).isTrue();
+        assertThat(cut.at("/followUpHints/0/reason").asText()).contains("cannot be resumed safely");
+        assertThat(cut.path("diagnostics").toString()).contains("retrieval.response_truncated");
+    }
+
+    @Test
+    void anUnrecognizedCommandSuffixIsDroppedWhileThePatchRemainsUsable() throws Exception {
+        var payload = ImpactTool.toPayload(multiResult(150, 20, 80));
+        var continuation = map(payload.get("continuation"));
+        String prior = continuation.get("cursor").toString();
+        assertThat(prior).endsWith("=");
+        continuation.put("followupQuery", "impact --ids 'a,b' --cursor '" + prior + "'");
+        JsonNode cut = wire(bound(payload));
+        int count = cut.path("impacted").size();
+        String adjusted = OriginCursor.encode(FINGERPRINT, 20 + count);
+        assertThat(cut.at("/continuation/cursor").asText()).isEqualTo(adjusted);
+        assertThat(cut.at("/continuation/followupQuery").isMissingNode()).isTrue();
+        assertThat(cut.at("/followUpHints/0/suggestedParameters/cursor").asText()).isEqualTo(adjusted);
+        assertThat(cut.toString()).doesNotContain(prior);
+    }
+
+    @Test
+    void diffAloneStillIdentifiesAnIncompleteMultiPage() throws Exception {
+        var page = ImpactTool.toPayload(multiResult(150, 20, 80), null);
+        page.remove("origins");
+        page.remove("originCap");
+        page.remove("cursorFingerprint");
+        page.put("diff", Map.of("changedFiles", 1));
+        assertThat(RowCarrier.of(page)).hasValueSatisfying(carrier -> assertThat(carrier).isInstanceOf(ImpactRows.class));
+        JsonNode cut = wire(bound(page));
+        assertThat(cut.path("impacted").size()).isBetween(1, 79);
+        assertThat(cut.has("continuation")).isFalse();
+        assertThat(cut.path("pageInfo").has("cursor")).isFalse();
+        assertThat(cut.path("diagnostics").toString()).contains("retrieval.response_truncated");
     }
 
     @Test
@@ -218,7 +278,8 @@ class ImpactRowsOriginsTruncationTest {
                 List.of("lower max_depth", "raise max_results"), true, List.of()) : null;
         return new ImpactResult(null, rows, GenerationFreshnessState.CURRENT, continuation, List.of(), null,
                 new PageInfo(total, count, more, total - end, cursor, 100_000, 25_000), null, null, null,
-                new ImpactOrigins(ImpactOrigins.ORIGIN_CAP, origins, diff));
+                new ImpactOrigins(ImpactOrigins.ORIGIN_CAP, origins, diff,
+                        new ImpactOrigins.CursorIdentity(FINGERPRINT, "a", "a", "epoch")));
     }
 
     private Map<String, Object> bound(Map<String, Object> page) {

@@ -255,13 +255,13 @@ public class McpRetrievalFacade {
         if (state.state() == AsyncIndexState.NOT_INDEXED || state.state() == AsyncIndexState.INCOMPATIBLE) {
             return toStatus(state);
         }
-        bindActiveService(root);
+        RetrievalService selected = bindActiveService(root);
         if ((state.state() == AsyncIndexState.RUNNING || state.state() == AsyncIndexState.ACCEPTED)
                 && GenerationPublication.inspect(root).incomplete()) {
             return withGuardWarnings(inProgressStatus(state, root), guardWarnings);
         }
         if (hasStoredGeneration(state)) {
-            RetrievalStatus loaded = activeService.loadStoredIndex(root);
+            RetrievalStatus loaded = selected.loadStoredIndex(root);
             if (!loadedSuccessfully(loaded)) {
                 return loadFailureStatus(state, loaded);
             }
@@ -545,13 +545,40 @@ public class McpRetrievalFacade {
         return currentService().searchArtifacts(query, kindFilter, moduleFilter, controls);
     }
 
-    /**
-     * Feature 533 (FR-010): the status a tool call reads its state from, the same {@code status()} the other tools'
-     * freshness comes from. Search reads it once per call.
-     */
+    /** Standalone live status. To render a search, use the status captured in {@link ServedSearch}. */
     public RetrievalStatus servedStatus() {
         ensureAutoBound();
         return currentService().status();
+    }
+
+    /** A response and the identity used to render and cache it, captured together for this call. */
+    public record ServedSearch<T>(T result, RetrievalStatus status, String binding) {}
+
+    private record SearchBinding(RetrievalService service, Path root, String key) {}
+
+    private static RetrievalStatus searchStatus(RetrievalService selected) {
+        RetrievalStatus status = selected.status();
+        // A transient verification failure can disappear before readVerified's final inspection.
+        // An unavailable status cannot tell us whether the rows need a degradation warning.
+        if (status.artifactGenerationId() == null) {
+            for (Diagnostic diagnostic : status.diagnostics()) {
+                if ("index.publication_incomplete".equals(diagnostic.code())) {
+                    throw new IndexAttemptFailure(diagnostic);
+                }
+            }
+        }
+        return status;
+    }
+
+    private SearchBinding searchBinding() {
+        ensureAutoBound();
+        synchronized (bindLock) {
+            Path root = activeProjectRoot;
+            // Protect even a formerly active service from eviction until gateway dispatch returns.
+            RetrievalService selected = root == null ? currentService()
+                    : boundServices().computeIfAbsent(root, runtimeFactory::create);
+            return new SearchBinding(selected, root, bindingKey());
+        }
     }
 
     public AgentNavigationResponse<RankedResult> searchArtifactsForAgent(
@@ -601,22 +628,29 @@ public class McpRetrievalFacade {
             boolean invalidMinConfidence,
             boolean invalidPhase
     ) {
-        ensureAutoBound();
-        AsyncIndexJobState indexing = activeIndexingState();
-        if (indexing != null) {
-            RetrievalStatus currentStatus = currentService().status();
-            if (currentStatus.artifactGenerationId() == null) {
-                return indexingInProgressResponse();
+        return searchPage(query, kindFilter, moduleFilter, controls, cursor, invalidTestScope,
+                invalidMinConfidence, invalidPhase).result();
+    }
+
+    public ServedSearch<AgentNavigationResponse<RankedResult>> searchPage(
+            String query, String kindFilter, String moduleFilter, RetrievalControls controls, String cursor,
+            boolean invalidTestScope, boolean invalidMinConfidence, boolean invalidPhase) {
+        SearchBinding binding = searchBinding();
+        RetrievalService selected = binding.service();
+        boolean indexing = activeIndexingState(binding.root()) != null;
+        if (indexing) {
+            RetrievalStatus prior = selected.status();
+            if (prior.artifactGenerationId() == null) {
+                return new ServedSearch<>(indexingInProgressResponse(), prior, binding.key());
             }
-            AgentNavigationResponse<RankedResult> response = currentService()
-                    .searchArtifactsForAgent(query, kindFilter, moduleFilter, controls, cursor, invalidTestScope,
-                            invalidMinConfidence, invalidPhase);
-            return withIndexingDiagnostic(response);
         }
-        AgentNavigationResponse<RankedResult> response = currentService().searchArtifactsForAgent(
-                query, kindFilter, moduleFilter, controls, cursor, invalidTestScope, invalidMinConfidence,
-                invalidPhase);
-        return withBindingVerdict(response);
+        // Same-root nested reads join this window. Verification closes only after health is captured.
+        return selected.readVerified(() -> {
+            var response = selected.searchArtifactsForAgent(query, kindFilter, moduleFilter, controls,
+                    cursor, invalidTestScope, invalidMinConfidence, invalidPhase);
+            return new ServedSearch<>(indexing ? withIndexingDiagnostic(response) : withBindingVerdict(response),
+                    searchStatus(selected), binding.key());
+        });
     }
 
     /**
@@ -1178,7 +1212,32 @@ public class McpRetrievalFacade {
 
     public ImpactResult impact(ImpactQuery query) {
         ensureAutoBound();
-        ImpactResult result = currentService().impact(query);
+        return decorateImpact(currentService().impact(query));
+    }
+
+    public record ServedCoverage(io.effective.retrieval.core.runtime.coverage.CoveragePageRead read, String binding) {}
+
+    public ServedCoverage coveragePage(String id, Path projectRoot,
+                                       io.effective.retrieval.core.runtime.coverage.CoveragePageRequest request) {
+        if (projectRoot == null) {
+            var selected = searchBinding();
+            return new ServedCoverage(selected.service().getTestCoveragePage(id, request), selected.key());
+        }
+        Path root = projectRoot.toAbsolutePath().normalize();
+        RetrievalService service = runtimeFactory == null ? currentService()
+                : boundServices().computeIfAbsent(root, runtimeFactory::create);
+        if (runtimeFactory != null) service.loadStoredIndex(root);
+        return new ServedCoverage(service.getTestCoveragePage(id, request.atRoot(root)), null);
+    }
+
+    record ServedImpact(ImpactResult result, String binding) {}
+
+    ServedImpact servedImpact(ImpactQuery query) {
+        var selected = searchBinding();
+        return new ServedImpact(decorateImpact(selected.service().impact(query)), selected.key());
+    }
+
+    private ImpactResult decorateImpact(ImpactResult result) {
         // Feature 175 (FR-003/FR-006): inject the binding verdict in place of the generic impact.not_indexed.
         UnboundDiagnosis diagnosis = unboundDiagnosisForDiagnostics(result.freshnessState(),
                 result.diagnostics(), "impact.not_indexed");
@@ -1237,8 +1296,24 @@ public class McpRetrievalFacade {
      */
     public io.effective.retrieval.core.api.model.structural.StructuralSearchOutcome structuralSearch(
             io.effective.retrieval.core.api.model.structural.StructuralSearchRequest request) {
-        ensureAutoBound();
-        return currentService().structuralSearchOutcome(request);
+        return structuralPage(request).result();
+    }
+
+    public ServedSearch<io.effective.retrieval.core.api.model.structural.StructuralSearchOutcome> structuralPage(
+            io.effective.retrieval.core.api.model.structural.StructuralSearchRequest request) {
+        SearchBinding binding = searchBinding();
+        RetrievalService selected = binding.service();
+        return selected.readVerified(() -> {
+            var outcome = selected.structuralSearchOutcome(request);
+            RetrievalStatus status = searchStatus(selected);
+            // Structural search stamps cursors from its own status read. A transient failure there
+            // can produce a "not-indexed" stamp even when Lucene returns real matches.
+            String generation = status.artifactGenerationId();
+            if (generation != null && !generation.equals(outcome.response().generationId())) {
+                throw GenerationPublication.failure(generation, "read_generation_changed", null);
+            }
+            return new ServedSearch<>(outcome, status, binding.key());
+        });
     }
 
     /** Feature 292 — thin delegation so MCP and CLI share one resolve_symbol service path. */
@@ -1686,9 +1761,12 @@ public class McpRetrievalFacade {
         return activeService == null ? service : activeService;
     }
 
-    private void bindActiveService(Path root) {
-        activeService = boundServices().computeIfAbsent(root, runtimeFactory::create);
-        activeProjectRoot = root;
+    private RetrievalService bindActiveService(Path root) {
+        synchronized (bindLock) {
+            activeService = boundServices().computeIfAbsent(root, runtimeFactory::create);
+            activeProjectRoot = root;
+            return activeService;
+        }
     }
 
     /**
@@ -1896,10 +1974,14 @@ public class McpRetrievalFacade {
     }
 
     private AsyncIndexJobState activeIndexingState() {
-        if (asyncCoordinator == null || activeProjectRoot == null) {
+        return activeIndexingState(activeProjectRoot);
+    }
+
+    private AsyncIndexJobState activeIndexingState(Path root) {
+        if (asyncCoordinator == null || root == null) {
             return null;
         }
-        AsyncIndexJobState state = asyncCoordinator.status(activeProjectRoot);
+        AsyncIndexJobState state = asyncCoordinator.status(root);
         return state.state() == AsyncIndexState.ACCEPTED || state.state() == AsyncIndexState.RUNNING ? state : null;
     }
 

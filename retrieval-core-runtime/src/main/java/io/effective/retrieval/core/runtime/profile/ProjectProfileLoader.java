@@ -6,6 +6,7 @@ import io.effective.retrieval.core.api.model.Diagnostic;
 import io.effective.retrieval.core.api.model.DiagnosticSeverity;
 import io.effective.retrieval.core.api.model.ManualLinkSpec;
 import io.effective.retrieval.core.api.model.ProfileDiagnosticCodes;
+import io.effective.retrieval.core.api.model.ProjectProfile;
 import io.effective.retrieval.core.api.model.ProjectProfileRootKinds;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -52,6 +53,17 @@ public class ProjectProfileLoader {
         public static LoadedProfile empty() {
             return new LoadedProfile(Map.of(), Map.of(), List.of(), List.of(), List.of());
         }
+    }
+
+    public record IndexProfile(LoadedProfile loaded, ProjectProfile profile) {}
+
+    /** Only a confirmed absent profile permits plugins to consider supplemental defaults. */
+    public IndexProfile loadForIndex(Path root, List<Diagnostic> sink, String generation) {
+        boolean absent = Files.notExists(root.resolve("retrieval-profile.yml"), java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        LoadedProfile loaded = absent ? LoadedProfile.empty() : loadProfile(root, sink);
+        return new IndexProfile(loaded, new ProjectProfile("default", root,
+                loaded.includePatterns(), loaded.excludePatterns(), loaded.pluginSettings(),
+                loaded.manualLinks(), loaded.sourceRoots(), generation, absent));
     }
 
     /** Back-compat: the pluginSettings block only. Delegates to {@link #loadProfile} (single read). */

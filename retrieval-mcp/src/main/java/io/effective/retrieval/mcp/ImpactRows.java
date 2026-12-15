@@ -2,6 +2,8 @@ package io.effective.retrieval.mcp;
 
 import io.effective.retrieval.core.api.model.Confidence;
 import io.effective.retrieval.core.api.model.ResponseConfidenceCalculator;
+import io.effective.retrieval.core.runtime.impact.multi.OriginCursor;
+import io.effective.retrieval.core.runtime.output.ArrayDefaultsHoister;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -183,7 +185,18 @@ record ImpactRows(Map<?, ?> page, List<?> rows) implements RowCarrier {
                 || returned > total || omitted > total - returned) return null;
         int end = total - omitted;
         boolean more = omitted > 0;
-        if (!Boolean.valueOf(more).equals(info.get("hasMore")) || !consistentCursor(info.get("cursor"), end)) return null;
+        if (!Boolean.valueOf(more).equals(info.get("hasMore"))) return null;
+        if (multi(page)) {
+            if (!validOrigins()) return null;
+            if (more) {
+                if (info.get("cursor") == null || !(page.get("continuation") instanceof Map<?, ?> next)
+                        || next.get("cursor") == null || next.get("offset") == null
+                        || !Boolean.TRUE.equals(next.get("hasMore"))) return null;
+            } else if (info.get("cursor") != null || page.get("continuation") != null) {
+                return null;
+            }
+        }
+        if (!consistentCursor(info.get("cursor"), end)) return null;
         Object continuation = page.get("continuation");
         if (continuation != null) {
             if (!(continuation instanceof Map<?, ?> next)) return null;
@@ -198,30 +211,33 @@ record ImpactRows(Map<?, ?> page, List<?> rows) implements RowCarrier {
         return value == null || cursor(offset).equals(value);
     }
 
-    /**
-     * The producer's cursor for {@code offset}: {@code base64(offset)} on a single-origin page; on a multi-origin
-     * page (feature 531) the fingerprinted form over the resolved origin ids, so a trimmed page resumes the same
-     * origin set.
-     */
-    private String cursor(int offset) {
-        if (page.get("origins") instanceof Collection<?> origins) {
-            // A compacted (cached) page may carry a shared resolvedId in originsDefaults; restore it per entry.
-            Object hoisted = page.get("origins" + io.effective.retrieval.core.runtime.output.ArrayDefaultsHoister
-                    .DEFAULTS_SUFFIX) instanceof Map<?, ?> defaults ? defaults.get("resolvedId") : null;
-            java.util.TreeSet<String> resolved = new java.util.TreeSet<>();
-            for (Object origin : origins) {
-                if (!(origin instanceof Map<?, ?> entry)) {
-                    continue;
-                }
-                Object id = entry.containsKey("resolvedId") ? entry.get("resolvedId") : hoisted;
-                if (id instanceof String text) {
-                    resolved.add(text);
-                }
-            }
-            return io.effective.retrieval.core.runtime.impact.multi.OriginCursor.encode(
-                    io.effective.retrieval.core.runtime.impact.multi.OriginCursor.fingerprint(List.copyOf(resolved)),
-                    offset);
+    static boolean multi(Map<?, ?> page) {
+        return page.containsKey("origins") || page.containsKey("originCap")
+                || page.containsKey("cursorFingerprint") || page.containsKey("diff");
+    }
+
+    /** The producer digest survives terminal pages. Validate origin shape even on compacted cache reads. */
+    private boolean validOrigins() {
+        if (page.containsKey("originArtifactId") || !(page.get("origins") instanceof Collection<?> origins)
+                || !(page.get("cursorFingerprint") instanceof String key) || !OriginCursor.validFingerprint(key)) {
+            return false;
         }
+        var defaults = copy(page.get("origins" + ArrayDefaultsHoister.DEFAULTS_SUFFIX));
+        boolean resolved = false;
+        for (Object row : origins) {
+            if (!(row instanceof Map<?, ?> entry)) return false;
+            Object status = entry.containsKey("status") ? entry.get("status") : defaults.get("status");
+            if ("RESOLVED".equals(status)) {
+                Object id = entry.containsKey("resolvedId") ? entry.get("resolvedId") : defaults.get("resolvedId");
+                if (!(id instanceof String text) || text.isBlank()) return false;
+                resolved = true;
+            }
+        }
+        return resolved;
+    }
+
+    private String cursor(int offset) {
+        if (multi(page)) return OriginCursor.encode((String) page.get("cursorFingerprint"), offset);
         return Base64.getEncoder().encodeToString(Integer.toString(offset).getBytes(StandardCharsets.UTF_8));
     }
 

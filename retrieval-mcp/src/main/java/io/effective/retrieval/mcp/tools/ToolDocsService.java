@@ -201,7 +201,8 @@ public final class ToolDocsService {
         manuals.put("explain_related",
                 "Explain how one artifact relates to another as a hop-by-hop proof trace with per-hop "
                         + "file:line evidence and confidence, or (with no to) the forward flow from one "
-                        + "entry; honest structured why-not when no path exists.");
+                        + "entry. With a target, allowedLinkTypes filters every hop. A byte cut retains complete "
+                        + "paths and their witnesses. An omission with zero returned paths makes no absence claim.");
         manuals.put("get_test_coverage", GetTestCoverageTool.MANUAL);
         manuals.put("validate_refactoring", ValidateRefactoringTool.MANUAL);
         manuals.put("describe_artifact_structure",

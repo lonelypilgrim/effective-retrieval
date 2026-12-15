@@ -95,7 +95,7 @@ class MaddSupportedToolsConsistencyTest {
      * {@code explain_stack_trace} (the 11th).
      */
     @Test
-    void supportedToolsIsExactlyTheElevenReconciledNames() {
+    void supportedToolsIsExactlyTheTwelveReconciledNames() {
         assertThat(MaddDeliveryDecision.SUPPORTED_TOOLS)
                 .containsExactlyInAnyOrder(
                         "search_artifacts",
@@ -108,6 +108,7 @@ class MaddSupportedToolsConsistencyTest {
                         "traverse",
                         "trace_boundary_flow",
                         "find_unreferenced", // Feature 191.
-                        "explain_stack_trace"); // Feature 193.
+                        "explain_stack_trace", // Feature 193.
+                        "get_test_coverage"); // Feature 544, explicit opt-in only.
     }
 }

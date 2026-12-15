@@ -154,6 +154,12 @@ final class CliOptionProbe extends CliTestFixture.StubFacade {
     }
 
     @Override
+    public io.effective.retrieval.core.runtime.coverage.TestCoverageView coveragePage(String subjectId, Path projectRoot,
+            io.effective.retrieval.core.runtime.coverage.CoveragePageRequest request) {
+        throw reached("coveragePage", subjectId, projectRoot, request.cursor());
+    }
+
+    @Override
     public io.effective.retrieval.core.runtime.coverage.TestCoverageView getTestCoverage(String subjectId) {
         throw reached("getTestCoverage", subjectId);
     }

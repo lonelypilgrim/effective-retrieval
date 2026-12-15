@@ -1,5 +1,6 @@
 package io.effective.retrieval.core.runtime.recommendtests;
 
+import io.effective.retrieval.core.api.model.TestReferences;
 import io.effective.retrieval.core.runtime.fixcontext.packing.PackingEvidence;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +23,7 @@ import java.util.Map;
  * An existing {@link #followupHandle()} is a diagnostic locator, not a consumed continuation token.
  */
 public record RecommendTestsResult(
-        String status,
+            String status,
         String recoveryHint,
         List<String> changeSet,
         List<RecommendedTest> directEvidenceTests,
@@ -44,8 +45,31 @@ public record RecommendTestsResult(
         // recommend_tests and get_test_coverage emit the IDENTICAL test_coverage.recall_lower_bound for the
         // same target (FR-015). The mandatory string CAVEAT (above) is byte-unchanged.
         List<io.effective.retrieval.core.api.model.Diagnostic> recallDiagnostics,
-        Delivery delivery
+        Delivery delivery,
+        @com.fasterxml.jackson.annotation.JsonIgnore TestReferences testReferences
 ) {
+    public RecommendTestsResult(
+            String status, String recoveryHint, List<String> changeSet, List<RecommendedTest> directEvidenceTests,
+                List<RecommendedTest> extendedTests, List<CoverageGap> coverageGaps,
+                Map<String, Integer> countsByTier, int totalDistinct, Map<String, Integer> omittedByTier,
+                boolean truncated, int omittedCount, boolean radiusTruncated, int radiusOmittedCount,
+                String followupHandle, String caveat, String artifactGenerationId, String graphGenerationId,
+                PackingEvidence packingEvidence,
+                List<io.effective.retrieval.core.api.model.Diagnostic> recallDiagnostics, Delivery delivery) {
+        this(
+                status, recoveryHint, changeSet, directEvidenceTests, extendedTests, coverageGaps, countsByTier,
+                totalDistinct, omittedByTier, truncated, omittedCount, radiusTruncated, radiusOmittedCount,
+                followupHandle, caveat, artifactGenerationId, graphGenerationId, packingEvidence,
+                recallDiagnostics, delivery, null);
+    }
+
+    public RecommendTestsResult withTestReferences(TestReferences refs) {
+        return new RecommendTestsResult(
+                status, recoveryHint, changeSet, directEvidenceTests, extendedTests, coverageGaps, countsByTier,
+                totalDistinct, omittedByTier, truncated, omittedCount, radiusTruncated, radiusOmittedCount,
+                followupHandle, caveat, artifactGenerationId, graphGenerationId, packingEvidence,
+                recallDiagnostics, delivery, refs);
+    }
 
     /** Delivery knowledge is separate from delivered rows and from domain count/radius caps. */
     public record Delivery(String reason, Integer materializedTests, Integer returnedTests,
@@ -93,7 +117,7 @@ public record RecommendTestsResult(
         return new RecommendTestsResult(status, recoveryHint, changeSet, directEvidenceTests, extendedTests,
                 coverageGaps, countsByTier, totalDistinct, omittedByTier, truncated, omittedCount,
                 radiusTruncated, radiusOmittedCount, followupHandle, caveat, artifactGenerationId,
-                graphGenerationId, packingEvidence, recallDiagnostics, delivery);
+                graphGenerationId, packingEvidence, recallDiagnostics, delivery, testReferences);
     }
 
     /** Feature 259: a copy with the recall-lower-bound caveat(s) attached (additive). */
@@ -102,7 +126,7 @@ public record RecommendTestsResult(
         return new RecommendTestsResult(status, recoveryHint, changeSet, directEvidenceTests, extendedTests,
                 coverageGaps, countsByTier, totalDistinct, omittedByTier, truncated, omittedCount,
                 radiusTruncated, radiusOmittedCount, followupHandle, caveat, artifactGenerationId,
-                graphGenerationId, packingEvidence, recallDiagnostics, delivery);
+                graphGenerationId, packingEvidence, recallDiagnostics, delivery, testReferences);
     }
 
     public RecommendTestsResult {

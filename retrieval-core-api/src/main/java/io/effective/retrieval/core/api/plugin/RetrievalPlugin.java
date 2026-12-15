@@ -13,6 +13,16 @@ import java.util.Set;
 public interface RetrievalPlugin {
     PluginDescriptor descriptor();
 
+    /**
+     * Exhaustive case-sensitive file suffixes for per-path attribution across all supported roots
+     * and settings. A missing suffix rules out an unknown match. A present suffix proves nothing.
+     * Declare only simple extensions such as {@code .xml}. Leave empty if any input is uncertain.
+     * Independent of extraction, coverage counts and incremental reuse eligibility.
+     */
+    default Set<String> receiptInputSuffixes() {
+        return Set.of();
+    }
+
     default List<ArtifactExtractor> artifactExtractors() {
         return List.of();
     }

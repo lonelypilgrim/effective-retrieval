@@ -200,6 +200,42 @@ class DiffSeedsEndToEndTest {
     }
 
     @Test
+    void equalResolvedOriginsDoNotInterchangeExplicitAndDiffOrDifferentSeedRanges() {
+        TempGitRepo repo = TempGitRepo.init(root).write(PATH, V1);
+        repo.commit("v1");
+        RetrievalService service = indexedAtV1().build();
+        repo.write(PATH, V1_A_EDITED);
+        var one = CONTROLS.withMaxResults(1);
+        var request = new DiffSeedRequest(null, null, null);
+        ImpactResult initial = service.impact(new ImpactQuery(null, null, request, false, one, null));
+        String token = initial.continuation().cursor();
+        assertThat(initial.impacted()).extracting(ImpactHop::artifactId).containsExactly(T);
+
+        var same = new DiffSeedRequest("HEAD", null, List.of());
+        ImpactResult next = service.impact(new ImpactQuery(null, null, same, false, one, token));
+        assertThat(next.impacted()).extracting(ImpactHop::artifactId).containsExactly(CA);
+        assertThat(next.continuation()).isNull();
+        assertThat(next.diagnostics()).extracting(Diagnostic::code).doesNotContain("impact.cursor_origin_mismatch");
+        for (var query : List.of(new ImpactQuery(null, List.of(A), null, false, one, token),
+                new ImpactQuery(null, null, new DiffSeedRequest(null, null, List.of(PATH)), false, one, token))) {
+            var restarted = service.impact(query);
+            assertThat(restarted.diagnostics()).extracting(Diagnostic::code).contains("impact.cursor_origin_mismatch");
+            assertThat(restarted.impacted()).isEqualTo(initial.impacted());
+            assertThat(restarted.continuation().cursor()).isNotEqualTo(token);
+        }
+
+        repo.write(PATH, V1.replace("void a()", "void a( )"));
+        var changed = service.impact(new ImpactQuery(null, null, request, false, one, token));
+        assertThat(changed.origins().entries()).singleElement().satisfies(origin -> {
+            assertThat(origin.resolvedId()).isEqualTo(A);
+            assertThat(origin.seededBy()).containsExactly(new SeedRange(PATH, "BASE", 4, 4));
+        });
+        assertThat(changed.diagnostics()).extracting(Diagnostic::code).contains("impact.cursor_origin_mismatch");
+        assertThat(changed.impacted()).isEqualTo(initial.impacted());
+        assertThat(changed.continuation().cursor()).isNotEqualTo(token);
+    }
+
+    @Test
     void aConflictingDiffRequestStartsNoProcess() {
         TempGitRepo repo = TempGitRepo.init(root).write(PATH, V1);
         String base = repo.commit("v1");

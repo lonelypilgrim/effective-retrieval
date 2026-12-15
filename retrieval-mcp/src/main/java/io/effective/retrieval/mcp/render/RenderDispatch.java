@@ -52,6 +52,23 @@ public final class RenderDispatch {
             java.util.function.BiFunction<T, ResponseFormat, String> renderer,
             java.util.function.BiFunction<T, Boolean, Object> jsonAdapter
     ) {
+        return wrapEnvelope(jsonHandler, (result, format) -> envelope(renderer.apply(result, format), format),
+                jsonAdapter);
+    }
+
+    public static Map<String, Object> envelope(String rendered, ResponseFormat format) {
+        Map<String, Object> envelope = new LinkedHashMap<>();
+        envelope.put("rendered", rendered);
+        envelope.put("responseFormat", format.name().toLowerCase(Locale.ROOT));
+        return envelope;
+    }
+
+    /** A renderer can retain its typed input until the gateway applies the active response budget. */
+    public static <T> Function<Map<String, Object>, Object> wrapEnvelope(
+            Function<Map<String, Object>, T> jsonHandler,
+            java.util.function.BiFunction<T, ResponseFormat, Map<String, Object>> renderer,
+            java.util.function.BiFunction<T, Boolean, Object> jsonAdapter
+    ) {
         return input -> {
             Map<String, Object> sanitized = stripResponseFormat(input);
             T jsonResult = jsonHandler.apply(sanitized);
@@ -59,11 +76,7 @@ public final class RenderDispatch {
             if (format == ResponseFormat.JSON) {
                 return jsonAdapter.apply(jsonResult, true);
             }
-            String rendered = renderer.apply(jsonResult, format);
-            Map<String, Object> envelope = new LinkedHashMap<>();
-            envelope.put("rendered", rendered);
-            envelope.put("responseFormat", format.name().toLowerCase(Locale.ROOT));
-            return envelope;
+            return renderer.apply(jsonResult, format);
         };
     }
 

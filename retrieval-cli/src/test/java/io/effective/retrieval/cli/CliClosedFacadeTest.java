@@ -85,6 +85,8 @@ class CliClosedFacadeTest {
             op("listClusters(ListClustersRequest)", (f, p) -> f.listClusters(ListClustersRequest.defaults())),
             op("getArchitecture()", (f, p) -> f.getArchitecture()),
             op("getArchitecture(Path)", (f, p) -> f.getArchitecture(p)),
+            op("coveragePage(String,Path,CoveragePageRequest)", (f,p) -> f.coveragePage(SUBJECT, p,
+                    io.effective.retrieval.mcp.tools.GetTestCoverageTool.request(null))),
             op("getTestCoverage(String)", (f, p) -> f.getTestCoverage(SUBJECT)),
             op("getTestCoverage(String,Path)", (f, p) -> f.getTestCoverage(SUBJECT, p)),
             op("assembleFixContext(String)", (f, p) -> f.assembleFixContext(SUBJECT)),

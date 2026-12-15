@@ -33,7 +33,10 @@ public class RecommendTestsTool {
 
     // Feature 177 (FR-010, FIX 1): the lossless rich manual, recoverable via get_tool_docs. (Was DESCRIPTION.)
     public static final String MANUAL =
-            "Deterministic, no-LLM, evidence-backed CHANGE-SET test recommender that closes the change->verify "
+            "Experimental testReferences on explicit production classes identify test types only. Each item carries "
+            + "a source witness and a local test owner, never a run hint or proof of a call. Merge itemsDefaults into "
+            + "each item before reading it. A partial or absent section is inconclusive. "
+            + "Deterministic, no-LLM, evidence-backed CHANGE-SET test recommender that closes the change->verify "
             + "loop. Given artifactIds (a list of java.method/java.class ids you plan to or have changed) it "
             + "returns the existing tests that exercise the changed code, deduped + ranked + bounded, "
             + "partitioned into directEvidenceTests (call-evidence + class-naming tiers) and extendedTests "
@@ -55,7 +58,8 @@ public class RecommendTestsTool {
             + "recommend_tests.delivery_refused reports known counts and omitted fields instead of an empty success. "
             + "followupHandle is only a diagnostic locator for count/radius caps, naming the last delivered test; "
             + "it is absent for byte-only loss. The accepted legacy cursor is ignored and does not resume. "
-            + "Cached standard/full reads return canonical delivery whole or a read_bound_too_small refusal. "
+            + "Cached standard/full reads return canonical delivery whole when it fits. "
+            + "If needed they drop only testReferences, then return a read_bound_too_small refusal if still oversized. "
             + "Read the same handle without the override to recover canonical delivery, which may itself be "
             + "partial or refused. A larger cached bound or CLI does not bypass the shared ceiling. Smaller "
             + "original change sets or targeted get_test_coverage/get_artifact calls allow inspection, not "

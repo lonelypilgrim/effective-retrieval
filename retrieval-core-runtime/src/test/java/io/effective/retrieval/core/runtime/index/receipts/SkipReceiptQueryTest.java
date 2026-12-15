@@ -217,10 +217,143 @@ class SkipReceiptQueryTest {
         }
         assertThat(SkipReceiptQuery.query(ROOT, new SkipReceiptQuery.Request(null, null, null, null, 500), reader))
                 .containsEntry("status", "OK");
-        String stale = SkipReceiptQuery.encodeCursor(1, "b".repeat(64));
-        for (String cursor : List.of(stale, "!!not-base64!!", SkipReceiptQuery.encodeCursor(99, SHA))) {
+        String stale = token(1, "b".repeat(64), null);
+        for (String cursor : List.of(stale, "!!not-base64!!", token(99, SHA, null))) {
             assertThat(SkipReceiptQuery.query(ROOT, new SkipReceiptQuery.Request(null, null, null, cursor, null),
                     reader)).as(cursor).containsEntry("error", "index.receipt_cursor_stale");
         }
+    }
+
+    @Test
+    void onlyAnExplicitNegativeCanRemoveAnUnknown() {
+        ReceiptSet old = withUndetermined();
+        for (String name : List.of("X.JAVA", "X.java.bak", "src.java/X", "文档", "λ.java")) {
+            old.inventory().put(name, ReceiptSet.InventoryRow.EMPTY);
+        }
+        ReceiptSet current = new ReceiptSet(old.undeterminedDomainPlugins(), old.inventory(),
+                old.receipts(), old.unattributedByPlugin(), Map.of(), Map.of("legacy", java.util.Set.of(".java")));
+        Counting reader = new Counting(current);
+        for (String path : List.of("notes.txt", "X.JAVA", "X.java.bak", "src.java/X", "文档")) {
+            assertThat(lookup(new Counting(old), path)).as(path).containsEntry("status", "IN_SCOPE");
+            assertThat(lookup(reader, path)).as(path).isEqualTo(Map.of("status", "NOT_IN_SCOPE"));
+        }
+        for (String path : List.of("src/Made.java", "src/Empty.java", "src/Both.java", "λ.java")) {
+            assertThat(lookup(reader, path)).as(path).isEqualTo(lookup(new Counting(old), path));
+        }
+        assertThat(lookup(reader, "src\\Both.java")).isEqualTo(lookup(reader, "src/Both.java"));
+        assertThat(lookup(reader, "λ.java")).containsEntry("outcomes",
+                List.of(Map.of("plugin", "legacy", "outcome", "MATCH_UNKNOWN")));
+    }
+
+    @Test
+    void positiveFactsWinEvenWhenADeclarationContradictsThem() {
+        ReceiptSet base = set();
+        var plugins = new TreeSet<>(List.of("java", "jpa"));
+        var incompatible = java.util.Set.of(".xml");
+        var current = new ReceiptSet(plugins, base.inventory(), base.receipts(), base.unattributedByPlugin(),
+                Map.of(), Map.of("java", incompatible, "jpa", incompatible));
+        for (String path : base.inventory().keySet()) {
+            assertThat(lookup(new Counting(current), path)).as(path).isEqualTo(lookup(new Counting(base), path));
+        }
+        assertThat(current.skippedFileCountByPlugin()).isEqualTo(base.skippedFileCountByPlugin());
+    }
+
+    private static String token(int offset, String sha256, String plugin) {
+        return SkipReceiptQuery.encodeCursor(offset, ROOT, "generation-7", sha256, null, plugin);
+    }
+
+    private static Map<String, Object> page(Counting reader, String reason, String plugin, String cursor, int size) {
+        return SkipReceiptQuery.query(ROOT, new SkipReceiptQuery.Request(null, reason, plugin, cursor, size), reader);
+    }
+
+    @Test
+    void continuationIsBoundToTheFilterEvenWhenResultSizesCoincide() {
+        var reader = new Counting(set());
+        var first = page(reader, null, "java", null, 1);
+        var cursor = (String) first.get("nextCursor");
+        assertThat(first).containsEntry("filteredCount", 2);
+        assertThat(cursor).isNotBlank();
+        String stale = "index.receipt_cursor_stale";
+        assertThat(page(reader, null, "jpa", cursor, 1)).containsEntry("error", stale);
+        assertThat(page(reader, null, null, cursor, 1)).containsEntry("error", stale);
+        var all = page(reader, null, null, null, 1);
+        var fromAll = (String) all.get("nextCursor");
+        assertThat(page(reader, null, "java", fromAll, 1)).containsEntry("error", stale);
+        assertThat(page(reader, "too_large", null, fromAll, 1)).containsEntry("error", stale);
+        assertThat(fromAll).isNotEqualTo(cursor);
+        var second = page(reader, null, "java", cursor, 500);
+        assertThat(second).containsEntry("totals", all.get("totals")).doesNotContainKey("nextCursor");
+        assertThat(second.get("receipts")).isEqualTo(List.of(Map.of("path", "src/Both.java", "plugin", "java",
+                "code", "java.read_failure", "category", "unreadable", "details", Map.of())));
+    }
+
+    @Test
+    void categoryPresenceAndValueSurvivePaginationWithAUnicodePlugin() {
+        String plugin = "a:λ.b";
+        List<SkipReceipt> rows = new ArrayList<>();
+        for (String name : List.of("1", "2", "3")) {
+            for (var category : List.of(SkipCategory.OTHER, SkipCategory.TOO_LARGE)) {
+                rows.add(new SkipReceipt(plugin, name, "code." + category.wire(), category, Map.of()));
+            }
+        }
+        var reader = new Counting(new ReceiptSet(new TreeSet<>(), new TreeMap<>(), rows, Map.of()));
+        var subset = page(reader, "other", plugin, null, 3);
+        var first = page(reader, "other", plugin, null, 1);
+        String cursor = (String) first.get("nextCursor");
+        assertThat(cursor).isNotBlank();
+        assertThat(subset).containsEntry("filteredCount", 3);
+        for (var rejected : List.of(page(reader, "too_large", plugin, cursor, 1),
+                page(reader, null, plugin, cursor, 1), page(reader, "other", null, cursor, 1))) {
+            assertThat(rejected).containsEntry("error", "index.receipt_cursor_stale").doesNotContainKey("receipts");
+        }
+        var next = page(reader, "other", plugin, cursor, 2);
+        assertThat(next).doesNotContainKey("nextCursor").containsEntry("totals", first.get("totals"));
+        List<Object> actual = new ArrayList<>((List<?>) first.get("receipts"));
+        actual.addAll((List<?>) next.get("receipts"));
+        assertThat(actual).isEqualTo(subset.get("receipts"));
+    }
+
+    @Test
+    void rejectLegacyEditedInRangeNonCanonicalAndOversizedTokens() {
+        var reader = new Counting(set());
+        var encoder = java.util.Base64.getUrlEncoder().withoutPadding();
+        var current = (String) page(reader, null, null, null, 1).get("nextCursor");
+        byte[] raw = java.util.Base64.getUrlDecoder().decode(current);
+        java.nio.ByteBuffer.wrap(raw).putInt(1, 2);
+        String edited = encoder.encodeToString(raw);
+        var old = encoder.encodeToString(("1:" + SHA).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        for (int offset : List.of(-1, 0, 4, Integer.MIN_VALUE, Integer.MAX_VALUE)) {
+            var token = token(offset, SHA, null);
+            assertThat(page(reader, null, null, token, 1)).as("offset %d", offset)
+                    .containsEntry("error", "index.receipt_cursor_stale");
+        }
+        assertThat(current).isNotEqualTo(token(1, SHA, ""));
+        assertThat(current).isNotEqualTo(token(1, SHA, "null"));
+        assertThat(edited).isNotEqualTo(current);
+        for (String bad : List.of(old, edited, current + "==", "x".repeat(5000), "", "0")) {
+            assertThat(page(reader, null, null, bad, 1)).containsEntry("error", "index.receipt_cursor_stale");
+        }
+    }
+
+    @Test
+    void identicalBytesStillRequireTheOriginalProjectAndGeneration() {
+        var reader = new Counting(set());
+        var first = page(reader, null, null, null, 1);
+        String cursor = (String) first.get("nextCursor");
+        var next = new SkipReceiptQuery.Request(null, null, null, cursor, 3);
+        var canonical = SkipReceiptQuery.query(ROOT.resolve("nested/.."), next, reader);
+        assertThat(canonical).containsEntry("status", "OK").doesNotContainKey("nextCursor");
+        assertThat(canonical).isEqualTo(SkipReceiptQuery.query(ROOT, next, reader));
+        assertThat(SkipReceiptQuery.query(ROOT.resolveSibling("other"), next, reader))
+                .containsEntry("error", "index.receipt_cursor_stale");
+        Counting rebuilt = new Counting(set()) {
+            @Override
+            public Optional<SkipReceiptQuery.Generation> generation() {
+                return Optional.of(new SkipReceiptQuery.Generation("generation-8", summary));
+            }
+        };
+        assertThat(SkipReceiptQuery.query(ROOT, next, rebuilt)).containsEntry("error", "index.receipt_cursor_stale");
+        assertThat(page(rebuilt, null, null, null, 1)).containsEntry("generationId", "generation-8")
+                .containsEntry("receipts", first.get("receipts")).doesNotContainEntry("nextCursor", cursor);
     }
 }

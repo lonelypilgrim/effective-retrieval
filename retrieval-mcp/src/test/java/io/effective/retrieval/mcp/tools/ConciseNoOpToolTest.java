@@ -43,6 +43,7 @@ class ConciseNoOpToolTest {
         Map<String, Object> standard = tool.handle(Map.of("artifactId", subject, "detailLevel", "standard"));
 
         assertThat(standard).isEqualTo(full);
+        assertThat(standard.get("status")).isEqualTo("ok");
         assertThat(standard.get("pageInfo")).isNotNull();
     }
 
@@ -100,6 +101,7 @@ class ConciseNoOpToolTest {
         GraphSnapshotStore graphStore = new GraphSnapshotStore();
         IndexingManifestStore manifestStore = new IndexingManifestStore();
         lucene.index(artifacts, "generation-1");
+        lucene.save(IndexingCoordinator.workspacePath(projectRoot));
         graphStore.save(IndexingCoordinator.graphSnapshotPath(projectRoot),
                 graphStore.build("generation-1", "generation-1", artifacts, links));
         manifestStore.save(IndexingCoordinator.manifestPath(projectRoot), new IndexingManifest("generation-1",

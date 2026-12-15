@@ -51,6 +51,7 @@ Generated from `ServedReplyStates` by `ServedReplyMatrixTest` (`-Dserved518.matr
 | detect_smells | page1 | F1 | 0 | PAGE |  | findingsCount |
 | detect_smells | lastPage | F1 | 0 | LAST |  | findingsCount |
 | detect_smells | refusal | CAPPED | 1 |  |  | detect_smells.delivery_refused |
+| explain_related | oversizeSelf | F1 | 2 |  |  | no whyNot survives an oversized explanation |
 | explain_related | path | F1 | 0 | CLEAN, ROWS |  | paths present |
 | explain_related | noPath | F1 | 0 | ZERO |  | no paths |
 | explain_related | selfPath | F1 | 0 | ZERO |  | whyNot self_reference |
@@ -98,7 +99,9 @@ Generated from `ServedReplyStates` by `ServedReplyMatrixTest` (`-Dserved518.matr
 | get_plugin_info | discoveryFailure | STALE_PLUGIN | 0 | DIAG |  | plugin.discovery_failed |
 | get_test_coverage | covered | COVERAGE | 0 | PAGE, ROWS |  | status ok |
 | get_test_coverage | uncovered | F1 | 0 | DIAG, LAST, ZERO |  | test_coverage.no_entries |
-| get_test_coverage | notFound | F1 | 0 | CLEAN, NOT_FOUND |  | no subjectKind |
+| get_test_coverage | notFound | F1 | 0 | CLEAN, NOT_FOUND |  | unknown coverage subject |
+| get_test_coverage | deferral | F1 | 1 |  |  | deferred |
+| get_test_coverage | directFailure | F1 | 0 | NOT_FOUND |  | no handle on failure |
 | get_test_coverage | detail-summary | F1 | 0 |  | detailLevel=summary | not deferred |
 | get_test_coverage | detail-standard | F1 | 0 |  | detailLevel=standard | not deferred |
 | get_test_coverage | detail-full | F1 | 0 |  | detailLevel=full | not deferred |
@@ -227,6 +230,7 @@ Generated from `ServedReplyStates` by `ServedReplyMatrixTest` (`-Dserved518.matr
 | read_cached_result | delivery-assemble_related_context | F1 | 2 |  |  | an origin payload, not a control envelope |
 | read_cached_result | delivery-describe_artifact_structure | F1 | 2 |  |  | an origin payload, not a control envelope |
 | read_cached_result | delivery-explain_stack_trace | F1 | 2 |  |  | an origin payload, not a control envelope |
+| read_cached_result | delivery-get_test_coverage | F1 | 2 |  |  | an origin payload, not a control envelope |
 | read_cached_result | delivery-recommend_tests | F1 | 1 |  |  | an origin payload, not a control envelope |
 | read_cached_result | delivery-search_artifacts | F1 | 2 |  |  | an origin payload, not a control envelope |
 | read_cached_result | delivery-search_source | F1 | 2 |  |  | an origin payload, not a control envelope |

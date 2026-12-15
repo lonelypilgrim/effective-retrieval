@@ -635,10 +635,9 @@ public class JavaRetrievalCli {
         // 126 T010 Group A: add --format dispatch
         io.effective.retrieval.mcp.render.ResponseFormat format = parseFormat(options);
         String projectRoot = options.value("--project-root");
-        io.effective.retrieval.core.runtime.coverage.TestCoverageView view =
-                (projectRoot == null || projectRoot.isBlank())
-                        ? facade.getTestCoverage(subjectId)
-                        : facade.getTestCoverage(subjectId, Path.of(projectRoot));
+        var view = facade.coveragePage(subjectId,
+                projectRoot == null || projectRoot.isBlank() ? null : Path.of(projectRoot),
+                GetTestCoverageTool.request(options.value("--cursor")));
         if (format == io.effective.retrieval.mcp.render.ResponseFormat.JSON) {
             CliJson.writeStrict(out, GetTestCoverageTool.toPayload(view));
         } else {
@@ -1556,8 +1555,8 @@ public class JavaRetrievalCli {
     }
 
     // Feature 182: explain <from> [<to>] [--style summary|proof] [--max-paths N] [--max-depth N]
-    // [--direction forward|reverse|both]. With <to> → any→any proof trace (shared with the MCP
-    // explain_related tool, byte-identical JSON). With no <to> → forward-flow special case (the prior
+    // [--direction forward|reverse|both] [--link-types csv]. Target proofs are shared with the MCP
+    // explain_related tool (byte-identical JSON). With no <to> → forward-flow special case (the prior
     // explain_flow behavior, carrying ExplainFlowTool.toPayload verbatim). Feature 284 (G5.2): on the
     // single-arg (no <to>) branch, the flow query has no path-count field, so --max-paths (documented
     // for traverse/two-arg explain) aliases the flow result bound instead of being silently dropped;
@@ -1568,7 +1567,7 @@ public class JavaRetrievalCli {
             err.println("Usage: explain <from> [--max-hops N] [--min-score S] [--max-paths N] "
                     + "[--max-results N] [--max-response-size BYTES] [--format json|markdown|plain]");
             err.println("       explain <from> <to> [--style summary|proof] [--direction forward|reverse|both] "
-                    + "[--max-depth N] [--max-paths N] [--format json|markdown|plain]");
+                    + "[--max-depth N] [--max-paths N] [--link-types csv] [--format json|markdown|plain]");
             err.println("  Single-arg 'explain <id>' explains forward flow; there is no path count, so "
                     + "--max-paths bounds the result set (alias for --max-results; --max-results wins).");
             return USAGE;
@@ -1613,9 +1612,9 @@ public class JavaRetrievalCli {
             err.println("invalid_parameters: style must be one of: proof, summary (was '" + style + "').");
             return USAGE;
         }
-        var request = new io.effective.retrieval.core.runtime.explain.ExplainRelatedRequest(
-                from, to, style, options.positiveInt("--max-paths", 0),
-                options.positiveInt("--max-depth", 0), options.value("--direction"));
+        var request = new io.effective.retrieval.core.runtime.explain.ExplainRelatedRequest(from, to, style,
+                options.positiveInt("--max-paths", 0), options.positiveInt("--max-depth", 0),
+                options.value("--direction"), CliOptionParser.explainLinkTypes(options.value("--link-types")));
         var trace = facade.explainRelated(request);
         // FR-015/SC-005: JSON mode serializes the SAME ExplainRelatedTool.toPayload shape as MCP.
         if (format == io.effective.retrieval.mcp.render.ResponseFormat.JSON) {
@@ -1780,35 +1779,29 @@ public class JavaRetrievalCli {
     private static int resolve(String[] args, RetrievalCliFacade facade, PrintStream out, PrintStream err) {
         Options options = Options.parse("resolve", args);
         parseFormat(options);
-        String name = options.value("--name");
         Map<String, Object> input = new LinkedHashMap<>();
-        if (name != null) {
-            input.put("name", name);
-        }
+        String name = options.value("--name");
+        if (name != null) input.put("name", name);
+        boolean targets = options.flag("--caller-targets");
         String kind = options.value("--kind");
-        if (kind != null && !kind.isBlank()) {
-            input.put("kind", kind);
-        }
+        if (kind != null && (!kind.isBlank() || targets)) input.put("kind", kind);
         String limit = options.value("--limit");
-        if (limit != null && !limit.isBlank()) {
-            input.put("limit", limit.trim());
-        }
+        String page = options.value("--caller-page");
+        if (page != null) {
+            input.put("callerPage", page);
+            if (limit != null) input.put("limit", limit.matches("[1-9][0-9]?") ? Integer.parseInt(limit) : 0);
+        } else if (limit != null && !limit.isBlank()) input.put("limit", limit.trim());
+        if (targets) input.put("callerTargets", true);
         io.effective.retrieval.mcp.tools.ResolveSymbolTool.Parsed parsed =
                 io.effective.retrieval.mcp.tools.ResolveSymbolTool.parse(input);
         if (parsed.reject() != null) {
             CliJson.writeStrict(out, parsed.reject());
             return USAGE;
         }
-        if (name == null || name.isBlank()) {
-            err.println("Missing required argument: --name");
-            err.println("Usage: resolve --name <symbol> [--kind <kind>] [--limit N] "
-                    + "[--format json|markdown|plain]");
-            return USAGE;
-        }
-        io.effective.retrieval.core.runtime.service.resolve.ResolveSymbolOutcome outcome =
-                facade.resolveSymbol(parsed.request());
-        CliJson.writeStrict(out, io.effective.retrieval.mcp.tools.ResolveSymbolTool.toPayload(outcome));
-        return OK;
+        var outcome = facade.resolveSymbol(parsed.request());
+        var result = io.effective.retrieval.mcp.tools.ResolveSymbolTool.toPayload(outcome, parsed.callerTargets());
+        CliJson.writeStrict(out, result);
+        return targets && result.containsKey("error") ? FAILURE : OK;
     }
 
     /** Reads a {@code --query} argument: inline JSON, or {@code @path} loading the file contents. */
@@ -2470,6 +2463,7 @@ public class JavaRetrievalCli {
                 + "from its body, and the response reports the query actually executed; "
                 + "--query-mode verbatim disables that and searches the text exactly as given. "
                 + "Shorter queries are never reduced. Unknown values resolve to auto.");
+        err.println("resolve --name <symbol> [--caller-targets [--caller-page first|TOKEN]] (java.method only in caller mode)");
         err.println(SourceSearchCommand.usageLine());
         err.println(ArchitectureCommand.usageLine());
         err.println(TestCoverageCommand.usageLine());

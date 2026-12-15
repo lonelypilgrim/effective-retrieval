@@ -97,6 +97,11 @@ public final class ResolveSymbolService {
         }
 
         List<SymbolNameForm.Interpretation> interpretations = SymbolNameForm.classify(name);
+        boolean paging = request.callerPage() != null;
+        if (paging && !CallerPages.accepts(request, generationId, freshness, kindRecognized, limit,
+                interpretations.isEmpty())) {
+            return CallerPages.reject(generationId, freshness, diagnostics);
+        }
         if (interpretations.isEmpty()) {
             // No interpretation means no simple name to fuzzy-match against, so there is nothing
             // honest to suggest. Feature 317 leaves nearMisses empty here rather than guessing.
@@ -132,6 +137,14 @@ public final class ResolveSymbolService {
         List<ResolveCandidate> deduped = dedupeById(competing);
         deduped.sort(ResolveSymbolOrdering.CANDIDATE_ORDER);
 
+        if (paging) {
+            if (!diagnostics.isEmpty() || deduped.size() > candidateScanCap) {
+                return CallerPages.reject(generationId, freshness, diagnostics);
+            }
+            if (deduped.size() > 1 || !"first".equals(request.callerPage())) {
+                return CallerPages.window(deduped, request, generationId, freshness, limit);
+            }
+        }
         int cap = Math.min(limit, candidateScanCap);
         int total = deduped.size();
         List<ResolveCandidate> bounded = deduped.size() <= cap ? deduped : deduped.subList(0, cap);

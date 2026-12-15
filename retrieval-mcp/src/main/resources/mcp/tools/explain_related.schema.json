@@ -43,6 +43,7 @@
       },
       "allowedLinkTypes": {
         "type": "array",
+        "description": "With a target, limit every hop to these exact stored link types. Omitted or [] uses the default walk. Blank entries are invalid. Naming a type opts into its normally excluded links.",
         "items": {
           "type": "string"
         }
@@ -90,6 +91,14 @@
           "style": {
             "type": "string"
           },
+          "allowedLinkTypes": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Sorted requested scope, omitted for the default walk."
+          },
+          "returnedPaths": {"type": "integer", "minimum": 0},
+          "omittedPaths": {"type": "integer", "minimum": 0},
+          "narrowingHint": {"type": "string"},
           "completeness": {
             "type": "object",
             "description": "Feature 339 — response completeness. Emitted ONLY when the row list is empty and/or a bound fired; its ABSENCE means the visible rows are the whole answer. 'empty' = no rows and nothing cut; 'truncated' = rows present but cut; 'budget-partial' = no rows AND a bound fired, which is never an absence because the set was never enumerated. 'posture' is the merged negative-claim posture of the link types this query COULD traverse: 'open' means an empty result licenses no conclusion about the program (use search_source before concluding there are none); 'closed' means the relation claims completeness. The key is OMITTED when no posture is being asserted at all — either the query constrained itself to no typed relation, or the edge-type vocabulary was unavailable. Omission means 'nothing was said', which is NOT the same as 'open': do not read an absent posture as a licence to conclude absence.",
@@ -401,6 +410,21 @@
           "dataStoresReached": {
             "type": "array"
           }
+        }
+      },
+      {
+        "type": "object",
+        "description": "Delivery omission. No complete proof or explanation could be returned within the byte limit. No absence claim.",
+        "required": ["reason", "truncated", "returnedPaths", "omittedPaths", "diagnostics", "completeness", "narrowingHint"],
+        "additionalProperties": false,
+        "properties": {
+          "reason": {"type": "string", "enum": ["first_path_too_large", "explanation_too_large", "proof_unavailable"]},
+          "truncated": {"type": "boolean", "const": true},
+          "returnedPaths": {"type": "integer", "const": 0},
+          "omittedPaths": {"type": "integer", "minimum": 0},
+          "diagnostics": {"type": "array", "items": {"type": "string"}},
+          "completeness": {"type": "object"},
+          "narrowingHint": {"type": "string"}
         }
       }
     ]

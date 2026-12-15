@@ -67,6 +67,19 @@ class CoverageImpactSuppressionTest {
     }
 
     @Test
+    void multiOriginOwnershipCheckPreservesPublishedInvalidEvidence(@TempDir Path project) {
+        var service = invalidByRecordedFailure(project);
+        var query = new io.effective.retrieval.core.api.model.ImpactQuery(
+                null, java.util.List.of(CoverageServiceFixture.TAIL), null, false, null, null);
+        var result = service.impact(query);
+
+        assertThat(result.freshnessState()).isEqualTo(GenerationFreshnessState.INVALID);
+        assertThat(result.diagnostics()).extracting(Diagnostic::code).doesNotContain("retrieval.stale_generation");
+        assertThat(result.impacted()).extracting(h -> h.artifactId()).containsExactly(CoverageServiceFixture.HEAD);
+        assertThat(result.origins().identity().artifactGeneration()).isEqualTo(service.status().artifactGenerationId());
+    }
+
+    @Test
     void theSuppressionDiagnosticCarriesTheCensusFigureFrThirtyThreeDemands(@TempDir Path project) {
         // FR-033: "The suppression message MUST carry the census figure (FR-004), so the agent is told
         // HOW MUCH was indexed, not merely that the answer is unreliable." A suppression that only

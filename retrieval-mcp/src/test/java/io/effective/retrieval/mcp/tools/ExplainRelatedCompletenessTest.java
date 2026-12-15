@@ -131,6 +131,31 @@ class ExplainRelatedCompletenessTest {
                 assertThat(bound).containsEntry("name", "traceNodeBudget").containsEntry("relaxable", false));
     }
 
+    @Test
+    void postureDependsOnRequestedScopeNotObservedEdges(@org.junit.jupiter.api.io.TempDir java.nio.file.Path root) {
+        var calls = new io.effective.retrieval.core.api.model.EdgeTypeDeclaration("calls", "calls", "EXACT", 1,
+                false, io.effective.retrieval.core.api.model.claims.NegativeClaimPosture.CLOSED);
+        var registry = io.effective.retrieval.core.runtime.schema.EdgeTypeRegistry.build(
+                List.of(new io.effective.retrieval.core.api.model.PluginDescriptor("fixture", "1",
+                        List.of(), List.of(), List.of(), List.of("calls"), List.of(), List.of(),
+                        List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
+                        List.of(calls))), null);
+        var tool = new ExplainRelatedTool(new io.effective.retrieval.mcp.McpRetrievalFacade(
+                io.effective.retrieval.core.runtime.service.ReverseHopWalkFixture.withShortcuts(root)));
+        for (var types : List.of(List.of("calls"), List.of("calls", "typo"), List.of("typo"))) {
+            ProofTrace miss = (ProofTrace) tool.handle(Map.of(
+                    "from", io.effective.retrieval.core.runtime.service.ReverseHopWalkFixture.P3,
+                    "to", io.effective.retrieval.core.runtime.service.ReverseHopWalkFixture.P1,
+                    "allowedLinkTypes", types));
+            Map<String, Object> payload = ExplainRelatedTool.toPayload(miss, registry);
+            assertThat(payload).containsEntry("allowedLinkTypes", types);
+            assertThat(miss.paths()).isEmpty();
+            Map<?, ?> block = (Map<?, ?>) payload.get("completeness");
+            assertThat(block.get("state")).isEqualTo("empty");
+            assertThat(block.get("posture")).isEqualTo(types.contains("typo") ? "open" : "closed");
+        }
+    }
+
     private static ProofPath path() {
         ProofHop hop = new ProofHop("a:1", "calls", "a:2", "EXACT", null, null, false, List.of());
         return new ProofPath(List.of(hop), 1, "EXACT", Map.of("EXACT", 1), 1.0);

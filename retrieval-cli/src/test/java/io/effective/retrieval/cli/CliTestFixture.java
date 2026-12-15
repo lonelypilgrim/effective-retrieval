@@ -242,6 +242,12 @@ public final class CliTestFixture {
         }
 
         @Override
+        public TestCoverageView coveragePage(String subjectId, Path root,
+                io.effective.retrieval.core.runtime.coverage.CoveragePageRequest request) {
+            return getTestCoverage(subjectId, root);
+        }
+
+        @Override
         public TestCoverageView getTestCoverage(String subjectId) {
             return new TestCoverageView(
                     TestCoverageView.STATUS_OK, subjectId, "java.class", "callers",

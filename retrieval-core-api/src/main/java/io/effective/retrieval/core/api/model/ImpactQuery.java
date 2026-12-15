@@ -21,7 +21,10 @@ public record ImpactQuery(
         artifactId = artifactId == null ? null : artifactId.trim();
         artifactIds = artifactIds == null ? null : List.copyOf(artifactIds);
         controls = controls == null ? RetrievalControls.defaults() : controls;
-        cursor = cursor == null || cursor.isBlank() ? null : cursor.trim();
+        // CLI builds a positional query with a null id before attaching the list or diff.
+        // Keep those opaque tokens verbatim until the multi decoder checks length and grammar.
+        if (cursor != null && cursor.isBlank()) cursor = null;
+        if (cursor != null && artifactId != null) cursor = cursor.trim();
     }
 
     /** The pre-531 single-origin form. */

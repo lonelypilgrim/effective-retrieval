@@ -14,6 +14,22 @@ import org.junit.jupiter.api.Test;
  */
 class ExplainRelatedRecordsTest {
 
+    @org.junit.jupiter.api.Test
+    void scopedInputIsNormalizedImmutableAndCompatibleWithTheOldConstructor() {
+        var names = new java.util.HashSet<>(java.util.Set.of("calls", " calls ", "CUSTOM"));
+        var request = new ExplainRelatedRequest("a", "b", null, 0, 0, null, names);
+        names.clear();
+        assertThat(request.allowedLinkTypes()).containsExactlyInAnyOrder("calls", "CUSTOM");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> request.allowedLinkTypes().add("extra"))
+                .isInstanceOf(UnsupportedOperationException.class);
+        assertThat(new ExplainRelatedRequest("a", "b", null, 0, 0, null).allowedLinkTypes()).isEmpty();
+        assertThat(ExplainRelatedRequest.of("a", "b")).isEqualTo(
+                new ExplainRelatedRequest("a", "b", null, 0, 0, null, java.util.Set.of()));
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> new ExplainRelatedRequest(
+                "a", "b", null, 0, 0, null, java.util.Set.of("calls", " ")))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     @Test
     void requestDefaultsStyleToProofAndNormalizesBounds() {
         ExplainRelatedRequest req = ExplainRelatedRequest.of("from:a", "to:b");

@@ -50,7 +50,7 @@ class ResolveSymbolToolContractTest {
     @Test
     void knownKeysAreClosedSet() {
         assertThat(ResolveSymbolTool.KNOWN_KEYS).containsExactlyInAnyOrder(
-                "name", "kind", "limit", "responseFormat", "deliveryPolicy");
+                "name", "kind", "limit", "callerTargets", "callerPage", "responseFormat", "deliveryPolicy");
     }
 
     @Test

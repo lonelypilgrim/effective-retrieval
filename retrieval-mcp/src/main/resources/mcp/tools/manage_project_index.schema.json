@@ -597,6 +597,8 @@
               "pre_feature",
               "sidecar_missing",
               "digest_mismatch",
+              "publication_unavailable",
+              "sidecar_write_failed",
               "carry_forward_unavailable"
             ]
           },

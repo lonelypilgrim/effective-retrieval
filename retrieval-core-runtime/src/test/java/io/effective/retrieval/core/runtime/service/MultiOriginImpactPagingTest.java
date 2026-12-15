@@ -126,7 +126,7 @@ class MultiOriginImpactPagingTest {
 
         String decoded = new String(Base64.getDecoder().decode(cursor), StandardCharsets.UTF_8);
 
-        assertThat(decoded).matches("o1\\|[0-9a-f]{16}\\|4");
+        assertThat(decoded).matches("o2\\|[0-9a-f]{64}\\|4");
     }
 
     private static ImpactQuery query(List<String> ids, int maxResults, String cursor) {

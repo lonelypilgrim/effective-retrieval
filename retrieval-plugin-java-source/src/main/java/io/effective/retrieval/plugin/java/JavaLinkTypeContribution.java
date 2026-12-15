@@ -1,6 +1,8 @@
 package io.effective.retrieval.plugin.java;
 
 import io.effective.retrieval.core.api.model.LinkTypeTier;
+import io.effective.retrieval.core.api.model.Link;
+import io.effective.retrieval.core.api.plugin.LinkFacetFields;
 import io.effective.retrieval.core.api.model.MigrationRiskFields;
 import io.effective.retrieval.core.api.plugin.LinkTypeSemanticContribution;
 import io.effective.retrieval.core.api.plugin.PacketExpansionDeclaration;
@@ -38,6 +40,23 @@ public class JavaLinkTypeContribution implements LinkTypeSemanticContribution {
                 JavaCallEvidenceFactory.LINK_TYPE, LinkTypeTier.STRUCTURAL_MEDIUM,
                 JavaDeclaresLinkExtractor.LINK_TYPE, LinkTypeTier.STRUCTURAL_MEDIUM,
                 MigrationRiskFields.HAS_RISK, LinkTypeTier.WEAK);
+    }
+
+    @Override public boolean confirmsTypeUse(Link link) {
+        if (!JavaTypeReferenceLinkExtractor.LINK_TYPE.equals(link.type())
+                || !Boolean.FALSE.equals(link.fields().get(JavaTypeReferenceLinkExtractor.IMPORT_ONLY))
+                || !(link.fields().get(LinkFacetFields.SITES) instanceof List<?> sites)
+                || sites.isEmpty() || sites.size() > JavaTypeReferenceSites.KINDS.size()
+                || link.evidence().size() != 1) return false;
+        String reason = link.evidence().getFirst().reason();
+        boolean witnessed = false;
+        for (Object site : sites) {
+            if (!(site instanceof String kind) || !JavaTypeReferenceSites.KINDS.contains(kind)
+                    || JavaTypeReferenceSites.IMPORT_UNUSED.equals(kind)) return false;
+            if (!JavaTypeReferenceSites.IMPORT_USED.equals(kind)
+                    && reason.equals(JavaTypeReferenceLinkExtractor.REASON + ":" + kind)) witnessed = true;
+        }
+        return witnessed;
     }
 
     @Override public Set<String> ownedArtifactKinds() {
