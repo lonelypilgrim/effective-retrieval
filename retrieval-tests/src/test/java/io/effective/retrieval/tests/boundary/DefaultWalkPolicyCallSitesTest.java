@@ -66,6 +66,8 @@ class DefaultWalkPolicyCallSitesTest {
             Map.entry(RT + "service/TraverseReadModel.java", "predicate"),
             Map.entry(RT + "service/FlowExplanationEngine.java", "predicate"),
             Map.entry(RT + "service/GraphQueryEngine.java", "predicate"),
+            // Single incoming relation selected explicitly. CompanionServer admits only calls.
+            Map.entry(RT + "service/IncomingEvidence.java", "allowlist-scoped"),
             Map.entry(RT + "unreferenced/FindUnreferencedReadModel.java", "predicate"),
             Map.entry(RT + "smells/GraphSmellService.java", "predicate"),
             Map.entry(RT + "architecture/ArchitectureReadModel.java", "admits-all"),

@@ -1,0 +1,165 @@
+"""Regression guards for opt-in service paths."""
+import unittest
+
+import flow_graph as fg
+import service_flows as sf
+from lookup import Session, Lookup
+from lookup_service import encode
+import test_callers as fixtures
+
+ROUTE=dict(route="/flow",verb="GET")
+
+
+class ServiceTest(unittest.TestCase):
+    def test_parameter_resolution_in_default_and_overload(self):
+        first="package a;\nimport orders.Order;\npublic interface Port { default void use(Order o) {} }"
+        second="package b;\nimport billing.Order;\npublic class Impl implements Port { public void use(Order o) {} }"
+        self.assertEqual(fg.resolve(first,"Order"),"orders.Order")
+        self.assertNotEqual(fg.resolve(first,"Order"),fg.resolve(second,"Order"))
+        self.assertIsNone(fg.resolve(first,"List<Order>"))
+        self.assertIsNone(fg.resolve("package a;\nimport foreign.*;\nclass A {}","Order"))
+        self.assertEqual(fg.resolve("package a; import static b.F.sort; class C {}","Long"),"java.lang.Long")
+        self.assertIsNone(fg.resolve("package a; import b . Long; class C {}","Long"))
+        self.assertEqual(fg.resolve(first,"int"),"int")
+        self.assertEqual(fg.resolve(second,"Long"),"java.lang.Long")
+
+    def test_field_receiver(self):
+        self.assertEqual(fg.receiver(["void save() {"," store.save(value);","}"],"store",1),"save")
+        for bad in [["void save(Store store) {"," store.save(value);","}"],
+                    ["void f() { Store store=null;"," store.save(value);","}"],
+                    ["void f() {"," other.store.save(value);","}"],
+                    ["void f() {"," store.save(value); second.save(value);","}"],
+                    ["void f() {"," list.forEach(store -> store.save(value));","}"]]:
+            self.assertIsNone(fg.receiver(bad,"store",1))
+
+    def test_no_heuristic_overload_or_grouped_call(self):
+        iface="java.interface:p.Store"
+        fields=dict(targetPrecision="declaring-class-fallback",resolutionStrategy="declaring-class-fallback",
+                    invocationForm="direct",callKind="method",targetResolution="may",candidateIds=[],candidateCount=0)
+        info=dict(targetId=iface,confidence="HEURISTIC",fields=fields,evidence=[dict(lineStart=2)])
+        self.assertTrue(fg.type_hint(info,iface))
+        self.assertFalse(fg.type_hint(info,"java.interface:q.Store"))
+        for change in [dict(candidateCount=1),dict(candidateIds=["x"]),dict(invocationForm="reference"),
+                       dict(targetPrecision="exact-member")]:
+            self.assertFalse(fg.type_hint(dict(info,fields=dict(fields,**change)),iface))
+        for order in [(2,4),(4,2)]:
+            self.assertFalse(fg.type_hint(dict(info,evidence=[dict(lineStart=n) for n in order]),iface))
+
+    def test_explicit_table(self):
+        lines=["@Entity",'@Table(name = "users")',"public class User {}"]
+        self.assertEqual(fg.table_line(lines,1,3,"USERS"),2)
+        self.assertIsNone(fg.table_line(lines,1,3,"AUDIT"))
+        for bad in ['// @Table(name = "users")','@Table(name = "users" + SUFFIX)',
+                    '@Table(name = SOME_FIELD)', '@Other(label="users")']:
+            self.assertIsNone(fg.table_line([lines[0],bad,lines[-1]],1,3,"USERS"))
+
+    def test_clipped_or_ambiguous_anchor(self):
+        c=dict(kind="spring.endpoint",matchedString="/flow",httpMethods=["GET"],artifactId="spring.endpoint:p.Web#run()",
+               handler=dict(artifactId="java.method:p.Web#run()",producer="spring-beans",
+                            confidence="EXACT",linkType="spring.endpoint.handled_by"))
+        data=dict(freshnessState="CURRENT",pageInfo=dict(hasMore=False),truncated=False,candidates=[c])
+        self.assertEqual(sf.anchor(data,ROUTE),c)
+        for bad in [dict(pageInfo=dict(hasMore=True)),dict(truncated=True),dict(candidates=[c,c]),
+                    dict(candidates=[dict(c,httpMethods=["POST"])]),dict(candidates=[])]:
+            self.assertIsNone(sf.anchor(dict(data,**bad),ROUTE))
+
+    def test_tool_disabled_and_input_bounded(self):
+        fx=fixtures.CallerTest()
+        fx.setUp()
+        self.addCleanup(fx.doCleanups)
+        engine=Lookup(str(fx.root),fx.backend)
+        s=Session(engine)
+        self.addCleanup(s.selection.close)
+        self.assertNotIn(sf.TOOL["name"],s.services)
+        s=Session(engine,service_flows=True)
+        self.addCleanup(s.selection.close)
+        for bad in [dict(brief=False),dict(detailFor="f"*64),dict(route="a"),dict(route="/x?y"),
+                    dict(route="/"+"a"*1024),dict(verb="OTHER"),dict(verb=[])]:
+            r=s.batch(dict(name=sf.TOOL["name"],arguments=dict(ROUTE,**bad)))
+            self.assertEqual(r["code"],"invalid_request")
+        fx.backend.bind.assert_not_called()
+
+    def test_no_promotion_after_size_cut(self):
+        row=dict(dispatch="unknown",paths=[dict(operation="a"*18000)])
+        reply=sf.bounded(dict(candidates=[row]*3,limits=[],dispatch="unknown",execution="unknown"))
+        self.assertEqual(reply["candidates"],[row])
+        self.assertEqual(reply["dispatch"],"unknown")
+        self.assertIn("bytes",reply["limits"])
+        self.assertLessEqual(len(encode(reply).encode()),32768)
+
+    def test_conflicting_method_target_blocks_type_observation(self):
+        graph=object.__new__(fg.Graph)
+        graph.generation="g"
+        fields=dict(targetPrecision="declaring-class-fallback",resolutionStrategy="declaring-class-fallback",
+                    invocationForm="direct",callKind="method",targetResolution="may",candidateIds=[],candidateCount=0)
+        item=dict(sourcePath="A.java",lineStart=7,lineEnd=7,confidence="HEURISTIC",
+                  producer="java-source",precision="EXACT_RANGE")
+        hint=dict(targetId="java.interface:p.Store",confidence="HEURISTIC",fields=fields,evidence=[item],
+                  producer="java-source",generationId="g")
+        impl=dict(id="java.method:p.A#run()",path="A.java")
+        field=dict(type=hint["targetId"])
+        graph.edges=lambda *_:[hint]
+        op=graph.operation(impl,field,"save",7)
+        self.assertEqual(op["methodResolution"],"unresolved")
+        self.assertNotIn("target",op)
+        other=dict(hint,targetId="java.method:q.Store#save()")
+        graph.edges=lambda *_:[hint,other]
+        self.assertIsNone(graph.operation(impl,field,"save",7))
+
+    def test_interface_overload_in_another_package_is_not_an_override(self):
+        graph=object.__new__(fg.Graph)
+        contract="java.method:p.Port#use(Order)"
+        impl="java.method:p.Impl#use(Order)"
+        handler="java.method:p.Web#post(Order)"
+        graph.masked={
+            "Port.java":["package p;","import a.Order;","public interface Port {",
+                         " default void use(Order arg) {}","}"],
+            "Impl.java":["package p;","import b.Order;","public class Impl implements Port {",
+                         " public void use(Order arg) {}","}"]}
+        graph.nodes={contract:dict(fields=dict(containingType="p.Port",parameterTypes=["Order"])),
+                     "java.interface:p.Port":{},
+                     impl:dict(fields=dict(containingType="p.Impl",parameterTypes=["Order"],modifiers=["public"]))}
+        graph.methods={contract,impl}
+        def member(key):
+            return dict(id=key,name="use",start=4,end=4,line=4,path="Port.java" if key==contract else "Impl.java")
+        graph.member=member
+        graph.declared=lambda *_:True
+        graph.direct=lambda *_:[dict(caller=handler,callee=contract)]
+        graph.witness=lambda *_:4
+        graph.edges=lambda key,*_:([dict(targetId=contract)] if key==handler else [dict(sourceId=impl,id="edge")])
+        limits=set()
+        self.assertEqual(list(sf.candidates(graph,dict(id=handler),limits)),[])
+        self.assertIn("unverified_override",limits)
+        for path,package in (("Port.java","a"),("Impl.java","b")):
+            graph.masked[path][:2]=["package p; import "+package+".Order;",""]
+        self.assertEqual(list(sf.candidates(graph,dict(id=handler),set())),[])
+        graph.masked["Impl.java"][0]="package p; import a.Order;"
+        candidate,=sf.candidates(graph,dict(id=handler),set())
+        self.assertEqual(candidate["override"]["source"],impl)
+        self.assertEqual(candidate["override"]["target"],contract)
+        self.assertEqual(candidate["dispatch"],"unknown")
+
+    def test_generic_owner_and_missing_package_types_are_unsafe(self):
+        graph=object.__new__(fg.Graph)
+        graph.masked={"Port.java":["package p; interface Port<T> { default void use(T value) {} }"]}
+        graph.nodes={"api":dict(fields=dict(parameterTypes=["T"])),"java.class:p.T":{}}
+        member=dict(id="api",path="Port.java")
+        self.assertIsNone(graph.params(member))
+        graph.masked["Port.java"]=["package p; interface Port { default void use(T value) {} }"]
+        self.assertEqual(graph.params(member),["p.T"])
+        del graph.nodes["java.class:p.T"]
+        self.assertIsNone(graph.params(member))
+        graph.nodes.update({"java.class:p.T":{},"java.interface:p.T":{}})
+        self.assertIsNone(graph.params(member))
+
+    def test_clipped_anchor_discloses_why(self):
+        graph=type("Graph",(),dict(generation="g"))
+        reply=sf.walk(graph,dict(truncated=True,pageInfo=dict(hasMore=True)),ROUTE)
+        self.assertEqual(reply["status"],"no_anchor")
+        self.assertEqual(reply["limits"],["anchor_window"])
+
+    def test_shadowed_parameter_and_multiline_receiver_are_unsafe(self):
+        self.assertIsNone(fg.receiver(["void f() { other.","  store.save(1);","}"],"store",1))
+        self.assertIsNone(fg.receiver(["void f() {"," other.store.save(1);","}"],"store",1))
+        self.assertIsNone(fg.receiver(["void f() {"," store.save(1); store.save(2);","}"],"store",1))
+        self.assertIsNone(fg.receiver(["void f() {"," store .save(1);","}"],"store",1))

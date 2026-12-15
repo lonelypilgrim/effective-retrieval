@@ -1757,6 +1757,17 @@ public class McpRetrievalFacade {
         return root.toAbsolutePath().normalize();
     }
 
+    byte[] incomingEvidence(String rootHash, String generation, List<String> ids, String relation) {
+        RetrievalService selected;
+        synchronized (bindLock) {
+            if (activeProjectRoot == null || runtimeFactory == null) {
+                throw new IllegalArgumentException("evidence_unavailable");
+            }
+            selected = boundServices().computeIfAbsent(activeProjectRoot, runtimeFactory::create);
+        }
+        return selected.incomingEvidence(rootHash, generation, ids, relation);
+    }
+
     private RetrievalService currentService() {
         return activeService == null ? service : activeService;
     }

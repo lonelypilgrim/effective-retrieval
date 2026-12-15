@@ -213,6 +213,9 @@ class InvalidFreshnessConsumerInventoryTest {
                 "case \"STALE\" -> \"FAILED\";",
                 // The STALE_LOCK manifest-recoverability gate. NOT a load gate; see the comment there.
                 "if (!\"FRESH\".equals(manifestStatus.freshness()) || !GenerationPublication.inspect(root).reusable()"));
+        // A companion proof requires a fresh publication. INVALID takes the refusal path.
+        map.put("IncomingEvidence.java", List.of(
+                "&& generation.equals(status.graphGenerationId()) && \"FRESH\".equals(status.freshness()));"));
         map.put("RetrievalService.java", List.of(
                 "if (!\"FAILED\".equals(importResult.freshness())) {",
                 // Feature 533: indexProject applies 337's plausibility verdict unless the run FAILED. The

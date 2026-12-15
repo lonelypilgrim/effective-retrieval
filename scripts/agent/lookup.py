@@ -6,6 +6,9 @@ import os
 from pathlib import Path
 import sys
 
+import brief
+from service_flows import ServiceFlows, TOOL as FLOW_TOOL
+from change_tests import ChangeTests, TOOL as CHANGE_TOOL
 from callers import Callers, TOOL as CALLERS_TOOL
 from guidance import GUIDE
 from recovery import recover
@@ -14,11 +17,13 @@ from project import MANIFEST, Choice, ProjectStatus, TOOL as PROJECT_TOOL, chang
 from usages import Usages, TOOL as USAGES_TOOL
 from lookup_service import Backend, Lookup, MODES, SCHEMA, FILE_MATCH, encode, error
 
-TOOL = dict(name="er_lookup", description=(
+TOOL = brief.advertise(dict(name="er_lookup", description=(
     "Locate code by file, symbol, literal text or description in this project. "
     "Use mode to override auto. Description results are leads. "
     "Returns JSON with mode, scope, status, rows, truncation, diagnostics and next action."),
-    inputSchema=SCHEMA)
+    inputSchema=SCHEMA))
+CALLERS_TOOL = brief.advertise(CALLERS_TOOL)
+USAGES_TOOL = brief.advertise(USAGES_TOOL)
 MAX_FRAME = 65536
 
 
@@ -27,7 +32,7 @@ def failure(code, message, identifier=None):
 
 
 class Session:
-    def __init__(self, engine, guide=False, selection=None):
+    def __init__(self, engine, guide=False, selection=None, *, change_tests=False, service_flows=False):
         self.selection = selection or select(engine.root)
         self.guide = guide
         self.engine = engine
@@ -35,6 +40,12 @@ class Session:
         self.services = {PROJECT_TOOL["name"]:ProjectStatus(self.selection, engine.backend),
                          TOOL["name"]:engine, CALLERS_TOOL["name"]:Callers(engine.root, engine.backend),
                          USAGES_TOOL["name"]:Usages(engine.root, engine.backend)}
+        if change_tests:
+            self.tools.append(CHANGE_TOOL)
+            self.services[CHANGE_TOOL["name"]] = ChangeTests(engine.root,engine.backend)
+        if service_flows:
+            self.tools.append(FLOW_TOOL)
+            self.services[FLOW_TOOL["name"]] = ServiceFlows(engine.root,engine.backend)
         self.state = "new"
         self.snapshots = {}
         self.services["find_callers"].snapshots = self.snapshots
@@ -47,7 +58,10 @@ class Session:
         self.stamp = None
 
     def dispatch(self,name,args):
-        return recover(name,args,self._dispatch(name,args))
+        if name in (CHANGE_TOOL["name"],FLOW_TOOL["name"]):
+            return self._dispatch(name,args)
+        return brief.request(self.selection, self.engine.backend, name, args,
+                             lambda plain: recover(name,plain,self._dispatch(name,plain)))
 
     def _dispatch(self,name,args):
         if not self.selection.valid():
@@ -135,8 +149,8 @@ def finite(raw):
     return value
 
 
-def serve(engine, source, sink, guide=False, selection=None, batch=False):
-    session = Session(engine, guide, selection)
+def serve(engine, source, sink, guide=False, selection=None, batch=False, *, change_tests=False, service_flows=False):
+    session = Session(engine, guide, selection, change_tests=change_tests, service_flows=service_flows)
     while line := source.readline(MAX_FRAME + 1):
         if len(line) > MAX_FRAME:
             while line and not line.endswith(b"\n"):
@@ -158,7 +172,7 @@ class Once(argparse.Action):
     def __call__(self, parser, namespace, values, option_string=None):
         if getattr(namespace, self.dest) is not None:
             parser.error(f"Supply {option_string} only once.")
-        setattr(namespace, self.dest, values)
+        setattr(namespace, self.dest, True if self.nargs == 0 else values)
 
 
 def main(argv):
@@ -167,6 +181,18 @@ def main(argv):
     parser.add_argument("--project", action="store_true", help="Show selected project and publication freshness")
     parser.add_argument("--jar", action=Once, type=Path, required=True)
     parser.add_argument("--fast-start", action="store_true", help="Use a small initial Java heap and tier 1 compilation")
+    parser.add_argument("--check-tree", action="store_true",
+                        help="Check current Java paths and hashes before verifying callers or usages")
+    parser.add_argument("--native-callers", action="store_true",
+                        help="Use the bound Java graph for direct caller and usage evidence")
+    parser.add_argument("--trace-service", action=Once, dest="route", help="Inspect service candidates for this route")
+    parser.add_argument("--verb", action=Once, help="HTTP verb for --trace-service")
+    parser.add_argument("--service-flows", action="store_true",
+                        help="Expose trace_service_candidates in batch or MCP mode")
+    parser.add_argument("--tests-for", action=Once, metavar="NAME",
+                        help="Show checked static JUnit paths for a proposed Java method edit")
+    parser.add_argument("--change-tests", action="store_true",
+                        help="Expose find_change_tests in batch or MCP mode")
     parser.add_argument("--batch", action="store_true", help="Run companion requests from JSON lines on stdin")
     parser.add_argument("--mcp", action="store_true", help="Serve companion tools over stdio")
     parser.add_argument("--agent-guide", action="store_true",
@@ -176,19 +202,31 @@ def main(argv):
     parser.add_argument("--file-cursor", action=Once, dest="fileCursor")
     parser.add_argument("--limit", action=Once, type=int)
     parser.add_argument("--max-bytes", action=Once, dest="maxBytes", type=int)
+    views = parser.add_mutually_exclusive_group()
+    views.add_argument("--brief", action=Once, nargs=0, help=brief.OPTIONS["brief"]["description"])
+    views.add_argument("--detail-for", action=Once, dest="detailFor", help=brief.OPTIONS["detailFor"]["description"])
     parser.add_argument("--min-score", action=Once, dest="minScore", type=float)
     parser.add_argument("--usages", action=Once, metavar="NAME",
                         help="Verified calls followed by working-tree Java name matches")
     parser.add_argument("--text-only", action="store_true", default=None, dest="textOnly")
     parser.add_argument("--callers", action=Once, metavar="NAME", dest="name",
                         help="Find direct static Java callers of this method")
-    for key in ("owner", "signature", "path", "scope", "cursor"):
+    for key in ("owner", "signature", "path", "scope", "cursor", "intent", "selection"):
         parser.add_argument("--" + key, action=Once)
     parser.add_argument("--line", action=Once, type=int)
     parser.add_argument("query", nargs="?")
     args = vars(parser.parse_args(argv))
     root, jar, mcp = args.pop("root"), args.pop("jar"), args.pop("mcp")
     batch, fast = args.pop("batch"), args.pop("fast_start")
+    native = args.pop("native_callers")
+    check_tree = args.pop("check_tree")
+    change_tests = args.pop("change_tests")
+    flows = args.pop("service_flows")
+    if flows and not (batch or mcp):
+        parser.error("Use --service-flows with --batch or --mcp.")
+    tests_for = args.pop("tests_for")
+    if change_tests and not (batch or mcp):
+        parser.error("Use --change-tests with --batch or --mcp.")
     if batch and mcp:
         parser.error("Choose --batch or --mcp.")
     project = args.pop("project")
@@ -203,27 +241,46 @@ def main(argv):
             parser.error("Choose one search operation.")
         request["name"] = request.pop("usages")
     tool = USAGES_TOOL if usages else CALLERS_TOOL if callers else TOOL
+    if tests_for is not None:
+        if usages or callers:
+            parser.error("Choose one search operation.")
+        request["name"] = tests_for
+        tool = CHANGE_TOOL
+    if "route" in request:
+        tool = FLOW_TOOL
     fields = tool["inputSchema"]["properties"]
     if project and (mcp or batch or request):
         parser.error("Use --project by itself with --jar and optional --root.")
-    if (((mcp or batch) and request) or (not project and not batch and not mcp and not callers and not usages and "query" not in request)
+    if (((mcp or batch) and request) or (not project and not batch and not mcp and not callers and not usages and tests_for is None and "route" not in request and "query" not in request)
             or request.keys() - fields.keys()):
-        parser.error("Choose one of --batch, --mcp, --usages NAME, --callers NAME or a lookup query with its own arguments.")
+        parser.error("Choose one of --batch, --mcp, --trace-service ROUTE --verb VERB, --usages NAME, --tests-for NAME, --callers NAME or a lookup query with its own arguments.")
     try:
         selection = select(root, os.environ.get("EFFECTIVE_RETRIEVAL_ROOT"))
     except Choice as exc:
-        print(encode(exc.detail),file=sys.stderr if mcp else sys.stdout)
+        failure_page = exc.detail
+        if request.keys() & brief.OPTIONS.keys():
+            failure_page = error(exc.detail["code"], exc.detail["next"])
+        print(encode(failure_page),file=sys.stderr if mcp else sys.stdout)
         return 2
     backend = None
     try:
-        backend = Backend(jar=str(jar.resolve()), heap="2g",fast_start=fast)
+        backend = Backend(jar=str(jar.resolve()), heap="2g", fast_start=fast, native_callers=native)
+        backend.check_tree = check_tree
         operation = Usages if usages else Callers if callers else Lookup
         engine = ProjectStatus(selection,backend) if project else operation(selection.root,backend)
         if mcp or batch:
-            serve(engine, sys.stdin.buffer, sys.stdout.buffer, guide, selection, batch)
+            serve(engine, sys.stdin.buffer, sys.stdout.buffer, guide, selection, batch,
+                  change_tests=change_tests, service_flows=flows)
             return 0
-        result = engine.call(request) if selection.valid() else changed()
-        result = recover(PROJECT_TOOL["name"] if project else tool["name"],request,result)
+        if tool is FLOW_TOOL or tool is CHANGE_TOOL:
+            session = Session(engine,selection=selection,change_tests=tool is CHANGE_TOOL,service_flows=tool is FLOW_TOOL)
+            result = session.dispatch(tool["name"],request)
+            print(encode(result))
+            return 2 if result["status"]=="error" else 0
+        name = PROJECT_TOOL["name"] if project else tool["name"]
+        def ordinary(plain):
+            return recover(name, plain, engine.call(plain) if selection.valid() else changed())
+        result = brief.request(selection, backend, name, request, ordinary)
         print(encode(result))
         return 2 if result["status"] == "error" else 0
     finally:

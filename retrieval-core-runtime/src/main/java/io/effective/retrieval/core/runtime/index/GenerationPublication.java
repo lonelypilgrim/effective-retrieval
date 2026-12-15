@@ -234,6 +234,20 @@ public final class GenerationPublication {
                 && writeUncertain(root);
     }
 
+    /** The prior ID in State is for failure attribution. Only the receipt records a real predecessor. */
+    public static boolean hasPredecessor(Path root, String generation) {
+        try {
+            Receipt receipt = load(IndexingCoordinator.workspacePath(root));
+            if (receipt != null && receipt.phase() == Phase.COMPLETE
+                    && generation.equals(receipt.targetGenerationId()) && !receipt.degradedExtraction()) {
+                return receipt.priorGenerationId() != null && !receipt.priorGenerationId().isBlank();
+            }
+        } catch (IOException ex) {
+            throw failure(generation, "read", ex);
+        }
+        throw failure(generation, "read", null);
+    }
+
     public static boolean hasReceipt(Path root) {
         return Files.isDirectory(root) && hasWorkspaceReceipt(IndexingCoordinator.workspacePath(root));
     }

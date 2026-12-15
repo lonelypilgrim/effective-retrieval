@@ -2,9 +2,9 @@
 from lookup_service import encode, relative, route
 from working_tree import EXCLUDED
 
-STALE = {"retrieval.stale_generation","stale_index","source_changed"}
+STALE = {"retrieval.stale_generation","stale_index","source_changed","tree_changed"}
 BAD = {"invalid_request","invalid_cursor","invalid_file_cursor"}
-PARTIAL = {"declaration_limit","incomplete_response","snapshot_limit","source_unavailable",
+PARTIAL = {"tree_incomplete","declaration_limit","incomplete_response","snapshot_limit","source_unavailable",
            "increase_max_bytes","declaration_unconfirmed"}
 
 
@@ -46,6 +46,8 @@ def cause(args,page):
 
 
 def advice(name,args,page,why):
+    if page.get("code") in ("tree_changed","tree_incomplete"):
+        return page["next"],dict(kind="text_lead",retry=recipe("find_usages",["name"],textOnly=True))
     if why=="invalid_arguments":
         return page.get("next","Check the tool arguments."),{}
     if why in ("unavailable","stale_index","incomplete_extraction"):
@@ -79,6 +81,8 @@ def advice(name,args,page,why):
 
 
 def recover(name,args,page):
+    if "decision" in page or page.get("code") == "invalid_selection":
+        return page
     if (name=="er_project" or page.get("cursor") or page.get("fileCursor") or
             page.get("sites") or page.get("rows") or page.get("groups") or page.get("choices")
             or page["status"] not in ("no_candidates","incomplete","error","no_target","no_verified_sites","empty")):

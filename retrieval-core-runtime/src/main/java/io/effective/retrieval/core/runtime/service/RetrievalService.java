@@ -128,6 +128,7 @@ public class RetrievalService implements ArtifactLookup {
     private final io.effective.retrieval.core.runtime.uncertainty.UncertaintyReadModel uncertaintyReadModel =
             new io.effective.retrieval.core.runtime.uncertainty.UncertaintyReadModel();
     private final GraphSnapshotStore graphSnapshotStore;
+    private final IncomingEvidence incomingEvidence = new IncomingEvidence();
     private final IndexingManifestStore manifestStore;
     private final Path projectRoot;
     // Feature 058: defaults to a provider-less (generic-fallback-only) composer;
@@ -1249,6 +1250,7 @@ public class RetrievalService implements ArtifactLookup {
      */
     public void release() {
         servedGenerationId = null;
+        incomingEvidence.clear();
         if (artifactSearch != null) {
             try {
                 artifactSearch.close();
@@ -2570,6 +2572,12 @@ public class RetrievalService implements ArtifactLookup {
                 io.effective.retrieval.core.runtime.review.ArchitectureCycleOracle.of(snapshot);
         return checkFactsService.check(snapshot, edgeTypeRegistry, cycles, claims,
                 status().freshness(), status().graphGenerationId());
+    }
+
+    /** Bound, opt-in companion projection. The regular search and traversal contracts are unchanged. */
+    public byte[] incomingEvidence(String rootHash, String generation, List<String> ids, String relation) {
+        return readVerified(() -> incomingEvidence.readBound(projectRoot, graphSnapshotStore, status(),
+                rootHash, generation, ids, relation));
     }
 
     /** Feature 236: resolve the active on-disk graph snapshot EXACTLY ONCE (mirrors find_unreferenced). */

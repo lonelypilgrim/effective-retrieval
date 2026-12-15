@@ -10,7 +10,11 @@ import time
 class ERService:
     """One caller at a time. A stopped or timed-out server can be started again."""
 
-    def __init__(self, *, jar=None, heap="2g", fast_start=False):
+    def __init__(self, *, jar=None, heap="2g", fast_start=False, native_callers=False):
+        self.native_callers = native_callers
+        # A child may restart after a refusal or its regular bind limit. Keep only
+        # the last accepted publication identity and hashes across restarts.
+        self.evidence_pin = None
         self.jar = jar
         self.heap = heap
         self.fast_start = fast_start
@@ -23,7 +27,8 @@ class ERService:
         initial = "128m" if self.fast_start else self.heap
         return ["java", *flags, "--enable-native-access=ALL-UNNAMED",
                 f"-Xms{initial}", f"-Xmx{self.heap}", "-XX:+UseG1GC", "-XX:MaxGCPauseMillis=200",
-                "-Dfile.encoding=UTF-8", "-cp", self.jar, "io.effective.retrieval.mcp.McpServerMain"]
+                "-Dfile.encoding=UTF-8", "-cp", self.jar,
+                "io.effective.retrieval.mcp." + ("CompanionServer" if self.native_callers else "McpServerMain")]
 
     @staticmethod
     def _read(stream, replies):

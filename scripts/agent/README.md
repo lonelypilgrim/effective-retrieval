@@ -12,7 +12,7 @@ python3 -B -E -s -S -m unittest discover -s scripts/agent
 export ER_JAR="$PWD/retrieval-distribution/target/retrieval-distribution-0.1.0-SNAPSHOT.jar"
 ```
 
-To check CLI, compact output, batch and all four MCP operations against the built JAR, run `python3 -B -E -s -S scripts/agent/test_standalone.py --smoke "$ER_JAR"`. This check builds an index only in a temporary Java project and is skipped by regular test discovery.
+To check CLI, compact output, batch and the four default MCP operations against the built JAR, run `python3 -B -E -s -S scripts/agent/test_standalone.py --smoke "$ER_JAR"`. This check builds an index only in a temporary Java project and is skipped by regular test discovery.
 
 Try a filename query before indexing. This mode accepts the common JAR argument but starts no Java process. Then index a trusted project once and check the published index.
 
@@ -24,6 +24,21 @@ python3 -B scripts/agent/lookup.py --root "$project" --jar "$ER_JAR" --project
 ```
 
 Use `er_lookup` to locate code, `find_callers` to verify direct Java calls, `find_usages` for additional text leads and `er_project` to inspect project status. The same operations are available in batch mode. Use [compact search](#read-a-compact-search-page) for a grouped terminal view. Query responses can contain source text and paths. Do not publish them.
+
+## Fit evidence in a small display
+
+Use `--brief` for a single lookup, caller or usage query. In batch or MCP pass `"brief":true` inside the retrieval tool's arguments. This option does not apply to `er_project`, `find_change_tests` or `trace_service_candidates`. Keep the usual `maxBytes` setting. The brief content fits within 1,200 UTF-8 bytes or the smaller valid budget. This measures the JSON text inside the MCP result, excluding the transport wrapper.
+
+```sh
+python3 -B scripts/agent/lookup.py --root "$project" --jar "$ER_JAR" --brief pom.xml
+python3 -B scripts/agent/lookup.py --root "$project" --jar "$ER_JAR" --detail-for "$detailFor" pom.xml
+```
+
+For the second command set `detailFor` to the value in the first reply. In batch or MCP replace `brief` with `detailFor` set to that string. Keep all other arguments and the reader mode the same. The companion reruns the query locally and checks that the project identity, publication and ordinary response match before returning the full page. A changed result requires a new brief request. This check covers the returned page. It cannot detect every change elsewhere in the project.
+
+Read `status`, `scope` and `next` first. `omittedOnPage` counts items hidden from the ordinary page by the brief display. The original `truncated`, `remaining`, `omitted`, scan limits and diagnostics still describe retrieval. Fetch detail to see snippets, hidden rows and the original cursor, then follow that cursor with the ordinary arguments. If the first citation cannot fit, retry without brief.
+
+A caller's `line` locates the invocation. When a site carries `proofLine` instead of `proof`, the exact proof ID is `caller + ":calls:" + target.id + ":L" + proofLine`. The producer's proof line can differ from the invocation line. On mixed usage pages, only groups marked `verified` contain verified calls. A later caller page may contain only unresolved reasons even though the walk found verified calls earlier.
 
 ## Select a project once
 
@@ -143,6 +158,103 @@ With the same stdio server, call `find_callers` with `{"name":"empty","owner":"d
 - When `truncated` is true, repeat **all** request arguments and add the new `cursor` (CLI `--cursor`). Default pages allow 10 rows and 8,192 UTF-8 JSON bytes. Adjust `--limit` (1–50) and `--max-bytes` (2,048–65,536) before starting. Restart after a change of request, source or publication.
 
 Use a trusted, stable, freshly indexed project. The companion reads the local publication v1, graph-snapshot.v1 and fact cache 173.1 directly. Incompatible publications need a matching companion. It checks the selected declaration and caller file hashes and rejects linked files. Unindexed edits elsewhere can introduce missed callers. Limits include 800 declaration candidates, 192 MiB per compressed or inflated snapshot, 2 MiB per source and 32 MiB of source per request. A failed check returns an error. Constructors and unsupported declaration forms can lack a target. Refresh the index outside this tool when source changes.
+
+### Check the Java tree before citing
+
+Add `--check-tree` at startup for one-shot, batch or MCP caller and usage requests. It works with the default reader and with `--native-callers` on a matching JAR. Use a stable checkout. The companion checks the current Java paths and SHA-256 hashes against the bound publication for every graph request, including a continuation or a detail read. It makes no atomic guarantee during concurrent writes. Stop editing before checking.
+
+```sh
+python3 scripts/agent/lookup.py --root . --jar "$JAR" --check-tree --callers empty --owner Basket
+python3 scripts/agent/lookup.py --root . --jar "$JAR" --check-tree --usages empty
+```
+
+- `tree.status=current` means all scanned Java files matched the inventory. It says nothing about other inputs, call coverage or runtime dispatch.
+- `tree_changed` withholds graph claims. Inspect `tree.added`, `changed`, `removed`, `counts` and `omitted`. A move appears as removal and addition. Path samples are sorted and bounded. Newly discovered files can include files excluded by your index profile.
+- `tree_incomplete` withholds proof and gives limits. Address inaccessible paths, links, unsupported files or size limits. Use `find_usages` for current name matches. Its text groups are unverified leads. A missing or changing publication can also refuse graph access.
+
+The scan visits non-hidden paths outside build, target, node_modules and out directories. Limits are 32 directory levels, 50,000 directory entries, 2 MiB per Java file and 64 MiB of Java input. Only regular, single-link, UTF-8 source is eligible. A published Java path outside the scanner's scope prevents a clean comparison. The 64 MiB limit applies per scan. Checked usage requests can scan Java sources twice and read selected files again to verify individual sites.
+
+Checked requests also require the matching generation's index manifest within 16 MiB. An `index.extractor_failed` error blocks proof even when source hashes match. A failed linker can retain old edges after a receiver changes on the same line. Fix the extraction failure and refresh before relying on callers. Without `--check-tree`, the existing selected-file checks can miss new files and retained edges.
+
+To recompute plugin diagnostics on refresh, set `ER_STRICT_INCREMENTAL_DIAGNOSTICS=1` on the indexing process or the MCP server, force one full index on activation, then keep the setting on subsequent refreshes. For example, run `ER_STRICT_INCREMENTAL_DIAGNOSTICS=1 java -jar "$JAR" index . --force` once. A no-op alone cannot repair old diagnostics. On eligible edits, Lucene still writes the changed documents, while plugin extraction, linking and coverage receipts run over full inputs. Expect additional work. Existing rebuild safeguards still apply. Unset the variable to return to the ordinary incremental policy.
+
+### Trace a service interface
+
+To investigate a Spring MVC route, use the experimental `trace_service_candidates` operation on a stable Java tree after a full index. It returns possible implementations of a service method and, when supported, the repository and mapped table behind each one.
+
+```sh
+python3 -B scripts/agent/lookup.py --root "$project" --jar "$ER_JAR" --trace-service /books --verb GET
+python3 -B scripts/agent/lookup.py --root "$project" --jar "$ER_JAR" --service-flows --batch <<'REQUESTS'
+{"name":"trace_service_candidates","arguments":{"route":"/books","verb":"GET"}}
+REQUESTS
+```
+
+Use the literal mapping template, for example `/books/{id}`. Supported verbs are GET, POST, DELETE, PUT and PATCH. For MCP, add `--service-flows` at startup. Omit the option to disable this operation. Brief and detail projections do not apply. No request executes the application or a query.
+
+Read the handler and its invocation first. Each candidate includes the stored override from the implementation back to the interface. A single visible candidate still leaves runtime dispatch unknown. Check active profiles, bean selection and repository configuration separately.
+
+- A `stored_call` identifies a repository method with checked call evidence. The extension field, if present, points from a Spring Data subinterface to the declared receiver type.
+- A `source_observation` shows a field and operation spelling at a source line. A heuristic type hint with zero method candidates cannot identify a method declaration. Inspect the dependency in source before relying on overload resolution.
+- A mapped table requires a literal table name and separate entity evidence. It does not imply database access or a particular read or write. A candidate without paths means the supported evidence stops before the table.
+
+This operation loads the bounded graph and fact cache in Python even when native callers are enabled. It requires a complete Java inventory and refuses incremental publications. Force a full refresh if needed. Caps include 100,000 artifacts, 300,000 links, 4,096 inspected adjacency entries, eight handler interface targets, 16 candidate records, 16 paths and a 32 KiB reply. Unsupported source shapes, ambiguous calls and cuts can leave evidence incomplete. Inspect `limits` and use `trace_boundary_flow` and source inspection for additional context.
+
+### Choose tests for a Java edit
+
+For a proposed change to a known method, try the experimental `find_change_tests` operation. It combines the selected declaration, callers and JUnit method evidence in one response. It uses the checked Java tree even when other requests omit `--check-tree`. Use a stable, freshly indexed checkout. After editing, refresh the index before retrying.
+
+```sh
+python3 -B scripts/agent/lookup.py --root "$project" --jar "$ER_JAR" --tests-for save --owner demo.Ledger --signature 'save()'
+python3 -B scripts/agent/lookup.py --root "$project" --jar "$ER_JAR" --change-tests --batch <<'REQUESTS'
+{"name":"find_change_tests","arguments":{"name":"save","owner":"demo.Ledger","signature":"save()"}}
+REQUESTS
+```
+
+Add `--change-tests` alongside `--mcp` to enable the same tool in an agent client. Omit it to keep the four default tools. You can add `--native-callers` with a matching JAR. The method name is required. Resolve ambiguity using owner and signature or a declaration path and line. Brief and detail projections are unavailable for this operation.
+
+Read `origin` first. Each entry in `paths` gives the JUnit identity and invocation sites in call order. A direct path goes from the test method to the origin. A via path goes through one production method. Check each file and line. The separate `callers` list also includes direct sites without test identity. Treat `suggestions` as leads. Execution is always unknown. Inspect and run appropriate tests yourself.
+
+Coverage is open. The operation examines a first page of up to ten caller sites per method, prioritizes up to three production intermediates using impact, and attempts up to three test identity checks per callee. It keeps up to 32 suggestions. It uses one page of recommendations per callee and returns up to 32 KiB of JSON. Check `limits` and use `find_callers` for additional sites. A miss can mean an unrecognized test, a longer chain, unsupported dispatch or a cut. Repeated tree scans can make this slower than a single caller query.
+
+### Choose a declaration before citing
+
+Use `find_callers` with `{"name":"empty","owner":"demo.Basket","intent":"declaration"}` to locate a method, or set `intent` to `callers` for direct invocations. The declaration request skips incoming calls. Omit caller scope for that request.
+
+```sh
+python3 -B scripts/agent/lookup.py --root "$project" --jar "$ER_JAR" --callers empty --owner demo.Basket --intent callers
+python3 -B scripts/agent/lookup.py --root "$project" --jar "$ER_JAR" --callers empty --owner demo.Basket --intent callers --selection "$selection"
+```
+
+Read the page's `decision` before answering.
+
+- **clarify** — Ask which owner and exact signature the user intends. Check the path and line too. Follow paging and fetch brief detail for hidden alternatives. Once the choice is clear, set `selection` to that row's value and repeat with the original intent and filters. Remove the choice cursor. Never choose the first row by rank.
+- **cite_declaration** — Cite the target declaration only. Check visibility in source.
+- **cite_call** — Cite only verified sites on this page.
+- **abstain** — Follow `next`. A page with only unresolved evidence can have a walk-wide status of `verified`. A miss cannot establish absence or rule out runtime dispatch.
+
+An error permits no citation. For `invalid_selection`, restart without the selection and cursor. The selection checks the local project, publication, reader mode, ordinary arguments and complete filtered choices. It grants no access. A fresh request with an exact owner and signature also works. Omit both `intent` and `selection` for the original response format. These fields apply only to `find_callers`.
+
+### Read repeated calls on a line
+
+With `intent=callers`, two calls such as `left.reset(); right.reset();` can be cited separately. When a site has `column`, cite the path, line and column together. Columns count Unicode code points from one at the first character of the line. The column points to the method name and a tab counts as one character. Retain the proof and evidence index even when the sites share a proof ID. Source order may differ from evidence order.
+
+Only distinct simple receiver expressions with empty argument lists qualify. Each must match an indexed invocation on the same line and all matching names must be accounted for. Repeated identical expressions, mismatched evidence or unavailable digests can leave a line unresolved. Use the matching distribution for the native reader. It compares short expression hashes over the private child connection and may omit them to keep a large response deliverable. The raw snippets stay outside that connection.
+
+An `unresolved` entry with reason `method_chain_receiver` points to a location worth reading. It is heuristic. Do not cite it as a verified call, count it toward `verifiedCount` or infer a runtime implementation from an interface. The companion skips new columns and chain locations from the first Java text block delimiter or Unicode escape marker in a file onward. An inherited method or a constructor may have no matching directed method edge. Omit intent for the original behavior.
+
+### Read large indexes in Java
+
+If you get `snapshot_limit`, build the JAR from the same revision as the companion and start a new session with `--native-callers`. This opt-in setting applies to `find_callers` and the verified part of `find_usages`.
+
+```sh
+python3 -B scripts/agent/lookup.py --root "$project" --jar "$ER_JAR" --native-callers --callers empty --owner demo.Basket --signature 'empty()'
+python3 -B scripts/agent/lookup.py --root "$project" --jar "$ER_JAR" --native-callers --batch
+python3 -B scripts/agent/lookup.py --root "$project" --jar "$ER_JAR" --native-callers --mcp
+```
+
+Java loads the graph and fact cache, checks the publication and sends Python only the requested evidence. Python still checks the source. Allow several seconds for the first request and memory for a 2 GiB Java heap plus process overhead. Batch and MCP reuse the loaded graph. The limits per snapshot are 192 MiB compressed and 512 MiB expanded. Each request can inspect up to 10,000 incoming links and receive up to 8 MiB of encoded internal evidence. The source and output limits still apply.
+
+An incompatible JAR, a changed publication or a limit breach can prevent verification. Check the error and the project status before retrying. A heuristic call may remain unresolved even on a fresh index. Treat text matches as leads and an empty page as inconclusive. To go back to the default reader, restart without the flag and begin a new walk. Cursors are specific to the reader.
 
 ## Combine direct calls and current Java text
 

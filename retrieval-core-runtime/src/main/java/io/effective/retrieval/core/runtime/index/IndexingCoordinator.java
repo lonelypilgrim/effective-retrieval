@@ -176,12 +176,21 @@ public class IndexingCoordinator {
     private static final List<String> OWN_PRIOR_OUTPUT_MARKERS = List.of(
             "index-manifest.json", "graph-snapshot.json", "cluster-snapshot.json");
 
+    private final boolean strictDiagnostics;
+
     public IndexingCoordinator(
             LuceneArtifactSearch artifactSearch,
             GraphSnapshotStore graphSnapshotStore,
             IndexingManifestStore manifestStore,
             List<RetrievalPlugin> plugins
     ) {
+        this(artifactSearch, graphSnapshotStore, manifestStore, plugins,
+                "1".equals(System.getenv("ER_STRICT_INCREMENTAL_DIAGNOSTICS")));
+    }
+
+    IndexingCoordinator(LuceneArtifactSearch artifactSearch, GraphSnapshotStore graphSnapshotStore,
+            IndexingManifestStore manifestStore, List<RetrievalPlugin> plugins, boolean strictDiagnostics) {
+        this.strictDiagnostics = strictDiagnostics;
         this.artifactSearch = java.util.Objects.requireNonNull(artifactSearch, "artifactSearch");
         this.graphSnapshotStore = java.util.Objects.requireNonNull(graphSnapshotStore, "graphSnapshotStore");
         this.manifestStore = java.util.Objects.requireNonNull(manifestStore, "manifestStore");
@@ -1324,27 +1333,10 @@ public class IndexingCoordinator {
                 snapshotBodyReSerialized);
     }
 
-    /**
-     * Feature 331 — what {@link #planPluginSkips} produces.
-     *
-     * <p>{@code skippedPlugins} is the feature-164 decision set: the prior extraction snapshots that
-     * may be replayed instead of re-running an intrinsically cross-file plugin whose type domain saw
-     * no change this run.
-     */
-    private record PluginSkipPlan(
-            Map<String, FileFactCache.PluginExtractionSnapshot> priorSnapshots,
-            Set<String> changedOrDeleted,
-            Map<String, FileFactCache.PluginExtractionSnapshot> skippedPlugins) {
-    }
+    /** Prior extraction snapshots eligible for replay. Strict mode always starts empty. */
+    private record PluginSkipPlan(Map<String, FileFactCache.PluginExtractionSnapshot> skippedPlugins) {}
 
-    /**
-     * Phase 4a of {@link #doIndex} — record how this run was routed (157 incremental / fallback
-     * diagnostics) and decide which non-per-file-safe plugins can replay a prior extraction snapshot
-     * instead of re-running (164).
-     *
-     * <p>Feature 331: extracted unchanged. Sits between the NOOP early return and artifact
-     * extraction because the skip set gates the extractor loop.
-     */
+    /** Record ordinary incremental or fallback routing and select safe whole-plugin replays. */
     private PluginSkipPlan planPluginSkips(RunSetup setup, ChangeDetector.ChangeSet changeSet,
             IncrementalIndexingPlan plan, Optional<FileFactCache.CacheContents> cache,
             FileFactCache.LoadSeam cacheLoadSeam, boolean incremental,
@@ -1427,7 +1419,7 @@ public class IndexingCoordinator {
                     }
                 }
             }
-        return new PluginSkipPlan(priorSnapshots, changedOrDeleted, skippedPlugins);
+        return new PluginSkipPlan(skippedPlugins);
     }
 
     /**
@@ -1488,7 +1480,8 @@ public class IndexingCoordinator {
                 long luceneCommitMillis = (clock.snapshotStartNanos - clock.commitStartNanos) / 1_000_000L;
                 long factCacheLoadMs = factCacheLoadMillis;
                 long snapshotBuildSaveMs = snapshotBuildSaveMillis;
-                INCREMENTAL_TIMING_LOG.info(() -> "157 incremental component split (ms): reExtractionSkipped="
+                INCREMENTAL_TIMING_LOG.info(() -> "157 incremental component split (ms): "
+                        + (strictDiagnostics ? "fullPluginExtraction=" : "reExtractionSkipped=")
                         + reExtractionMillis + " reLinkAll=" + reLinkAllMillis
                         + " luceneCommit=" + luceneCommitMillis
                         + " snapshotBuildSave=" + snapshotBuildSaveMs
@@ -2074,19 +2067,23 @@ public class IndexingCoordinator {
         }
 
         boolean incremental = plan.decision() == IncrementalIndexingPlan.Decision.INCREMENTAL;
-        PluginSkipPlan skipPlan = planPluginSkips(setup, changeSet, plan, cache, cacheLoad.cacheLoadSeam(),
-                incremental, globalDiagnostics, generationId);
+        // Artifact locality does not imply diagnostic locality. Recompute every plugin contribution
+        // in strict mode while preserving the verified fingerprint delta for the Lucene commit.
+        boolean reusePluginInputs = incremental && !strictDiagnostics;
+        PluginSkipPlan skipPlan;
+        if (incremental && strictDiagnostics) {
+            globalDiagnostics.add(incrementalDiagnostic(IndexDiagnosticCodes.INCREMENTAL_REINDEX,
+                    "Full plugin inputs for diagnostic parity, incremental Lucene write set.",
+                    generationId, Map.of("fullPluginInputs", true, "modified", changeSet.modified().size())));
+            skipPlan = new PluginSkipPlan(Map.of());
+        } else {
+            skipPlan = planPluginSkips(setup, changeSet, plan, cache, cacheLoad.cacheLoadSeam(),
+                    incremental, globalDiagnostics, generationId);
+        }
 
-        // Feature 162 (D1/FR-001): on the incremental path the artifact-extraction selector is chosen
-        // PER PLUGIN (below, in the extractor loop) — a per-file-safe plugin gets the changed-file
-        // selector (skip unchanged files; their artifacts reload from the cache), an unsafe plugin gets
-        // the unrestricted project selector (re-extract EVERY file, so its cross-file-derived artifacts
-        // are always current). Link extraction ALWAYS runs over the full union (re-link-all, FR-004).
-        // Feature 157 (T-5 component split): time the three incremental components separately. The
-        // extraction span covers the cache-reload of unchanged files + the changed-file-only extraction
-        // (the "re-extraction-skipped" component — its cost is what incremental saves vs a full rebuild).
+        // Only ordinary incremental extraction can reload unchanged files or use a changed-file selector.
         ArtifactExtraction extraction = extractArtifacts(projectRoot, setup, clock, changeSet,
-                cachedEntries, skipPlan.skippedPlugins(), incremental, artifacts, globalDiagnostics,
+                cachedEntries, skipPlan.skippedPlugins(), reusePluginInputs, artifacts, globalDiagnostics,
                 globalDiagnosticSummaries, excludedFileReads, plan, generationId);
         boolean degradedExtraction = extraction.failedArtifactProducer() != null;
         if (degradedExtraction) {
@@ -2120,9 +2117,9 @@ public class IndexingCoordinator {
         excludedFileReads = extraction.excludedFileReads();
 
         // Feature 157 (T-5): the re-link-all span begins here (the full-tree link pass). Feature 163
-        // BOUNDS the re-parsing extractor's pass to a resolution-aware closure on the incremental path.
+        // limits eligible linkers to a resolution-aware closure only when plugin inputs can be reused.
         LinkExtraction linkExtraction = extractLinks(projectRoot, setup, clock, changeSet,
-                cachedEntries, cache, incremental, artifacts, links, globalDiagnostics,
+                cachedEntries, cache, reusePluginInputs, artifacts, links, globalDiagnostics,
                 globalDiagnosticSummaries, extractionDiagnosticsByPlugin, extraction.lookup(), excludedFileReads,
                 generationId);
         artifacts = linkExtraction.artifacts();
@@ -2203,7 +2200,7 @@ public class IndexingCoordinator {
             // digest, inside this publication attempt.
             stage = "receipts";
             census = publishReceipts(projectRoot, setup, census, walkInventory, typeDomains, activePlugins,
-                    incremental, changeSet, skipPlan, globalDiagnostics, generationId);
+                    reusePluginInputs, changeSet, skipPlan, globalDiagnostics, generationId);
             IndexingManifest manifest = new IndexingManifest(generationId, artifacts.size(), kindCounts,
                     pluginStatuses, globalDiagnostics,
                     mergeDiagnosticSummaries(globalDiagnosticSummaries),

@@ -5,7 +5,7 @@ import re
 import stat
 
 from compact import bounded_file
-from lookup_service import relative
+from lookup_service import relative, encode
 
 EXCLUDED = frozenset({"build","target","node_modules","out"})
 MAX_DEPTH = 32
@@ -63,7 +63,7 @@ def paths(root, limits):
 
 
 def scan(root, name):
-    pattern = re.compile(r"(?<![\w$])"+re.escape(name)+r"(?![\w$])")
+    pattern = None if name is None else re.compile(r"(?<![\w$])"+re.escape(name)+r"(?![\w$])")
     limits, hashes, rows = set(), {}, []
     remaining = MAX_TOTAL
     for path in paths(root,limits):
@@ -86,6 +86,8 @@ def scan(root, name):
             limits.add("encoding")
             continue
         hashes[path] = "sha256:"+hashlib.sha256(raw).hexdigest()
+        if pattern is None:
+            continue
         for number,line in enumerate(text.split("\n"),1):
             hit = pattern.search(line)
             if not hit:
@@ -98,3 +100,34 @@ def scan(root, name):
             rows.append(dict(path=path, line=number, snippet=preview.strip(),
                              snippetClipped=len(preview)<len(line)))
     return rows, hashes, sorted(limits)
+
+
+def compare_tree(root, published):
+    """Report differences only after two complete inventories. Never infer deletion on read failure."""
+    if len(published)>MAX_ENTRIES:
+        return dict(status="incomplete",limits=["inventory_entries"])
+    for path,digest in published.items():
+        parts = path.split("/")
+        if not (relative(path) and path.isprintable() and path.endswith(".java")
+                and not any(p.startswith(".") or p in EXCLUDED for p in parts)
+                and isinstance(digest,str) and re.fullmatch("sha256:[0-9a-f]{64}",digest)):
+            return dict(status="incomplete",limits=["inventory_scope"])
+    _,current,limits = scan(root,None)
+    if limits:
+        return dict(status="incomplete",limits=limits)
+    groups = dict(added=current.keys()-published.keys(), removed=published.keys()-current.keys(),
+                  changed={p for p in current.keys() & published.keys() if current[p]!=published[p]})
+    counts = {k:len(v) for k,v in groups.items()}
+    if not any(counts.values()):
+        return dict(status="current",files=len(current))
+    result = dict(status="changed",counts=counts,omitted=sum(counts.values()),
+                  added=[],removed=[],changed=[])
+    # Reserve room for the failure and recovery advice even on a brief reply.
+    for key,paths_changed in groups.items():
+        for path in sorted(paths_changed):
+            result[key].append(path)
+            if len(encode(result).encode()) > 720:
+                result[key].pop()
+                break
+            result["omitted"] -= 1
+    return result
