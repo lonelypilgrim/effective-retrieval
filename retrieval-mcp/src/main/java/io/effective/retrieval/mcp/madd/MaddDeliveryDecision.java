@@ -19,7 +19,7 @@ import java.util.Set;
 public final class MaddDeliveryDecision {
 
     /**
-     * The 11 supported tools (FR-036). MADD only wraps these; other tools pass through unchanged.
+     * Coverage joins the supported tools in 544 with explicit opt-in and whole-page delivery only.
      *
      * <p>Feature 186: reconciled with the live consolidated MCP surface
      * (the registered tool roster, {@code McpServerMain.gatewayForTier(true).descriptors()}). The three dead
@@ -43,7 +43,15 @@ public final class MaddDeliveryDecision {
             "find_unreferenced",
             // Feature 193: a 300-frame resolved trace far exceeds the 32768 threshold; `frames`
             // is the sliceable section (descriptor 65536 → effective threshold 32768).
-            "explain_stack_trace");
+            "explain_stack_trace", "get_test_coverage");
+
+    /** Verified producer identity when the handler captured one. */
+    public record Stamp(String binding, String artifactGeneration, String graphGeneration,
+                        CacheEntry.EpochGuard epochGuard) {
+        public Stamp(String binding, String artifactGeneration, String graphGeneration) {
+            this(binding, artifactGeneration, graphGeneration, null);
+        }
+    }
 
     private final MaddContext context;
     private final McpResponseTruncator truncator;
@@ -65,6 +73,11 @@ public final class MaddDeliveryDecision {
      * @param policy the requested delivery policy (already resolved against the FR-039 gate)
      */
     public Object deliver(String toolName, Object canonical, PluginToolDescriptor descriptor, DeliveryPolicy policy) {
+        return deliver(toolName, canonical, descriptor, policy, null);
+    }
+
+    public Object deliver(String toolName, Object canonical, PluginToolDescriptor descriptor, DeliveryPolicy policy,
+            Stamp stamp) {
         int hardLimit = descriptor.maxResponseSize();
         int threshold = context.config().directThresholdBytes(hardLimit);
 
@@ -77,14 +90,37 @@ public final class MaddDeliveryDecision {
         boolean defer = policy == DeliveryPolicy.DEFER
                 || (policy == DeliveryPolicy.AUTO && overThreshold);
 
-        if (!defer) {
+        if (!defer || ("get_test_coverage".equals(toolName) && !currentCoverage(stamp))) {
             // Direct delivery: relocated hard truncation (R1) — a no-op when under the hard bound,
             // preserving pre-MADD direct framing byte-for-byte.
             return truncator.enforce(descriptor, canonical);
         }
 
         // Deferred: cache the EXACT canonical bytes and return the small envelope (no data).
-        return buildDeferred(toolName, canonical, canonicalBytes, policy, threshold, hardLimit);
+        return buildDeferred(toolName, canonical, canonicalBytes, policy, threshold, hardLimit, stamp);
+    }
+
+    /** Never substitute ambient identity if dispatch and delivery raced a switch or republication. */
+    private boolean currentCoverage(Stamp stamp) {
+        if (stamp == null || stamp.binding() == null || stamp.epochGuard() == null
+                || stamp.epochGuard().value() == null || stamp.artifactGeneration() == null
+                || !stamp.artifactGeneration().equals(stamp.graphGeneration())
+                || !stamp.binding().equals(context.currentBinding())
+                || !stamp.artifactGeneration().equals(context.currentArtifactGeneration())
+                || !stamp.graphGeneration().equals(context.currentGraphGeneration())) return false;
+        try {
+            var root = java.nio.file.Path.of(stamp.binding());
+            // Legacy indexes have a synthetic serving epoch but cannot satisfy a guarded cache read.
+            if (!root.isAbsolute() || !io.effective.retrieval.core.runtime.index.GenerationPublication.hasReceipt(root)) {
+                return false;
+            }
+            var live = io.effective.retrieval.core.runtime.index.GenerationPublication.inspect(root);
+            return !live.incomplete() && stamp.artifactGeneration().equals(live.generation())
+                    && stamp.epochGuard().value().equals(live.servingEpoch())
+                    && stamp.binding().equals(context.currentBinding());
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
     }
 
     private Object buildDeferred(
@@ -93,7 +129,8 @@ public final class MaddDeliveryDecision {
             byte[] canonicalBytes,
             DeliveryPolicy policy,
             int threshold,
-            int hardLimit
+            int hardLimit,
+            Stamp stamp
     ) {
         int bytes = canonicalBytes.length;
         JsonNode tree = parse(canonicalBytes);
@@ -108,9 +145,9 @@ public final class MaddDeliveryDecision {
                 handle,
                 toolName,
                 fingerprint(canonical),
-                context.currentBinding(),
-                context.currentArtifactGeneration(),
-                context.currentGraphGeneration(),
+                stamp == null ? context.currentBinding() : stamp.binding(),
+                stamp == null ? context.currentArtifactGeneration() : stamp.artifactGeneration(),
+                stamp == null ? context.currentGraphGeneration() : stamp.graphGeneration(),
                 cacheMode,
                 sourceCached,
                 compressed,
@@ -119,7 +156,7 @@ public final class MaddDeliveryDecision {
                 topLevelKeys(tree),
                 stats,
                 now,
-                context.cache().initialExpiry(now));
+                context.cache().initialExpiry(now), stamp == null ? null : stamp.epochGuard());
         context.cache().put(entry);
 
         DeferredDeliveryEnvelope.SizeStats size = new DeferredDeliveryEnvelope.SizeStats(

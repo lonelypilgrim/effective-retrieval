@@ -40,6 +40,14 @@ class ImpactCommandFlagsTest {
     }
 
     @Test
+    void preserveRawMultiTokensForStrictDecodingWhileSingleTokensStillTrim() {
+        String oversized = " ".repeat(128) + "Mg==";
+        assertThat(onlyQuery("impact", "--ids", A + "," + B, "--cursor", oversized).cursor()).isEqualTo(oversized);
+        assertThat(onlyQuery("impact", "--from-diff", "--cursor", oversized).cursor()).isEqualTo(oversized);
+        assertThat(onlyQuery("impact", A, "--cursor", oversized).cursor()).isEqualTo("Mg==");
+    }
+
+    @Test
     void idsModeKeepsEveryControlAndTheCursor() {
         ImpactQuery query = onlyQuery("impact", "--ids", A + "," + B, "--max-results", "3", "--max-depth", "2",
                 "--max-response-size", "4096", "--include-may", "--include-import-only", "--link-types",

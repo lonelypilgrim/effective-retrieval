@@ -120,6 +120,64 @@ class ImpactOversizedPageChainTest {
         assertThat(executions.get()).isEqualTo(pages);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"direct", "defer"})
+    void multiOriginTerminalPageCutResumesAtActualDeliveredOffset(String policy) throws Exception {
+        Fixture fixture = indexed(320, 400);
+        ImpactTool tool = new ImpactTool(new McpRetrievalFacade(fixture.service()));
+        var executions = new AtomicInteger();
+        var served = served(tool, executions);
+        var args = arguments(400, policy);
+        args.remove("artifactId");
+        args.put("artifactIds", List.of(ORIGIN, "java.method:missing#id()"));
+        JsonNode original = wire(ImpactTool.toPayload(tool.handle(args)));
+        assertThat(original.has("continuation")).isFalse();
+        var expected = expand(original);
+        assertThat(expected).hasSize(320);
+        String digest = original.path("cursorFingerprint").asText();
+        assertThat(digest).matches("[0-9a-f]{64}");
+        int offset = 0;
+        int pages = 0;
+        String previous = null;
+        do {
+            assertThat(++pages).isLessThan(12);
+            String text = served.callText("impact", args);
+            if (policy.equals("defer")) {
+                String handle = JSON.readTree(text).path("resultHandle").asText();
+                assertThat(handle).isNotBlank();
+                var read = Map.<String, Object>of("resultHandle", handle, "maxResponseSize", DIRECT_BOUND);
+                text = served.callText("read_cached_result", read);
+                assertThat(served.callText("read_cached_result", read)).isEqualTo(text);
+            }
+            assertThat(text.getBytes(java.nio.charset.StandardCharsets.UTF_8).length).isLessThanOrEqualTo(DIRECT_BOUND);
+            var part = JSON.readTree(text);
+            assertThat(part.path("cursorFingerprint").asText()).isEqualTo(digest);
+            var rows = expand(part);
+            assertThat(rows).isNotEmpty().isEqualTo(expected.subList(offset, offset + rows.size()));
+            offset += rows.size();
+            if (offset == expected.size()) {
+                assertThat(part.has("continuation")).isFalse();
+                break;
+            }
+            previous = part.at("/continuation/cursor").asText();
+            assertThat(part.at("/pageInfo/cursor").asText()).isEqualTo(previous);
+            assertThat(part.at("/continuation/offset").asInt()).isEqualTo(offset);
+            args.put("cursor", previous);
+        } while (offset < expected.size());
+        assertThat(pages).isGreaterThan(1);
+        assertThat(executions.get()).isEqualTo(pages);
+        args.put("cursor", " ".repeat(128) + previous);
+        var invalid = tool.handle(args);
+        assertThat(invalid.diagnostics()).extracting(d -> d.code()).contains("impact.invalid_cursor");
+        assertThat(invalid.impacted().getFirst().artifactId()).isEqualTo(fixture.expectedIds().getFirst());
+        args.put("cursor", previous);
+        args.put("maxDepth", 3);
+        var changed = tool.handle(args);
+        assertThat(changed.diagnostics()).extracting(d -> d.code()).contains("impact.cursor_origin_mismatch");
+        assertThat(changed.impacted()).extracting(h -> h.artifactId()).contains(fixture.deepId());
+        assertThat(changed.impacted().getFirst().artifactId()).isEqualTo(fixture.expectedIds().getFirst());
+    }
+
     @Test
     void cacheKeepsCanonicalBytesWhenReadsUseDifferentBounds() throws Exception {
         Fixture fixture = indexed(401, 400);

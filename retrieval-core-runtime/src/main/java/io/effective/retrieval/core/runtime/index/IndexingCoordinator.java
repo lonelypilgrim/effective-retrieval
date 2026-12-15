@@ -90,6 +90,9 @@ public class IndexingCoordinator {
     private java.util.function.Function<java.io.OutputStream, java.io.OutputStream> cacheSink =
             java.util.function.Function.identity();
 
+    java.util.function.Function<java.io.OutputStream, java.io.OutputStream> receiptSink =
+            java.util.function.Function.identity();
+
     IndexingCoordinator withCacheSink(
             java.util.function.Function<java.io.OutputStream, java.io.OutputStream> sink) {
         this.cacheSink = java.util.Objects.requireNonNull(sink);
@@ -769,7 +772,8 @@ public class IndexingCoordinator {
                         ? plan.changedFileSelector()
                         : fileSelector;
                 for (ArtifactExtractor extractor : builder.plugin().artifactExtractors()) {
-                    ExtractionContext context = new ExtractionContext(profile, lookup);
+                    ExtractionContext context = new ExtractionContext(profile, lookup,
+                            setup.pluginFingerprints().get(builder.pluginId()));
                     context.setPluginId(builder.pluginId());
                     setup.receiptTap().install(context, builder.pluginId()); // Feature 533 (D6)
                     context.setFileSelector(artifactExtractionSelector);
@@ -1762,7 +1766,7 @@ public class IndexingCoordinator {
                 .filter(pluginId -> !narrowed.safeProducers().contains(pluginId)).sorted().toList();
         if (!removed.isEmpty()) {
             globalDiagnostics.add(incrementalDiagnostic(IndexDiagnosticCodes.INCREMENTAL_CROSS_FILE_INPUTS,
-                    "Re-extracting " + String.join(", ", removed) + " over every file: annotation values of the "
+                    "Re-extracting " + String.join(", ", removed) + " over every file: outputs of the "
                             + "previous generation depended on other project files.",
                     generationId, Map.of("pluginIds", removed)));
         }
@@ -1799,6 +1803,7 @@ public class IndexingCoordinator {
             Map<String, FileSelector> pluginFileSelectors,
             Map<String, Long> pluginExcludedFileReads,
             List<String> activePluginIds,
+            Map<String, String> pluginFingerprints,
             String profileInputHash,
             Set<String> safeProducers,
             boolean anySafePlugin,
@@ -1817,7 +1822,7 @@ public class IndexingCoordinator {
             boolean removed = safe.removeAll(crossFile);
             return new RunSetup(resolvedProfile, profile, fileSelector, secretSkip, frameworkSelectionStore,
                     parseRunState, pomVersionEvidence, builders, buildersByPluginId, pluginFileSelectors,
-                    pluginExcludedFileReads, activePluginIds, profileInputHash, Set.copyOf(safe), !safe.isEmpty(),
+                    pluginExcludedFileReads, activePluginIds, pluginFingerprints, profileInputHash, Set.copyOf(safe), !safe.isEmpty(),
                     allProducersPerFileSafe && !removed, Set.copyOf(crossFile), receiptTap);
         }
     }
@@ -1839,10 +1844,8 @@ public class IndexingCoordinator {
             // and thread sourceRoots/include/exclude into configuredProfile so the resolver's per-kind
             // override and the FileSelector actually receive them (the old wiring hardcoded empties here).
             ProjectProfileLoader profileLoader = new ProjectProfileLoader();
-            ProjectProfileLoader.LoadedProfile loaded = profileLoader.loadProfile(projectRoot, profileDiagnostics);
-            ProjectProfile configuredProfile = new ProjectProfile("default", projectRoot,
-                    loaded.includePatterns(), loaded.excludePatterns(), loaded.pluginSettings(),
-                    loaded.manualLinks(), loaded.sourceRoots(), generationId);
+            var input = profileLoader.loadForIndex(projectRoot, profileDiagnostics, generationId);
+            ProjectProfile configuredProfile = input.profile();
             ProjectProfileResolver.ResolvedProjectProfile resolvedProfile =
                     new ProjectProfileResolver(new MavenProjectRootDetector()).resolve(projectRoot, configuredProfile);
             ProjectProfile profile = resolvedProfile.profile();
@@ -1852,7 +1855,7 @@ public class IndexingCoordinator {
             // apply the generic DEFAULT generated-dir excludes so generated/local-index output is not indexed.
             // An explicit profile (any include/exclude) DISABLES the defaults — selection becomes the
             // operator's responsibility, so a default-excluded path can be re-included.
-            boolean defaultExcludesActive = GeneratedDirExcludes.defaultsActive(loaded);
+            boolean defaultExcludesActive = GeneratedDirExcludes.defaultsActive(input.loaded());
             List<String> effectiveExcludes = defaultExcludesActive
                     ? DEFAULT_GENERATED_DIR_EXCLUDES
                     : profile.excludePatterns();
@@ -1954,7 +1957,7 @@ public class IndexingCoordinator {
             // plugin names its effective value through indexInputFingerprint, opaque to core.
             java.util.Map<String, String> pluginFingerprints = new java.util.TreeMap<>();
             for (RetrievalPlugin plugin : plugins) {
-                pluginFingerprints.put(plugin.descriptor().id(), plugin.indexInputFingerprint(profile));
+                pluginFingerprints.put(plugin.descriptor().id(), IndexAttemptFailure.fingerprint(plugin, profile, parseRunState, generationId));
             }
             String profileInputHash = ProfileInputHash.compute(profile, effectiveExcludes, activePluginIds,
                     LUCENE_INDEX_SCHEMA_VERSION,
@@ -1984,7 +1987,7 @@ public class IndexingCoordinator {
         return new RunSetup(resolvedProfile, profile, fileSelector, secretSkip,
                 frameworkSelectionStore, parseRunState, pomVersionEvidence, builders,
                 buildersByPluginId, pluginFileSelectors, pluginExcludedFileReads, activePluginIds,
-                profileInputHash, safeProducers, anySafePlugin, allProducersPerFileSafe, Set.of(),
+                Map.copyOf(pluginFingerprints), profileInputHash, safeProducers, anySafePlugin, allProducersPerFileSafe, Set.of(),
                 new io.effective.retrieval.core.runtime.index.receipts.ReceiptTap(projectRoot));
     }
 
@@ -2254,29 +2257,19 @@ public class IndexingCoordinator {
         }
         List<String> walked = walkInventory.acceptedPaths().stream()
                 .filter(path -> !CoverageCensusProjector.isOwnWorkspacePath(path)).toList();
+        Map<String, Set<String>> suffixes = new LinkedHashMap<>();
+        for (PluginStatusBuilder builder : setup.builders()) {
+            if (!typeDomains.containsKey(builder.pluginId())) {
+                suffixes.put(builder.pluginId(), builder.plugin().receiptInputSuffixes());
+            }
+        }
         Optional<io.effective.retrieval.core.runtime.index.receipts.ReceiptSet> set =
                 io.effective.retrieval.core.runtime.index.receipts.ReceiptAssembly.assemble(walked,
-                        typeDomains, activePlugins, setup.receiptTap(), carry);
+                        typeDomains, activePlugins, setup.receiptTap(), carry, suffixes);
         if (set.isEmpty()) {
-            io.effective.retrieval.core.runtime.index.receipts.SkipReceiptSidecar.delete(workspace);
-            globalDiagnostics.add(new Diagnostic(IndexDiagnosticCodes.RECEIPTS_PRIOR_UNAVAILABLE,
-                    DiagnosticSeverity.INFO,
-                    "Skip receipts are unavailable for this generation: the prior generation's receipt set could not "
-                            + "be carried forward.",
-                    List.of(), null, List.of(), "Run a full index (--force) to restore skip receipts.", generationId,
-                    "indexing-coordinator", Map.of("reason",
-                            io.effective.retrieval.core.runtime.index.receipts.ReceiptSummary.CARRY_FORWARD_UNAVAILABLE)));
-            return census.withReceipts(io.effective.retrieval.core.runtime.index.receipts.ReceiptSummary.unavailable(
-                    io.effective.retrieval.core.runtime.index.receipts.ReceiptSummary.CARRY_FORWARD_UNAVAILABLE),
-                    Map.of());
+            return ReceiptPublication.unavailable(workspace, census, globalDiagnostics, generationId);
         }
-        String sha256 = io.effective.retrieval.core.runtime.index.receipts.SkipReceiptSidecar.write(workspace,
-                set.get());
-        Map<String, Integer> skipped = new LinkedHashMap<>();
-        activePlugins.forEach(plugin -> skipped.put(plugin, 0));
-        skipped.putAll(set.get().skippedFileCountByPlugin());
-        return census.withReceipts(
-                io.effective.retrieval.core.runtime.index.receipts.ReceiptSummary.of(set.get(), sha256), skipped);
+        return ReceiptPublication.attach(workspace, census, activePlugins, set.get(), receiptSink);
     }
 
     /**

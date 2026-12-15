@@ -1,5 +1,7 @@
 package io.effective.retrieval.core.runtime.schema;
 
+import io.effective.retrieval.core.api.model.Link;
+import io.effective.retrieval.core.api.plugin.RetrievalPlugin;
 import io.effective.retrieval.core.api.model.LinkTypeTier;
 import io.effective.retrieval.core.api.plugin.LinkFacetFields;
 import io.effective.retrieval.core.api.plugin.LinkTypeSemanticContribution;
@@ -69,6 +71,8 @@ public final class LinkTypeGroupRegistry {
             .thenComparing(PacketExpansionDeclaration::intent)
             .thenComparing(PacketExpansionDeclaration::direction);
 
+    private final OwnershipOracle ownership;
+    private final Map<String, LinkTypeSemanticContribution> uniqueProviders = new LinkedHashMap<>();
     private final Map<String, LinkTypeTier> typeToTier;
     private final Map<String, String> typeToDeclaringPlugin;
     private final Map<LinkTypeTier, Set<String>> tierToTypes;
@@ -103,10 +107,14 @@ public final class LinkTypeGroupRegistry {
         ordered.sort(Comparator.comparing(LinkTypeSemanticContribution::pluginId,
                 Comparator.nullsLast(Comparator.naturalOrder())));
 
+        ownership = ownsLinkType;
         Set<String> seenPluginIds = new LinkedHashSet<>();
         for (LinkTypeSemanticContribution contribution : ordered) {
             String pluginId = contribution.pluginId();
-            if (!seenPluginIds.add(pluginId)) {
+            if (seenPluginIds.add(pluginId)) {
+                uniqueProviders.put(pluginId, contribution);
+            } else {
+                uniqueProviders.remove(pluginId);
                 diags.add(CODE_DUPLICATE_PLUGIN_ID + ": plugin id '" + pluginId
                         + "' reported by more than one contribution");
             }
@@ -286,19 +294,36 @@ public final class LinkTypeGroupRegistry {
      * which is the correct reading of "you may only describe your own vocabulary".
      */
     public static LinkTypeGroupRegistry fromServiceLoader(ClassLoader classLoader) {
+        return fromServiceLoader(classLoader, ownership(ServiceLoader.load(RetrievalPlugin.class, classLoader)));
+    }
+
+    static OwnershipOracle ownership(Iterable<RetrievalPlugin> plugins) {
         Map<String, Set<String>> owned = new LinkedHashMap<>();
-        ServiceLoader.load(io.effective.retrieval.core.api.plugin.RetrievalPlugin.class, classLoader)
-                .forEach(plugin -> {
-                    var descriptor = plugin.descriptor();
-                    if (descriptor != null && descriptor.linkTypes() != null) {
-                        owned.merge(descriptor.id(), Set.copyOf(descriptor.linkTypes()), (a, b) -> {
-                            Set<String> union = new LinkedHashSet<>(a);
-                            union.addAll(b);
-                            return union;
-                        });
-                    }
-                });
-        return fromServiceLoader(classLoader, OwnershipOracle.of(owned));
+        Set<String> ambiguous = new LinkedHashSet<>();
+        for (var plugin : plugins) {
+            var descriptor = plugin.descriptor();
+            if (descriptor == null || descriptor.linkTypes() == null) continue;
+            owned.merge(descriptor.id(), Set.copyOf(descriptor.linkTypes()), (a, b) -> {
+                ambiguous.add(descriptor.id());
+                Set<String> union = new LinkedHashSet<>(a);
+                union.addAll(b);
+                return union;
+            });
+        }
+        return new OwnershipOracle() {
+            public boolean owns(String producer, String type) {
+                return owned.getOrDefault(producer, Set.of()).contains(type);
+            }
+            public boolean unique(String producer) {
+                return !ambiguous.contains(producer);
+            }
+        };
+    }
+
+    public boolean confirmsTypeUse(Link link) {
+        var contributor = uniqueProviders.get(link.producer());
+        return contributor != null && ownership.unique(link.producer())
+                && ownership.owns(link.producer(), link.type()) && contributor.confirmsTypeUse(link);
     }
 
     /** The tier declared for {@code linkType}, or empty when no plugin declared one. */
@@ -368,6 +393,8 @@ public final class LinkTypeGroupRegistry {
     @FunctionalInterface
     public interface OwnershipOracle {
         boolean owns(String pluginId, String linkType);
+
+        default boolean unique(String pluginId) { return true; }
 
         /** An oracle that accepts everything — for fixtures that carry no descriptors. */
         static OwnershipOracle permissive() {

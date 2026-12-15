@@ -35,7 +35,7 @@ class ResolveSymbolCliNearMissParityTest {
 
         assertThat(cliSource)
                 .as("the CLI resolve command must not grow its own resolve serializer")
-                .contains("io.effective.retrieval.mcp.tools.ResolveSymbolTool.toPayload(outcome)");
+                .contains("io.effective.retrieval.mcp.tools.ResolveSymbolTool.toPayload(outcome, parsed.callerTargets())");
     }
 
     @Test

@@ -36,7 +36,10 @@ public class AssembleReviewContextTool {
 
     /** Lossless manual prose surfaced via get_tool_docs (Feature 199 catalog drift guard). */
     public static final String MANUAL =
-            "Deterministic, no-LLM, evidence-backed REVIEW packet for one or more targets, shaped by a "
+            "Experimental testReferences on explicit production classes identify test types only. Each item carries "
+            + "a source witness and a local test owner, never a run hint or proof of a call. Merge itemsDefaults into "
+            + "each item before reading it. A partial or absent section is inconclusive. "
+            + "Deterministic, no-LLM, evidence-backed REVIEW packet for one or more targets, shaped by a "
             + "reviewer role. Implements role=code-reviewer, role=test-reviewer, and role=architecture-reviewer "
             + "in packet-only mode (NO network, NO model). Resolves each target (kind artifactId|path|name) to a "
             + "stable artifact id, honest about ambiguity (multi-hit name/path -> resolution=ambiguous with a "

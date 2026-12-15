@@ -30,6 +30,9 @@ public final class ImpactOriginsProjection {
             entries.add(origin(origin));
         }
         fields.put("origins", entries);
+        if (origins.identity() != null) {
+            fields.put("cursorFingerprint", origins.identity().fingerprint());
+        }
         if (origins.diff() != null) {
             fields.put("diff", diff(origins.diff()));
         }

@@ -76,6 +76,7 @@ class DefaultWalkPolicyCallSitesTest {
             Map.entry(RT + "index/PriorArtifactRebinding.java", "admits-all"),
             Map.entry(RT + "context/RelatedContextGraph.java", "predicate"),
             Map.entry(RT + "coverage/TestCoverageReadModel.java", "allowlist-scoped"),
+            Map.entry(RT + "coverage/TestReferenceEvidence.java", "confirmed-leaf-only"),
             Map.entry(RT + "fixcontext/FixContextReadModel.java", "allowlist-scoped"),
             Map.entry(RT + "fixcontext/risk/RiskFactProvider.java", "allowlist-scoped"),
             Map.entry(RT + "negative/rules/DoNotChangeSignatureRule.java", "allowlist-scoped"),
@@ -97,11 +98,12 @@ class DefaultWalkPolicyCallSitesTest {
             Map.entry(RT + "validate/ValidateRefactoringReadModel.java", "allowlist-scoped"));
 
     /**
-     * Feature 492 (FR-007, research R4): the leaf predicate's call sites. Only the unscoped reverse walk reads the
-     * leaf marking; every other walker treats a leaf link as one that counts. A new reverse walker that reads it
-     * (or a removed read) fails until this table says so.
+     * Feature 492's reverse walk controls expansion. Feature 541 requires positive leaf evidence
+     * for a one-hop inspection and never expands from it. New or removed reads must change this table.
      */
-    static final Map<String, Integer> LEAF_SITES = Map.of(GS + "GraphTraversalService.java#scanReverse", 1);
+    static final Map<String, Integer> LEAF_SITES = Map.of(
+            GS + "GraphTraversalService.java#scanReverse", 1,
+            RT + "coverage/TestReferenceEvidence.java#qualifies", 1);
 
     private static final Pattern CALL = Pattern.compile("DefaultWalkPolicy(?:\\.counts\\(|::counts)");
     // A walker comparing the marking itself (LinkFacetFields.DEFAULT_WALK_LEAF) bypasses the predicate: caught too.
@@ -196,8 +198,8 @@ class DefaultWalkPolicyCallSitesTest {
     }
 
     @Test
-    @DisplayName("the leaf predicate is read only by the unscoped reverse walk's ring scan")
-    void theLeafPredicateIsReadOnlyByTheImpactWalk() {
+    @DisplayName("only the impact ring and verified test references inspect the leaf marking")
+    void theLeafPredicateHasExactlyTwoRegisteredConsumers() {
         Path root = repoRoot();
         assertThat(callSites(root, LEAF_CALL)).isEqualTo(new TreeMap<>(LEAF_SITES));
     }

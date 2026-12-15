@@ -29,6 +29,8 @@ import io.effective.retrieval.core.api.model.review.ArchitectureSection;
 import io.effective.retrieval.core.api.model.review.TargetReview;
 import io.effective.retrieval.core.runtime.output.ResponseJson;
 import java.util.ArrayList;
+import io.effective.retrieval.core.api.model.TestReferences;
+import io.effective.retrieval.core.runtime.coverage.TestReferencePayload;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -59,6 +61,7 @@ public final class ReviewPacketWire {
      */
     public static int serializedWireSize(ReviewPacket packet) {
         try {
+            if (!packet.testReferences().isEmpty()) return servedBytes(toWire(packet));
             return JSON.writeValueAsBytes(ResponseJson.compact(toWire(packet))).length;
         } catch (RuntimeException | JsonProcessingException ex) {
             return 0;
@@ -95,7 +98,7 @@ public final class ReviewPacketWire {
         // I-1: preserve the advisory zone AND the feature-218 fragments section + feature-232 manifest through
         // byte-stamping so serializedByteSize counts the full payload.
         return new ReviewPacket(stampedMeta, p.deterministic(), p.advisory(), p.fragments(),
-                p.fragmentManifest());
+                p.fragmentManifest(),p.testReferences());
     }
 
     /** Map the packet to the canonical agent-facing wire payload (assemble_review_context.schema.json). */
@@ -119,6 +122,43 @@ public final class ReviewPacketWire {
      */
     public static Map<String, Object> toWire(ReviewPacket packet,
             io.effective.retrieval.core.runtime.schema.EdgeTypeRegistry registry) {
+        if (registry != null && packet.meta().truncated() && !packet.testReferences().isEmpty()) {
+            // A section can be clipped while other targets still have references. Refit in the
+            // selector's subject order when registry posture adds bytes to the final projection.
+            var targets = packet.deterministic().targets();
+            var order = java.util.Comparator.<Integer,String>comparing(i -> targets.get(i).artifactId())
+                    .thenComparingInt(Integer::intValue);
+            var slots = new java.util.TreeMap<Integer,io.effective.retrieval.core.api.model.TestReferences>(order);
+            slots.putAll(packet.testReferences());
+            int limit = Math.min(262144,packet.meta().bounds().maxResponseSize());
+            while (!slots.isEmpty()) {
+                var candidate = new ReviewPacket(packet.meta(),packet.deterministic(),packet.advisory(),
+                        packet.fragments(),packet.fragmentManifest(),slots);
+                int size = 0;
+                for (int i = 0; i < 12; i++) {
+                    var payload = project(withSize(candidate,size),registry);
+                    int actual = servedBytes(payload);
+                    if (actual > limit) break;
+                    if (size == actual) return payload;
+                    size = actual;
+                }
+                var last = slots.lastEntry();
+                int count = last.getValue().items().size();
+                if (count == 0) slots.pollLastEntry();
+                else slots.put(last.getKey(), last.getValue().prefix(count - 1));
+            }
+            packet = withStampedByteSize(new ReviewPacket(packet.meta(),packet.deterministic(),packet.advisory(),
+                    packet.fragments(),packet.fragmentManifest()));
+        }
+        return project(packet,registry);
+    }
+
+    private static int servedBytes(Map<String,Object> payload) {
+        return ResponseJson.toJson(payload).getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+    }
+
+    private static Map<String,Object> project(ReviewPacket packet,
+            io.effective.retrieval.core.runtime.schema.EdgeTypeRegistry registry) {
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("meta", metaPayload(packet.meta()));
         Map<String, Object> completeness = io.effective.retrieval.core.runtime.structure.CompletenessPayload
@@ -131,7 +171,7 @@ public final class ReviewPacketWire {
         if (completeness != null) {
             payload.put("completeness", completeness);
         }
-        payload.put("deterministic", deterministicPayload(packet.deterministic()));
+        payload.put("deterministic", deterministicPayload(packet.deterministic(),packet.testReferences()));
         // Feature 218: the fragments key (real auto-retrieved source bodies) is emitted ONLY on the advisory
         // path (presence-of-key = provenance, like advisory); packet-only responses omit it entirely →
         // byte-identical to the pre-feature deterministic path (US2/SC-002). Ordered before advisory.
@@ -339,13 +379,13 @@ public final class ReviewPacketWire {
 
     // ===== deterministic zone =====
 
-    private static Map<String, Object> deterministicPayload(DeterministicZone zone) {
+    private static Map<String, Object> deterministicPayload(DeterministicZone zone, Map<Integer,TestReferences> refs) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("provenance", zone.provenance());
         out.put("producedBy", zone.producedBy());
         List<Map<String, Object>> targets = new ArrayList<>();
         for (TargetReview t : zone.targets()) {
-            targets.add(targetReviewPayload(t));
+            targets.add(targetReviewPayload(t,refs.get(targets.size())));
         }
         out.put("targets", targets);
         List<Map<String, Object>> followUp = new ArrayList<>();
@@ -374,7 +414,7 @@ public final class ReviewPacketWire {
         return out;
     }
 
-    private static Map<String, Object> targetReviewPayload(TargetReview t) {
+    private static Map<String, Object> targetReviewPayload(TargetReview t, TestReferences refs) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("artifactId", t.artifactId());
         if (t.structure() != null) {
@@ -387,7 +427,9 @@ public final class ReviewPacketWire {
             out.put("impact", impactPayload(t.impact()));
         }
         if (t.coverage() != null) {
-            out.put("coverage", coveragePayload(t.coverage()));
+            var coverage = coveragePayload(t.coverage());
+            if (refs != null) coverage.put("testReferences",TestReferencePayload.of(refs));
+            out.put("coverage",coverage);
         }
         if (t.smells() != null) {
             out.put("smells", smellsPayload(t.smells()));

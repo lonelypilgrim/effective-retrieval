@@ -59,6 +59,12 @@ public final class ReceiptAssembly {
     public static Optional<ReceiptSet> assemble(Collection<String> walkedPaths,
             Map<String, FileSelector> typeDomains, Collection<String> activePluginIds, ReceiptTap tap,
             Incremental incremental) {
+        return assemble(walkedPaths, typeDomains, activePluginIds, tap, incremental, Map.of());
+    }
+
+    public static Optional<ReceiptSet> assemble(Collection<String> walkedPaths,
+            Map<String, FileSelector> typeDomains, Collection<String> activePluginIds, ReceiptTap tap,
+            Incremental incremental, Map<String, Set<String>> suffixes) {
         if (incremental != null && incremental.prior().isEmpty()) {
             return Optional.empty();
         }
@@ -117,7 +123,7 @@ public final class ReceiptAssembly {
             });
             inventory.put(path, new ReceiptSet.InventoryRow(new TreeSet<>(produced.getOrDefault(path, Set.of())), matched));
         }
-        return Optional.of(new ReceiptSet(undetermined, inventory, receipts, unattributed, linkUnattributed));
+        return Optional.of(new ReceiptSet(undetermined, inventory, receipts, unattributed, linkUnattributed, suffixes));
     }
 
     private static boolean carries(String plugin, String path, Incremental incremental) {

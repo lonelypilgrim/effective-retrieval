@@ -31,7 +31,7 @@ class GetTestCoverageSchemaContractTest {
         assertThat(schema.path("inputSchema").path("required").toString()).contains("artifactId");
 
         // status enum carries both ok + test_coverage.not_indexed.
-        JsonNode statusEnum = schema.path("outputSchema").path("properties").path("status").path("enum");
+        JsonNode statusEnum = schema.path("outputSchema").path("oneOf").get(0).path("properties").path("status").path("enum");
         assertThat(statusEnum).isNotEmpty();
         assertThat(statusEnum.toString()).contains("ok", "test_coverage.not_indexed");
 
@@ -39,13 +39,13 @@ class GetTestCoverageSchemaContractTest {
         // coverage page for an unindexed or untested subject carries none. It is still DECLARED,
         // which is what "declares bounded entries" means here, and the `maxItems` pin below is the
         // bound this test is really about.
-        JsonNode required = schema.path("outputSchema").path("required");
+        JsonNode required = schema.path("outputSchema").path("oneOf").get(0).path("required");
         assertThat(required.toString()).contains("status", "subjectId", "notes");
-        assertThat(schema.path("outputSchema").path("properties").fieldNames()).toIterable()
+        assertThat(schema.path("outputSchema").path("oneOf").get(0).path("properties").fieldNames()).toIterable()
                 .contains("entries");
 
         // entries capped at 100; each carries the evidence + confidence enums.
-        JsonNode entries = schema.path("outputSchema").path("properties").path("entries");
+        JsonNode entries = schema.path("outputSchema").path("oneOf").get(0).path("properties").path("entries");
         assertThat(entries.path("maxItems").asInt()).isEqualTo(100);
         JsonNode item = entries.path("items").path("properties");
         assertThat(item.fieldNames()).toIterable()
@@ -55,12 +55,12 @@ class GetTestCoverageSchemaContractTest {
                 .contains("EXACT", "INFERRED", "HEURISTIC");
 
         // notes honesty scalars.
-        JsonNode notes = schema.path("outputSchema").path("properties").path("notes").path("properties");
+        JsonNode notes = schema.path("outputSchema").path("oneOf").get(0).path("properties").path("notes").path("properties");
         assertThat(notes.fieldNames()).toIterable().contains(
                 "callEvidenceCount", "namingOnlyCount", "interfaceAmbiguityCount", "droppedRedundantNaming");
 
         // truncation discipline.
-        JsonNode props = schema.path("outputSchema").path("properties");
+        JsonNode props = schema.path("outputSchema").path("oneOf").get(0).path("properties");
         assertThat(props.fieldNames()).toIterable().contains("truncated", "omittedCount", "followupHandle");
     }
 
@@ -70,7 +70,7 @@ class GetTestCoverageSchemaContractTest {
         // NEVER in `required` (present only on honest-empty results), preserving the bounded contract.
         JsonNode schema = JSON.readTree(Files.readString(schemaFile()));
 
-        JsonNode diagnostics = schema.path("outputSchema").path("properties").path("diagnostics");
+        JsonNode diagnostics = schema.path("outputSchema").path("oneOf").get(0).path("properties").path("diagnostics");
         assertThat(diagnostics.isMissingNode()).isFalse();
         assertThat(diagnostics.path("type").textValue()).isEqualTo("array");
 
@@ -78,10 +78,12 @@ class GetTestCoverageSchemaContractTest {
         JsonNode item = diagnostics.path("items").path("properties");
         assertThat(item.fieldNames()).toIterable().contains("code", "severity", "message");
         assertThat(item.path("code").path("enum").toString())
-                .contains("test_coverage.no_entries", "test_coverage.subject_not_coverable");
+                .contains("test_coverage.no_entries", "test_coverage.subject_not_coverable",
+                        "test_coverage.generation_empty", "index.coverage_empty_extractor",
+                        "index.coverage_violation", "index.census_missing", "index.honest_zero");
 
         // additive: NOT in the required set.
-        JsonNode required = schema.path("outputSchema").path("required");
+        JsonNode required = schema.path("outputSchema").path("oneOf").get(0).path("required");
         assertThat(required.toString()).doesNotContain("diagnostics");
     }
 

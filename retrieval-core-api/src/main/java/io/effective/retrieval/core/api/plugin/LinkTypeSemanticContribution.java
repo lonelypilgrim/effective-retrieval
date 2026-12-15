@@ -35,6 +35,11 @@ public interface LinkTypeSemanticContribution {
     /** The declaring plugin's id. Also the stable tie-break key when two plugins declare one type. */
     String pluginId();
 
+    /** Positive confirmation of a recorded type use, beyond generic walk facets. No resolution or I/O. */
+    default boolean confirmsTypeUse(io.effective.retrieval.core.api.model.Link link) {
+        return false;
+    }
+
     /**
      * Link type name to its semantic tier. Only types this plugin owns; unowned entries are ignored
      * with a diagnostic.

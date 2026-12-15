@@ -87,8 +87,18 @@ public class ExplainRelatedTool {
                     Set.of());
             return facade.explainFlow(new FlowExplanationQuery(from, controls, Set.of(), null));
         }
+        Object scope = values.getOrDefault("allowedLinkTypes", List.of());
+        if (!(scope instanceof List<?> names)) {
+            return invalidParameters("allowedLinkTypes must be an array of strings.");
+        }
+        Set<String> types;
+        try {
+            types = ExplainRelatedRequest.normalizeScope(names);
+        } catch (IllegalArgumentException ex) {
+            return invalidParameters(ex.getMessage());
+        }
         ExplainRelatedRequest request = new ExplainRelatedRequest(from, to, style,
-                integer(values, "maxPaths", 0), integer(values, "maxDepth", 0), string(values, "direction"));
+                integer(values, "maxPaths", 0), integer(values, "maxDepth", 0), string(values, "direction"), types);
         try {
             return facade.explainRelated(request);
         } catch (ExplainRelatedFormatter.InvalidInputException ex) {
@@ -109,10 +119,8 @@ public class ExplainRelatedTool {
     /**
      * Feature 339 — as above, plus the {@code completeness} block immediately before {@code paths}.
      *
-     * <p>{@code explain_related} scopes to ALL registered types: {@code ExplainRelatedRequest} carries no
-     * link-type filter, so there is nothing narrower to fold. Under OPEN-wins that means this surface
-     * always reports {@code open} at this HEAD — which is honest, not a gap, and is why FR-018 puts the
-     * falsifying CLOSED cells on the two filterable surfaces instead.
+     * <p>Fold the types requested even when no path was found. An unscoped walk retains the
+     * full-registry posture. Unknown names keep a scoped result open.
      */
     public static Map<String, Object> toPayload(ProofTrace trace, EdgeTypeRegistry registry) {
         boolean summary = ExplainRelatedRequest.STYLE_SUMMARY.equals(trace.style());
@@ -122,11 +130,15 @@ public class ExplainRelatedTool {
         payload.put("generationId", trace.generationId());
         payload.put("freshness", trace.freshness());
         payload.put("style", trace.style());
+        if (!trace.allowedLinkTypes().isEmpty()) {
+            payload.put("allowedLinkTypes", trace.allowedLinkTypes().stream().sorted().toList());
+        }
 
         Map<String, Object> completeness = CompletenessPayload.of(CompletenessViewMapper.toView(
                 trace.paths().isEmpty(),
                 explainRelatedBounds(trace),
-                registry == null ? null : NegativeClaimPostureFold.merge(registry, registry.knownTypes())));
+                registry == null ? null : NegativeClaimPostureFold.merge(registry,
+                        trace.allowedLinkTypes().isEmpty() ? registry.knownTypes() : trace.allowedLinkTypes())));
         if (completeness != null) {
             payload.put("completeness", completeness);
         }

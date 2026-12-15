@@ -8,6 +8,7 @@ import io.effective.retrieval.core.api.plugin.ArtifactExtractor;
 import io.effective.retrieval.core.api.plugin.LinkExtractor;
 import io.effective.retrieval.core.api.plugin.RetrievalPlugin;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Feature 067 — activates the tests-junit plugin via the {@link RetrievalPlugin} SPI (ServiceLoader).
@@ -68,6 +69,11 @@ public class JUnitRetrievalPlugin implements RetrievalPlugin {
     private final JUnitTestArtifactExtractor artifactExtractor = new JUnitTestArtifactExtractor();
     private final JUnitTestsLinkExtractor linkExtractor = new JUnitTestsLinkExtractor();
     private final JUnitSiblingLinkExtractor siblingLinkExtractor = new JUnitSiblingLinkExtractor();
+
+    @Override
+    public Set<String> receiptInputSuffixes() {
+        return Set.of(".java");
+    }
 
     @Override
     public PluginDescriptor descriptor() {

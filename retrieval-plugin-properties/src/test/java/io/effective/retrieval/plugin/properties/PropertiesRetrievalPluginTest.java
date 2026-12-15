@@ -41,6 +41,7 @@ class PropertiesRetrievalPluginTest {
                 "properties.no_roots_match",
                 "properties.unsafe_path",
                 "properties.defaults_displaced",
+                "properties.discovery_limited", "properties.discovery_changed",
                 // Feature 100 FR-013: unknown-key diagnostic.
                 "properties.unknown_setting",
                 // Feature 288: config-SQL table-reference diagnostics.

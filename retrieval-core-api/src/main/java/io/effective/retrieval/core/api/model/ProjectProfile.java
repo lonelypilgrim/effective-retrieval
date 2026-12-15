@@ -12,8 +12,17 @@ public record ProjectProfile(
         Map<String, Object> pluginSettings,
         List<ManualLinkSpec> manualLinks,
         Map<String, List<String>> sourceRoots,
-        String profileHash
+        String profileHash,
+        boolean profileAbsent
 ) {
+    /** Existing clients do not assert that a profile was absent when the indexer loaded its inputs. */
+    public ProjectProfile(String id, Path projectRoot, List<String> includePatterns, List<String> excludePatterns,
+                          Map<String,Object> pluginSettings, List<ManualLinkSpec> manualLinks,
+                          Map<String,List<String>> sourceRoots, String profileHash) {
+        this(id, projectRoot, includePatterns, excludePatterns, pluginSettings, manualLinks, sourceRoots,
+                profileHash, false);
+    }
+
     public ProjectProfile {
         includePatterns = List.copyOf(includePatterns == null ? List.of() : includePatterns);
         excludePatterns = List.copyOf(excludePatterns == null ? List.of() : excludePatterns);

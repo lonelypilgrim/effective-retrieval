@@ -1,79 +1,64 @@
 package io.effective.retrieval.core.runtime.impact.multi;
 
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
-import java.util.HexFormat;
-import java.util.List;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Feature 531 (FR-016, plan D7): the page cursor of a multi-origin or diff-seeded {@code impact}:
- * {@code base64("o1|" + fingerprint + "|" + offset)}. It binds the resolved origin set by a fingerprint, so replaying
- * it against a different set is detected, never silently paged. The single-origin cursor stays {@code base64(offset)}.
- */
+/** Opaque positions for explicit sets and diff seeds. Legacy multi tokens can only request a restart. */
 public final class OriginCursor {
+    private static final Pattern DIGEST = Pattern.compile("[0-9a-f]{64}");
+    private static final Pattern MULTI = Pattern.compile("o2[|]([0-9a-f]{64})[|]([1-9][0-9]{0,9})");
+    private static final Pattern LEGACY = Pattern.compile("o1[|][0-9a-f]{16}[|][1-9][0-9]{0,8}");
+    private static final Pattern SINGLE = Pattern.compile("[0-9]{1,9}");
+    private static final Decoded INVALID = new Decoded(0, false, true);
+    private static final Decoded MISMATCH = new Decoded(0, true, false);
 
-    private static final Pattern MULTI = Pattern.compile("o1\\|([0-9a-f]{16})\\|(\\d{1,9})");
-    private static final Pattern SINGLE = Pattern.compile("\\d{1,9}");
+    public record Decoded(int offset, boolean mismatch, boolean invalid) {}
 
-    /** A decoded cursor: the offset to serve, or a mismatch / invalid outcome that serves page 1. */
-    public record Decoded(int offset, boolean mismatch, boolean invalid) {
-    }
+    private OriginCursor() {}
 
-    private OriginCursor() {
-    }
-
-    /** The first 16 hex characters of SHA-256 over the newline-joined ascending resolved origin ids. */
-    public static String fingerprint(List<String> ascendingResolvedIds) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256")
-                    .digest(String.join("\n", ascendingResolvedIds).getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest).substring(0, 16);
-        } catch (NoSuchAlgorithmException ex) {
-            throw new IllegalStateException(ex);
-        }
+    public static boolean validFingerprint(String value) {
+        return value != null && DIGEST.matcher(value).matches();
     }
 
     public static String encode(String fingerprint, int offset) {
-        return Base64.getEncoder().encodeToString(("o1|" + fingerprint + "|" + offset)
-                .getBytes(StandardCharsets.UTF_8));
+        if (offset <= 0 || !validFingerprint(fingerprint)) throw new IllegalArgumentException("Invalid impact position");
+        return Base64.getEncoder().encodeToString(("o2|" + fingerprint + "|" + offset)
+                .getBytes(StandardCharsets.US_ASCII));
     }
 
-    /**
-     * A blank cursor is page 1. A multi cursor with this fingerprint gives its offset; with another fingerprint, or a
-     * single-origin cursor, it is a mismatch; anything else is invalid.
-     */
     public static Decoded decode(String cursor, String fingerprint) {
-        if (cursor == null || cursor.isBlank()) {
-            return new Decoded(0, false, false);
-        }
-        String text = text(cursor);
-        if (text == null) {
-            return new Decoded(0, false, true);
-        }
-        Matcher multi = MULTI.matcher(text);
-        if (multi.matches()) {
-            return multi.group(1).equals(fingerprint)
-                    ? new Decoded(Integer.parseInt(multi.group(2)), false, false)
-                    : new Decoded(0, true, false);
-        }
-        return SINGLE.matcher(text).matches() ? new Decoded(0, true, false) : new Decoded(0, false, true);
+        return decode(cursor, fingerprint, Long.MAX_VALUE);
     }
 
-    /** Whether {@code cursor} is a well-formed multi-origin cursor (a single-origin request treats it as a mismatch). */
+    /** Compare scope before offset bounds. A smaller new result is still a change of scope. */
+    public static Decoded decode(String cursor, String fingerprint, long total) {
+        if (cursor == null || cursor.isBlank()) return new Decoded(0, false, false);
+        String text = text(cursor);
+        if (LEGACY.matcher(text).matches() || SINGLE.matcher(text).matches()) return MISMATCH;
+        var match = MULTI.matcher(text);
+        if (!match.matches()) return INVALID;
+        long offset = Long.parseLong(match.group(2));
+        if (offset > Integer.MAX_VALUE) return INVALID;
+        if (!match.group(1).equals(fingerprint)) return MISMATCH;
+        return offset >= total ? INVALID : new Decoded((int) offset, false, false);
+    }
+
     public static boolean isMultiCursor(String cursor) {
-        String text = cursor == null ? null : text(cursor);
-        return text != null && MULTI.matcher(text).matches();
+        String value = text(cursor);
+        var match = MULTI.matcher(value);
+        return LEGACY.matcher(value).matches()
+                || match.matches() && Long.parseLong(match.group(2)) <= Integer.MAX_VALUE;
     }
 
     private static String text(String cursor) {
+        if (cursor == null || cursor.length() > 128) return "";
         try {
-            return new String(Base64.getDecoder().decode(cursor), StandardCharsets.UTF_8);
+            byte[] bytes = Base64.getDecoder().decode(cursor);
+            if (!Base64.getEncoder().encodeToString(bytes).equals(cursor)) return "";
+            return new String(bytes, StandardCharsets.US_ASCII);
         } catch (IllegalArgumentException ex) {
-            return null;
+            return "";
         }
     }
 }

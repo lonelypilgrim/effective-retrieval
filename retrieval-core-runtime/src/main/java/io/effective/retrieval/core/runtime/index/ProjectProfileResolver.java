@@ -344,7 +344,7 @@ public class ProjectProfileResolver {
     private ProjectProfile copyWithSourceRoots(ProjectProfile profile, Map<String, List<String>> sourceRoots) {
         return new ProjectProfile(profile.id(), profile.projectRoot(), profile.includePatterns(),
                 profile.excludePatterns(), profile.pluginSettings(), profile.manualLinks(), sourceRoots,
-                profile.profileHash());
+                profile.profileHash(), profile.profileAbsent());
     }
 
     static Map<String, List<String>> sourceRootsByKind(List<ProjectProfileRootResolver.ResolvedRoot> roots) {

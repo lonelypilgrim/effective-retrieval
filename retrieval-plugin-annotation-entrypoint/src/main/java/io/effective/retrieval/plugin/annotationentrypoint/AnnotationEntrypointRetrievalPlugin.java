@@ -9,6 +9,7 @@ import io.effective.retrieval.core.api.plugin.LinkExtractor;
 import io.effective.retrieval.core.api.plugin.RetrievalPlugin;
 import io.effective.retrieval.core.api.plugin.RoleClassifier;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Feature 249 (B2, D9) — the framework-agnostic annotation-entrypoint plugin. It reads its trigger
@@ -57,6 +58,11 @@ public class AnnotationEntrypointRetrievalPlugin implements RetrievalPlugin {
             new AnnotationEntrypointRoleClassifier();
     private final AnnotationEntrypointMethodLinkExtractor methodLinkExtractor =
             new AnnotationEntrypointMethodLinkExtractor();
+
+    @Override
+    public Set<String> receiptInputSuffixes() {
+        return Set.of(".java");
+    }
 
     @Override
     public PluginDescriptor descriptor() {

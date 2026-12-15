@@ -391,6 +391,11 @@ class CliTemporaryServiceLifecycleTest {
             entered("architecture");
             return inner.getArchitecture();
         }
+        @Override public io.effective.retrieval.core.runtime.coverage.CoveragePageRead getTestCoveragePage(
+                String subject, io.effective.retrieval.core.runtime.coverage.CoveragePageRequest request) {
+            entered("coverage", subject);
+            return inner.getTestCoveragePage(subject, request);
+        }
         @Override public TestCoverageView getTestCoverage(String subject) {
             entered("coverage", subject);
             return inner.getTestCoverage(subject);

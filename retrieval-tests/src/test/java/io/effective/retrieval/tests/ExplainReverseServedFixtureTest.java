@@ -122,6 +122,28 @@ class ExplainReverseServedFixtureTest {
                         + FEIGN_CLIENT);
     }
 
+    @Test
+    void onlyTheExplicitlyAllowedCrossPluginRouteCanBeExplained() {
+        ExplainRelatedTool tool = new ExplainRelatedTool(new McpRetrievalFacade(service));
+        for (String type : List.of("feign.http.invokes", "spring.http.invokes")) {
+            ProofTrace trace = (ProofTrace) tool.handle(Map.of("from", ENDPOINT, "to", FEIGN_CLIENT,
+                    "direction", "reverse", "maxDepth", 1, "allowedLinkTypes", List.of(type)));
+            if (type.startsWith("feign")) {
+                ProofHop hop = onlyHop(trace);
+                assertThat(hop.reversed()).isTrue();
+                assertThat(hop.linkType()).isEqualTo(type);
+                assertThat(hop.linkFields()).containsEntry("verb", "GET");
+                assertThat(cited(trace, hop)).isNotEmpty().allMatch(row -> row.startsWith(FEIGN_CLIENT + "|"));
+            } else {
+                assertThat(trace.paths()).isEmpty();
+                assertThat(trace.whyNot().message()).contains("allowedLinkTypes");
+            }
+            String actual = cli("explain", ENDPOINT, FEIGN_CLIENT, "--direction", "reverse",
+                    "--max-depth", "1", "--link-types", type, "--format", "json");
+            assertThat(actual).isEqualTo(ResponseJson.toJson(ExplainRelatedTool.toPayload(trace, registry())));
+        }
+    }
+
     private static void assertReverseMatchesForward(String client, String linkType, String servedFields) {
         ProofTrace reverse = explain(ENDPOINT, client, "reverse");
         ProofTrace forward = explain(client, ENDPOINT, "forward");

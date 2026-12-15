@@ -10,6 +10,7 @@ import io.effective.retrieval.core.api.plugin.RetrievalPlugin;
 import io.effective.retrieval.core.api.plugin.RoleClassifier;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Feature 350 (ROADMAP #187) — the JAX-RS plugin. Mints one {@code jaxrs.endpoint} per designator
@@ -58,6 +59,11 @@ public class JaxrsRetrievalPlugin implements RetrievalPlugin {
     private final JaxrsMountedUnderLinkExtractor mountedUnderLinkExtractor =
             new JaxrsMountedUnderLinkExtractor();
     private final JaxrsRoleClassifier roleClassifier = new JaxrsRoleClassifier();
+
+    @Override
+    public Set<String> receiptInputSuffixes() {
+        return Set.of(".java");
+    }
 
     @Override
     public PluginDescriptor descriptor() {

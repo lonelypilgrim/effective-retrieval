@@ -303,7 +303,7 @@ public class McpServerMain {
             // Shares the TestCoverageService path with the CLI `test-coverage` command (constitution V).
             io.effective.retrieval.mcp.tools.GetTestCoverageTool getTestCoverageTool =
                     new io.effective.retrieval.mcp.tools.GetTestCoverageTool(facade);
-            gateway.register(getTestCoverageTool.descriptor(), getTestCoverageTool::handle);
+            CoverageRegistration.register(gateway, getTestCoverageTool);
         }
         // Feature 086: assemble_fix_context — deterministic, no-LLM, evidence-backed change-context for ONE
         // java.method. Shares the FixContextService path with the CLI `fix-context` command (constitution V).
@@ -530,16 +530,13 @@ public class McpServerMain {
                                     : result;
                         }));
         ImpactTool impactTool = new ImpactTool(facade);
-        gateway.register(impactTool.descriptor(), io.effective.retrieval.mcp.render.RenderDispatch.wrap(
-                impactTool::handle,
-                (result, fmt) -> new io.effective.retrieval.mcp.render.ImpactRenderer(fmt).render(result),
-                // 130 US2: JSON mode emits the compact ArtifactRef payload (Map), not the raw record.
-                (result, isJson) -> isJson ? ImpactTool.toPayload(result, runtimeFactory == null ? null : runtimeFactory.edgeTypeRegistry()) : result));
+        ImpactRegistration.register(gateway, impactTool, facade,
+                runtimeFactory == null ? null : runtimeFactory.edgeTypeRegistry());
         if (advanced) { // Feature 182: explain_related (replaces explain_flow) is Advanced-tier.
         ExplainRelatedTool explainTool = new ExplainRelatedTool(facade);
-        gateway.register(explainTool.descriptor(), io.effective.retrieval.mcp.render.RenderDispatch.wrap(
+        gateway.register(explainTool.descriptor(), io.effective.retrieval.mcp.render.RenderDispatch.wrapEnvelope(
                 explainTool::handle,
-                (result, fmt) -> explainRelatedRender(result, fmt),
+                McpServerMain::explainRelatedRender,
                 (result, isJson) -> explainRelatedPayload(result, isJson,
                         runtimeFactory == null ? null : runtimeFactory.edgeTypeRegistry())));
         // Feature 176: trace_boundary_flow merges trace_from_entrypoint + trace_from_table.
@@ -814,7 +811,7 @@ public class McpServerMain {
                 "prompt", "seedArtifactIds", "intent", "maxArtifacts", "maxLinks", "maxEvidencePerArtifact",
                 "maxResponseSize", "followUpHintLimit", "maxRelationshipPaths", "includeSourceSnippets",
                 "includeRankExplanation", "detailLevel", "allowedKinds", "excludedKinds", "deliveryPolicy"));
-        m.put("resolve_symbol", Set.of("name", "kind", "limit", "responseFormat", "deliveryPolicy"));
+        m.put("resolve_symbol", Set.of("name", "kind", "limit", "callerTargets", "callerPage", "responseFormat", "deliveryPolicy"));
         m.put("find_unreferenced", Set.of(
                 "mode", "linkType", "kind", "module", "path", "limit", "cursor", "productionOnly",
                 "deliveryPolicy"));
@@ -878,7 +875,7 @@ public class McpServerMain {
                 "maxLineLength", "pathPrefix", "pathGlob", "extension", "include",
                 "deliveryPolicy")); // MADD-supported; include = Feature-179 section-retention.
         m.put("get_architecture", Set.of("projectRoot"));
-        m.put("get_test_coverage", Set.of("detailLevel", "artifactId", "projectRoot"));
+        m.put("get_test_coverage", Set.of("detailLevel", "artifactId", "projectRoot", "cursor", "deliveryPolicy"));
         m.put("assemble_fix_context", Set.of(
                 "detailLevel", "artifactId", "projectRoot", "tokenBudget", "intent", "include",
                 "deliveryPolicy")); // MADD-supported; include = Feature-179 section-retention.
@@ -988,14 +985,13 @@ public class McpServerMain {
     // Feature 182: explain_related render/payload dispatch handles BOTH result types — the any→any
     // ProofTrace (with to) and the forward-flow FlowExplanationResult (no to) — plus the
     // invalid_parameters Map envelope. The forward-flow case carries the former explain_flow shape.
-    private static String explainRelatedRender(Object result, io.effective.retrieval.mcp.render.ResponseFormat fmt) {
+    private static Map<String, Object> explainRelatedRender(Object result, io.effective.retrieval.mcp.render.ResponseFormat fmt) {
         if (result instanceof io.effective.retrieval.core.runtime.explain.ProofTrace trace) {
-            return new io.effective.retrieval.mcp.render.ExplainRelatedRenderer(fmt).render(trace);
+            return new RenderedProof(trace, fmt);
         }
-        if (result instanceof io.effective.retrieval.core.api.model.FlowExplanationResult flow) {
-            return new io.effective.retrieval.mcp.render.ExplainFlowRenderer(fmt).render(flow);
-        }
-        return String.valueOf(result);
+        String text = result instanceof io.effective.retrieval.core.api.model.FlowExplanationResult flow
+                ? new io.effective.retrieval.mcp.render.ExplainFlowRenderer(fmt).render(flow) : String.valueOf(result);
+        return io.effective.retrieval.mcp.render.RenderDispatch.envelope(text, fmt);
     }
 
     private static Object explainRelatedPayload(Object result, boolean isJson,
@@ -1114,9 +1110,9 @@ public class McpServerMain {
             // (Jackson serializes that record natively — past the pass-0 tree walk inside toJson).
             // ResponseJson.toJson re-canonicalizes idempotently → the 179 byte-seam invariant
             // (direct == cached == full-fetch bytes) is unchanged.
-            Object canonical = io.effective.retrieval.core.runtime.output.MapOrderCanonicalizer
-                    .canonicalize(transportResult(toolName, gateway.invoke(toolName, arguments)));
-            Object delivered = maddDeliver(toolName, canonical, arguments, gateway);
+            Object raw = transportResult(toolName, gateway.invoke(toolName, arguments));
+            Object canonical = io.effective.retrieval.core.runtime.output.MapOrderCanonicalizer.canonicalize(raw);
+            Object delivered = maddDeliver(toolName, canonical, arguments, gateway, raw);
             if (tracing) {
                 // Every argument is computed INSIDE the guard: evaluating them for a disabled
                 // trace would serialize the canonical result on every call of every untraced
@@ -1139,12 +1135,11 @@ public class McpServerMain {
 
     /**
      * Feature 179 (R1 / FR-002–FR-010): the MADD delivery seam. For a MADD-supported tool with an
-     * installed cache, runs the auto/defer/direct decision (canonical-serialize-once, size, cache or
-     * deliver). For every other case it applies the RELOCATED hard truncation (moved out of
+     * installed cache, apply delivery policy with the original stamp. Otherwise apply hard truncation (moved out of
      * {@code McpToolGateway.invoke}), preserving pre-MADD direct framing byte-for-byte.
      */
     private static Object maddDeliver(String toolName, Object canonical, Map<String, Object> arguments,
-                                      McpToolGateway gateway) {
+                                      McpToolGateway gateway, Object raw) {
         var descriptor = gateway.descriptorFor(toolName).orElse(null);
         if (descriptor == null) {
             return canonical; // unknown descriptor (e.g. status tools without a bound) — pass through.
@@ -1155,14 +1150,19 @@ public class McpServerMain {
                         : null;
         if (decision == null) {
             // Not MADD-supported (or MADD not installed): apply the relocated hard truncation directly.
-            return gateway.truncator().enforce(descriptor, canonical, arguments);
+            // Canonicalization copies maps. The unflattened proof still carries its immutable trace.
+            return gateway.truncator().enforce(descriptor, raw instanceof RenderedProof ? raw : canonical, arguments);
         }
-        boolean autoDefault = gateway.maddContext().config().autoDefaultEnabled();
+        boolean autoDefault = !"get_test_coverage".equals(toolName) && gateway.maddContext().config().autoDefaultEnabled();
         Object rawPolicy = arguments == null ? null : arguments.get("deliveryPolicy");
         io.effective.retrieval.mcp.madd.DeliveryPolicy policy =
                 io.effective.retrieval.mcp.madd.DeliveryPolicy.resolve(
                         rawPolicy == null ? null : String.valueOf(rawPolicy), autoDefault);
-        return decision.deliver(toolName, canonical, descriptor, policy);
+        if (raw instanceof StampedPayload page && page.stamp == null) {
+            return gateway.truncator().enforce(descriptor, canonical, arguments);
+        }
+        return decision.deliver(toolName, canonical, descriptor, policy,
+                raw instanceof StampedPayload page ? page.stamp : null);
     }
 
     /**

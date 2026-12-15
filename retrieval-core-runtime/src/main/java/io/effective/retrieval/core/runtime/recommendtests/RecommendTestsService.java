@@ -61,6 +61,18 @@ public final class RecommendTestsService {
         if (!result.ok() || snapshot == null) {
             return result;
         }
+        var packed = pack(projectRoot,manifestStore,snapshot,result);
+        if (!packed.ok()) return packed;
+        var refs = io.effective.retrieval.core.runtime.coverage.TestReferenceEvidence.forRequest(
+                projectRoot,manifestStore,snapshot,packed.changeSet());
+        if (refs == null) return packed;
+        var fitted = io.effective.retrieval.core.runtime.coverage.TestReferencePayload.fit(refs,
+                RecommendationPayload.toPayload(packed),RecommendTestsReadModel.RESPONSE_SIZE_CEILING);
+        return fitted == null ? packed : packed.withTestReferences(fitted);
+    }
+
+    private RecommendTestsResult pack(Path projectRoot, IndexingManifestStore manifestStore,
+                                       GraphSnapshot snapshot, RecommendTestsResult result) {
         List<Diagnostic> signals = TestCoverageService.recallSignals(projectRoot, manifestStore);
         if (signals.isEmpty()) {
             return new RecommendationResponsePacker().pack(result);

@@ -187,4 +187,26 @@ class ReceiptsBundleTest {
         assertThat(ReceiptFixtures.receipts(target)).isPresent()
                 .get().extracting(ReceiptsFullRunTest::rows).isEqualTo(ReceiptsFullRunTest.EXPECTED);
     }
+
+    @Test
+    void anUnavailableSummaryCannotExportOrReviveOldBytesOnEitherEnd() throws IOException {
+        Path root = ReceiptFixtures.tree(dir.resolve("source"));
+        ReceiptFixtures.index(root, true);
+        io.effective.retrieval.core.runtime.index.ReceiptWriteFault.publish(root);
+        assertThat(SkipReceiptSidecar.path(IndexingCoordinator.workspacePath(root))).isRegularFile();
+        Path bundle = dir.resolve("unavailable.bundle");
+        var exporter = ReceiptFixtures.factory().create(root);
+        try {
+            exporter.loadStoredIndex(root);
+            assertThat(exporter.exportSnapshot(bundle).freshness()).isNotEqualTo("FAILED");
+        } finally {
+            exporter.release();
+        }
+        assertThat(entries(bundle)).doesNotContainKey(RECEIPTS);
+        Path target = indexedTarget();
+        assertThat(importInto(target, bundle).freshness()).isNotEqualTo("FAILED");
+        assertThat(ReceiptFixtures.summary(target).unavailableReason()).isEqualTo("sidecar_write_failed");
+        assertThat(ReceiptFixtures.receipts(target)).isEmpty();
+        assertThat(SkipReceiptSidecar.path(IndexingCoordinator.workspacePath(target))).doesNotExist();
+    }
 }

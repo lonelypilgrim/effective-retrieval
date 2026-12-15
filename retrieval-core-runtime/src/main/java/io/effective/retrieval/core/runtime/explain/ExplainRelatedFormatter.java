@@ -74,12 +74,12 @@ public final class ExplainRelatedFormatter {
                     "from and to are the same artifact; no relation to prove.", from, to,
                     request.maxDepth(), null);
             return new ProofTrace(from, to, null, "SELF", request.style(),
-                    List.of(), whyNot, List.of(), false, List.of());
+                    List.of(), whyNot, List.of(), false, List.of(), request.allowedLinkTypes());
         }
 
         // Rule 3: ONE snapshot load + the SAME target-mode BFS as the public traverse().
         RetrievalService.TraverseQuery query = new RetrievalService.TraverseQuery(
-                from, to, request.maxDepth(), request.maxPaths(), java.util.Set.of(),
+                from, to, request.maxDepth(), request.maxPaths(), request.allowedLinkTypes(),
                 directionOf(request.direction()));
         RetrievalService.TraverseWithSnapshot withSnapshot = service.traverseWithSnapshot(query);
         RetrievalService.TraverseResult result = withSnapshot.result();
@@ -161,8 +161,11 @@ public final class ExplainRelatedFormatter {
             }
             return whyNotTrace(request, from, to, generationId, freshness, diagnostics,
                     new WhyNot(WhyNot.NO_PATH_WITHIN_BOUNDS,
-                            "No path connects from and to within the searched depth bound; widen maxDepth "
-                                    + "or check the ids." + directionalHint(request.direction()),
+                            request.allowedLinkTypes().isEmpty()
+                                    ? "No path connects from and to within the searched depth bound; widen maxDepth "
+                                    + "or check the ids." + directionalHint(request.direction())
+                                    : "No path within allowedLinkTypes and the searched depth. Check the scope, "
+                                    + "depth and ids." + directionalHint(request.direction()),
                             from, to, request.maxDepth(), null));
         }
 
@@ -175,7 +178,7 @@ public final class ExplainRelatedFormatter {
         paths.sort(PATH_ORDER);
         List<EvidenceRecord> packet = table.records();
         return new ProofTrace(from, to, generationId, freshness, request.style(),
-                paths, null, packet, result.truncated(), diagnostics);
+                paths, null, packet, result.truncated(), diagnostics, request.allowedLinkTypes());
     }
 
     /**
@@ -315,7 +318,7 @@ public final class ExplainRelatedFormatter {
                                    String generationId, String freshness, List<String> diagnostics,
                                    WhyNot whyNot) {
         return new ProofTrace(from, to, generationId, freshness, request.style(),
-                List.of(), whyNot, List.of(), false, diagnostics);
+                List.of(), whyNot, List.of(), false, diagnostics, request.allowedLinkTypes());
     }
 
     /** Feature 343: the plugin-owned {@code Link.fields} key carrying the invocation form. */

@@ -47,7 +47,7 @@
     }
   },
   "outputSchema": {
-    "description": "Complete ordered recommendations under262144 compact UTF8 content bytes, or explicit refusal. EVIDENCE-KIND tiers, never a synthetic EXACT; absence means no link found, NEVER that no test exists.",
+    "description": "Complete ordered recommendations under262144 compact UTF8 content bytes, or explicit refusal. EVIDENCE-KIND tiers, never a synthetic EXACT; absence means no link found, NEVER that no test exists. Optional testReferences are shed before any recommendation. A smaller standard/full cached read may omit only this section before refusing.",
     "oneOf": [
       {
         "type": "object",
@@ -152,6 +152,9 @@
                 "$ref": "#/$defs/recommendationRefusalDelivery"
               }
             ]
+          },
+          "testReferences": {
+            "$ref": "#/$defs/testReferences"
           }
         },
         "required": [
@@ -429,6 +432,24 @@
                 }
               ]
             }
+          },
+          {
+            "anyOf": [
+              {
+                "not": {
+                  "required": [
+                    "testReferences"
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "status": {
+                    "const": "ok"
+                  }
+                }
+              }
+            ]
           }
         ]
       },
@@ -1412,6 +1433,465 @@
                         }
                       }
                     ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "testReferenceFields": {
+        "type": "object",
+        "properties": {
+          "subjectId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "testClassId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "testClass": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "linkId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ownerId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourcePath": {
+            "type": "string",
+            "minLength": 1
+          },
+          "producer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lineStart": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "lineEnd": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "precision": {
+            "const": "EXACT_RANGE"
+          },
+          "confidence": {
+            "enum": [
+              "EXACT",
+              "MANUAL",
+              "INFERRED",
+              "HEURISTIC"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "testReferences": {
+        "type": "object",
+        "description": "Optional experimental class-level test references. Merge itemsDefaults into each item, with the item winning. The local owner proves discovery only. Absence is inconclusive.",
+        "required": [
+          "partial",
+          "caveat"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/$defs/testReferenceFields"
+            }
+          },
+          "itemsDefaults": {
+            "$ref": "#/$defs/testReferenceFields"
+          },
+          "partial": {
+            "type": "boolean"
+          },
+          "caveat": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "items"
+                ]
+              },
+              {
+                "properties": {
+                  "partial": {
+                    "const": true
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "subjectId"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "subjectId"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "testClassId"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "testClassId"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "testClass"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "testClass"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "sourceId"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "sourceId"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "linkId"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "linkId"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "ownerId"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "ownerId"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "sourcePath"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "sourcePath"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "producer"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "producer"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "reason"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "reason"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "lineStart"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "lineStart"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "lineEnd"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "lineEnd"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "precision"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "precision"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "confidence"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "confidence"
+                      ]
+                    }
                   }
                 }
               }

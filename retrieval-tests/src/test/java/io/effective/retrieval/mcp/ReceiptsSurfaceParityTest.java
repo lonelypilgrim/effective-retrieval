@@ -163,4 +163,204 @@ class ReceiptsSurfaceParityTest {
             service.release();
         }
     }
+
+    @Test
+    void pendingPublicationMasksBothValidAndDamagedReceiptsUntilRecovery() throws Exception {
+        Path root = ReceiptFixtures.tree(dir.resolve("project"));
+        ReceiptFixtures.index(root, true);
+        var workspace = IndexingCoordinator.workspacePath(root);
+        var publication = workspace.resolve("index-publication.json");
+        var sidecar = SkipReceiptSidecar.path(workspace);
+        byte[] complete = Files.readAllBytes(publication);
+        byte[] receipts = Files.readAllBytes(sidecar);
+        RetrievalService service = ReceiptFixtures.factory().create(root);
+        RetrievalCliFacade cli = RetrievalCliFacade.withRuntimeFactory(ReceiptFixtures.factory());
+        try {
+            service.loadStoredIndex(root);
+            cli.switchProject(root);
+            var gateway = McpServerMain.gatewayForTier(true, new McpRetrievalFacade(service), null);
+            var listing = Query.of("limit", 2);
+            var lookup = Query.of("path", "src/both.alpha");
+            var baseline = boundAnswer(gateway, cli, root, listing, 0);
+            var details = boundAnswer(gateway, cli, root, lookup, 0);
+            assertThat(baseline.path("status").asText()).isEqualTo("OK");
+            assertThat(baseline.path("generationId").asText()).isEqualTo(service.status().artifactGenerationId());
+            assertThat(details.path("path").asText()).isEqualTo("src/both.alpha");
+            assertThat(details.path("status").asText()).isEqualTo("IN_SCOPE");
+
+            var pending = (com.fasterxml.jackson.databind.node.ObjectNode) JSON.readTree(complete);
+            pending.put("phase", "PENDING");
+            JSON.writeValue(publication.toFile(), pending);
+            JsonNode unavailable = JSON.valueToTree(Map.of("status", "RECEIPTS_UNAVAILABLE",
+                    "reason", "publication_unavailable"));
+            assertThat(boundAnswer(gateway, cli, root, listing, 0)).isEqualTo(unavailable);
+            assertThat(boundAnswer(gateway, cli, root, lookup, 0)).isEqualTo(unavailable);
+            var invalid = boundAnswer(gateway, cli, root, Query.of("path", "../bad.alpha"), 2);
+            assertThat(invalid.path("error").asText()).isEqualTo("index.receipt_path_outside_root");
+            var conflict = boundAnswer(gateway, cli, root, Query.of("path", "x", "limit", 1), 2);
+            assertThat(conflict.path("error").asText()).isEqualTo("index.receipt_arguments_conflict");
+
+            Files.writeString(sidecar, "wrong digest");
+            assertThat(boundAnswer(gateway, cli, root, lookup, 0)).isEqualTo(unavailable);
+            Files.write(publication, complete);
+            assertThat(boundAnswer(gateway, cli, root, lookup, 0)).isEqualTo(
+                    JSON.valueToTree(Map.of("status", "RECEIPTS_UNAVAILABLE", "reason", "digest_mismatch")));
+            Files.write(sidecar, receipts);
+            assertThat(boundAnswer(gateway, cli, root, listing, 0)).isEqualTo(baseline);
+            assertThat(boundAnswer(gateway, cli, root, lookup, 0)).isEqualTo(details);
+        } finally {
+            cli.close();
+            service.release();
+        }
+    }
+
+    private JsonNode boundAnswer(McpToolGateway gateway, RetrievalCliFacade cli, Path root, Query query,
+            int expectedExit) throws Exception {
+        Map<String, Object> arguments = new LinkedHashMap<>(query.mcp());
+        arguments.put("action", "receipts");
+        arguments.put("projectRoot", root.toString());
+        var response = ServedReplyFixture.call(gateway, TOOL, arguments).restored();
+        assertThat(SchemaValidator.validate(ServedSchemas.served().outputSchema(TOOL), response)).isEmpty();
+
+        var out = new ByteArrayOutputStream();
+        var args = new ArrayList<>(List.of("index", "receipts"));
+        args.addAll(query.cli());
+        int exit = JavaRetrievalCli.execute(args.toArray(String[]::new), cli,
+                new PrintStream(out, true, StandardCharsets.UTF_8),
+                new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8));
+        assertThat(exit).isEqualTo(expectedExit);
+        assertThat(JSON.readTree(out.toByteArray())).isEqualTo(response);
+        return response;
+    }
+
+    @Test
+    void aCursorMustFollowItsOriginalFiltersOnBothInterfaces() throws Exception {
+        Path root = ReceiptFixtures.tree(dir.resolve("project"));
+        ReceiptFixtures.index(root, true);
+        RetrievalService service = ReceiptFixtures.factory().create(root);
+        try {
+            service.loadStoredIndex(root);
+            String plugin = ReceiptFixtures.ALPHA;
+            var first = ask(service, root, Query.of("reason", "parse_failed", "plugin", plugin, "limit", 1));
+            String cursor = first.cli().path("nextCursor").asText();
+            assertThat(first.mcp()).isEqualTo(first.cli());
+            assertThat(cursor).isNotBlank();
+            var rest = ask(service, root, Query.of("cursor", cursor, "limit", 4, "plugin", plugin,
+                    "reason", "parse_failed"));
+            assertThat(rest.exit()).isZero();
+            assertThat(rest.mcp()).isEqualTo(rest.cli());
+            assertThat(rest.mcp().path("totals")).isEqualTo(first.cli().path("totals"));
+            assertThat(rest.mcp().path("receipts").size()).isEqualTo(3);
+            assertThat(rest.mcp().path("receipts").get(0).path("path").asText()).isEqualTo("src/bad2.alpha");
+            assertThat(rest.mcp().has("nextCursor")).isFalse();
+            for (Query changed : List.of(Query.of("cursor", cursor), Query.of("plugin", plugin, "cursor", cursor),
+                    Query.of("reason", "parse_failed", "cursor", cursor),
+                    Query.of("plugin", plugin, "reason", "too_large", "cursor", cursor))) {
+                var result = ask(service, root, changed);
+                assertThat(result.exit()).as(changed.toString()).isEqualTo(2);
+                assertThat(result.cli()).isEqualTo(result.mcp());
+                assertThat(result.cli().path("error").asText()).isEqualTo("index.receipt_cursor_stale");
+            }
+        } finally {
+            service.release();
+        }
+    }
+
+    @Test
+    void aFailedOptionalWriteIsExplicitUntilPublicationBecomesUncertain() throws Exception {
+        Path root = ReceiptFixtures.tree(dir.resolve("project"));
+        ReceiptFixtures.index(root, true);
+        io.effective.retrieval.core.runtime.index.ReceiptWriteFault.publish(root);
+        var service = ReceiptFixtures.factory().create(root);
+        var cli = RetrievalCliFacade.withRuntimeFactory(ReceiptFixtures.factory());
+        try {
+            service.loadStoredIndex(root);
+            cli.switchProject(root);
+            var gateway = McpServerMain.gatewayForTier(true, new McpRetrievalFacade(service), null);
+            var listing = Query.of("limit", 1);
+            var path = Query.of("path", "src/both.alpha");
+            var expected = JSON.valueToTree(Map.of("status", "RECEIPTS_UNAVAILABLE", "reason", "sidecar_write_failed"));
+            assertThat(boundAnswer(gateway, cli, root, listing, 0)).isEqualTo(expected);
+            assertThat(boundAnswer(gateway, cli, root, path, 0)).isEqualTo(expected);
+            var file = IndexingCoordinator.workspacePath(root).resolve("index-publication.json").toFile();
+            var pending = (com.fasterxml.jackson.databind.node.ObjectNode) JSON.readTree(file);
+            pending.put("phase", "PENDING");
+            JSON.writeValue(file, pending);
+            var masked = JSON.valueToTree(Map.of("status", "RECEIPTS_UNAVAILABLE", "reason", "publication_unavailable"));
+            assertThat(boundAnswer(gateway, cli, root, listing, 0)).isEqualTo(masked);
+            assertThat(boundAnswer(gateway, cli, root, path, 0)).isEqualTo(masked);
+        } finally {
+            cli.close();
+            service.release();
+        }
+    }
+
+    private void assertCursorStale(Path root, String cursor, String generation, String digest) throws Exception {
+        var service = ReceiptFixtures.factory().create(root);
+        try {
+            service.loadStoredIndex(root);
+            assertThat(ReceiptFixtures.manifest(root).generationId()).isEqualTo(generation);
+            assertThat(ReceiptFixtures.summary(root).sidecarSha256()).isEqualTo(digest);
+            assertThat(ReceiptFixtures.receipts(root)).isPresent();
+            var restart = ask(service, root, Query.of("limit", 1));
+            assertThat(restart.exit()).isZero();
+            assertThat(restart.cli()).isEqualTo(restart.mcp());
+            assertThat(restart.cli().path("generationId").asText()).isEqualTo(generation);
+            var answer = ask(service, root, Query.of("cursor", cursor));
+            assertThat(answer.exit()).isEqualTo(2);
+            assertThat(answer.cli()).isEqualTo(answer.mcp());
+            assertThat(answer.cli().path("error").asText()).isEqualTo("index.receipt_cursor_stale");
+        } finally {
+            service.release();
+        }
+    }
+
+    @Test
+    void replayAgainstAnotherRootGenerationOrVerifiedDigestRequiresARestart() throws Exception {
+        Path root = ReceiptFixtures.tree(dir.resolve("original"));
+        String generation = ReceiptFixtures.index(root, true).artifactGenerationId();
+        String digest = ReceiptFixtures.summary(root).sidecarSha256();
+        var service = ReceiptFixtures.factory().create(root);
+        Path bundle = dir.resolve("same.bundle");
+        String cursor;
+        try {
+            service.loadStoredIndex(root);
+            var first = ask(service, root, Query.of("limit", 1));
+            cursor = first.mcp().path("nextCursor").asText();
+            assertThat(cursor).isNotEmpty();
+            assertThat(first.cli()).isEqualTo(first.mcp());
+            assertThat(service.exportSnapshot(bundle).freshness()).isNotEqualTo("FAILED");
+        } finally {
+            service.release();
+        }
+
+        Path imported = ReceiptFixtures.tree(dir.resolve("imported"));
+        var target = ReceiptFixtures.factory().create(imported);
+        try {
+            assertThat(target.importSnapshot(bundle, true).freshness()).isNotEqualTo("FAILED");
+        } finally {
+            target.release();
+        }
+        assertCursorStale(imported, cursor, generation, digest);
+
+        // Re-encode only the gzip header's modification time. The JSON and receipt counts remain identical.
+        Path file = SkipReceiptSidecar.path(IndexingCoordinator.workspacePath(root));
+        byte[] original = Files.readAllBytes(file);
+        byte[] changed = original.clone();
+        changed[4] ^= 1;
+        Files.write(file, changed);
+        String nextDigest = java.util.HexFormat.of().formatHex(
+                java.security.MessageDigest.getInstance("SHA-256").digest(changed));
+        var manifestPath = IndexingCoordinator.manifestPath(root);
+        String manifest = Files.readString(manifestPath);
+        assertThat(nextDigest).isNotEqualTo(digest);
+        Files.writeString(manifestPath, manifest.replace(digest, nextDigest));
+        assertCursorStale(root, cursor, generation, nextDigest);
+
+        Files.write(file, original);
+        Files.writeString(manifestPath, manifest);
+        String rebuilt = ReceiptFixtures.index(root, true).artifactGenerationId();
+        assertThat(rebuilt).isNotEqualTo(generation);
+        assertCursorStale(root, cursor, rebuilt, digest);
+    }
 }

@@ -46,6 +46,8 @@ public final class RecommendationPayload {
             }
         }
         if (result.delivery() != null) payload.put("delivery", deliveryPayload(result.delivery()));
+        if (result.testReferences() != null) payload.put("testReferences",
+                io.effective.retrieval.core.runtime.coverage.TestReferencePayload.of(result.testReferences()));
         return payload;
     }
 
@@ -125,6 +127,17 @@ public final class RecommendationPayload {
         out.put("graphGenerationId", result.graphGenerationId());
         return out;
     }
+    /** Compact output drops an empty count map. Check both zero and nonzero cases against delivered rows. */
+    public static boolean hasOptionalReferences(Map<?,?> reply) {
+        if (!"ok".equals(reply.get("status")) || !(reply.get("testReferences") instanceof Map<?,?> refs)
+                || !(refs.get("partial") instanceof Boolean) || !(refs.get("caveat") instanceof String)
+                || !(refs.get("items") instanceof List<?> || Boolean.TRUE.equals(refs.get("partial")))
+                || !(reply.get("changeSet") instanceof List<?>) || !(reply.get("caveat") instanceof String)) return false;
+        var counts = deliveredCounts(reply);
+        return counts != null && counts.equals(tierCounts(reply.get("countsByTier")))
+                && java.util.Objects.equals(RecommendationResponsePacker.countSum(counts),integer(reply.get("totalDistinct")));
+    }
+
     /** A smaller transport budget withholds the canonical delivery whole; it never repacks domain rows. */
     public static Map<String, Object> readRefusal(Map<?, ?> canonical) {
         boolean refused = RecommendTestsResult.STATUS_DELIVERY_REFUSED.equals(canonical.get("status"));

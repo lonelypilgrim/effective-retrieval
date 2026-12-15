@@ -19,7 +19,7 @@ import java.util.Optional;
  *
  * <p>The shape is recognised, not the tool: {@code data} as a collection wins (every pre-407 page),
  * then {@code files} as a non-empty-or-empty collection of maps each carrying an {@code artifacts}
- * collection of maps, then {@code impacted} with an {@code originArtifactId}. Impact's offset and
+ * collection of maps, then {@code impacted} with a single or multi-origin marker. Impact's offset and
  * delivery summaries are reconciled by {@link ImpactRows} before each candidate is sized.
  */
 sealed interface RowCarrier permits RowCarrier.DataRows, RowCarrier.GroupedRows, ImpactRows {
@@ -42,7 +42,7 @@ sealed interface RowCarrier permits RowCarrier.DataRows, RowCarrier.GroupedRows,
             return Optional.of(GroupedRows.of(files, page.get(GroupedRows.ARTIFACT_DEFAULTS)));
         }
         // Feature 531: a multi-origin page names its origins in `origins` instead of `originArtifactId`.
-        if ((page.containsKey("originArtifactId") || page.containsKey("origins"))
+        if ((page.containsKey("originArtifactId") || ImpactRows.multi(page))
                 && page.get("impacted") instanceof Collection<?> rows) {
             return Optional.of(new ImpactRows(page, new ArrayList<>(rows)));
         }

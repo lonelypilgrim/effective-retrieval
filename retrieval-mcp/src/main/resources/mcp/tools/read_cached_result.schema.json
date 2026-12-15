@@ -19,24 +19,24 @@
           "full"
         ],
         "default": "standard",
-        "description": "Delivery shaping. Fitting full/standard payloads use the originating tool schema. find_unreferenced full/standard keeps a complete resumable prefix; summary removes results/defaults/cursor and is explicitly nonresumable\u2014fetch the same handle full/standard before continuing. Oversized negative-search summaries return an explicit delivery refusal."
+        "description": "Delivery shaping. Fitting full/standard payloads use the originating tool schema. find_unreferenced full/standard keeps a complete resumable prefix; summary removes results/defaults/cursor and is explicitly nonresumable—fetch the same handle full/standard before continuing. Oversized negative-search summaries return an explicit delivery refusal. Coverage summaries and narrowed reads that cannot fit the whole page return test_coverage.delivery_refused without a cursor."
       },
       "maxResponseSize": {
         "type": "integer",
         "minimum": 1,
-        "description": "Optional transport bound. For find_unreferenced or recommend_tests standard/full without include: finite exact integral numeric4096..2147483647, effective min(request/origin,262144). Invalid overrides return origin.invalid_read_bound after stale/expired checks and before TTL renewal. Other origins and summary/include retain existing policy."
+        "description": "Optional transport bound. Standard/full reads without include for find_unreferenced, recommend_tests and get_test_coverage require an integer from 4096 through 2147483647. The effective limit is min(request/origin,262144). Invalid overrides return origin.invalid_read_bound after stale/expired checks and before TTL renewal. Other origins and summary/include retain existing policy."
       },
       "include": {
         "type": "array",
         "items": {
           "type": "string"
         },
-        "description": "Optional top-level stable section keys to slice from the cached payload (e.g. testView). A section absent from the cached entry's mode returns unsupported_delivery."
+        "description": "Optional top-level stable section keys to slice from the cached payload (e.g. testView). Coverage refuses all include requests. Use full delivery without include. Other origins return unsupported_delivery for a section absent from the cached mode."
       }
     }
   },
   "outputSchema": {
-    "description": "Control replies or complete originating negative-search/recommendation payloads. Recommendation reads return canonical delivery whole or read_bound_too_small refusal; refetch the same handle without override for canonical delivery, which may already be partial/refused. Explicit include is a caller-selected projection outside this guarantee.",
+    "description": "Control replies or originating payloads. Standard/full recommendation reads without include return the canonical response if it fits. They may omit only testReferences from a success before a read_bound_too_small refusal. Fetch the same handle without a size override to recover the canonical delivery, which may already be partial or refused.",
     "oneOf": [
       {
         "type": "object",
@@ -1014,6 +1014,9 @@
                     "$ref": "#/$defs/recommendationRefusalDelivery"
                   }
                 ]
+              },
+              "testReferences": {
+                "$ref": "#/$defs/testReferences"
               }
             },
             "required": [
@@ -1291,6 +1294,24 @@
                     }
                   ]
                 }
+              },
+              {
+                "anyOf": [
+                  {
+                    "not": {
+                      "required": [
+                        "testReferences"
+                      ]
+                    }
+                  },
+                  {
+                    "properties": {
+                      "status": {
+                        "const": "ok"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -1299,58 +1320,113 @@
       },
       {
         "type": "object",
-        "description": "A complete payload of an originating tool whose families branch 1 does not describe (impact, search_artifacts, search_source, describe_artifact_structure, traverse, trace_boundary_flow, assemble_related_context, assemble_fix_context, explain_stack_trace), delivered as that tool serves it, a not-found or failure payload of that tool's own schema included (deliveryPolicy=defer caches any canonical payload; the generic invalid_parameters envelope stays outside this contract): it validates against the ORIGINATING tool's output schema, and this branch only identifies the family by keys that tool always serves on that payload. It never carries branch 0's control keys (meta, resultHandle) or the keys branch 1's families are identified by (caveat, changeSet, totalDistinct): a negative-search or recommend_tests payload belongs to branch 1. Explicit include projections stay outside this contract.",
+        "description": "A complete payload of an originating tool whose families branch 1 does not describe (impact, search_artifacts, search_source, describe_artifact_structure, traverse, trace_boundary_flow, assemble_related_context, assemble_fix_context, explain_stack_trace, get_test_coverage), delivered as that tool serves it, a not-found or failure payload of that tool's own schema included (coverage caches only verified successful pages and may return test_coverage.delivery_refused for incomplete reads. Other origins accept any canonical payload; the generic invalid_parameters envelope stays outside this contract): it validates against the ORIGINATING tool's output schema, and this branch only identifies the family by keys that tool always serves on that payload. It never carries branch 0's control keys (meta, resultHandle) or the keys branch 1's families are identified by (caveat, changeSet, totalDistinct): a negative-search or recommend_tests payload belongs to branch 1. Explicit include projections stay outside this contract.",
         "anyOf": [
           {
-            "required": ["originArtifactId", "freshnessState"]
+            "required": [
+              "originArtifactId",
+              "freshnessState"
+            ]
           },
           {
-            "required": ["generationId", "summary", "pageInfo"]
+            "required": [
+              "generationId",
+              "summary",
+              "pageInfo"
+            ]
           },
           {
-            "required": ["total", "returned", "hasMore"]
+            "required": [
+              "total",
+              "returned",
+              "hasMore"
+            ]
           },
           {
-            "required": ["generation", "artifact"]
+            "required": [
+              "generation",
+              "artifact"
+            ]
           },
           {
-            "required": ["generation", "diagnostics"]
+            "required": [
+              "generation",
+              "diagnostics"
+            ]
           },
           {
-            "required": ["generationId", "summary", "responseSizeBytes"]
+            "required": [
+              "generationId",
+              "summary",
+              "responseSizeBytes"
+            ]
           },
           {
-            "required": ["subject", "freshnessState"]
+            "required": [
+              "subject",
+              "freshnessState"
+            ]
           },
           {
-            "required": ["prompt", "interpretedIntent"]
+            "required": [
+              "prompt",
+              "interpretedIntent"
+            ]
           },
           {
-            "required": ["status", "callers", "callees"]
+            "required": [
+              "status",
+              "subjectId",
+              "notes"
+            ]
           },
           {
-            "required": ["status", "recoveryHint"]
+            "required": [
+              "status",
+              "callers",
+              "callees"
+            ]
           },
           {
-            "required": ["recommendation", "unmappedSummary", "parseStats"]
+            "required": [
+              "status",
+              "recoveryHint"
+            ]
+          },
+          {
+            "required": [
+              "recommendation",
+              "unmappedSummary",
+              "parseStats"
+            ]
           }
         ],
         "not": {
           "anyOf": [
             {
-              "required": ["meta"]
+              "required": [
+                "meta"
+              ]
             },
             {
-              "required": ["resultHandle"]
+              "required": [
+                "resultHandle"
+              ]
             },
             {
-              "required": ["caveat"]
+              "required": [
+                "caveat"
+              ]
             },
             {
-              "required": ["totalDistinct"]
+              "required": [
+                "totalDistinct"
+              ]
             },
             {
-              "required": ["changeSet"]
+              "required": [
+                "changeSet"
+              ]
             }
           ]
         }
@@ -2367,6 +2443,465 @@
                         }
                       }
                     ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "testReferenceFields": {
+        "type": "object",
+        "properties": {
+          "subjectId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "testClassId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "testClass": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "linkId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ownerId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourcePath": {
+            "type": "string",
+            "minLength": 1
+          },
+          "producer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lineStart": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "lineEnd": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "precision": {
+            "const": "EXACT_RANGE"
+          },
+          "confidence": {
+            "enum": [
+              "EXACT",
+              "MANUAL",
+              "INFERRED",
+              "HEURISTIC"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "testReferences": {
+        "type": "object",
+        "description": "Optional experimental class-level test references. Merge itemsDefaults into each item, with the item winning. The local owner proves discovery only. Absence is inconclusive.",
+        "required": [
+          "partial",
+          "caveat"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/$defs/testReferenceFields"
+            }
+          },
+          "itemsDefaults": {
+            "$ref": "#/$defs/testReferenceFields"
+          },
+          "partial": {
+            "type": "boolean"
+          },
+          "caveat": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "items"
+                ]
+              },
+              {
+                "properties": {
+                  "partial": {
+                    "const": true
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "subjectId"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "subjectId"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "testClassId"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "testClassId"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "testClass"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "testClass"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "sourceId"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "sourceId"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "linkId"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "linkId"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "ownerId"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "ownerId"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "sourcePath"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "sourcePath"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "producer"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "producer"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "reason"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "reason"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "lineStart"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "lineStart"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "lineEnd"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "lineEnd"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "precision"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "precision"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "itemsDefaults"
+                ],
+                "properties": {
+                  "itemsDefaults": {
+                    "required": [
+                      "confidence"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "required": [
+                        "confidence"
+                      ]
+                    }
                   }
                 }
               }

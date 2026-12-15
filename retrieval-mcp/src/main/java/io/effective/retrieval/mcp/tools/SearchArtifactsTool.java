@@ -79,7 +79,7 @@ public class SearchArtifactsTool {
                 "SUPPORTED", "");
     }
 
-    /** Feature 533 (FR-010): the status this call's payload reports its state from. */
+    /** Standalone live status. Use {@link #handlePage} for a search with its original status. */
     public io.effective.retrieval.core.api.model.RetrievalStatus servedStatus() {
         if (facade == null) {
             throw new IllegalStateException("SearchArtifactsTool requires a retrieval facade");
@@ -88,6 +88,11 @@ public class SearchArtifactsTool {
     }
 
     public AgentNavigationResponse<RankedResult> handle(Map<String, Object> input) {
+        return handlePage(input).result();
+    }
+
+    public McpRetrievalFacade.ServedSearch<AgentNavigationResponse<RankedResult>> handlePage(
+            Map<String, Object> input) {
         if (facade == null) {
             throw new IllegalStateException("SearchArtifactsTool requires a retrieval facade");
         }
@@ -212,7 +217,7 @@ public class SearchArtifactsTool {
                 // resolution point, and it treats null and every unrecognised value as `auto`.
                 .withQueryMode(string(values, "queryMode", null))
                 .withGroupBy(render.groupBy());
-        return facade.searchArtifactsForAgent(string(values, "query"),
+        return facade.searchPage(string(values, "query"),
                 null,
                 string(values, "moduleFilter", null),
                 controls, string(values, "cursor"), invalidTestScope, invalidMinConfidence, invalidPhase);

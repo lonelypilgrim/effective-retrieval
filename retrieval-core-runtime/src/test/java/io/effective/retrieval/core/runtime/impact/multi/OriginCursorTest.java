@@ -1,6 +1,7 @@
 package io.effective.retrieval.core.runtime.impact.multi;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -9,48 +10,55 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/**
- * Feature 531 (FR-016, plan D7): the multi-origin cursor is {@code base64("o1|" + fp16 + "|" + offset)}; it decodes to
- * its offset only under the same fingerprint, names a mismatch for another set or a single-origin cursor, and is
- * invalid otherwise.
- */
+/** Version two binds the whole analysis. Version one only triggers a restart. */
 class OriginCursorTest {
-
-    private static final String A = "java.method:p.T#a()";
-    private static final String B = "java.method:p.T#b()";
-    private static final String FP = "0123456789abcdef";
-    private static final String OTHER_FP = "fedcba9876543210";
+    private static final String FP = "0123456789abcdef".repeat(4);
+    private static final String OTHER_FP = "fedcba9876543210".repeat(4);
 
     @Test
-    void theFingerprintIsTheFirstSixteenHexOfSha256OverTheNewlineJoinedIds() {
-        assertThat(OriginCursor.fingerprint(List.of())).isEqualTo("e3b0c44298fc1c14");
-        assertThat(OriginCursor.fingerprint(List.of(A))).isEqualTo("c630441267063b0b");
-        assertThat(OriginCursor.fingerprint(List.of(A, B))).isEqualTo("48f985deb64bf772");
+    void legacyCursorsAreRecognizedButNeverResumed() {
+        String old = base64("o1|0123456789abcdef|2");
+        assertThat(OriginCursor.isMultiCursor(old)).isTrue();
+        assertThat(OriginCursor.decode(old, FP)).isEqualTo(new OriginCursor.Decoded(0, true, false));
+        for (String offset : List.of("0", "02", "2147483648", "-1")) {
+            for (String header : List.of("o1|0123456789abcdef|", "o2|" + FP + "|")) {
+                String token = base64(header + offset);
+                assertThat(OriginCursor.isMultiCursor(token)).as(header + offset).isFalse();
+                assertThat(OriginCursor.decode(token, FP)).isEqualTo(new OriginCursor.Decoded(0, false, true));
+            }
+        }
     }
 
     @Test
-    void theFingerprintReadsTheListInTheOrderGivenSoCallersMustSortIt() {
-        assertThat(OriginCursor.fingerprint(List.of(B, A))).isEqualTo("add409d2c42f464f");
-        assertThat(OriginCursor.fingerprint(List.of(B, A))).isNotEqualTo(OriginCursor.fingerprint(List.of(A, B)));
+    void onlyCanonicalEncodingIsAccepted() {
+        String padded = base64("o2|" + FP + "|11");
+        assertThat(padded).endsWith("=");
+        for (String bad : List.of(padded.replace("=", ""), padded + "=", "X".repeat(129),
+                base64("o2|" + FP.toUpperCase(java.util.Locale.ROOT) + "|1"), base64("o2|" + FP + "|+1"))) {
+            assertThat(OriginCursor.decode(bad, FP)).isEqualTo(new OriginCursor.Decoded(0, false, true));
+            assertThat(OriginCursor.isMultiCursor(bad)).isFalse();
+        }
     }
 
     @Test
-    void theFingerprintSeparatesIdsSoConcatenationsDoNotCollide() {
-        assertThat(OriginCursor.fingerprint(List.of("ab"))).isNotEqualTo(OriginCursor.fingerprint(List.of("a", "b")));
-        assertThat(OriginCursor.fingerprint(List.of(A, B, "java.method:p.T#c()")))
-                .isNotEqualTo(OriginCursor.fingerprint(List.of(A, B)));
+    void theEncoderNeverMintsAnInvalidToken() {
+        for (String bad : List.of("", "a".repeat(16), "z".repeat(64), "a".repeat(65))) {
+            assertThatThrownBy(() -> OriginCursor.encode(bad, 1)).isInstanceOf(IllegalArgumentException.class);
+        }
+        assertThatThrownBy(() -> OriginCursor.encode(FP, 0)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> OriginCursor.encode(FP, -1)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void encodeIsTheBase64OfTheVersionedText() {
         String cursor = OriginCursor.encode(FP, 42);
 
-        assertThat(cursor).isEqualTo("bzF8MDEyMzQ1Njc4OWFiY2RlZnw0Mg==");
-        assertThat(text(cursor)).isEqualTo("o1|" + FP + "|42");
+        assertThat(cursor).isEqualTo(base64("o2|" + FP + "|42"));
+        assertThat(text(cursor)).isEqualTo("o2|" + FP + "|42");
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {0, 1, 17, 999_999_999})
+    @ValueSource(ints = {1, 17, 999_999_999, Integer.MAX_VALUE})
     void aCursorDecodesToItsOffsetUnderTheSameFingerprint(int offset) {
         assertThat(OriginCursor.decode(OriginCursor.encode(FP, offset), FP))
                 .isEqualTo(new OriginCursor.Decoded(offset, false, false));
@@ -58,7 +66,7 @@ class OriginCursorTest {
 
     @Test
     void aRealFingerprintRoundTripsThroughEncodeAndDecode() {
-        String fingerprint = OriginCursor.fingerprint(List.of(A, B));
+        String fingerprint = "ab".repeat(32);
 
         assertThat(OriginCursor.decode(OriginCursor.encode(fingerprint, 5), fingerprint))
                 .isEqualTo(new OriginCursor.Decoded(5, false, false));
@@ -113,7 +121,7 @@ class OriginCursorTest {
 
     @Test
     void isMultiCursorAcceptsAnyWellFormedMultiCursorWhateverItsFingerprint() {
-        assertThat(OriginCursor.isMultiCursor(OriginCursor.encode(FP, 0))).isTrue();
+        assertThat(OriginCursor.isMultiCursor(OriginCursor.encode(FP, 1))).isTrue();
         assertThat(OriginCursor.isMultiCursor(OriginCursor.encode(OTHER_FP, 123))).isTrue();
     }
 
@@ -122,7 +130,7 @@ class OriginCursorTest {
         assertThat(OriginCursor.isMultiCursor(null)).isFalse();
         assertThat(OriginCursor.isMultiCursor(base64("4"))).isFalse();
         assertThat(OriginCursor.isMultiCursor("%%not-base64%%")).isFalse();
-        assertThat(OriginCursor.isMultiCursor(base64("o2|" + FP + "|4"))).isFalse();
+        assertThat(OriginCursor.isMultiCursor(base64("o3|" + FP + "|4"))).isFalse();
         assertThat(OriginCursor.isMultiCursor(base64("o1|" + FP + "|-4"))).isFalse();
     }
 

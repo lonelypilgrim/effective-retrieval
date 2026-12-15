@@ -2,6 +2,7 @@ package io.effective.retrieval.core.runtime.explain;
 
 import io.effective.retrieval.core.runtime.context.EvidenceRecord;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Feature 182 — the {@code explain_related} response: a thin presentation wrapper over reused traversal
@@ -19,9 +20,18 @@ public record ProofTrace(
         WhyNot whyNot,
         List<EvidenceRecord> evidencePacket,
         boolean truncated,
-        List<String> diagnostics
+        List<String> diagnostics,
+        Set<String> allowedLinkTypes
 ) {
+    public ProofTrace(String from, String to, String generationId, String freshness, String style,
+                      List<ProofPath> paths, WhyNot whyNot, List<EvidenceRecord> evidencePacket,
+                      boolean truncated, List<String> diagnostics) {
+        this(from, to, generationId, freshness, style, paths, whyNot, evidencePacket, truncated,
+                diagnostics, Set.of());
+    }
+
     public ProofTrace {
+        allowedLinkTypes = Set.copyOf(allowedLinkTypes);
         paths = List.copyOf(paths == null ? List.of() : paths);
         evidencePacket = List.copyOf(evidencePacket == null ? List.of() : evidencePacket);
         diagnostics = List.copyOf(diagnostics == null ? List.of() : diagnostics);

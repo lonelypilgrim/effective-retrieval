@@ -14,7 +14,7 @@ public record TestCoverageCommand() {
 
     /** One-line usage banner. */
     public static String usageLine() {
-        return "  test-coverage <artifact-id> [--project-root <dir>]\n"
+        return "  test-coverage <artifact-id> [--project-root <dir>] [--cursor <token>]\n"
                 + "      Deterministic, no-LLM confidence-labeled test->production coverage for ONE artifact "
                 + "(test.junit.method => methods it covers; java.method/java.class => covering tests). "
                 + "Call-evidence (EXACT/INFERRED) ranks before naming-only (HEURISTIC); naming never "
@@ -24,6 +24,9 @@ public record TestCoverageCommand() {
     /** Renders the bounded coverage view for the terminal. */
     public String render(TestCoverageView view) {
         StringBuilder out = new StringBuilder();
+        if (!view.indexed() && !view.diagnostics().isEmpty()) {
+            return "test-coverage: " + view.status() + " " + view.diagnostics().getFirst().message() + "\n";
+        }
         if (!view.indexed()) {
             out.append("test-coverage: ").append(view.status())
                     .append(" (no project is bound/indexed, or the subject is unknown; run `index` first)\n");
@@ -68,7 +71,10 @@ public record TestCoverageCommand() {
                 .append(", namingOnly=").append(notes.namingOnlyCount())
                 .append(", interfaceAmbiguity=").append(notes.interfaceAmbiguityCount())
                 .append(", droppedRedundantNaming=").append(notes.droppedRedundantNaming()).append('\n');
-        if (view.followupHandle() != null) {
+        if (view.pageInfo() != null && view.pageInfo().cursor() != null) {
+            out.append("  Continue with the same subject and project using --cursor ")
+                    .append(view.pageInfo().cursor()).append('\n');
+        } else if (view.followupHandle() != null) {
             out.append("  followup: ").append(view.followupHandle()).append('\n');
         }
         // Feature 156 (FR-014): the single packingEvidence block on truncation — same fields as the MCP payload.

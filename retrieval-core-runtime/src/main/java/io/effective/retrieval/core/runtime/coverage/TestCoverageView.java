@@ -1,5 +1,6 @@
 package io.effective.retrieval.core.runtime.coverage;
 
+import io.effective.retrieval.core.api.model.TestReferences;
 import io.effective.retrieval.core.api.model.Diagnostic;
 import io.effective.retrieval.core.api.model.PageInfo;
 import io.effective.retrieval.core.runtime.fixcontext.packing.PackingEvidence;
@@ -23,7 +24,7 @@ import java.util.List;
  * signal for a target already covered by call evidence is DROPPED (never overrides — FR-005).
  */
 public record TestCoverageView(
-        String status,
+            String status,
         String subjectId,
         String subjectKind,
         String direction,
@@ -35,8 +36,23 @@ public record TestCoverageView(
         PageInfo pageInfo,
         PackingEvidence packingEvidence,
         List<Diagnostic> diagnostics,
-        CoverageSummary coverageSummary
+        CoverageSummary coverageSummary,
+        @com.fasterxml.jackson.annotation.JsonIgnore TestReferences testReferences
 ) {
+    public TestCoverageView(
+            String status, String subjectId, String subjectKind, String direction, List<CoverageEntry> entries,
+                Notes notes, boolean truncated, int omittedCount, String followupHandle, PageInfo pageInfo,
+                PackingEvidence packingEvidence, List<Diagnostic> diagnostics, CoverageSummary coverageSummary) {
+        this(
+                status, subjectId, subjectKind, direction, entries, notes, truncated, omittedCount, followupHandle,
+                pageInfo, packingEvidence, diagnostics, coverageSummary, null);
+    }
+
+    public TestCoverageView withTestReferences(TestReferences refs) {
+        return new TestCoverageView(
+                status, subjectId, subjectKind, direction, entries, notes, truncated, omittedCount, followupHandle,
+                pageInfo, packingEvidence, diagnostics, coverageSummary, refs);
+    }
 
     /** Feature 200: diagnostics is additive and NEVER null — defaults to an empty list. */
     public TestCoverageView {
@@ -108,7 +124,7 @@ public record TestCoverageView(
     /** Feature 083: a copy of this view with the given {@link PageInfo} attached. */
     public TestCoverageView withPageInfo(PageInfo pageInfo) {
         return new TestCoverageView(status, subjectId, subjectKind, direction, entries, notes, truncated,
-                omittedCount, followupHandle, pageInfo, packingEvidence, diagnostics, coverageSummary);
+                omittedCount, followupHandle, pageInfo, packingEvidence, diagnostics, coverageSummary, testReferences);
     }
 
     /**
@@ -118,7 +134,7 @@ public record TestCoverageView(
      */
     public TestCoverageView withCoverageSummary(CoverageSummary coverageSummary) {
         return new TestCoverageView(status, subjectId, subjectKind, direction, entries, notes, truncated,
-                omittedCount, followupHandle, pageInfo, packingEvidence, diagnostics, coverageSummary);
+                omittedCount, followupHandle, pageInfo, packingEvidence, diagnostics, coverageSummary, testReferences);
     }
 
     /**
@@ -128,7 +144,7 @@ public record TestCoverageView(
      */
     public TestCoverageView withPackingEvidence(PackingEvidence packingEvidence) {
         return new TestCoverageView(status, subjectId, subjectKind, direction, entries, notes, truncated,
-                omittedCount, followupHandle, pageInfo, packingEvidence, diagnostics, coverageSummary);
+                omittedCount, followupHandle, pageInfo, packingEvidence, diagnostics, coverageSummary, testReferences);
     }
 
     /** Status when the subject resolves in a bound/indexed snapshot and coverage was computed. */

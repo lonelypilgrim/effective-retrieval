@@ -14,6 +14,7 @@ import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.DigestOutputStream;
@@ -26,10 +27,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import java.util.function.Function;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -45,7 +46,12 @@ public final class SkipReceiptSidecar {
 
     public static final String FILE_NAME = "coverage-receipts.json.gz";
 
-    private static final Logger LOG = Logger.getLogger(SkipReceiptSidecar.class.getName());
+    /** Only optional storage I/O at a safe destination may degrade attribution. */
+    public static final class StorageFailure extends UncheckedIOException {
+        private StorageFailure(IOException cause) {
+            super("Could not store skip receipts", cause);
+        }
+    }
 
     /** Writes only: sorted keys, so a details map's iteration order never reaches the bytes. */
     static final ObjectMapper MAPPER = new ObjectMapper()
@@ -63,37 +69,93 @@ public final class SkipReceiptSidecar {
 
     /** Writes {@code set} and returns the sha256 of the bytes written. */
     public static String write(Path workspace, ReceiptSet set) {
+        return write(workspace, set, Function.identity());
+    }
+
+    public static String write(Path workspace, ReceiptSet set, Function<OutputStream, OutputStream> sink) {
         Path target = path(workspace);
         Path temp = null;
         try {
             Files.createDirectories(workspace);
+            requireSafeTarget(target);
             temp = Files.createTempFile(workspace, "coverage-receipts", ".tmp");
             MessageDigest digest = sha256();
             try (OutputStream file = Files.newOutputStream(temp);
-                 DigestOutputStream digesting = new DigestOutputStream(file, digest);
-                 GZIPOutputStream gzip = new GZIPOutputStream(digesting);
-                 JsonGenerator json = MAPPER.getFactory().createGenerator(gzip, JsonEncoding.UTF8)) {
-                writeSet(json, set);
+                 DigestOutputStream digesting = new DigestOutputStream(sink.apply(file), digest);
+                 GZIPOutputStream gzip = new GZIPOutputStream(digesting)) {
+                writeJson(gzip, set);
             }
+            requireSafeTarget(target);
             move(temp, target);
             temp = null;
             return HexFormat.of().formatHex(digest.digest());
         } catch (IOException ex) {
-            throw new UncheckedIOException("could not write " + target, ex);
+            if (!safeTarget(target)) {
+                throw new UncheckedIOException("could not write " + target, ex);
+            }
+            throw new StorageFailure(ex);
         } finally {
             if (temp != null) {
                 try {
                     Files.deleteIfExists(temp);
                 } catch (IOException cleanup) {
-                    LOG.log(Level.FINE, "could not remove the receipts temp file " + temp, cleanup);
+                    throw new UncheckedIOException("could not remove the receipts temp file " + temp, cleanup);
                 }
             }
+        }
+    }
+
+    // A serializer may itself throw a plain IOException. Only an exception observed at the byte
+    // sink is a storage error. The outer try-with-resources owns gzip flush and close.
+    private static void writeJson(OutputStream gzip, ReceiptSet set) throws IOException {
+        class Sink extends OutputStream {
+            IOException failedWrite;
+
+            @Override
+            public void write(int b) throws IOException {
+                write(new byte[] {(byte) b}, 0, 1);
+            }
+
+            @Override
+            public void write(byte[] b, int off, int len) throws IOException {
+                try {
+                    gzip.write(b, off, len);
+                } catch (IOException ex) {
+                    // JsonGenerator.close may retry a buffered write after the first failure.
+                    if (failedWrite == null) {
+                        failedWrite = ex;
+                    }
+                    throw ex;
+                }
+            }
+        }
+        Sink bytes = new Sink();
+        try (JsonGenerator json = MAPPER.getFactory().createGenerator(bytes, JsonEncoding.UTF8)) {
+            writeSet(json, set);
+        } catch (IOException ex) {
+            if (ex == bytes.failedWrite) {
+                throw ex;
+            }
+            throw new UncheckedIOException("could not serialize skip receipts", ex);
+        }
+    }
+
+    private static boolean safeTarget(Path target) {
+        return Files.isDirectory(target.getParent(), LinkOption.NOFOLLOW_LINKS)
+                && (Files.notExists(target, LinkOption.NOFOLLOW_LINKS)
+                || Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS));
+    }
+
+    private static void requireSafeTarget(Path target) {
+        if (!safeTarget(target)) {
+            throw new UncheckedIOException(new IOException("Unsafe receipts destination"));
         }
     }
 
     /** Removes a sidecar left by an earlier generation, when this one publishes none. */
     public static void delete(Path workspace) {
         try {
+            requireSafeTarget(path(workspace));
             Files.deleteIfExists(path(workspace));
         } catch (IOException ex) {
             throw new UncheckedIOException("could not remove " + path(workspace), ex);
@@ -105,7 +167,7 @@ public final class SkipReceiptSidecar {
      * digest differs, or it does not parse.
      */
     public static Optional<ReceiptSet> read(Path workspace, String expectedSha256) {
-        if (expectedSha256 == null) {
+        if (expectedSha256 == null || !Files.isRegularFile(path(workspace), LinkOption.NOFOLLOW_LINKS)) {
             return Optional.empty();
         }
         try {
@@ -153,6 +215,10 @@ public final class SkipReceiptSidecar {
             json.writeNumber(index.get(plugin));
         }
         json.writeEndArray();
+        if (!set.inputSuffixes().isEmpty()) {
+            json.writeFieldName("inputSuffixes");
+            MAPPER.writeValue(json, set.inputSuffixes());
+        }
         json.writeArrayFieldStart("inventory");
         for (Map.Entry<String, ReceiptSet.InventoryRow> row : set.inventory().entrySet()) {
             json.writeStartObject();
@@ -229,7 +295,20 @@ public final class SkipReceiptSidecar {
                     MAPPER.convertValue(receipt.path("details"), DETAILS)));
         }
         return new ReceiptSet(undetermined, inventory, receipts, counts(root.path("unattributedByPlugin")),
-                counts(root.path("linkUnattributedByPlugin")));
+                counts(root.path("linkUnattributedByPlugin")), suffixes(root.path("inputSuffixes")));
+    }
+
+    private static Map<String, Set<String>> suffixes(JsonNode node) {
+        Map<String, Set<String>> declarations = new TreeMap<>();
+        for (var item : node.properties()) {
+            if (item.getValue().isArray()) {
+                Set<String> values = new java.util.HashSet<>();
+                // A non-string yields null and invalidates the whole declaration in ReceiptSet.
+                item.getValue().forEach(value -> values.add(value.textValue()));
+                declarations.put(item.getKey(), values);
+            }
+        }
+        return declarations;
     }
 
     private static Map<String, Map<SkipCategory, Long>> counts(JsonNode node) {
@@ -253,7 +332,7 @@ public final class SkipReceiptSidecar {
         return SkipCategory.valueOf(wire.toUpperCase(java.util.Locale.ROOT));
     }
 
-    private static MessageDigest sha256() {
+    static MessageDigest sha256() {
         try {
             return MessageDigest.getInstance("SHA-256");
         } catch (NoSuchAlgorithmException ex) {

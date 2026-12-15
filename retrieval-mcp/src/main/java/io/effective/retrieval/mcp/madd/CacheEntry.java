@@ -24,8 +24,21 @@ public record CacheEntry(
         List<String> sectionKeys,
         ResultStats stats,
         long createdAtMillis,
-        long expiryMillis
+        long expiryMillis,
+        EpochGuard epochGuard
 ) {
+    /** Absent for other tools. A present guard with null value means no published receipt at read time. */
+    public record EpochGuard(String value) {}
+
+    public CacheEntry(String handle, String toolName, String inputFingerprint, String bindingKey,
+            String artifactGenerationId, String graphGenerationId, CacheMode cacheMode, boolean sourceCached,
+            byte[] compressedBytes, int uncompressedByteSize, int originMaxResponseSize, List<String> sectionKeys,
+            ResultStats stats, long createdAtMillis, long expiryMillis) {
+        this(handle, toolName, inputFingerprint, bindingKey, artifactGenerationId, graphGenerationId, cacheMode,
+                sourceCached, compressedBytes, uncompressedByteSize, originMaxResponseSize, sectionKeys, stats,
+                createdAtMillis, expiryMillis, null);
+    }
+
     public CacheEntry {
         sectionKeys = List.copyOf(sectionKeys == null ? List.of() : sectionKeys);
     }
@@ -39,6 +52,6 @@ public record CacheEntry(
     public CacheEntry withExpiry(long newExpiryMillis) {
         return new CacheEntry(handle, toolName, inputFingerprint, bindingKey, artifactGenerationId,
                 graphGenerationId, cacheMode, sourceCached, compressedBytes, uncompressedByteSize,
-                originMaxResponseSize, sectionKeys, stats, createdAtMillis, newExpiryMillis);
+                originMaxResponseSize, sectionKeys, stats, createdAtMillis, newExpiryMillis, epochGuard);
     }
 }

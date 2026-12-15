@@ -23,6 +23,8 @@ public final class ResultStatsExtractor {
             return ResultStats.empty();
         }
         Map<String, Object> resultCounts = resultCounts(root);
+        // A receipt has not delivered the page. Only a complete read may advance this walk.
+        if ("get_test_coverage".equals(toolName)) resultCounts.remove("cursor");
         Map<String, Object> confidenceBands = confidenceBands(root);
         Map<String, Object> evidenceCoverage = evidenceCoverage(root);
         Map<String, Object> candidateStats = candidateStats(toolName, root);

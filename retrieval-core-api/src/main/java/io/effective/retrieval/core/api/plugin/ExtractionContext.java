@@ -59,9 +59,21 @@ public class ExtractionContext {
     // HEAD's behaviour exactly.
     private java.util.function.Consumer<Diagnostic> skipObserver;
 
+    private final String indexInputFingerprint;
+
     public ExtractionContext(ProjectProfile projectProfile, ArtifactLookup artifactLookup) {
+        this(projectProfile, artifactLookup, "");
+    }
+
+    public ExtractionContext(ProjectProfile projectProfile, ArtifactLookup artifactLookup, String fingerprint) {
         this.projectProfile = projectProfile;
         this.artifactLookup = artifactLookup;
+        this.indexInputFingerprint = fingerprint == null ? "" : fingerprint;
+    }
+
+    /** Opaque input value supplied by this plugin during planning of the current indexing attempt. */
+    public String indexInputFingerprint() {
+        return indexInputFingerprint;
     }
 
     public ProjectProfile projectProfile() {

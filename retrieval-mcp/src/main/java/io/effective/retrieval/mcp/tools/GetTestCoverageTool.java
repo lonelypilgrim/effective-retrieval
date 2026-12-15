@@ -3,6 +3,7 @@ package io.effective.retrieval.mcp.tools;
 import io.effective.retrieval.core.api.model.PluginToolDescriptor;
 import io.effective.retrieval.core.api.output.DiagnosticCompactor;
 import io.effective.retrieval.core.runtime.coverage.TestCoverageView;
+import io.effective.retrieval.core.runtime.coverage.TestReferencePayload;
 import io.effective.retrieval.core.runtime.coverage.TestCoverageView.CoverageEntry;
 import io.effective.retrieval.mcp.McpRetrievalFacade;
 import java.nio.file.Path;
@@ -32,7 +33,10 @@ public class GetTestCoverageTool {
             "Report confidence-labeled test-to-production coverage for one artifact from persisted graph edges.";
 
     public static final String MANUAL =
-            "Deterministic, no-LLM confidence-labeled test->production coverage for ONE artifact. Reads the "
+            "Experimental testReferences on explicit production classes identify test types only. Each item carries "
+            + "a source witness and a local test owner, never a run hint or proof of a call. Merge itemsDefaults into "
+            + "each item before reading it. A partial or absent section is inconclusive. "
+            + "Deterministic, no-LLM confidence-labeled test->production coverage for ONE artifact. Reads the "
             + "persisted graph (NOT a re-run resolver): for a test.junit.method subject it returns the "
             + "production java.method s it COVERS via outgoing `calls` edges (single-implementor interface "
             + "methods credited to their impl per the persisted 064 redirect); for a java.method/java.class "
@@ -41,8 +45,10 @@ public class GetTestCoverageTool {
             + "Naming-only FooTest->Foo coverage stays HEURISTIC and NEVER overrides or hides a call-evidence "
             + "edge. Un-redirected interface call targets are flagged interfaceCoverage ambiguity, not fanned "
             + "out to all implementors. Auto-improves as `calls` recall improves (it reads the graph, not the "
-            + "resolver). Entries are capped (truncated/omittedCount/followupHandle). Returns "
-            + "test_coverage.not_indexed when nothing is bound/indexed or the subject is unknown.";
+            + "resolver). Pass pageInfo.cursor as cursor with the same subject and root to continue. Returns "
+            + "direct pages by default. To defer on the active project pass deliveryPolicy=defer. "
+            + "Read the whole page via read_cached_result without include or a reduced bound before continuing. "
+            + "Returns test_coverage.not_indexed when nothing is bound/indexed or the subject is unknown.";
 
     private final McpRetrievalFacade facade;
 
@@ -66,6 +72,22 @@ public class GetTestCoverageTool {
     }
 
     public Map<String, Object> handle(Map<String, Object> input) {
+        return toPayload(serve(input).read().view());
+    }
+
+    public static io.effective.retrieval.core.runtime.coverage.CoveragePageRequest request(String cursor) {
+        return new io.effective.retrieval.core.runtime.coverage.CoveragePageRequest(cursor, view -> {
+            try {
+                var size = io.effective.retrieval.core.runtime.output.CompactJsonSizer.measure(
+                        toPayload(view), MAX_RESPONSE_SIZE);
+                return size.exceededLimit() ? MAX_RESPONSE_SIZE + 1 : size.bytes();
+            } catch (java.io.IOException e) {
+                return -1;
+            }
+        });
+    }
+
+    public McpRetrievalFacade.ServedCoverage serve(Map<String,Object> input) {
         if (facade == null) {
             throw new IllegalStateException("GetTestCoverageTool requires a retrieval facade");
         }
@@ -76,10 +98,8 @@ public class GetTestCoverageTool {
         io.effective.retrieval.core.api.model.DetailLevel.parse(string(values, "detailLevel", null));
         String subjectId = string(values, "artifactId", "");
         String projectRoot = string(values, "projectRoot", "");
-        TestCoverageView view = projectRoot.isBlank()
-                ? facade.getTestCoverage(subjectId)
-                : facade.getTestCoverage(subjectId, Path.of(projectRoot));
-        return toPayload(view);
+        String cursor = values.containsKey("cursor") ? values.get("cursor") instanceof String text ? text : "" : null;
+        return facade.coveragePage(subjectId, projectRoot.isBlank() ? null : Path.of(projectRoot), request(cursor));
     }
 
     /** Maps the bounded read-model value to the JSON output payload (get_test_coverage.schema.json). */
@@ -131,6 +151,10 @@ public class GetTestCoverageTool {
         // result (the read model leaves it null on empty, so the key is OMITTED — canonical-parity AC3).
         if (view.coverageSummary() != null) {
             payload.put("coverageSummary", coverageSummaryPayload(view.coverageSummary()));
+        }
+        if (view.testReferences() != null) {
+            var refs = TestReferencePayload.fit(view.testReferences(),payload,262144);
+            if (refs != null) payload.put("testReferences", TestReferencePayload.of(refs));
         }
         return payload;
     }

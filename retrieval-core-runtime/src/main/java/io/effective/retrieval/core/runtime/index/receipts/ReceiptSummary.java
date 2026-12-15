@@ -33,6 +33,7 @@ public record ReceiptSummary(
         Map<String, Integer> unattributedByCategory) {
 
     public static final int SCHEMA_VERSION = 1;
+    public static final String SIDECAR_WRITE_FAILED = "sidecar_write_failed";
 
     /** D10: an incremental run could not carry the prior set forward, so it publishes none. */
     public static final String CARRY_FORWARD_UNAVAILABLE = "carry_forward_unavailable";

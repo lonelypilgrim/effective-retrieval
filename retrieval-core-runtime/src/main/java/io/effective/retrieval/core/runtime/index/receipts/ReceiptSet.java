@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -22,6 +23,7 @@ import java.util.TreeSet;
  * filesystem. Every receipt's path is in the inventory: a receipt for a path the walk did not keep gets an empty row.
  *
  * @param undeterminedDomainPlugins plugins whose type domain could not be resolved (lookup answers MATCH_UNKNOWN)
+ * @param inputSuffixes necessary input suffixes for otherwise undetermined domains
  * @param inventory walked path to its row, sorted by path
  * @param receipts sorted by {@link SkipReceipt#ORDER}, unique by identity
  * @param unattributedByPlugin skips with no path under the root, per plugin and category, both phases
@@ -34,7 +36,14 @@ public record ReceiptSet(
         TreeMap<String, InventoryRow> inventory,
         List<SkipReceipt> receipts,
         Map<String, Map<SkipCategory, Long>> unattributedByPlugin,
-        Map<String, Map<SkipCategory, Long>> linkUnattributedByPlugin) {
+        Map<String, Map<SkipCategory, Long>> linkUnattributedByPlugin,
+        Map<String, Set<String>> inputSuffixes) {
+
+    public ReceiptSet(SortedSet<String> undeterminedDomainPlugins, TreeMap<String, InventoryRow> inventory,
+            List<SkipReceipt> receipts, Map<String, Map<SkipCategory, Long>> unattributedByPlugin,
+            Map<String, Map<SkipCategory, Long>> linkUnattributedByPlugin) {
+        this(undeterminedDomainPlugins, inventory, receipts, unattributedByPlugin, linkUnattributedByPlugin, Map.of());
+    }
 
     /** A set with no link-phase share. */
     public ReceiptSet(SortedSet<String> undeterminedDomainPlugins, TreeMap<String, InventoryRow> inventory,
@@ -55,6 +64,15 @@ public record ReceiptSet(
     public ReceiptSet {
         undeterminedDomainPlugins = Collections.unmodifiableSortedSet(
                 new TreeSet<>(undeterminedDomainPlugins == null ? List.of() : undeterminedDomainPlugins));
+        Map<String, Set<String>> exclusions = new TreeMap<>();
+        for (String plugin : undeterminedDomainPlugins) {
+            Set<String> suffixes = inputSuffixes.get(plugin);
+            if (suffixes != null && !suffixes.isEmpty()
+                    && suffixes.stream().allMatch(s -> s != null && s.matches("[.][A-Za-z0-9_-]+"))) {
+                exclusions.put(plugin, Collections.unmodifiableSortedSet(new TreeSet<>(suffixes)));
+            }
+        }
+        inputSuffixes = Collections.unmodifiableMap(exclusions);
         List<SkipReceipt> sorted = new ArrayList<>(receipts == null ? List.of() : receipts);
         sorted.sort(SkipReceipt.ORDER);
         for (int i = 1; i < sorted.size(); i++) {

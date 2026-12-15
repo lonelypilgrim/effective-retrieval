@@ -173,9 +173,16 @@ class ServeStdoutPurityIT {
      * element, and splicing the merge-base element back in restores the previous value
      * {@code 149add0cb7507dd46e3ac8422e198f83d0c1dc12c51ecb3d862b18ea80f371c2} exactly
      * ({@code specs/531-impact-from-diff/evidence/stdout-purity.md}).
+     * Feature 547 declares {@code callerTargets} on resolve_symbol (+35 bytes). Removing the sole
+     * {@code ,"callerTargets":{"type":"boolean"}} from the unbound exchange restores
+     * {@code 2cd70e6e913e3c7243ea6856e34e4dabc706bc083d31e8656ebb13dd1b6c1f08} exactly
+     * ({@code specs/547-caller-target-disambiguation/quickstart.md}).
+     * Feature 553 adds the bounded callerPage string (+47 bytes). Removing that sole property
+     * restores the previous SHA-256 6359efc2561ae8a747932a46fc4e52dfbc6a183fd185ea7b2ffda193f4b7522e
+     * exactly. See specs/553-caller-declaration-pagination/quickstart.md.
      */
     private static final String PHASE_1_BASELINE_STDOUT_SHA256 =
-            "2cd70e6e913e3c7243ea6856e34e4dabc706bc083d31e8656ebb13dd1b6c1f08";
+            "e33161169cb4d9e4daf3930679686d99dadf21d8aec7d6c0863d9dd7c565b1b2";
 
     @TempDir
     Path tmp;

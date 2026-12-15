@@ -369,6 +369,12 @@ public class RetrievalCliFacade implements AutoCloseable {
         return currentService().getTestCoverage(subjectId);
     }
 
+    public io.effective.retrieval.core.runtime.coverage.TestCoverageView coveragePage(
+            String subject, Path root, io.effective.retrieval.core.runtime.coverage.CoveragePageRequest request) {
+        if (root == null) return currentService().getTestCoveragePage(subject, request).view();
+        return withProjectService(root, service -> service.getTestCoveragePage(subject, request.atRoot(root)).view());
+    }
+
     /**
      * Feature 113: the coverage view for an EXPLICIT project root (the optional {@code --project-root} flag).
      * Resolves/loads that root's service and delegates. A missing/unreadable index returns the not-indexed

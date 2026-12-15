@@ -36,7 +36,7 @@
       },
       "cursor": {
         "type": "string",
-        "description": "Opaque page cursor: pass pageInfo.cursor from the previous page, with the same other arguments, to get the next page."
+        "description": "Pass the opaque pageInfo.cursor with the same impact arguments in the same project. Multi-origin and diff cursors bind the verified generation, resolved origins, traversal settings and diff provenance. Incompatible or legacy cursors restart at page one with impact.cursor_origin_mismatch. Malformed or out-of-range multi cursors restart with impact.invalid_cursor."
       },
       "maxDepth": {
         "type": "integer"
@@ -129,6 +129,11 @@
           "originCap": {
             "type": "integer",
             "description": "(531) The most origins one call accepts (50). Present, with origins, on every artifactIds or seedsFromDiff reply, refusals included; such a reply has no originArtifactId or originLocation."
+          },
+          "cursorFingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Opaque continuation identity on successful multi-origin and diff pages, including terminal pages. Use the emitted cursor to continue."
           },
           "origins": {
             "type": "array",

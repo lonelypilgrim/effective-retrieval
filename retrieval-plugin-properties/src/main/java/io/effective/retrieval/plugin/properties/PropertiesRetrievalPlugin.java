@@ -25,7 +25,7 @@ public class PropertiesRetrievalPlugin implements RetrievalPlugin {
 
     private static final PluginDescriptor DESCRIPTOR = new PluginDescriptor(
             "properties",
-            "0.1.0",
+            "0.2.0",
             List.of(),
             List.of(),
             // Feature 288: db.table is now ALSO produced by this plugin (the config-SQL persistence
@@ -39,6 +39,7 @@ public class PropertiesRetrievalPlugin implements RetrievalPlugin {
                     "properties.no_roots_match",
                     "properties.unsafe_path",
                     "properties.defaults_displaced",
+                    SupplementalProperties.LIMITED, SupplementalProperties.FAILED,
                     // Feature 100 FR-013: unknown-key diagnostic.
                     "properties.unknown_setting",
                     // Feature 288: config-SQL table-reference diagnostics.
@@ -102,6 +103,11 @@ public class PropertiesRetrievalPlugin implements RetrievalPlugin {
     private final PropertiesMigrationRiskLinkExtractor migrationRiskLinkExtractor =
             new PropertiesMigrationRiskLinkExtractor();
     private final SqlConfigTableLinkExtractor sqlConfigTableLinkExtractor = new SqlConfigTableLinkExtractor();
+
+    @Override
+    public String indexInputFingerprint(io.effective.retrieval.core.api.model.ProjectProfile profile) {
+        return SupplementalProperties.fingerprint(profile);
+    }
 
     @Override
     public PluginDescriptor descriptor() {

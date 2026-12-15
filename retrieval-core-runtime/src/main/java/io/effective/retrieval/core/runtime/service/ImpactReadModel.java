@@ -200,7 +200,7 @@ final class ImpactReadModel {
         RetrievalControls controls = effectiveQuery.controls();
         // Feature 531 (plan D2): steps 4-10 live in contribution(), shared with the multi-origin path. This path
         // maps its per-origin status back to the early returns, so its bytes do not move (FR-002).
-        OriginContribution contribution = contribution(snapshot, originId, controls, generationId);
+        OriginContribution contribution = contribution(snapshot, originId, controls, generationId, settings());
         impactDiagnostics.addAll(contribution.resolutionDiagnostics());
         if (contribution.status().equals(ImpactOrigin.AMBIGUOUS)) {
             return new ImpactResult(originId, List.of(), freshnessState, null, impactDiagnostics);
@@ -298,8 +298,15 @@ final class ImpactReadModel {
             List<Diagnostic> walkDiagnostics, Diagnostic cycleDiagnostic) {
     }
 
+    record WalkSettings(int nodeBudget, Set<String> kinds) {}
+
+    WalkSettings settings() {
+        Set<String> kinds = callbacks.declaredArtifactKinds();
+        return new WalkSettings(callbacks.traceNodeBudget(), kinds == null ? Set.of() : Set.copyOf(kinds));
+    }
+
     OriginContribution contribution(GraphSnapshot snapshot, String requestedId, RetrievalControls controls,
-            String generationId) {
+            String generationId, WalkSettings settings) {
         DatabaseTableReferenceResolver.Resolution tableReference = callbacks.resolveTableReference(requestedId,
                 controls.maxResults(), generationId);
         List<Diagnostic> resolution = new ArrayList<>(tableReference.diagnostics());
@@ -334,10 +341,10 @@ final class ImpactReadModel {
         CallsFacetPolicy callsFacetPolicy = new CallsFacetPolicy(controls.includeMentions(), controls.includeMay());
         ImpactTraversalResult traversal = members.isEmpty()
                 ? graphTraversal.findImpactedPolymorphic(snapshot, originId, controls.maxDepth(),
-                        callbacks.traceNodeBudget(), controls.allowedLinkTypes(), controls.includeLexical(),
+                        settings.nodeBudget(), controls.allowedLinkTypes(), controls.includeLexical(),
                         callsFacetPolicy, controls.includeImportOnly())
                 : graphTraversal.findImpactedRolledUp(snapshot, originId, members, controls.maxDepth(),
-                        callbacks.traceNodeBudget(), controls.allowedLinkTypes(), controls.includeLexical(),
+                        settings.nodeBudget(), controls.allowedLinkTypes(), controls.includeLexical(),
                         callsFacetPolicy, controls.includeImportOnly());
         List<Diagnostic> walk = new ArrayList<>();
         if (!members.isEmpty()) {
@@ -355,7 +362,7 @@ final class ImpactReadModel {
         // hopDistance+artifactId sort; the snapshot local pinned above is threaded per-call (D1).
         List<ImpactHop> enriched = traversal.hops().stream()
                 .map(hop -> enrichImpactHop(hop, snapshot))
-                .sorted(impactOrder())
+                .sorted(impactOrder(settings))
                 .toList();
         Diagnostic cycle = traversal.cycleDetected()
                 ? callbacks.diagnostic("impact.cycle_detected", DiagnosticSeverity.WARN,
@@ -371,8 +378,8 @@ final class ImpactReadModel {
      * the middle), artifactId the stable TERTIARY key. The tier classifier reads the runtime-injected
      * declaredArtifactKinds vocabulary (null-safe). Feature 531: the merged list sorts by the same order.
      */
-    Comparator<ImpactHop> impactOrder() {
-        Set<String> declaredKinds = callbacks.declaredArtifactKinds();
+    Comparator<ImpactHop> impactOrder(WalkSettings settings) {
+        Set<String> declaredKinds = settings.kinds();
         return Comparator.comparingInt(ImpactHop::hopDistance)
                 .thenComparingInt((ImpactHop h) -> io.effective.retrieval.core.runtime.impact.KindPriority
                         .tier(h.artifactKind(), declaredKinds))
@@ -515,7 +522,7 @@ final class ImpactReadModel {
 
     ImpactPage impactPage(List<ImpactHop> hops, int offset, int maxResults, int byteBound, String generationId) {
         int safeOffset = Math.min(Math.max(0, offset), hops.size());
-        int end = Math.min(hops.size(), safeOffset + maxResults);
+        int end = safeOffset + Math.min(hops.size() - safeOffset, maxResults);
         List<ImpactHop> bounded = new ArrayList<>(hops.subList(safeOffset, end));
         while (!bounded.isEmpty() && serializedImpactBytes(bounded) > byteBound) {
             bounded.remove(bounded.size() - 1);
@@ -538,7 +545,7 @@ final class ImpactReadModel {
 
     Diagnostic cursorMismatch(String generationId) {
         return callbacks.diagnostic("impact.cursor_origin_mismatch", DiagnosticSeverity.WARN,
-                "Impact cursor belongs to a different origin set; returning the first page.", generationId);
+                "Impact cursor belongs to a different analysis or version; returning the first page.", generationId);
     }
 
     private record CursorState(int offset, List<Diagnostic> diagnostics) {

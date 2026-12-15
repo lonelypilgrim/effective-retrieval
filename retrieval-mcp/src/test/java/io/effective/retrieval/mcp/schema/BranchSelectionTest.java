@@ -105,8 +105,10 @@ class BranchSelectionTest {
                 // Feature 533: manage_project_index gained the receipts answer and receipts refusal branches.
                 case "manage_project_index" -> 4;
                 case "query_graph", "check_facts", "validate_refactoring", "get_cluster_info", "read_cached_result" -> 3;
+                // Target proof, forward flow and a whole-proof delivery omission (539).
+                case "explain_related" -> 3;
                 case "impact", "detect_smells", "describe_artifact_structure", "get_artifact", "get_code_fragment",
-                        "explain_related", "assemble_fix_context" -> 2;
+                        "assemble_fix_context" -> 2;
                 default -> 1;
             };
             assertThat(seam.nonDeferralBranches(tool))

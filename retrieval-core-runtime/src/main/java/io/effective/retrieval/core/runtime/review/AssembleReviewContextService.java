@@ -528,9 +528,12 @@ public final class AssembleReviewContextService {
 
         // Feature 232: the FINAL returned packet carries the slim manifest, NOT the bodies (fragments=null),
         // so the response is bounded/auditable; the executor already received the full bodies above (FR-001).
-        return envelope(roleToken, GenerationFreshnessState.CURRENT, generation, resolved, unresolved,
+        var packet = envelope(roleToken, GenerationFreshnessState.CURRENT, generation, resolved, unresolved,
                 effectiveControls, diagnostics, reviews, followUp, truncated, resultCursor, responseConfidence,
                 claimChecks, null, advisory, fragmentManifest);
+        if (!ReviewExecution.MODE_PACKET_ONLY.equals(effectiveExecution.mode()) || !includes.contains("coverage"))
+            return packet;
+        return ReviewReferences.attach(packet, snapshot, projectRoot, effectiveTargets, effectiveControls);
     }
 
     /**

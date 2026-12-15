@@ -38,6 +38,15 @@
         ],
         "default": "auto",
         "description": "MADD delivery policy; auto is the default delivery policy (187 FR-012)."
+      },
+      "callerPage": {
+        "type": "string",
+        "maxLength": 128,
+        "description": "With callerTargets true, use first to start. Repeat the request with nextCallerPage as callerPage until truncated is false. Keep name, kind and limit fixed. Limit must be an integer 1 to 50 (default 10). Restart after a refusal."
+      },
+      "callerTargets": {
+        "type": "boolean",
+        "description": "Offer evidence-backed Java method choices for a caller question. Omit kind or supply java.method. Choose an ID explicitly before using its reverse traverse arguments. Narrow by owner and signature when truncated. Absent or false preserves ordinary resolution."
       }
     }
   },
@@ -103,7 +112,12 @@
               }
             }
           },
+          "nextCallerPage": {
+            "type": "string",
+            "description": "Present for paged caller choices with remaining rows. Resume only on this generation. Ranks are absolute. An interrupted walk is incomplete."
+          },
           "omittedCount": {
+            "description": "Number of remaining candidates after this page.",
             "type": "integer"
           },
           "truncated": {
@@ -205,7 +219,7 @@
       },
       {
         "type": "object",
-        "description": "No index bound (resolve.index_unavailable): nothing was checked, so no noExactMatch, and no generation, so the serializer omits the null generationId. 507: this reply matched no branch before (the old NONE branch required the stripped none map).",
+        "description": "Resolution unavailable. An unbound index has no generation. Caller mode also refuses a stale publication, incomplete scan, missing method kind or oversized reply. See diagnostics and code for details.",
         "required": [
           "freshness",
           "diagnostics"
@@ -241,6 +255,18 @@
             "items": {
               "$ref": "#/definitions/diagnostic"
             }
+          },
+          "error": {
+            "const": "caller_targets_unavailable"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "tool": {
+            "const": "resolve_symbol"
           }
         }
       }
@@ -331,6 +357,60 @@
           },
           "rank": {
             "type": "integer"
+          },
+          "callerTarget": {
+            "type": "object",
+            "required": [
+              "owner",
+              "signature",
+              "traverse"
+            ],
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "signature": {
+                "type": "string"
+              },
+              "traverse": {
+                "type": "object",
+                "required": [
+                  "fromArtifactId",
+                  "direction",
+                  "linkTypeFilter",
+                  "maxDepth",
+                  "maxPaths"
+                ],
+                "properties": {
+                  "fromArtifactId": {
+                    "type": "string"
+                  },
+                  "direction": {
+                    "const": "reverse"
+                  },
+                  "linkTypeFilter": {
+                    "const": [
+                      "calls"
+                    ]
+                  },
+                  "maxDepth": {
+                    "const": 1
+                  },
+                  "maxPaths": {
+                    "const": 10
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "callerTargetUnavailable": {
+            "type": "string",
+            "enum": [
+              "unsupported_identity",
+              "incomplete_evidence"
+            ]
           }
         }
       },

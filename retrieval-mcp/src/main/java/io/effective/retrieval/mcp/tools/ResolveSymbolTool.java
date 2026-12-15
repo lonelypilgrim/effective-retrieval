@@ -42,11 +42,18 @@ public class ResolveSymbolTool {
                     + "and rows at the same distance are ordered by how much of the qualified name they share. "
                     + "A member name with an owner (Type#member, pkg.Type.member) that matches nothing lists nearMisses "
                     + "at each distance by how much of that owner they share. "
+                    + "For caller questions set callerTargets=true and supply the method name. Only java.method is allowed. "
+                    + "Choose a callerTarget by owner and signature. Narrow truncated pages with pkg.Type#method(types). "
+                    + "Use its traverse arguments for discovery, then verify a forward direct must calls hop with "
+                    + "advanced explain_related and re-resolve on the same generation. Never select by rank. "
+                    + "To page declarations set callerPage=first with callerTargets=true, then send nextCallerPage "
+                    + "as callerPage with unchanged name, kind and limit (integer 1 to 50). Follow each page on the "
+                    + "same generation until truncated=false. On refusal restart. Never infer absence from a partial walk. "
                     + "A no_match also lists tokenNearMisses: up to 5 indexed names whose identifier pieces all occur "
                     + "in the requested name (needing at least two pieces of two or more characters), with extraTokens "
                     + "naming the pieces the request adds; absent when none qualify.";
 
-    static final Set<String> KNOWN_KEYS = Set.of("name", "kind", "limit", "responseFormat", "deliveryPolicy");
+    static final Set<String> KNOWN_KEYS = Set.of("name", "kind", "limit", "callerTargets", "callerPage", "responseFormat", "deliveryPolicy");
 
     private final McpRetrievalFacade facade;
 
@@ -81,7 +88,7 @@ public class ResolveSymbolTool {
             return parsed.reject();
         }
         ResolveSymbolOutcome outcome = facade.resolveSymbol(parsed.request());
-        return toPayload(outcome);
+        return toPayload(outcome, parsed.callerTargets());
     }
 
     public static Parsed parse(Map<String, Object> input) {
@@ -93,12 +100,37 @@ public class ResolveSymbolTool {
         }
         String kind = string(values, "kind");
         Integer limit = integerOrNull(values, "limit");
-        return Parsed.accepted(new ResolveSymbolRequest(name, kind, limit));
+        Object mode = values.getOrDefault("callerTargets", false);
+        if (!(mode instanceof Boolean callerTargets)) {
+            return Parsed.rejected(reject("caller.invalid_targets", "callerTargets must be a boolean."));
+        }
+        if (callerTargets) {
+            if (values.containsKey("kind") && !"java.method".equals(kind)) {
+                return Parsed.rejected(reject("caller.invalid_kind", "Caller targets require kind java.method."));
+            }
+            kind = "java.method";
+        }
+        if (values.containsKey("callerPage")) {
+            if (!callerTargets || !(values.get("name") instanceof String)
+                    || !(values.get("callerPage") instanceof String page) || !ResolveSymbolRequest.validCallerPage(page)) {
+                return Parsed.rejected(reject("caller.invalid_page",
+                        "Use callerTargets=true and callerPage=first or the returned nextCallerPage."));
+            }
+            if (values.containsKey("limit")) {
+                Object size = values.get("limit");
+                if (!(size instanceof Integer || size instanceof Long) || ((Number) size).longValue() < 1
+                        || ((Number) size).longValue() > ResolveSymbolRequest.MAX_LIMIT) {
+                    return Parsed.rejected(reject("caller.invalid_limit", "Use an integer limit from 1 to 50."));
+                }
+            }
+            return new Parsed(new ResolveSymbolRequest(name, kind, limit, page), null, true);
+        }
+        return new Parsed(new ResolveSymbolRequest(name, kind, limit), null, callerTargets);
     }
 
-    public record Parsed(ResolveSymbolRequest request, Map<String, Object> reject) {
-        static Parsed accepted(ResolveSymbolRequest request) {
-            return new Parsed(request, null);
+    public record Parsed(ResolveSymbolRequest request, Map<String, Object> reject, boolean callerTargets) {
+        public Parsed(ResolveSymbolRequest request, Map<String, Object> reject) {
+            this(request, reject, false);
         }
 
         static Parsed rejected(Map<String, Object> reject) {
@@ -107,6 +139,10 @@ public class ResolveSymbolTool {
     }
 
     public static Map<String, Object> toPayload(ResolveSymbolOutcome outcome) {
+        return toPayload(outcome, false);
+    }
+
+    public static Map<String, Object> toPayload(ResolveSymbolOutcome outcome, boolean callerTargets) {
         if (outcome == null) {
             throw new IllegalArgumentException("outcome must not be null");
         }
@@ -114,17 +150,24 @@ public class ResolveSymbolTool {
             return reject(ResolveDiagnosticCodes.BLANK_NAME,
                     "name is required and must be non-blank after trim.");
         }
+        if (callerTargets) {
+            var refusal = CallerTargetProjection.refusal(outcome);
+            if (refusal != null) return refusal;
+        }
         Map<String, Object> payload = new LinkedHashMap<>();
         switch (outcome.variant()) {
-            case UNIQUE -> payload.put("unique", rowPayload(outcome.unique()));
+            case UNIQUE -> payload.put("unique", rowPayload(outcome.unique(), callerTargets));
             case CANDIDATES -> {
                 List<Map<String, Object>> rows = new ArrayList<>(outcome.candidates().size());
                 for (ResolvedRef ref : outcome.candidates()) {
-                    rows.add(rowPayload(ref));
+                    rows.add(rowPayload(ref, callerTargets));
                 }
                 payload.put("candidates", rows);
                 payload.put("omittedCount", outcome.omittedCount());
                 payload.put("truncated", outcome.truncated());
+                if (callerTargets && outcome.nextCallerPage() != null) {
+                    payload.put("nextCallerPage", outcome.nextCallerPage());
+                }
             }
             case NONE -> {
                 // Feature 507 (FR-003): the cross-tool absence marker, the FIRST key, where `none` stands. Only a
@@ -147,7 +190,7 @@ public class ResolveSymbolTool {
         payload.put("generationId", outcome.generationId());
         payload.put("freshness", outcome.freshness() == null ? null : outcome.freshness().name());
         payload.put("diagnostics", diagnosticsPayload(outcome.diagnostics()));
-        return payload;
+        return callerTargets ? CallerTargetProjection.bounded(outcome, payload) : payload;
     }
 
     /** Feature 515 (FR-004): a projection of the Lucene read's FR-003 order; it must not re-sort. */
@@ -180,7 +223,7 @@ public class ResolveSymbolTool {
         return rows;
     }
 
-    private static Map<String, Object> rowPayload(ResolvedRef ref) {
+    private static Map<String, Object> rowPayload(ResolvedRef ref, boolean callerTargets) {
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("artifactId", ref.artifactId());
         row.put("kind", ref.kind());
@@ -194,6 +237,7 @@ public class ResolveSymbolTool {
             row.put("location", io.effective.retrieval.core.api.output.ArtifactRefFactory.location(ref.location()));
         }
         row.put("rank", ref.rank());
+        if (callerTargets) CallerTargetProjection.extend(row, ref);
         return row;
     }
 

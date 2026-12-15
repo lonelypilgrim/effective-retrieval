@@ -1,5 +1,7 @@
 package io.effective.retrieval.core.api.model.review;
 
+import io.effective.retrieval.core.api.model.TestReferences;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -23,8 +25,16 @@ import java.util.Objects;
  * @param fragmentManifest the slim manifest returned to the caller (final packet), or {@code null}
  */
 public record ReviewPacket(ReviewMeta meta, DeterministicZone deterministic, AdvisoryZone advisory,
-                           FragmentsSection fragments, FragmentManifest fragmentManifest) {
+                           FragmentsSection fragments, FragmentManifest fragmentManifest,
+                           @java.beans.Transient Map<Integer,TestReferences> testReferences) {
+    /** Keep the executor's deterministic input unchanged. Only the final wire includes these target slots. */
+    public ReviewPacket(ReviewMeta meta, DeterministicZone deterministic, AdvisoryZone advisory,
+                        FragmentsSection fragments, FragmentManifest fragmentManifest) {
+        this(meta,deterministic,advisory,fragments,fragmentManifest,Map.of());
+    }
+
     public ReviewPacket {
+        testReferences = Map.copyOf(testReferences);
         meta = Objects.requireNonNull(meta, "meta");
         deterministic = Objects.requireNonNull(deterministic, "deterministic");
     }

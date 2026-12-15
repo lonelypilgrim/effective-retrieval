@@ -2,7 +2,9 @@ package io.effective.retrieval.core.runtime.index;
 
 import io.effective.retrieval.core.api.model.Diagnostic;
 import io.effective.retrieval.core.api.model.DiagnosticSeverity;
+import io.effective.retrieval.core.api.model.ProjectProfile;
 import io.effective.retrieval.core.api.plugin.IndexingAbort;
+import io.effective.retrieval.core.api.plugin.RetrievalPlugin;
 import io.effective.retrieval.core.api.plugin.ParseRunState;
 import java.util.List;
 import java.util.Map;
@@ -38,14 +40,26 @@ public final class IndexAttemptFailure extends IndexingException {
         this.diagnostic = diagnostic;
     }
 
+    static String fingerprint(RetrievalPlugin plugin, ProjectProfile profile, ParseRunState state, String generation) {
+        try {
+            return plugin.indexInputFingerprint(profile);
+        } catch (IndexingAbort abort) {
+            state.releaseTransient();
+            throw new IndexAttemptFailure(restamp(abort.diagnostic(), generation), abort);
+        }
+    }
+
+    private static Diagnostic restamp(Diagnostic supplied, String generation) {
+        return new Diagnostic(supplied.code(), supplied.severity(), supplied.message(),
+                supplied.affectedArtifactIds(), supplied.sourceLocation(), supplied.evidence(),
+                supplied.recommendedAction(), generation, supplied.producer(), supplied.details());
+    }
+
     static void abortExtraction(RuntimeException failure, ParseRunState state, String generation,
             String projectLinkProducer, List<Diagnostic> context) {
         Diagnostic diagnostic;
         if (failure instanceof IndexingAbort abort) {
-            Diagnostic supplied = abort.diagnostic();
-            diagnostic = new Diagnostic(supplied.code(), supplied.severity(), supplied.message(),
-                    supplied.affectedArtifactIds(), supplied.sourceLocation(), supplied.evidence(),
-                    supplied.recommendedAction(), generation, supplied.producer(), supplied.details());
+            diagnostic = restamp(abort.diagnostic(), generation);
         } else if (projectLinkProducer != null) {
             diagnostic = new Diagnostic("index.link_extraction_refused", DiagnosticSeverity.ERROR,
                     "Project-wide link analysis failed before publication.", List.of(), null, List.of(),

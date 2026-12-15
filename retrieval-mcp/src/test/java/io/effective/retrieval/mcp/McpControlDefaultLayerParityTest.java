@@ -304,7 +304,8 @@ class McpControlDefaultLayerParityTest {
         // fallback, that guard's numbers would move and this cell would say so.
         // Feature 402: 83 -> 84 with `search_artifacts.subjectAnchor`, a declared default that agrees with
         // the record (false), so the registry gains no entry while the population grows by one.
-        assertThat(SEAM.pDefault()).hasSize(89);
+        // Feature 544 adds the explicit coverage delivery default, outside RetrievalControls.
+        assertThat(SEAM.pDefault()).hasSize(90).contains("get_test_coverage.deliveryPolicy");
         // Feature 407: + 1, `search_artifacts.groupBy` (default "none", agrees with the record).
         // Feature 490: + 1, `impact.includeImportOnly` (default false, agrees with the record).
         // Feature 506: + 1, `search_artifacts.docSink` (default false, agrees with the record).
