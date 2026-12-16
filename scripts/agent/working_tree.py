@@ -15,7 +15,7 @@ MAX_FILE = 2 * 1024 * 1024
 MAX_MATCHES = 10000
 
 
-def paths(root, limits):
+def paths(root, limits, *, watch=None):
     """Return regular files only. Refuse an arbitrary directory prefix on overflow."""
     flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
     result = []
@@ -28,6 +28,8 @@ def paths(root, limits):
             return
         fd = os.open(name, flags, dir_fd=parent)
         try:
+            if watch is not None:
+                watch(fd)
             names = []
             with os.scandir(fd) as entries:
                 for item in entries:

@@ -4,7 +4,7 @@ import json
 import os
 import re
 
-from callers import RankLines
+from callers import IDENT, RankLines
 from compact import bounded_file
 from lookup_service import encode, error
 from project import INDEX, MANIFEST, changed
@@ -30,7 +30,9 @@ RANK = dict(type="string",minLength=1,maxLength=256,description=(
     "Positive source terms on invocation lines. Use alone. relevance.order suggests 1-based sites "
     "on this page only. Verify in source. No order means abstain, never absence. "
     "Replace rankFor with detailFor and inspectRows to open selected sites."))
-VIEWS = OPTIONS.keys() | {"rankFor", "callerTable", "callerContext", "inspectRows"}
+FOCUS = dict(type="string", minLength=1, maxLength=256,
+             description="First verified line on this page in Owner#method, Owner, #method or *. Use alone.")
+VIEWS = OPTIONS.keys() | {"callerFocus", "rankFor", "callerTable", "callerContext", "inspectRows"}
 COLLECTIONS = ("rows", "choices", "sites", "unresolved", "groups")
 
 
@@ -38,6 +40,7 @@ def advertise(tool):
     schema = tool["inputSchema"]
     properties = schema["properties"] | OPTIONS
     if tool["name"] == "find_callers":
+        properties["callerFocus"] = FOCUS
         properties["callerTable"] = TABLE
         properties["callerContext"] = CONTEXT
         properties["rankFor"] = RANK
@@ -265,7 +268,67 @@ def relevance(sites,query,masked):
     return dict(scope="page",status="ambiguous")
 
 
-def request(selection, backend, name, args, ordinary):
+def valid_focus(value):
+    if not isinstance(value, str) or not 1 <= len(value) <= 256:
+        return False
+    owner, separator, method = value.partition("#")
+    return value == "*" or (
+        (not owner or all(re.fullmatch(IDENT, part) for part in owner.split(".")))
+        and (not separator or re.fullmatch(IDENT, method) is not None))
+
+
+def matches_focus(caller, focus):
+    owner, _, method = caller.removeprefix("java.method:").partition("#")
+    wanted, _, name = focus.partition("#")
+    return focus == "*" or (
+        (not wanted or wanted in (owner, owner.rsplit(".", 1)[-1]))
+        and (not name or name == method.partition("(")[0]))
+
+
+def focus_page(page, token, focus, sources, minimal):
+    hint = ("Restart full with detailFor instead of callerFocus." if minimal else
+            "Replace callerFocus with detailFor for the original page.")
+    overflow = error("focus_too_large", "Omit callerFocus to inspect the ordinary page.")
+    if "sites" not in page:
+        action = "Ask which target. " if page["status"] == "ambiguous" else "Check target. "
+        plain = dict(page, next=action+hint)
+        # Reserve the entire hint before fitting choices, even on continuation pages.
+        plain.pop("cursor", None)
+        result = render(plain, token, CAP)
+        return overflow if result["status"] == "error" else result
+    if not valid_proofs(page):
+        return error("invalid_proof", "Check the index and refresh its evidence.")
+    sites = page["sites"]
+    indices = [i for i, site in enumerate(sites) if matches_focus(site["caller"], focus)]
+    result = {k:v for k,v in page.items() if k not in ("target","cursor","sites","unresolved","recovery")}
+    result.update(target={"id":page["target"]["id"]}, sites=[], detailFor=token, next=hint,
+                  pageMatches=len(indices), omittedOnPage=len(sites)+len(page.get("unresolved", [])))
+    if "recovery" in page:
+        result["recovery"] = {"cause":page["recovery"]["cause"]}
+    if indices:
+        index = indices[0]
+        site = citation(sites[index], result["target"])
+        source = sources.get((site["path"], site["caller"]))
+        line = site["line"]
+        if not source or not 1 <= source[1] <= line <= source[2] <= len(source[0]):
+            return error("detail_changed", "Refresh the caller lookup.")
+        snippet = source[0][line-1]
+        if len(snippet) > CAP:
+            return overflow
+        result["sites"].append(dict(site, snippet=snippet, snippetClipped=False))
+        result["originalRow"] = index+1
+        result["omittedOnPage"] -= 1
+    else:
+        result.update(decision="abstain", next="No page match. "+hint)
+    return result if len(encode(result).encode()) <= CAP else overflow
+
+
+def request(selection, backend, name, args, ordinary, *, minimal=False):
+    focus = args.get("callerFocus") if isinstance(args, dict) else None
+    if isinstance(args, dict) and "callerFocus" in args and (
+            name != "find_callers" or VIEWS & args.keys() != {"callerFocus"}
+            or args.get("intent", "callers") != "callers" or not valid_focus(focus)):
+        return error("invalid_request", "Use callerFocus alone on find_callers with Owner#method, Owner, #method or *.")
     if not isinstance(args,dict) or not VIEWS & args.keys():
         return ordinary(args)
     if "inspectRows" in args and not valid_inspection(name,args):
@@ -295,14 +358,14 @@ def request(selection, backend, name, args, ordinary):
     if "detailFor" in args and (not isinstance(detail,str) or not re.fullmatch("[0-9a-f]{64}",detail)):
         return invalid
     plain = {k:v for k,v in args.items() if k not in VIEWS}
-    if not args.get("brief") and not detail and not table and not rank:
+    if not args.get("brief") and not detail and not table and not rank and not focus:
         return ordinary(plain)
     if not selection.valid():
         return changed()
     try:
         before = publication(selection)
         sources = RankLines() if rank else {}
-        page = ordinary(plain, sources) if rank or query or positions else ordinary(plain)
+        page = ordinary(plain, sources) if rank or query or positions or focus else ordinary(plain)
         if not selection.valid():
             return changed()
         if before != publication(selection):
@@ -310,10 +373,21 @@ def request(selection, backend, name, args, ordinary):
         if rank and "sites" not in page:
             return page
         if page["status"] == "error" and not detail:
+            if focus:
+                failed = error(page["code"], "Check inputs and publication. Retry without callerFocus.")
+                if "diagnostics" in page:
+                    failed["diagnostics"] = page["diagnostics"]
+                if "recovery" in page:
+                    failed["recovery"] = {"cause":page["recovery"]["cause"]}
+                if "tree" in page and len(encode(dict(failed,tree=page["tree"])).encode()) <= CAP:
+                    failed["tree"] = page["tree"]
+                return failed
             result = render(page, None, CAP, table=table)
             return with_context(result, query, {}, CAP) if query else result
         token = reference(selection, before, getattr(backend, "native_callers", False) is True,
                           name, plain, page)
+        if focus:
+            return focus_page(page, token, focus, sources, minimal)
         if rank:
             result = dict(page,detailFor=token,relevance=relevance(page["sites"],rank,sources))
             if len(encode(result).encode()) > plain.get("maxBytes",8192):
@@ -329,4 +403,6 @@ def request(selection, backend, name, args, ordinary):
         result = render(page, token, budget, table=table)
         return with_context(result, query, sources, budget) if query else result
     except (OSError, ValueError):
+        if focus:
+            return error("publication_unavailable", "Check publication or retry without callerFocus.")
         return error("publication_unavailable", "Check the publication or retry without brief.")
