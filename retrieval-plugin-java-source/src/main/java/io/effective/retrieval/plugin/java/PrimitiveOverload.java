@@ -6,6 +6,7 @@ import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.TypeDeclaration;
 import com.github.javaparser.ast.expr.Expression;
+import com.github.javaparser.ast.expr.LambdaExpr;
 import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.ObjectCreationExpr;
 import com.github.javaparser.ast.expr.UnaryExpr;
@@ -19,11 +20,15 @@ import java.util.function.Consumer;
 final class PrimitiveOverload {
     private PrimitiveOverload() { }
 
-    static Optional<Artifact> match(MethodCallExpr call, String owner, List<Artifact> candidates,
+    static Optional<Artifact> match(MethodCallExpr call, String owner, List<Artifact> candidates, String sourcePath,
                                     JavaCallResolver resolver, JavaCallResolver.FileContext context,
                                     Consumer<String> keys) {
         if (call == null || call.getArguments().isEmpty() || call.getTypeArguments().isPresent()
-                || call.getScope().filter(Expression::isNameExpr).isEmpty()) {
+                || call.getScope().filter(scope -> !scope.isNameExpr()).isPresent()) {
+            return Optional.empty();
+        }
+        boolean implicit = call.getScope().isEmpty();
+        if (implicit && (call.getArguments().size() != 1 || call.getArgument(0).isCastExpr())) {
             return Optional.empty();
         }
         List<String> types = new ArrayList<>();
@@ -34,14 +39,19 @@ final class PrimitiveOverload {
             }
             types.add(type);
         }
-        if (!localReceiver(call, owner, resolver, context, keys)) {
+        if (!eligibleReceiver(call, owner, types.getFirst(), resolver, context, keys)) {
             return Optional.empty();
         }
         // Capture even absent signatures. An equal-arity edit need not change bucket cardinality.
         keys.accept(JavaResolutionKeys.publicSignature(owner, call.getNameAsString(), types));
         var matches = candidates.stream().filter(a -> "public".equals(a.fields().get(JavaArtifactFields.VISIBILITY))
                 && types.equals(a.fields().get(JavaArtifactFields.PARAMETER_TYPES))).toList();
-        return matches.size() == 1 ? Optional.of(matches.getFirst()) : Optional.empty();
+        if (matches.size() != 1) return Optional.empty();
+        Artifact match = matches.getFirst();
+        if (implicit && (sourcePath == null || !sourcePath.equals(match.sourceLocation())
+                || !match.id().equals("java.method:" + owner + "#" + call.getNameAsString()
+                + "(" + types.getFirst() + ")"))) return Optional.empty();
+        return Optional.of(match);
     }
 
     private static String primitive(Expression arg) {
@@ -66,7 +76,8 @@ final class PrimitiveOverload {
         return "";
     }
 
-    private static boolean localReceiver(MethodCallExpr call, String owner, JavaCallResolver resolver,
+    private static boolean eligibleReceiver(MethodCallExpr call, String owner, String literalType,
+                                         JavaCallResolver resolver,
                                          JavaCallResolver.FileContext context, Consumer<String> keys) {
         MethodDeclaration method = call.findAncestor(MethodDeclaration.class).orElse(null);
         if (method == null || method.getBody().isEmpty() || !method.getTypeParameters().isEmpty()
@@ -81,8 +92,20 @@ final class PrimitiveOverload {
         Node child = call;
         while (child.getParentNode().orElse(null) != body) {
             if (child instanceof TypeDeclaration<?> || child instanceof ObjectCreationExpr
+                    || (call.getScope().isEmpty() && child instanceof LambdaExpr)
                     || child.getParentNode().isEmpty()) return false;
             child = child.getParentNode().orElseThrow();
+        }
+        if (call.getScope().isEmpty()) {
+            if (method.isStatic() || unit.getImports().stream().anyMatch(i -> i.isStatic())
+                    || caller.getFullyQualifiedName().filter(owner::equals).isEmpty()) return false;
+            // Check direct declarations in this compilation unit before trusting the project index.
+            return caller.getMethodsByName(call.getNameAsString()).stream()
+                    .filter(m -> m.isPublic() && !m.isStatic() && m.getTypeParameters().isEmpty()
+                            && m.getParameters().size() == 1 && !m.getParameter(0).isVarArgs())
+                    .map(m -> m.getParameter(0).getType())
+                    .filter(t -> t.isPrimitiveType() && t.asPrimitiveType().getType().asString().equals(literalType))
+                    .count() == 1;
         }
         String variable = call.getScope().orElseThrow().asNameExpr().getNameAsString();
         for (var statement : body.getStatements()) {

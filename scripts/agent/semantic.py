@@ -4,10 +4,14 @@ import re
 import struct
 import subprocess
 import zlib
+from time import monotonic
 
 from compact import plain
 from embedding_index import fingerprint
 from lookup_service import encode, error
+
+
+STATEMENT_ENCODERS = ("coderank","qwen")
 
 
 class Stale(ValueError):
@@ -23,6 +27,9 @@ def advertise(tool,encoder):
     fields.update(cutoff=dict(type="number",minimum=-1,maximum=1),
                   family=dict(type="string",pattern="^[0-9a-f]{32}$"),
                   semanticCursor=dict(type="string",pattern="^[0-9a-f]{32}$"))
+    if encoder in STATEMENT_ENCODERS:
+        fields["statementWindow"] = dict(type="boolean",enum=[True],
+            description="Experimental semantic invocation window. Use alone. Verify in source.")
     if encoder=="coderank":
         fields["statement"] = dict(type="boolean",enum=[True],
                                   description="Optional semantic action and object line hint. Verify in source.")
@@ -31,9 +38,10 @@ def advertise(tool,encoder):
 
 
 def valid(args):
-    if "statement" in args and args["statement"] is not True:
+    if ("statement" in args and "statementWindow" in args
+            or args.get("statement",True) is not True or args.get("statementWindow",True) is not True):
         return False
-    if args.keys()-{"statement","query","mode","cutoff","limit","maxBytes","family","semanticCursor"}:
+    if args.keys()-{"statementWindow","statement","query","mode","cutoff","limit","maxBytes","family","semanticCursor"}:
         return False
     q = args.get("query")
     if not (type(q) is str and 0<len(q)<=1024 and q.isprintable() and q.strip()==q):
@@ -98,6 +106,9 @@ def render(page,index,args,*,grouped=True,ordered=None):
                   candidateCapReached=len(eligible)>20,filtered=len(ordered)-len(eligible),
                   excluded=len(page.snapshot.excluded),rows=[],truncated=len(eligible)>20,
                   next="Verify in source. Empty results do not prove absence.")
+    partial = getattr(page,"over_limit",None) is not None
+    if partial:
+        result.update(coverage=page.counts,next="Verify in source. Use mode=literal for omitted methods.")
     if not items:
         return result
     rows = []
@@ -113,14 +124,32 @@ def render(page,index,args,*,grouped=True,ordered=None):
         if len(encode(trial).encode())>size:
             break
         accepted = trial
-    if accepted and args.get("statement"):
+    if accepted and (args.get("statement") or args.get("statementWindow")):
         from statement_hint import decorate
-        return decorate(accepted,page.snapshot.items,args["query"],size)
+        return decorate(accepted,page.snapshot.items,args["query"],size,portable="statementWindow" in args)
+    if not accepted and partial:
+        return error("row_too_large","Increase maxBytes or use mode=literal.")
     return accepted or error("row_too_large","Increase maxBytes or narrow the request.")
 
 
-def suggest(store,selection,args):
-    if not valid(args) or ("statement" in args and store.encoder!="coderank"):
+def available(store,selection):
+    deadline = monotonic()+15
+    try:
+        if str(store.root)!=str(selection.root) or not selection.valid():
+            return False
+        ready = store.query(("local semantic readiness",),cancelled=lambda:monotonic()>=deadline,
+                            project=lambda page,check:bool(page.documents and page.queries))
+        return ready is True and selection.valid() and monotonic()<deadline
+    except Exception:
+        # Optional local discovery must not prevent listing unrelated tools.
+        return False
+
+
+def suggest(store,selection,args,*,renderer=None):
+    if renderer is None:
+        renderer = render
+    if (not valid(args) or ("statement" in args and store.encoder!="coderank")
+            or ("statementWindow" in args and store.encoder not in STATEMENT_ENCODERS)):
         return error("invalid_request","Use a behavior query, limit 1–5 and valid semantic fields.")
     q = args["query"]
     if re.fullmatch(r"[\w$]+(?:[.#][\w$]+)*(?:\([^()]*\))?",q):
@@ -128,7 +157,7 @@ def suggest(store,selection,args):
     if str(store.root)!=str(selection.root) or not selection.valid():
         return error("project_changed","Reopen the selected project.")
     try:
-        result = store.query((q,),project=lambda page,check:render(page,0,args))
+        result = store.query((q,),project=lambda page,check:renderer(page,0,args))
     except Stale:
         return error("stale_reference","Repeat the original semantic query without handles.")
     except (ValueError,OSError,KeyError,TypeError,IndexError,AttributeError,RuntimeError,OverflowError,EOFError,struct.error,zlib.error,subprocess.SubprocessError):

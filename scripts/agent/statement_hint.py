@@ -127,7 +127,110 @@ def locate(name,first,body,question):
     return hits[0] if len(hits)==1 else None
 
 
-def decorate(reply,items,q,limit):
+IDENT = r"[A-Za-z_$][\w$]*"
+CHAIN = rf"{IDENT}(?:\s*\.\s*{IDENT})*"
+INVOKE = re.compile(rf"(?:(?P<receiver>{CHAIN})\s*\.\s*)?(?P<op>{IDENT})\s*"
+                    rf"\(\s*(?P<args>{IDENT}(?:\s*,\s*{IDENT})*)?\s*\)\s*;")
+GUARD = re.compile(r"(?:else\s+)?(?:if|while)\s*\([^(){};]+\)\s*\{|else\s*\{"
+                   r"|for\s*\([^(){};:]+:[^(){};:]+\)\s*\{")
+CONTROL = re.compile(r"\b(if|while|for|else|switch|try|catch|finally|do|synchronized|case|assert)\b")
+
+
+def locate_window(name,first,body,question):
+    if len(body)>262144 or len(question)>1024 or "\\u" in body or '"""' in body:
+        return None
+    words = re.findall("[a-z]+",question.lower())
+    if words[:3]==["where","do","we"]:
+        words = words[3:]
+    if len(words)<3 or (BLOCK|{"or","when","while","until","provided"}).intersection(words):
+        return None
+    verb = stem(words.pop(0))
+    if words[0] in ("the","a","an"):
+        words.pop(0)
+    noun = stem(words.pop(0))
+    qualifier = set()
+    if noun in ("read","write") and words and stem(words[0])=="lock":
+        qualifier = {noun}
+        noun = stem(words.pop(0))
+    context = {stem(w) for w in words if w not in SKIP}-{noun,verb}
+    code = strip_noise(body)
+    if ("->" in code or re.search(r"\b(class|interface|record|enum|new)\b",code)
+            or not context or not context & tokens(name+" "+code)):
+        return None
+    actions,objects = expand(verb,ACTION),expand(noun,OBJECT)
+    guard = []
+    pending = []
+    hit = None
+    for number,raw in enumerate(code.split("\n"),first):
+        line = raw.strip()
+        if not line and not pending:
+            continue
+        if not pending and line and not line.strip("{} "):
+            for char in line.replace(" ",""):
+                if char=="{":
+                    guard.append(False)
+                elif guard:
+                    guard.pop()
+                else:
+                    return None
+            continue
+        if not pending and line.startswith("}"):
+            if not guard:
+                return None
+            guard.pop()
+            line = line[1:].strip()
+            if not line.startswith("else"):
+                return None
+        if not pending and GUARD.fullmatch(line):
+            guard.append(True)
+            continue
+        if not line or CONTROL.search(line) or "{" in line or "}" in line:
+            return None
+        pending.append(raw)
+        if len(pending)>4 or sum(map(len,pending))+len(pending)-1>640:
+            return None
+        if ";" not in line:
+            continue
+        text = "\n".join(pending)
+        start = number-len(pending)+1
+        pending.clear()
+        if text.count(";")!=1 or not line.endswith(";"):
+            return None
+        # Any competing action in an unsupported expression makes uniqueness uncertain.
+        calls = [c for c in CALL.finditer(text) if tokens(c[1]) & actions]
+        if not calls:
+            continue
+        match = INVOKE.fullmatch(text.strip())
+        if len(calls)!=1 or not match:
+            return None
+        op = match["op"]
+        parts = WORDS.findall(op)
+        if not parts or stem(parts[0]) not in actions:
+            return None
+        receiver = tokens((match["receiver"] or "").split(".")[-1])
+        arguments = [tokens(arg) for arg in (match["args"] or "").split(",")]
+        evidence = [part for part in [receiver,*arguments] if part & objects]
+        if not evidence:
+            continue
+        if len(evidence)!=1:
+            return None
+        on_receiver = evidence[0] is receiver
+        if noun=="lock":
+            direction = qualifier | (context & {"read","write"})
+            if direction and (len(direction)!=1 or evidence[0]&{"read","write"}!=direction):
+                continue
+        if hit:
+            return None
+        op_line = start+text.count("\n",0,calls[0].start())
+        hit = dict(line=op_line,operation=op,role="receiver" if on_receiver else "argument",
+                   guard=any(guard),confidence="HEURISTIC")
+        if start!=number:
+            hit["window"] = dict(start=start,end=number)
+    return None if guard or pending else hit
+
+
+def decorate(reply,items,q,limit,*,portable=False):
+    locator = locate_window if portable else locate
     lookup = {d.id:d for d in items}
     for row in reply["rows"]:
         doc = lookup[row["id"]]
@@ -146,16 +249,21 @@ def decorate(reply,items,q,limit):
                 break
         if depth:
             continue
-        hint = locate(doc.name,doc.start+header.count("\n"),body,q)
+        hint = locator(doc.name,doc.start+header.count("\n"),body,q)
         if hint:
             n = hint["line"]
             require(doc.start<=n<=doc.end)
             lines = source.split("\n")
-            physical = lines[n-doc.start]
-            # The source projection strips trailing whitespace on its last line.
-            if n-doc.start==len(lines)-1 or plain(physical)!=physical:
+            window = hint.get("window",{})
+            a,b = window.get("start",n),window.get("end",n)
+            if (portable and not doc.start+header.count("\n")<a<=n<=b<doc.end) or b-doc.start>=len(lines)-1:
                 continue
-            row["statement"] = dict(hint,source=physical)
+            shown = lines[a-doc.start:b-doc.start+1]
+            if any(plain(line)!=line for line in shown):
+                continue
+            if window:
+                window["lines"] = shown
+            row["statement"] = dict(hint,source=lines[n-doc.start])
             if len(encode(reply).encode())>limit:
                 del row["statement"]
                 row["statementClipped"] = True
