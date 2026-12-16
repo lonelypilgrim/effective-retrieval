@@ -26,10 +26,10 @@ def digest(data):
     return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(",",":")).encode()).hexdigest()
 
 
-def choose(options, args, root, info, native):
+def choose(options, args, root, info, native, *, force=False):
     """Bind each choice to the full confirmed inventory before any pagination."""
     requested = args.get("selection")
-    if len(options) > 1:
+    if len(options) > 1 or force:
         filters = {k:v for k,v in args.items() if k not in ("selection","cursor")}
         seed = digest(["choice-v1",root,info,native,filters,options])
         choices = []

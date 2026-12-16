@@ -4,6 +4,7 @@ import re
 import zlib
 
 import decisions
+import symbols
 from decisions import digest
 from working_tree import compare_tree
 from caller_evidence import link_health, published_hashes, Evidence, NativeEvidence, Unavailable, publication
@@ -122,7 +123,7 @@ def matches(row, args):
             and args.get("path",row["path"]) == row["path"])
 
 
-def paginate(meta, rows, unresolved, key, token, identity, limit, budget):
+def paginate(meta, rows, unresolved, key, token, identity, limit, budget, *, declarations=None):
     seed = digest([identity, meta, rows, unresolved])
     count = len(rows)+len(unresolved)
 
@@ -137,6 +138,9 @@ def paginate(meta, rows, unresolved, key, token, identity, limit, budget):
         offset = int(prefix)
         if not 0 < offset < count or token != cursor(offset):
             raise Unavailable("invalid_cursor")
+    if declarations:
+        # A later oversized source line must not hide earlier complete choices.
+        rows,limit = symbols.choice_window(rows,declarations,offset,limit,budget)
     for stop in range(min(count,offset+limit),offset-1,-1):
         page = dict(meta, **{key:rows[offset:stop]},
                     unresolved=unresolved[max(0,offset-len(rows)):max(0,stop-len(rows))],
@@ -146,6 +150,8 @@ def paginate(meta, rows, unresolved, key, token, identity, limit, budget):
             page["next"] = "Repeat with cursor and unchanged arguments."
             if page["status"] == "ambiguous" and "intent" in page:
                 page["next"] = "Ask which owner and signature. Use its selection without cursor, or cursor for more choices."
+                if declarations:
+                    page["next"] = "Confirm a choice. raw_type is a suggestion. Use selection alone or cursor for more."
         if stop == offset and count:
             break
         if "intent" in meta:
@@ -190,10 +196,18 @@ class Callers:
         self.backend = backend
         self.snapshots = None
 
-    def call(self, args, *, unpaged=False, window=None, sources=None):
+    def call(self, args, *, unpaged=False, window=None, sources=None, flexible=None):
+        original = None
+        hint = None
         try:
-            validate(args)
+            if flexible:
+                original = (flexible,args)
+                args,hint = symbols.parse(args,flexible,validate)
+            else:
+                validate(args)
         except (ValueError,KeyError,TypeError):
+            if flexible:
+                return error("invalid_request","Check Java owner, method, parameter types, intent and filters.")
             repair = signature_repair(args)
             if repair:
                 return repair
@@ -203,7 +217,7 @@ class Callers:
             return error("invalid_request","Check method name, owner, signature, scope and bounds.")
         signal = None
         try:
-            return self.run(args, unpaged=unpaged, window=window, sources=sources)
+            return self.run(args, unpaged=unpaged, window=window, sources=sources, original=original, hint=hint)
         except (IndexUnavailable, StaleResponse) as exc:
             code = "caller_evidence_unavailable"
             if str(exc) in ("retrieval.stale_generation", "extraction.incomplete", "resolve.candidate_scan_truncated"):
@@ -215,7 +229,8 @@ class Callers:
                 code, signal = "publication_changed", "extraction.incomplete"
             hint = {"invalid_cursor":"Restart the walk with the original request.",
                     "invalid_selection":"Repeat without selection or cursor and choose again.",
-                    "increase_max_bytes":"Increase maxBytes up to 65536.",
+                    "increase_max_bytes":("Increase maxBytes up to 32768." if flexible=="er_lookup"
+                                          else "Increase maxBytes up to 65536."),
                     "declaration_limit":"Name inventory exceeds 16 pages before filtering. Inspect source with a literal search."}.get(
                         code,"Refresh the index and verify source coverage.")
         except (OSError, EOFError, zlib.error, ValueError, TypeError, KeyError, AttributeError,
@@ -227,7 +242,7 @@ class Callers:
             failure["diagnostics"] = [signal]
         return failure
 
-    def run(self,args, *, unpaged=False, window=None, sources=None):
+    def run(self,args, *, unpaged=False, window=None, sources=None, original=None, hint=None):
         require(str(Path(self.root).resolve()) == self.root and self.root.strip() == self.root)
         binding,_ = self.backend.bind(self.root)
         check_binding(binding, self.root)
@@ -256,6 +271,9 @@ class Callers:
                 return dict(error(code,hint),tree=tree)
         rows = inventory(self.backend,args["name"],gen)
         eligible = [r for r in rows if matches(r,args)]
+        if original:
+            strengths = {r["id"]:symbols.match(r,hint) for r in eligible}
+            eligible = [r for r in eligible if strengths[r["id"]]]
         scope = args.get("scope","all")
         meta = dict(generation=gen, scope=scope, coverage="open", status="no_target",
                     next="Check name, owner, exact signature and declaration line.")
@@ -273,18 +291,30 @@ class Callers:
             evidence = Evidence(self.root,gen,info,self.snapshots) if eligible else None
         options = [evidence.target(row) for row in eligible]
         options = [row for row in options if row["line"] == args.get("line",row["line"])]
+        binding_args = args
+        if original:
+            operation,raw = original
+            spelling = {k:v for k,v in raw.items() if k not in ("cursor","selection")}
+            binding_args = dict(args, flexibleOrigin=[operation,spelling])
         if intent:
-            options = decisions.choose(options,args,self.root,info,native)
+            force = bool(original and any(strengths[row["id"]]=="raw_type" for row in options))
+            options = decisions.choose(options,binding_args,self.root,info,native,force=force)
+        declarations = None
         key, output, unresolved = "choices", options, []
-        if len(options) > 1:
+        if len(options) > 1 or (options and "selection" in options[0]):
             meta.update(status="ambiguous",next="Select an owner and exact signature from choices.")
             if intent:
                 meta["next"] = "Ask which owner and signature. Keep filters and repeat with its selection and no cursor."
+            if original:
+                declarations = evidence
+                output = [dict(row,number=i,match=strengths[row["id"]]) for i,row in enumerate(options,1)]
+                meta.update(next="Confirm a choice. raw_type is a suggestion. Repeat with selection, no cursor.")
         elif options:
             selected = options[0]
             if intent == "declaration":
                 output = []
-                meta.update(status="declaration",target=selected,
+                target = symbols.display(selected,evidence,args.get("maxBytes",8192)) if original else selected
+                meta.update(status="declaration",target=target,
                             next="Check source for visibility and context. Calls were not inspected.")
             else:
                 key = "sites"
@@ -305,13 +335,15 @@ class Callers:
             # Internal handoff only. Neither public schema accepts this option.
             hashes = {p:evidence.files[p][0] for p in evidence.sources} if evidence else {}
             return dict(meta, hashes=hashes, sites=output if key=="sites" else [])
-        identity = [self.root, info, {k:v for k,v in args.items() if k!="cursor"}]
+        identity = [self.root, info, {k:v for k,v in binding_args.items() if k!="cursor"}]
+        if original:
+            identity.insert(0,"symbol-page-v1")
         if tree:
             identity.append("checked")
         if native:
             identity.append("native")
         page = paginate(meta,output,unresolved,key,args.get("cursor"),identity,
-                        args.get("limit",10),args.get("maxBytes",8192))
+                        args.get("limit",10),args.get("maxBytes",8192),declarations=declarations)
         if sources is not None:
             for site in page.get("sites", []):
                 row, lines, start, end = evidence.method(site["caller"])

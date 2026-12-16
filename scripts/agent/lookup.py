@@ -7,6 +7,8 @@ from pathlib import Path
 import sys
 
 import brief
+import symbols
+import guidance
 from service_flows import ServiceFlows, TOOL as FLOW_TOOL
 from change_tests import ChangeTests, TOOL as CHANGE_TOOL
 from callers import Callers, TOOL as CALLERS_TOOL
@@ -17,12 +19,20 @@ from project import MANIFEST, Choice, ProjectStatus, TOOL as PROJECT_TOOL, chang
 from usages import Usages, TOOL as USAGES_TOOL
 from lookup_service import Backend, Lookup, MODES, SCHEMA, FILE_MATCH, encode, error
 
-TOOL = brief.advertise(dict(name="er_lookup", description=(
+def flexible_tool(tool):
+    schema = tool["inputSchema"]
+    fields = dict(schema["properties"], flexible=symbols.FLAG)
+    for key in ("cursor","selection"):
+        fields.setdefault(key,CALLERS_TOOL["inputSchema"]["properties"][key])
+    return dict(tool,inputSchema=dict(schema,properties=fields))
+
+
+TOOL = flexible_tool(brief.advertise(dict(name="er_lookup", description=(
     "Locate code by file, symbol, literal text or description in this project. "
     "Use mode to override auto. Description results are leads. "
     "Returns JSON with mode, scope, status, rows, truncation, diagnostics and next action."),
-    inputSchema=SCHEMA))
-CALLERS_TOOL = brief.advertise(CALLERS_TOOL)
+    inputSchema=SCHEMA)))
+CALLERS_TOOL = flexible_tool(brief.advertise(CALLERS_TOOL))
 USAGES_TOOL = brief.advertise(USAGES_TOOL)
 MAX_FRAME = 65536
 
@@ -32,9 +42,14 @@ def failure(code, message, identifier=None):
 
 
 class Session:
-    def __init__(self, engine, guide=False, selection=None, *, change_tests=False, service_flows=False):
+    def __init__(self, engine, guide=False, selection=None, *, change_tests=False, service_flows=False,
+                 minimal=False, task_guide=False, semantic_index=None, source_refs=False):
         self.selection = selection or select(engine.root)
+        if (minimal and (guide or change_tests or service_flows)) or (task_guide and guide):
+            raise ValueError("conflicting session profiles")
+        self.minimal = minimal
         self.guide = guide
+        self.task_guide = task_guide
         self.engine = engine
         self.tools = [TOOL, CALLERS_TOOL, USAGES_TOOL, PROJECT_TOOL]
         self.services = {PROJECT_TOOL["name"]:ProjectStatus(self.selection, engine.backend),
@@ -50,6 +65,19 @@ class Session:
         self.snapshots = {}
         self.services["find_callers"].snapshots = self.snapshots
         self.services["find_usages"].callers.snapshots = self.snapshots
+        if minimal:
+            self.tools = guidance.minimal_tools(self.tools)
+            self.services = {tool["name"]: self.services[tool["name"]] for tool in self.tools}
+        self.semantic_index = semantic_index
+        if semantic_index is not None:
+            from semantic import advertise
+            self.tools = [advertise(t,semantic_index.encoder) if t["name"]=="er_lookup" else t for t in self.tools]
+        self.refs = None
+        if source_refs:
+            from source_refs import References, TOOL as OPEN
+            self.refs = References(self.selection)
+            self.tools.append(OPEN)
+            self.services["open_source"] = self.refs
         self.stamp = None
 
     def discard(self):
@@ -58,13 +86,37 @@ class Session:
         self.stamp = None
 
     def dispatch(self,name,args):
+        if self.refs:
+            if name=="open_source":
+                return self.refs.open(args)
+            if (name in ("find_callers","find_change_tests") and isinstance(args,dict)
+                    and not args.keys() & brief.VIEWS):
+                return self.refs.issue(name,args,lambda:self.retrieve(name,args))
+        return self.retrieve(name,args)
+
+    def retrieve(self,name,args):
+        if name=="er_lookup" and isinstance(args,dict) and args.get("mode")=="semantic":
+            if self.semantic_index is None:
+                return error("invalid_request","Use mode=description or enable a private index.")
+            from semantic import suggest
+            return suggest(self.semantic_index,self.selection,args)
+        if self.minimal:
+            if not guidance.allowed(name,args):
+                return error("invalid_request","Check the minimal tool name and arguments.")
+            if "callerFocus" not in args:
+                return guidance.minimal_page(name, recover(name,args,self._dispatch(name,args)))
+        if isinstance(args,dict) and "flexible" in args:
+            if name not in ("er_lookup","find_callers"):
+                return error("invalid_request","Use flexible on a Java method request.")
+            return self._dispatch(name,args,flexible=True)
         if name in (CHANGE_TOOL["name"],FLOW_TOOL["name"]) and not (
-                isinstance(args,dict) and {"callerContext","inspectRows","rankFor"} & args.keys()):
+                isinstance(args,dict) and {"callerFocus","callerContext","inspectRows","rankFor"} & args.keys()):
             return self._dispatch(name,args)
         return brief.request(self.selection, self.engine.backend, name, args,
-                             lambda plain, sources=None: recover(name,plain,self._dispatch(name,plain,sources)))
+                             lambda plain, sources=None: recover(name,plain,self._dispatch(name,plain,sources)),
+                             minimal=self.minimal)
 
-    def _dispatch(self,name,args,sources=None):
+    def _dispatch(self,name,args,sources=None,*,flexible=False):
         if not self.selection.valid():
             self.discard()
             return changed()
@@ -72,7 +124,10 @@ class Session:
         if self.stamp is not None and self.stamp != before:
             self.discard()
         service = self.services[name]
-        data = service.call(args) if sources is None else service.call(args, sources=sources)
+        if flexible:
+            data = self.services["find_callers"].call(args,flexible=name)
+        else:
+            data = service.call(args) if sources is None else service.call(args, sources=sources)
         if not self.selection.valid():
             self.discard()
             return changed()
@@ -113,7 +168,9 @@ class Session:
                 return failure(-32602, "Supply protocolVersion", key)
             result = dict(protocolVersion="2024-11-05", capabilities={"tools": {}},
                           serverInfo={"name": "er-agent", "version": "1"})
-            if self.guide:
+            if self.task_guide:
+                result["instructions"] = guidance.TASK_GUIDE
+            elif self.guide:
                 result["instructions"] = GUIDE
             self.state = "starting"
         elif method == "ping":
@@ -151,8 +208,10 @@ def finite(raw):
     return value
 
 
-def serve(engine, source, sink, guide=False, selection=None, batch=False, *, change_tests=False, service_flows=False):
-    session = Session(engine, guide, selection, change_tests=change_tests, service_flows=service_flows)
+def serve(engine, source, sink, guide=False, selection=None, batch=False, *, change_tests=False, service_flows=False,
+                 minimal=False, task_guide=False, semantic_index=None, source_refs=False):
+    session = Session(engine, guide, selection, change_tests=change_tests, service_flows=service_flows,
+                      minimal=minimal, task_guide=task_guide, semantic_index=semantic_index, source_refs=source_refs)
     while line := source.readline(MAX_FRAME + 1):
         if len(line) > MAX_FRAME:
             while line and not line.endswith(b"\n"):
@@ -205,15 +264,26 @@ def main(argv):
                         help="Expose find_change_tests in batch or MCP mode")
     parser.add_argument("--batch", action="store_true", help="Run companion requests from JSON lines on stdin")
     parser.add_argument("--mcp", action="store_true", help="Serve companion tools over stdio")
+    parser.add_argument("--source-refs",action=Once,nargs=0,help="Open cited source in a Linux session")
+    parser.add_argument("--minimal-tools", action=Once, nargs=0, help="Offer only simple lookup and direct callers")
+    parser.add_argument("--task-guide", action=Once, nargs=0, help="Give short optional routing examples in MCP")
     parser.add_argument("--agent-guide", action="store_true",
                         help="With --mcp, suggest first actions and source checks during initialization")
-    parser.add_argument("--mode", action=Once, choices=MODES)
+    parser.add_argument("--mode", action=Once, choices=MODES+("semantic",))
+    parser.add_argument("--semantic-cache",action=Once,type=Path)
+    parser.add_argument("--semantic-encoder",action=Once,choices=("coderank","qwen"))
+    parser.add_argument("--semantic-cursor",action=Once,dest="semanticCursor")
+    parser.add_argument("--family",action=Once)
+    parser.add_argument("--statement",action=Once,nargs=0,help="Ask for heuristic CodeRank statement hints")
+    parser.add_argument("--cutoff",action=Once,type=float)
     parser.add_argument("--file-match", action=Once, choices=FILE_MATCH, dest="fileMatch")
     parser.add_argument("--file-cursor", action=Once, dest="fileCursor")
     parser.add_argument("--limit", action=Once, type=int)
     parser.add_argument("--max-bytes", action=Once, dest="maxBytes", type=int)
     views = parser.add_mutually_exclusive_group()
+    views.add_argument("--flexible", action=Once, nargs=0, help=symbols.FLAG["description"])
     views.add_argument("--brief", action=Once, nargs=0, help=brief.OPTIONS["brief"]["description"])
+    views.add_argument("--caller-focus", action=Once, dest="callerFocus", help=brief.FOCUS["description"])
     views.add_argument("--caller-table", action=Once, nargs=0, dest="callerTable", help=brief.TABLE["description"])
     views.add_argument("--rank-for", action=Once, dest="rankFor", help=brief.RANK["description"])
     views.add_argument("--caller-context", action=Once, dest="callerContext", help=brief.CONTEXT["description"])
@@ -232,8 +302,15 @@ def main(argv):
     parser.add_argument("--line", action=Once, type=int)
     parser.add_argument("query", nargs="?")
     args = vars(parser.parse_args(argv))
+    store,encoder = args.pop("semantic_cache"),args.pop("semantic_encoder")
+    if (store is None)!=(encoder is None) or (store and not store.is_absolute()):
+        parser.error("Use --semantic-cache ABSOLUTE_DIRECTORY with --semantic-encoder.")
+    semantic_index = None
     root, jar, mcp = args.pop("root"), args.pop("jar"), args.pop("mcp")
     batch, fast = args.pop("batch"), args.pop("fast_start")
+    source_refs = args.pop("source_refs")
+    if source_refs and (not (batch or mcp) or sys.platform!="linux"):
+        parser.error("Use --source-refs with Linux --batch or --mcp.")
     native = args.pop("native_callers")
     check_tree = args.pop("check_tree")
     change_tests = args.pop("change_tests")
@@ -247,6 +324,11 @@ def main(argv):
         parser.error("Choose --batch or --mcp.")
     project = args.pop("project")
     guide = args.pop("agent_guide")
+    minimal, task_guide = args.pop("minimal_tools"), args.pop("task_guide")
+    if minimal and (not (batch or mcp) or flows or change_tests or guide):
+        parser.error("Use --minimal-tools with --mcp or --batch without extra tools or --agent-guide.")
+    if task_guide and (not mcp or guide):
+        parser.error("Use --task-guide with --mcp without --agent-guide.")
     if guide and not mcp:
         parser.error("--agent-guide requires --mcp")
     request = {key: value for key, value in args.items() if value is not None}
@@ -265,6 +347,11 @@ def main(argv):
     if "route" in request:
         tool = FLOW_TOOL
     fields = tool["inputSchema"]["properties"]
+    semantic_query = request.get("mode")=="semantic" and tool is TOOL
+    if semantic_query:
+        if store is None:
+            parser.error("Semantic lookup requires a private index.")
+        fields = dict(fields,statement=None,cutoff=None,family=None,semanticCursor=None)
     if project and (mcp or batch or request.keys()-PROJECT_TOOL["inputSchema"]["properties"].keys()):
         parser.error("Use --project alone or with --health and optional --baseline.")
     if project and "baseline" in request:
@@ -288,16 +375,22 @@ def main(argv):
         return 2
     backend = None
     try:
+        if store is not None:
+            try:
+                from embedding_index import Index
+                semantic_index = Index(Path(selection.root),store,encoder)
+            except (ImportError,ValueError,OSError):
+                parser.error("Invalid private index configuration.")
         backend = Backend(jar=str(jar.resolve()), heap="2g", fast_start=fast, native_callers=native)
         backend.check_tree = check_tree
         operation = Usages if usages else Callers if callers else Lookup
         engine = ProjectStatus(selection,backend) if project else operation(selection.root,backend)
         if mcp or batch:
             serve(engine, sys.stdin.buffer, sys.stdout.buffer, guide, selection, batch,
-                  change_tests=change_tests, service_flows=flows)
+                  change_tests=change_tests, service_flows=flows, minimal=minimal, task_guide=task_guide, semantic_index=semantic_index, source_refs=source_refs)
             return 0
-        if tool is FLOW_TOOL or tool is CHANGE_TOOL:
-            session = Session(engine,selection=selection,change_tests=tool is CHANGE_TOOL,service_flows=tool is FLOW_TOOL)
+        if semantic_query or tool is FLOW_TOOL or tool is CHANGE_TOOL or "flexible" in request:
+            session = Session(engine,selection=selection,change_tests=tool is CHANGE_TOOL,service_flows=tool is FLOW_TOOL,semantic_index=semantic_index)
             result = session.dispatch(tool["name"],request)
             print(encode(result))
             return 2 if result["status"]=="error" else 0

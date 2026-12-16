@@ -133,6 +133,16 @@ class LiveTest(unittest.TestCase):
                 self.assertFalse(reply["result"]["isError"])
                 self.assertEqual(json.loads(reply["result"]["content"][0]["text"]),expected)
 
+            selected = requests[1:3]
+            small = cmd+["--minimal-tools"]
+            mini = [json.loads(line) for line in run(small+["--batch"],selected).splitlines()]
+            self.assertEqual(mini,batch[1:3])
+            wire = run(small+["--mcp","--task-guide"],messages[:3]+messages[4:6])
+            replies = [json.loads(line)["result"] for line in wire.splitlines()]
+            self.assertEqual([t["name"] for t in replies[1]["tools"]],["er_lookup","find_callers"])
+            self.assertIn("find_callers",replies[0]["instructions"])
+            self.assertEqual([json.loads(r["content"][0]["text"]) for r in replies[2:]],mini)
+
 
 if __name__=="__main__":
     if len(sys.argv)==3 and sys.argv[1]=="--smoke":
