@@ -74,3 +74,15 @@ def minimal_page(name, page):
         if len(encode(candidate).encode()) <= budget:
             return candidate
     return reply
+
+
+CALLER_DESCRIPTION = ("Who calls this Java method? Give its name. Check direct invocations and tests. "
+                      "Clarify overloads. Static coverage may be incomplete.")
+
+
+def present(tools,wording,first):
+    if wording:
+        tools = [dict(t,description=CALLER_DESCRIPTION) if t["name"]=="find_callers" else t for t in tools]
+    if first:
+        tools = sorted(tools,key=lambda t:t["name"]!="find_callers")
+    return tools

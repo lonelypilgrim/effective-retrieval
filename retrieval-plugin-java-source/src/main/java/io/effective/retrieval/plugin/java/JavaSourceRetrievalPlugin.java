@@ -78,7 +78,8 @@ public class JavaSourceRetrievalPlugin implements RetrievalPlugin {
             // Feature 519: 0.1.7 -> 0.1.8. A local or anonymous-body type is stored under its enclosing types
             // (pkg.Outer.Local, not pkg.Local), so an older index carries ids no new link names and is rebuilt.
             // Feature 587: reindex to include calls whose immediate receiver is a named creation.
-            "0.1.10",
+            // Feature 620: rebuild to capture implicit calls to exact primitive overloads.
+            "0.1.11",
             List.of(),
             List.of(),
             List.of(

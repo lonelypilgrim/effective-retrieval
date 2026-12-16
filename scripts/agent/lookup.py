@@ -7,7 +7,9 @@ from pathlib import Path
 import sys
 
 import brief
+import caller_answers as answers
 import symbols
+import scoped_search as scoped
 import guidance
 from service_flows import ServiceFlows, TOOL as FLOW_TOOL
 from change_tests import ChangeTests, TOOL as CHANGE_TOOL
@@ -43,7 +45,18 @@ def failure(code, message, identifier=None):
 
 class Session:
     def __init__(self, engine, guide=False, selection=None, *, change_tests=False, service_flows=False,
-                 minimal=False, task_guide=False, semantic_index=None, source_refs=False):
+                 minimal=False, task_guide=False, semantic_index=None, source_refs=False, scoped_search=False, caller_answers=False,
+                 checked_citations=False, caller_description=False, callers_first=False, behavior_search=False, java_navigation=False):
+        if checked_citations and (source_refs or sys.platform!="linux"):
+            raise ValueError("checked citations require a separate Linux session")
+        if caller_answers and source_refs:
+            raise ValueError("conflicting caller profiles")
+        if behavior_search and (not source_refs or semantic_index is None or sys.platform!="linux"):
+            raise ValueError("behavior search needs a private index and Linux source references")
+        if java_navigation and (not source_refs or sys.platform!="linux"):
+            raise ValueError("navigation requires Linux source references")
+        self.navigation = None
+        self.behavior_search = behavior_search
         self.selection = selection or select(engine.root)
         if (minimal and (guide or change_tests or service_flows)) or (task_guide and guide):
             raise ValueError("conflicting session profiles")
@@ -68,16 +81,41 @@ class Session:
         if minimal:
             self.tools = guidance.minimal_tools(self.tools)
             self.services = {tool["name"]: self.services[tool["name"]] for tool in self.tools}
+        self.caller_answers = caller_answers
+        if caller_answers:
+            self.tools = [answers.TOOL if t["name"]=="find_callers" else t for t in self.tools]
+        self.scoped_search = scoped_search
+        if scoped_search:
+            self.tools = [scoped.advertise(t) if t["name"]=="er_lookup" else t for t in self.tools]
         self.semantic_index = semantic_index
         if semantic_index is not None:
+            self.lexical = next(t for t in self.tools if t["name"]=="er_lookup")
             from semantic import advertise
             self.tools = [advertise(t,semantic_index.encoder) if t["name"]=="er_lookup" else t for t in self.tools]
+        self.checked = checked_citations
         self.refs = None
+        if checked_citations:
+            import citations
+            self.refs = citations.Checked(self.selection,caller_answers)
+            self.tools.extend((citations.OPEN,citations.TOOL))
+            self.services.update(open_source=self.refs,cite_source=self.refs)
         if source_refs:
             from source_refs import References, TOOL as OPEN
-            self.refs = References(self.selection)
+            if behavior_search:
+                from behavior import Behavior, TOOL as ACTION
+                self.refs = Behavior(self.selection,semantic_index)
+                self.tools.append(ACTION)
+                self.services[ACTION["name"]] = self.refs
+            else:
+                self.refs = References(self.selection)
             self.tools.append(OPEN)
             self.services["open_source"] = self.refs
+        if java_navigation:
+            from navigation import Navigation, TOOL as NAV
+            self.navigation = Navigation(self.refs,self.engine.backend)
+            self.tools.append(NAV)
+            self.services[NAV["name"]] = self.navigation
+        self.tools = guidance.present(self.tools,caller_description,callers_first)
         self.stamp = None
 
     def discard(self):
@@ -86,15 +124,36 @@ class Session:
         self.stamp = None
 
     def dispatch(self,name,args):
+        if self.navigation:
+            if name=="navigate_java":
+                return self.navigation.navigate(args)
+            if name=="er_lookup":
+                return self.navigation.files(args,self.retrieve(name,args))
+        if self.behavior_search and name=="search_code_by_behavior":
+            return self.refs.search(args)
         if self.refs:
             if name=="open_source":
                 return self.refs.open(args)
+            if self.checked:
+                from citations import correction
+                if name=="cite_source":
+                    return self.refs.cite(args)
+                edit = correction(name,args,self.minimal,self.caller_answers)
+                if edit is not None:
+                    return edit
+                return self.refs.issue(name,args,lambda:self.retrieve(name,args))
             if (name in ("find_callers","find_change_tests") and isinstance(args,dict)
                     and not args.keys() & brief.VIEWS):
                 return self.refs.issue(name,args,lambda:self.retrieve(name,args))
         return self.retrieve(name,args)
 
     def retrieve(self,name,args):
+        if self.caller_answers and name=="find_callers":
+            return answers.answer(self.selection,self.engine.backend,args,self._dispatch)
+        if name=="er_lookup" and isinstance(args,dict) and args.keys() & scoped.FIELDS.keys():
+            if not self.scoped_search:
+                return error("invalid_request","Enable --scoped-search first.")
+            return scoped.search(self.selection,args)
         if name=="er_lookup" and isinstance(args,dict) and args.get("mode")=="semantic":
             if self.semantic_index is None:
                 return error("invalid_request","Use mode=description or enable a private index.")
@@ -178,7 +237,13 @@ class Session:
         elif self.state != "ready":
             return failure(-32002, "Initialize the session first", key)
         elif method == "tools/list":
-            result = {"tools": self.tools}
+            tools = self.tools
+            if self.semantic_index is not None:
+                from semantic import available
+                if not available(self.semantic_index,self.selection):
+                    tools = [self.lexical if t["name"]=="er_lookup" else t for t in tools
+                             if t["name"]!="search_code_by_behavior"]
+            result = {"tools": tools}
         elif method == "tools/call":
             name = params.get("name")
             if not isinstance(name,str) or name not in self.services:
@@ -209,9 +274,11 @@ def finite(raw):
 
 
 def serve(engine, source, sink, guide=False, selection=None, batch=False, *, change_tests=False, service_flows=False,
-                 minimal=False, task_guide=False, semantic_index=None, source_refs=False):
+                 minimal=False, task_guide=False, semantic_index=None, source_refs=False, scoped_search=False, caller_answers=False,
+                 checked_citations=False, caller_description=False, callers_first=False, behavior_search=False, java_navigation=False):
     session = Session(engine, guide, selection, change_tests=change_tests, service_flows=service_flows,
-                      minimal=minimal, task_guide=task_guide, semantic_index=semantic_index, source_refs=source_refs)
+                      minimal=minimal, task_guide=task_guide, semantic_index=semantic_index, source_refs=source_refs, scoped_search=scoped_search, caller_answers=caller_answers,
+                      checked_citations=checked_citations,caller_description=caller_description,callers_first=callers_first,behavior_search=behavior_search,java_navigation=java_navigation)
     while line := source.readline(MAX_FRAME + 1):
         if len(line) > MAX_FRAME:
             while line and not line.endswith(b"\n"):
@@ -264,17 +331,30 @@ def main(argv):
                         help="Expose find_change_tests in batch or MCP mode")
     parser.add_argument("--batch", action="store_true", help="Run companion requests from JSON lines on stdin")
     parser.add_argument("--mcp", action="store_true", help="Serve companion tools over stdio")
+    parser.add_argument("--checked-citations",action=Once,nargs=0,help="Verify displayed source references by role")
+    parser.add_argument("--caller-description",action=Once,nargs=0,help="Offer a task-oriented Java caller description")
+    parser.add_argument("--callers-first",action=Once,nargs=0,help="List find_callers first in MCP")
+    parser.add_argument("--caller-answers",action=Once,nargs=0,help="Show one checked Java caller per page")
+    parser.add_argument("--scoped-search",action=Once,nargs=0,help="Enable scoped Java literal lookup")
+    parser.add_argument("--source-scope",action=Once,dest="sourceScope")
+    parser.add_argument("--source-cursor",action=Once,dest="sourceCursor")
+    parser.add_argument("--expand-match",action=Once,dest="expandMatch")
+    parser.add_argument("--java-navigation",action=Once,nargs=0)
+    parser.add_argument("--behavior-search",action=Once,nargs=0)
     parser.add_argument("--source-refs",action=Once,nargs=0,help="Open cited source in a Linux session")
     parser.add_argument("--minimal-tools", action=Once, nargs=0, help="Offer only simple lookup and direct callers")
     parser.add_argument("--task-guide", action=Once, nargs=0, help="Give short optional routing examples in MCP")
     parser.add_argument("--agent-guide", action="store_true",
                         help="With --mcp, suggest first actions and source checks during initialization")
     parser.add_argument("--mode", action=Once, choices=MODES+("semantic",))
+    parser.add_argument("--semantic-partial",action=Once,nargs=0)
     parser.add_argument("--semantic-cache",action=Once,type=Path)
     parser.add_argument("--semantic-encoder",action=Once,choices=("coderank","qwen"))
     parser.add_argument("--semantic-cursor",action=Once,dest="semanticCursor")
     parser.add_argument("--family",action=Once)
     parser.add_argument("--statement",action=Once,nargs=0,help="Ask for heuristic CodeRank statement hints")
+    parser.add_argument("--statement-window",dest="statementWindow",action=Once,nargs=0,
+                        help="Ask for an experimental semantic invocation window")
     parser.add_argument("--cutoff",action=Once,type=float)
     parser.add_argument("--file-match", action=Once, choices=FILE_MATCH, dest="fileMatch")
     parser.add_argument("--file-cursor", action=Once, dest="fileCursor")
@@ -303,12 +383,29 @@ def main(argv):
     parser.add_argument("query", nargs="?")
     args = vars(parser.parse_args(argv))
     store,encoder = args.pop("semantic_cache"),args.pop("semantic_encoder")
-    if (store is None)!=(encoder is None) or (store and not store.is_absolute()):
+    partial = bool(args.pop("semantic_partial"))
+    if (partial and not store) or (store is None)!=(encoder is None) or (store and not store.is_absolute()):
         parser.error("Use --semantic-cache ABSOLUTE_DIRECTORY with --semantic-encoder.")
     semantic_index = None
     root, jar, mcp = args.pop("root"), args.pop("jar"), args.pop("mcp")
     batch, fast = args.pop("batch"), args.pop("fast_start")
+    scoped_search = args.pop("scoped_search")
     source_refs = args.pop("source_refs")
+    java_navigation = args.pop("java_navigation")
+    if java_navigation and not source_refs:
+        parser.error("Use --java-navigation with --source-refs.")
+    behavior_search = args.pop("behavior_search")
+    if behavior_search and (not source_refs or store is None):
+        parser.error("Use --behavior-search with --source-refs and a private semantic index.")
+    caller_answers = args.pop("caller_answers")
+    wording,first = args.pop("caller_description"),args.pop("callers_first")
+    if (wording or first) and not mcp:
+        parser.error("Use --caller-description and --callers-first only with --mcp.")
+    checked_citations = args.pop("checked_citations")
+    if checked_citations and (not (batch or mcp) or sys.platform!="linux" or source_refs):
+        parser.error("Use --checked-citations in Linux batch or MCP without --source-refs.")
+    if caller_answers and source_refs:
+        parser.error("Choose --caller-answers or --source-refs.")
     if source_refs and (not (batch or mcp) or sys.platform!="linux"):
         parser.error("Use --source-refs with Linux --batch or --mcp.")
     native = args.pop("native_callers")
@@ -347,11 +444,22 @@ def main(argv):
     if "route" in request:
         tool = FLOW_TOOL
     fields = tool["inputSchema"]["properties"]
+    if caller_answers and not (batch or mcp):
+        if tool is not CALLERS_TOOL or project:
+            parser.error("Use --caller-answers with --callers, --batch or --mcp.")
+        fields = answers.FIELDS
+    scoped_query = bool(request.keys() & scoped.FIELDS.keys())
+    if scoped_query:
+        if not scoped_search or tool is not TOOL:
+            parser.error("Use scoped lookup fields with --scoped-search and a literal query.")
+        fields = dict(fields,**scoped.FIELDS)
+    if scoped_search and not (mcp or batch or scoped_query):
+        parser.error("Use --scoped-search with --source-scope or a session.")
     semantic_query = request.get("mode")=="semantic" and tool is TOOL
     if semantic_query:
         if store is None:
             parser.error("Semantic lookup requires a private index.")
-        fields = dict(fields,statement=None,cutoff=None,family=None,semanticCursor=None)
+        fields = dict(fields,statement=None,statementWindow=None,cutoff=None,family=None,semanticCursor=None)
     if project and (mcp or batch or request.keys()-PROJECT_TOOL["inputSchema"]["properties"].keys()):
         parser.error("Use --project alone or with --health and optional --baseline.")
     if project and "baseline" in request:
@@ -369,7 +477,7 @@ def main(argv):
         selection = select(root, os.environ.get("EFFECTIVE_RETRIEVAL_ROOT"))
     except Choice as exc:
         failure_page = exc.detail
-        if request.keys() & brief.VIEWS:
+        if caller_answers or request.keys() & brief.VIEWS:
             failure_page = error(exc.detail["code"], exc.detail["next"])
         print(encode(failure_page),file=sys.stderr if mcp else sys.stdout)
         return 2
@@ -378,7 +486,7 @@ def main(argv):
         if store is not None:
             try:
                 from embedding_index import Index
-                semantic_index = Index(Path(selection.root),store,encoder)
+                semantic_index = Index(Path(selection.root),store,encoder,partial=partial)
             except (ImportError,ValueError,OSError):
                 parser.error("Invalid private index configuration.")
         backend = Backend(jar=str(jar.resolve()), heap="2g", fast_start=fast, native_callers=native)
@@ -387,10 +495,12 @@ def main(argv):
         engine = ProjectStatus(selection,backend) if project else operation(selection.root,backend)
         if mcp or batch:
             serve(engine, sys.stdin.buffer, sys.stdout.buffer, guide, selection, batch,
-                  change_tests=change_tests, service_flows=flows, minimal=minimal, task_guide=task_guide, semantic_index=semantic_index, source_refs=source_refs)
+                  change_tests=change_tests, service_flows=flows, minimal=minimal, task_guide=task_guide, semantic_index=semantic_index, source_refs=source_refs, scoped_search=scoped_search, caller_answers=caller_answers,
+                      checked_citations=checked_citations,caller_description=wording,callers_first=first,behavior_search=behavior_search,java_navigation=java_navigation)
             return 0
-        if semantic_query or tool is FLOW_TOOL or tool is CHANGE_TOOL or "flexible" in request:
-            session = Session(engine,selection=selection,change_tests=tool is CHANGE_TOOL,service_flows=tool is FLOW_TOOL,semantic_index=semantic_index)
+        if caller_answers or scoped_query or semantic_query or tool is FLOW_TOOL or tool is CHANGE_TOOL or "flexible" in request:
+            session = Session(engine,selection=selection,change_tests=tool is CHANGE_TOOL,service_flows=tool is FLOW_TOOL,semantic_index=semantic_index,scoped_search=scoped_search, caller_answers=caller_answers,
+                      checked_citations=checked_citations)
             result = session.dispatch(tool["name"],request)
             print(encode(result))
             return 2 if result["status"]=="error" else 0

@@ -252,4 +252,165 @@ class PrimitiveOverloadTest {
             assertThat(sends(graph())).as(source).isEmpty();
         }
     }
+
+    private List<String> compiledDescriptors() {
+        Path file = project.resolve("src/main/java/sample/Use.java");
+        int code = ToolProvider.getSystemJavaCompiler().run(null, null, null,
+                "-proc:none", "-g", "-classpath", project.toString(), "-d", project.toString(), file.toString());
+        assertThat(code).isZero();
+        StringWriter dump = new StringWriter();
+        var printer = new PrintWriter(dump);
+        int result = java.util.spi.ToolProvider.findFirst("javap").orElseThrow()
+                .run(printer, printer, "-c", "-l", "-classpath", project.toString(), "sample.Use");
+        assertThat(result).isZero();
+        return dump.toString().lines().filter(s -> s.contains("Method send:"))
+                .map(s -> s.substring(s.indexOf("send:")+5)).toList();
+    }
+
+    @Test
+    void implicitReceiverAgreesWithCompilerAtEveryOccurrence() throws IOException {
+        String[] calls = {"send(3)", "send(true)", "send('a')", "send(-4L)",
+                "send(+1.5f)", "send(-2.0)", "send(5)", "send(false)"};
+        String source = """
+                package sample;
+                class Use {
+                    void run() {
+                        send(3);
+                        send(true);
+                        send('a');
+                        send(-4L);
+                        send(+1.5f);
+                        send(-2.0);
+                        send(5); send(false);
+                    }
+                """ + METHODS + "}";
+        write("sample/Use.java",source);
+        var descriptors = compiledDescriptors();
+        assertThat(descriptors).containsExactly("(I)V","(Z)V","(C)V","(J)V","(F)V","(D)V","(I)V","(Z)V");
+        var types = Map.of("(I)V","int","(Z)V","boolean","(C)V","char","(J)V","long","(F)V","float","(D)V","double");
+        var actual = new java.util.ArrayList<>(sends(graph()));
+        assertThat(actual).hasSize(calls.length);
+        for (int i=0; i<calls.length; i++) {
+            String snippet = calls[i];
+            int line = 4 + Math.min(i,6);
+            Link link = actual.stream().filter(l -> l.evidence().getFirst().lineStart()==line)
+                    .filter(l -> l.evidence().getFirst().snippet().equals(snippet)).findFirst().orElseThrow();
+            assertThat(link.sourceId()).isEqualTo("java.method:sample.Use#run()");
+            assertThat(link.targetId()).isEqualTo("java.method:sample.Use#send("+types.get(descriptors.get(i))+")");
+            assertProof(link);
+            assertThat(actual.remove(link)).isTrue();
+        }
+        assertThat(actual).isEmpty();
+    }
+
+    @Test
+    void promotionsAndExpressionsRemainUnprovedEvenWithCompilerTargets() throws IOException {
+        write("sample/Use.java","""
+                package sample;
+                class Use {
+                    void run() {
+                        send(+'a');
+                        send(-'a');
+                        send((3));
+                        send(-(3));
+                        send((int) 3);
+                        send(1 + 2);
+                        int alias = 1;
+                        send(alias);
+                        send(1,true);
+                        this.send(2);
+                    }
+                """ + METHODS + "}");
+        assertThat(compiledDescriptors()).containsExactly("(I)V","(I)V","(I)V","(I)V","(I)V","(I)V","(I)V","(IZ)V","(I)V");
+        var links = graph();
+        assertThat(sends(links)).isEmpty();
+        // Explicit this is outside the implicit path and produces no edge here.
+        assertThat(links).filteredOn(l -> l.type().equals("calls"))
+                .extracting(l -> l.evidence().getFirst().lineStart())
+                .containsExactlyInAnyOrder(4, 5, 6, 7, 8, 9, 11, 12);
+        assertThat(links).filteredOn(l -> l.type().equals("calls"))
+                .allSatisfy(l -> {
+                    assertThat(l.fields()).containsEntry("targetResolution","may");
+                    assertThat(l.confidence()).isEqualTo(Confidence.HEURISTIC);
+                });
+    }
+
+    @Test
+    void implicitScopeNeverCrossesShadowOrStaticBoundary() throws IOException {
+        String eligible = "class Use { " + METHODS + " void run(){ send(1); } }";
+        for (String source : List.of(
+                "import static other.Holder.*; " + eligible,
+                "import static other.Holder.send; " + eligible,
+                eligible.replace("class Use","class Use<X>"),
+                eligible.replace("class Use","class Use extends Other"),
+                eligible.replace("class Use","class Use implements Runnable"),
+                eligible.replace("void run","<X> void run"),
+                eligible.replace("send(1);","Runnable task = () -> send(1);"),
+                eligible.replace("send(1);","Runnable task = new Runnable(){ public void run(){send(1);} };"),
+                eligible.replace("send(1);","class Local { void work(){send(1);} }"),
+                eligible.replace("void run()","Use()"),
+                eligible.replace("void run()","static void run()").replace("public void","public static void"),
+                eligible.replace("public void send(int","public static void send(int"),
+                eligible.replace("public void send(int","public <T> void send(int"),
+                eligible.replace("public void send(int","private void send(int"),
+                "class Outer { " + eligible + " }",
+                "record Use(int x) { " + METHODS + " void run(){ send(1); } }",
+                "enum Use { ITEM; " + METHODS + " void run(){ send(1); } }")) {
+            write("sample/Use.java","package sample; "+source);
+            assertThat(sends(graph())).as(source).isEmpty();
+        }
+    }
+
+    @Test
+    void unrelatedNestedMethodsAndConversionsDoNotSupplyAnExactOverload() throws IOException {
+        for (String parameter : List.of("Integer n","long n","int... n","Object n")) {
+            write("sample/Use.java","""
+                    package sample;
+                    class Use {
+                        public void send(%s) {}
+                        public void send(String other) {}
+                        class Shadow { public void send(int n) {} }
+                        void run() { send(1); }
+                    }
+                    class Other { public void send(int n) {} }
+                    """.formatted(parameter));
+            var links = graph();
+            assertThat(sends(links)).as(parameter).isEmpty();
+            assertThat(links).anySatisfy(l -> {
+                assertThat(l.targetId()).isEqualTo("java.class:sample.Use");
+                assertThat(l.fields()).containsEntry("targetResolution","may");
+            });
+        }
+    }
+
+    @Test
+    void proofRequiresBothDeclarationAndMatchingIndexSource() throws IOException {
+        String source = "package sample; class Use { " + METHODS + " void run() { send(1); } }";
+        String owner = "sample.Use";
+        String path = "src/main/java/sample/Use.java";
+        write("sample/Use.java", source);
+        var profile = JavaCallLinkTestFixtures.profile(project, Map.of("java", List.of("src/main/java")));
+        var index = JavaCallProjectIndex.from(JavaCallLinkTestFixtures.artifacts(project, profile).artifacts());
+        var resolver = new JavaCallResolver(index);
+        var context = new JavaCallResolver.FileContext("sample", Map.of(), List.of(), owner);
+        var calls = new com.github.javaparser.JavaParser().parse(source).getResult().orElseThrow();
+        var call = calls.findFirst(com.github.javaparser.ast.expr.MethodCallExpr.class).orElseThrow();
+        var candidates = index.methodCandidates(owner, "send");
+        var keys = new java.util.ArrayList<String>();
+        String signature = JavaResolutionKeys.publicSignature(owner, "send", List.of("int"));
+        var found = PrimitiveOverload.match(call, owner, candidates, path, resolver, context, keys::add);
+        assertThat(found.orElseThrow().id()).isEqualTo("java.method:sample.Use#send(int)");
+        assertThat(keys).contains(signature);
+        keys.clear();
+        assertThat(PrimitiveOverload.match(call, owner, candidates, "other/" + path, resolver, context, keys::add))
+                .isEmpty();
+        assertThat(keys).contains(signature);
+        var missing = candidates.stream().filter(a -> !a.id().equals(found.orElseThrow().id())).toList();
+        keys.clear();
+        assertThat(PrimitiveOverload.match(call, owner, missing, path, resolver, context, keys::add)).isEmpty();
+        assertThat(keys).contains(signature);
+        var stale = new com.github.javaparser.JavaParser().parse(source.replace("send(int i)", "send(String i)"))
+                .getResult().orElseThrow().findFirst(com.github.javaparser.ast.expr.MethodCallExpr.class).orElseThrow();
+        assertThat(PrimitiveOverload.match(stale, owner, candidates, path, resolver, context, keys::add)).isEmpty();
+    }
 }

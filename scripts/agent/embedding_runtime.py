@@ -137,7 +137,7 @@ class InputLimit(ValueError):
 
 def vector(reply, index, width):
     if reply == dict(error="input_limit",index=index):
-        raise InputLimit("encoder token window exceeded")
+        raise InputLimit("encoder token window exceeded. Use mode=literal for text.")
     require(type(reply) is dict and set(reply)=={"index","vector","tokens"})
     require(type(reply["index"]) is int and reply["index"]==index)
     require(type(reply["tokens"]) is int and 0 < reply["tokens"] <= 8192)
@@ -166,7 +166,7 @@ def groups(texts):
 
 def batch_rows(reply,start,count,width):
     if reply==dict(error="input_limit",index=start):
-        raise InputLimit("encoder token window exceeded")
+        raise InputLimit("encoder token window exceeded. Use mode=literal for text.")
     require(type(reply) is list and len(reply)==count)
     vectors = [vector(item,start+i,width) for i,item in enumerate(reply)]
     require(sum(item["tokens"] for item in reply)<=8192)
@@ -197,11 +197,39 @@ def batch_documents(worker,documents,width):
     return rows
 
 
+LIMIT = 8192
+
+
+def counts(worker,documents):
+    sizes = []
+    for index,text in enumerate(documents):
+        require(0<len(text.encode())<=262144)
+        raw = json.dumps(dict(index=index,measure=text),ensure_ascii=False).encode()+b"\n"
+        require(len(raw)<=MAX_FRAME)
+        reply = worker.exchange(raw)
+        require(type(reply) is dict and set(reply)=={"index","tokens","limit"})
+        require(all(type(x) is int for x in reply.values()))
+        require(reply["index"]==index and reply["limit"]==LIMIT and 0<reply["tokens"]<=1048576)
+        sizes.append(reply["tokens"])
+    return tuple(sizes)
+
+
+def measure(check,encoder,documents):
+    check()
+    with Channel(command(encoder),check) as worker:
+        sizes = counts(worker,documents)
+        require(worker.exchange(b'{"done":true}\n')=={"done":True})
+    check()
+    return sizes
+
+
 def encode(check, encoder, documents, queries, *, batch=False):
     width, _, prefix = ENCODERS[encoder]
     rows = []
     check()
     with Channel(command(encoder),check) as worker:
+        if documents and max(counts(worker,documents))>LIMIT:
+            raise InputLimit("encoder token window exceeded. Use mode=literal for text.")
         if batch and documents:
             rows = batch_documents(worker,documents,width)
             documents = ()

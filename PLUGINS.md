@@ -589,6 +589,8 @@ a rebuild on the prior configuration.
 
 ### Java parsing and search settings
 
+Reindex with Java source plugin 0.1.11 for unqualified calls like `save(3)` inside a simple top-level class. The public instance overload must be declared in that class and match one primitive literal exactly. This rule excludes inheritance, type parameters, static imports, lambdas, casts, and conversions. It records the static target only.
+
 Reindex with Java source plugin 0.1.10 for overloads on simple, explicitly typed local receivers. An exact public primitive signature can provide a method target when all argument types come from literals or primitive casts. This requires a package or single-import match and an ordinary top-level caller without inheritance or generic parameters. External classpaths, generated code, reference conversions, boxing and widening are outside this check. Confirm the source before claiming runtime behavior.
 
 The Java source plugin 0.1.9 indexes direct calls such as `new Basket().empty()` when the class and directly declared method are unambiguous. Reindex to obtain these edges. The creation and the call keep separate constructor and method evidence. Anonymous bodies, unsupported receiver scopes and competing signatures can still leave gaps. The plugin does not derive a runtime target from this relationship.

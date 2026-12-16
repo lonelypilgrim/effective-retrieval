@@ -1,6 +1,6 @@
 """One private, operator-dedicated cache directory. No default activation."""
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import fcntl
 import hashlib
 import json
@@ -26,6 +26,10 @@ class CleanupError(OSError):
 @dataclass(frozen=True, eq=False, repr=False)
 class StorageJob(p.Job):
     scope = "indexed-java-cache"
+
+
+class PartialJob(StorageJob):
+    scope = "indexed-java-cache-partial"
 
 
 def fingerprint(*values):
@@ -123,13 +127,23 @@ class Page:
     queries: tuple = field(repr=False)
     encoded: int
     binding: str
+    over_limit: int | None = None
 
     @property
     def reused(self):
         return len(self.documents)-self.encoded
 
     @property
+    def counts(self):
+        skipped = len(self.snapshot.excluded)
+        over = self.over_limit or 0
+        return dict(considered=len(self.documents)+skipped+over,
+                    multiple_spans=skipped,over_limit=over,eligible=len(self.documents))
+
+    @property
     def coverage(self):
+        if self.over_limit is not None:
+            return dict(self.counts,encoded=self.encoded,reused=self.reused)
         skipped = len(self.snapshot.excluded)
         return dict(considered=len(self.documents)+skipped, multiple_spans=skipped,
                     encoded=self.encoded,reused=self.reused)
@@ -141,8 +155,10 @@ class Index:
     area: Path
     encoder: str
     kind: str = "java.method"
+    partial: bool = False
 
     def __post_init__(self):
+        require(type(self.partial) is bool and (not self.partial or self.kind==p.JAVA.kind))
         require(self.root.is_absolute() and self.area.is_absolute())
         require(not self.area.is_relative_to(self.root) and not self.root.is_relative_to(self.area))
         p.separate(self.root,self.area)
@@ -152,6 +168,9 @@ class Index:
         with locked(self.area) as fd:
             remove(fd,PENDING,ACTIVE)
 
+    def preflight(self,*,cancelled=lambda:False):
+        return self._access(None,cancelled,False,audit=True)
+
     def refresh(self,*,single=False,cancelled=lambda:False):
         return self._access(None,cancelled,single)
 
@@ -160,7 +179,8 @@ class Index:
         require(all(type(t) is str and t.strip() and len(t.encode())<=4096 for t in queries))
         return self._access(queries,cancelled,False,project)
 
-    def _access(self,queries,cancelled,single,project=None):
+    def _access(self,queries,cancelled,single,project=None,*,audit=False):
+        profile = PartialJob if self.partial else StorageJob
         grant = self.area/"grant.json"
         with locked(self.area) as fd:
             remove(fd,PENDING)
@@ -168,20 +188,23 @@ class Index:
                 raw, authorization = p.read(grant,4096,grant=True)
                 policy = p.parse(raw)
                 require(type(policy) is dict and set(policy)=={"scope","project","encoder","kind","expires"})
-                require(policy["scope"]==StorageJob.scope and type(policy["expires"]) is int
+                require(policy["scope"] in (StorageJob.scope,PartialJob.scope)
+                        and (policy["scope"]!=PartialJob.scope or policy["kind"]==p.JAVA.kind)
+                        and type(policy["expires"]) is int
                         and policy["expires"]>time.time() and policy["encoder"] in rt.ENCODERS
                         and policy["kind"] in (p.JAVA.kind,p.ENDPOINT.kind)
                         and type(policy["project"]) is str and Path(policy["project"]).is_absolute())
             except (ValueError,OSError,KeyError,TypeError):
                 remove(fd,ACTIVE)
                 raise
-            if (policy["project"],policy["encoder"],policy["kind"]) != (str(self.root),self.encoder,self.kind):
+            if (policy["scope"]!=profile.scope or
+                    (policy["project"],policy["encoder"],policy["kind"]) != (str(self.root),self.encoder,self.kind)):
                 old = load(fd)
                 if old and old[0]!=fingerprint(authorization):
                     remove(fd,ACTIVE)
                 raise ValueError("cache selection unavailable")
             try:
-                job = StorageJob(self.root,grant,self.encoder,self.kind,cancelled=cancelled)
+                job = profile(self.root,grant,self.encoder,self.kind,cancelled=cancelled)
                 identity = p.stamp(fd,directory=True,grant=True)[:2]
                 require(identity==job.authorization[0] and authorization==job.authorization)
             except InterruptedError:
@@ -199,7 +222,7 @@ class Index:
                         with p.folder(self.area) as current:
                             require(p.stamp(current,directory=True,grant=True)[:2]==identity)
 
-                    return operate(fd,job,watch,check,queries,single,project)
+                    return operate(fd,job,watch,check,queries,single,project,audit)
                 finally:
                     try:
                         grant_ok()
@@ -210,25 +233,57 @@ class Index:
                         raise
 
 
-def operate(fd,job,watch,check,queries,single,project):
+def operate(fd,job,watch,check,queries,single,project,audit):
     owner = fingerprint(job.authorization)
     old = load(fd)
     if old and old[0]!=owner:
         remove(fd,ACTIVE)
         old = None
     snap = job.snapshot(watch)
+    def validate():
+        check()
+        require(job.snapshot()==snap)
+        check()
+
+    partial = isinstance(job,PartialJob)
+    if audit or (partial and queries is None):
+        lengths = rt.measure(check,job.encoder,tuple(d.text for d in snap.items))
+        require(len(lengths)==len(snap.items))
+        if audit:
+            over = sum(n>rt.LIMIT for n in lengths)
+            skipped = len(snap.excluded)
+            validate()
+            return dict(considered=len(lengths)+skipped,multiple_spans=skipped,over_limit=over,
+                        eligible=len(lengths)-over,limit=rt.LIMIT,maximum=max(lengths,default=0))
+
     width = rt.ENCODERS[job.encoder][0]
     space = fingerprint(str(job.root),job.identity,snap.provider.owner,snap.provider.kind,snap.provider.revision,snap.document_space,width)
     keys = [fingerprint(d.id,d.digest) for d in snap.items]
     require(len(keys)==len(set(keys)))
     publication = fingerprint(snap.generation,snap.pin,snap.excluded,
                               [(d.id,d.path,d.start,d.end,d.source) for d in snap.items])
+    if partial:
+        space = fingerprint(space,"exact-window-v1",rt.LIMIT)
     known = old[3] if old and old[1]==space else {}
+    view = snap
+    over = None
+    if partial:
+        # Query only serves the ordered subset committed at refresh.
+        if queries is None:
+            selected = [n<=rt.LIMIT for n in lengths]
+        else:
+            selected = [k in known for k in keys]
+        retained = [k for k,keep in zip(keys,selected) if keep]
+        require(retained)
+        publication = fingerprint(space,publication,keys,retained)
+        over = len(keys)-len(retained)
+        keys = retained
+        view = replace(snap,items=tuple(d for d,keep in zip(snap.items,selected) if keep))
     current = bool(old and old[1:3]==(space,publication) and list(known)==keys)
     check()
     if queries is not None:
         require(current and keys)
-    missing = [d.text for k,d in zip(keys,snap.items) if k not in known]
+    missing = [d.text for k,d in zip(keys,view.items) if k not in known]
     query_rows = ()
     new = ()
     if missing or queries:
@@ -239,11 +294,6 @@ def operate(fd,job,watch,check,queries,single,project):
     for row in rows+query_rows:
         valid(row,width)
 
-    def validate():
-        check()
-        require(job.snapshot()==snap)
-        check()
-
     if not current:
         data = frame(owner,space,publication,keys,width,rows)
         install(fd,data,validate)
@@ -253,7 +303,7 @@ def operate(fd,job,watch,check,queries,single,project):
     validate()
     result = load(fd,watch=watch)
     require(result and result[4]==checksum)
-    page = Page(snap,rows,query_rows,len(new),fingerprint(checksum,snap.query_space))
+    page = Page(view,rows,query_rows,len(new),fingerprint(checksum,snap.query_space),over)
     check()
     if project is None:
         return page

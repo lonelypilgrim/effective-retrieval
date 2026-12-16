@@ -25,7 +25,7 @@ FAILURES = (ValueError,TypeError,OSError,EOFError,RuntimeError,KeyError,Attribut
 
 
 @contextmanager
-def inventory(selection):
+def inventory(selection, *, graph=False):
     root = Path(selection.root)
     require(selection.valid())
     with changes() as (watch,unchanged):
@@ -42,6 +42,10 @@ def inventory(selection):
         require(manifest["generationId"]==gen and type(manifest["diagnostics"]) is list)
         require(not any(r["code"]=="index.extractor_failed" and r["severity"]=="ERROR"
                         for r in manifest["diagnostics"]))
+        if graph:
+            size = pub["graphBytes"]
+            require(type(size) is int and 0<size<=MAX_SNAPSHOT)
+            require(len(take(".effective-retrieval/graph-snapshot.json",size))==size)
         size = pub["cacheBytes"]
         require(type(size) is int and 0<size<=MAX_SNAPSHOT)
         raw = take(".effective-retrieval/fact-cache.json.gz",size)
@@ -87,6 +91,9 @@ def anchors(name,page):
 
 
 class References:
+    graph = False
+    width = 16
+
     def __init__(self,selection):
         self.selection = selection
         self.entries = {}
@@ -98,7 +105,7 @@ class References:
     def issue(self,name,args,lookup):
         try:
             pending = {}
-            with inventory(self.selection) as (gen,pin,sources):
+            with inventory(self.selection,graph=self.graph) as (gen,pin,sources):
                 page = deepcopy(lookup())
                 if page["status"]=="error":
                     return page
@@ -126,18 +133,21 @@ class References:
         except FAILURES:
             return self.refuse()
 
+    def valid_open(self,args):
+        return not (not isinstance(args,dict) or args.keys()-{"ref","before","after"}
+                or not isinstance(args.get("ref"),str) or not re.fullmatch("[a-f0-9]{%d}" % self.width,args["ref"])
+                or any(type(args[k]) is not int or not 0<=args[k]<=12 for k in args.keys()-{"ref"}))
+
     def open(self,args):
-        if (not isinstance(args,dict) or args.keys()-{"ref","before","after"}
-                or not isinstance(args.get("ref"),str) or not re.fullmatch("[a-f0-9]{16}",args["ref"])
-                or any(type(args[k]) is not int or not 0<=args[k]<=12 for k in args.keys()-{"ref"})):
+        if not self.valid_open(args):
             return error("invalid_request","Use ref and optional before/after counts from 0 to 12.")
         stale = error("stale_reference","Repeat the caller or test lookup in this session.")
         item = self.entries.get(args["ref"])
         if not item or item[-1]<=time.monotonic():
             return stale
-        pin,path,line,deadline = item
+        pin,path,line,*_,deadline = item
         try:
-            with inventory(self.selection) as (_,current,sources):
+            with inventory(self.selection,graph=self.graph) as (_,current,sources):
                 if pin!=current:
                     self.entries = {k:v for k,v in self.entries.items() if v[0]!=pin}
                     return stale

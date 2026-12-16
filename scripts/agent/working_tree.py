@@ -15,7 +15,18 @@ MAX_FILE = 2 * 1024 * 1024
 MAX_MATCHES = 10000
 
 
-def paths(root, limits, *, watch=None):
+def exact_component(parent,name):
+    # An open alone may accept case or Unicode aliases of excluded entries.
+    with os.scandir(parent) as entries:
+        for i,entry in enumerate(entries):
+            if i>=50000:
+                break
+            if entry.name==name:
+                return
+    raise ValueError("missing or aliased component")
+
+
+def paths(root, limits, *, watch=None, scope="."):
     """Return regular files only. Refuse an arbitrary directory prefix on overflow."""
     flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
     result = []
@@ -60,7 +71,30 @@ def paths(root, limits, *, watch=None):
         finally:
             os.close(fd)
 
-    visit(None, root, "", 0)
+    if scope == ".":
+        visit(None, root, "", 0)
+    else:
+        parts = scope.split("/")
+        if (not relative(scope) or not scope.isprintable() or len(parts)>MAX_DEPTH
+                or any(p.startswith(".") or p in EXCLUDED for p in parts)):
+            raise ValueError("unsupported scope")
+        fd = os.open(root, flags)
+        try:
+            for parent in parts[:-1]:
+                exact_component(fd,parent)
+                child = os.open(parent, flags, dir_fd=fd)
+                os.close(fd)
+                fd = child
+            exact_component(fd,parts[-1])
+            try:
+                visit(fd, parts[-1], scope+"/", len(parts))
+            except NotADirectoryError:
+                # Candidate only. The reader must verify the opened leaf before reading.
+                info = os.stat(parts[-1],dir_fd=fd,follow_symlinks=False)
+                if stat.S_ISREG(info.st_mode) and info.st_nlink == 1:
+                    result.append(scope)
+        finally:
+            os.close(fd)
     return sorted(result)
 
 

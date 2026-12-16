@@ -1070,4 +1070,42 @@ class BoundedRelinkOracleTest {
         assertThat(callerLinkFingerprint(reverse ? result.seedCapture() : result.reindexCapture(), "com.acme.A")
                 .keySet()).noneMatch(k -> k.contains(target));
     }
+
+    private void implicitEdit(Path a, Path b, String before, String after,
+                              boolean initial, boolean edited) throws IOException {
+        Result result = runOracle(a,b,
+                proj -> write(proj,SRC+"/T.java",before),
+                proj -> write(proj,SRC+"/T.java",after),false);
+        String caller = "com.acme.T#run()";
+        String target = "java.method:com.acme.T#send(int)";
+        assertCallerLinkFlipped(result,caller);
+        assertThat(callerLinkFingerprint(result.seedCapture(),caller).keySet().stream()
+                .anyMatch(k -> k.contains(target))).isEqualTo(initial);
+        assertThat(callerLinkFingerprint(result.reindexCapture(),caller).keySet().stream()
+                .anyMatch(k -> k.contains(target))).isEqualTo(edited);
+    }
+
+    private static final String IMPLICIT = """
+            package com.acme;
+            public class T {
+                public void send(int n) {}
+                public void send(boolean b) {}
+                public void run() { send(3); }
+            }
+            """;
+
+    @Test
+    void implicitLiteralEditRebindsSameOwner(@TempDir Path a,@TempDir Path b) throws IOException {
+        implicitEdit(a,b,IMPLICIT,IMPLICIT.replace("send(3)","send(true)"),true,false);
+    }
+
+    @Test
+    void implicitExactSignatureAppears(@TempDir Path a,@TempDir Path b) throws IOException {
+        implicitEdit(a,b,IMPLICIT.replace("int n","long n"),IMPLICIT,false,true);
+    }
+
+    @Test
+    void implicitMethodLosesVisibility(@TempDir Path a,@TempDir Path b) throws IOException {
+        implicitEdit(a,b,IMPLICIT,IMPLICIT.replace("public void send(int","private void send(int"),true,false);
+    }
 }
