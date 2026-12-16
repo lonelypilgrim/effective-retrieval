@@ -72,6 +72,13 @@ class DecisionsTest(unittest.TestCase):
             self.assertEqual((page["status"],page["decision"]),("ambiguous","clarify"))
             self.assertNotIn("target",page)
             self.assertNotIn("sites",page)
+        self.assertIn("selection",first["next"])
+        self.assertIn("cursor",first["next"])
+        for table in (True,False):
+            view = brief.render(first,"0"*64,1200,table=table)
+            self.assertIn("selection",view["next"])
+            self.assertIn("cursor",view["next"])
+            self.assertIn("detailFor",view["next"])
         a,b = first["choices"]+second["choices"]
         self.assertNotEqual(a["selection"],b["selection"])
         self.assertEqual([a["signature"],b["signature"]],["reset(String)","reset()"])

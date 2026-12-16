@@ -31,20 +31,23 @@ def parse(data):
     return json.loads(data.decode("utf-8"), object_pairs_hook=distinct)
 
 
-def link_health(root, generation, *, full=False):
+def link_health(root, generation, *, full=False, require_incremental=False):
     """A fresh digest can coexist with an old edge after linker recovery."""
     maximum = 16 * 1024 * 1024
     raw = bounded_file(root, ".effective-retrieval/index-manifest.json", maximum)
     require(raw and len(raw) <= maximum)
     manifest = parse(raw)
     require(manifest["generationId"] == generation and isinstance(manifest["diagnostics"], list))
+    incremental = False
     for row in manifest["diagnostics"]:
         require(isinstance(row["code"], str) and isinstance(row["severity"], str))
-        if full and row["code"] == "index.incremental_reindex":
+        if row["code"] == "index.incremental_reindex":
+            incremental = True
+        if require_incremental and row["code"] == "index.incremental_fallback":
             return False
         if row["code"] == "index.extractor_failed" and row["severity"] == "ERROR":
             return False
-    return True
+    return not (full and incremental) and (incremental or not require_incremental)
 
 
 def publication(root, generation):

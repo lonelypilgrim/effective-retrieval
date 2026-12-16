@@ -43,11 +43,11 @@ class FindUnreferencedMcpCliParityTest {
                 "package com.acme;\npublic class OrderServiceImpl {\n"
                         + "  private final OrderDao dao = new OrderDao();\n"
                         + "  public void save(Order o) { dao.persist(o); }\n"
-                        + "  public void neverCalled() { }\n}\n");
+                        + "  public void nameOnly() { }\n  public void neverCalled() { }\n}\n");
         write("src/test/java/com/acme/OrderServiceImplTest.java",
                 "package com.acme;\nimport org.junit.jupiter.api.Test;\n"
                         + "class OrderServiceImplTest {\n"
-                        + "  @Test void save() { new OrderServiceImpl().save(new Order()); }\n}\n");
+                        + "  @Test void nameOnly() {}\n  @Test void save() { new OrderServiceImpl().save(new Order()); }\n}\n");
         List<RetrievalPlugin> plugins = ServiceLoader.load(RetrievalPlugin.class).stream()
                 .map(ServiceLoader.Provider::get).toList();
         new IndexingCoordinator(new LuceneArtifactSearch(), new GraphSnapshotStore(),
@@ -85,18 +85,15 @@ class FindUnreferencedMcpCliParityTest {
         McpRetrievalFacade mcp = McpRetrievalFacade.withRuntimeFactory(RetrievalRuntimeFactory.localDefault());
         mcp.switchProject(projectRoot);
 
-        // Ground truth in THIS persisted graph (verified by an unbounded-scan dump): persist(Order)
-        // has an inbound production `calls` edge from save(Order); save(Order)'s only inbound link is
-        // the naming-based `tests` edge; neverCalled() has no inbound links at all.
+        // persist has a production call and save has a test call. A matching name alone is not a call.
         FindUnreferencedResult noIncomingCalls = mcp.findUnreferenced(
                 new FindUnreferencedRequest("no_incoming", "calls", "java.method", null, null, "200", null, null));
         List<String> ids = noIncomingCalls.entries().stream()
                 .map(FindUnreferencedResult.Entry::artifactId).toList();
         assertThat(noIncomingCalls.status()).isEqualTo(FindUnreferencedResult.STATUS_OK);
-        // No inbound `calls`: neverCalled() AND save(Order) (its inbound is `tests`, the US3 point:
-        // "no inbound calls" may coexist with other inbound link types); persist(Order) excluded.
         assertThat(ids).anyMatch(id -> id.contains("OrderServiceImpl#neverCalled"));
-        assertThat(ids).anyMatch(id -> id.contains("OrderServiceImpl#save"));
+        assertThat(ids).anyMatch(id -> id.contains("OrderServiceImpl#nameOnly"));
+        assertThat(ids).noneMatch(id -> id.contains("OrderServiceImpl#save"));
         assertThat(ids).noneMatch(id -> id.contains("OrderDao#persist"));
 
         // UNFILTERED no_incoming considers ALL extracted link types: every java.method carries an

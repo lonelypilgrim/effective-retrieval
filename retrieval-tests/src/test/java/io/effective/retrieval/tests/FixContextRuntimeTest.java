@@ -7,6 +7,7 @@ import io.effective.retrieval.core.runtime.fixcontext.FixContextPacket;
 import io.effective.retrieval.core.runtime.fixcontext.FixContextPacket.Neighbor;
 import io.effective.retrieval.core.runtime.index.IndexingCoordinator;
 import io.effective.retrieval.core.runtime.index.IndexingManifestStore;
+import io.effective.retrieval.core.runtime.recommendtests.Tier;
 import io.effective.retrieval.core.runtime.service.RetrievalRuntimeFactory;
 import io.effective.retrieval.core.runtime.service.RetrievalService;
 import io.effective.retrieval.graph.snapshot.GraphSnapshotStore;
@@ -34,7 +35,7 @@ class FixContextRuntimeTest {
     private static final String CALLER = "java.method:com.acme.OrderController#create(Order)";
     private static final String CALLEE = "java.method:com.acme.OrderDao#persist(Order)";
 
-    private void writeFixture() throws Exception {
+    private void writeFixture(boolean direct) throws Exception {
         write("src/main/java/com/acme/Order.java",
                 "package com.acme;\npublic class Order { public long id; }\n");
         write("src/main/java/com/acme/OrderDao.java",
@@ -51,11 +52,11 @@ class FixContextRuntimeTest {
         write("src/test/java/com/acme/OrderServiceImplTest.java",
                 "package com.acme;\nimport org.junit.jupiter.api.Test;\n"
                         + "class OrderServiceImplTest {\n"
-                        + "  @Test void save() { new OrderServiceImpl().save(new Order()); }\n}\n");
+                        + "  @Test void save() { " + (direct ? "new OrderServiceImpl().save(new Order());" : "") + " }\n}\n");
     }
 
-    private RetrievalService indexAndLoad() throws Exception {
-        writeFixture();
+    private RetrievalService indexAndLoad(boolean direct) throws Exception {
+        writeFixture(direct);
         List<RetrievalPlugin> plugins = ServiceLoader.load(RetrievalPlugin.class).stream()
                 .map(ServiceLoader.Provider::get).toList();
         new IndexingCoordinator(new LuceneArtifactSearch(), new GraphSnapshotStore(),
@@ -67,7 +68,7 @@ class FixContextRuntimeTest {
 
     @Test
     void assembleFixContextOverTheRealCoordinatorReportsExactChangeContext() throws Exception {
-        RetrievalService service = indexAndLoad();
+        RetrievalService service = indexAndLoad(true);
 
         FixContextPacket packet = service.assembleFixContext(SUBJECT);
 
@@ -82,18 +83,17 @@ class FixContextRuntimeTest {
         // Callee: the DAO method save(Order) calls.
         assertThat(packet.callees().neighbors()).extracting(Neighbor::targetId).contains(CALLEE);
 
-        // Feature 168 (I4): the 2-arg assembleFixContext now routes through the EVOLVED path (tokenBudget=null),
-        // so the legacy coverage/coverageGap are dropped (null/false) and the reconciled testView is the test
-        // authority. The ONLY test (OrderServiceImplTest#save) covers the subject by CLASS-NAMING convention
-        // (no call-evidence `calls` edge), so the reconciled coverageGap is TRUE — the OWNED C2/I1 flip on a real
-        // subject (legacy coverageGap was false because it counted the class-naming entry as coverage).
+        // The direct invocation on a new receiver now provides method-level coverage.
         assertThat(packet.coverage()).isNull();
         assertThat(packet.testView()).isNotNull();
         assertThat(packet.testView().status()).isEqualTo("ok");
         assertThat(packet.testView().directEvidenceTests())
                 .extracting(t -> t.testId()).contains("test.junit.method:com.acme.OrderServiceImplTest#save");
-        assertThat(packet.testView().mandatoryTests()).isEmpty();   // no call-evidence test
-        assertThat(packet.testView().coverageGap()).isTrue();       // reconciled gap (class-naming != coverage)
+        assertThat(packet.testView().mandatoryTests()).singleElement().satisfies(test -> {
+            assertThat(test.testId()).isEqualTo("test.junit.method:com.acme.OrderServiceImplTest#save");
+            assertThat(test.tier()).isEqualTo(Tier.CALL_EVIDENCE);
+        });
+        assertThat(packet.testView().coverageGap()).isFalse();
 
         // likely-change files include the subject's own file + the callee's file (project-relative).
         assertThat(packet.likelyChangeFiles().paths())
@@ -105,8 +105,18 @@ class FixContextRuntimeTest {
     }
 
     @Test
+    void matchingNamesAloneStillLeaveAMethodCoverageGap() throws Exception {
+        FixContextPacket packet = indexAndLoad(false).assembleFixContext(SUBJECT);
+        assertThat(packet.testView().status()).isEqualTo("ok");
+        assertThat(packet.testView().directEvidenceTests()).extracting(t -> t.testId())
+                .contains("test.junit.method:com.acme.OrderServiceImplTest#save");
+        assertThat(packet.testView().mandatoryTests()).isEmpty();
+        assertThat(packet.testView().coverageGap()).isTrue();
+    }
+
+    @Test
     void unsupportedKindAndNotIndexedFlowThroughTheRealService() throws Exception {
-        RetrievalService service = indexAndLoad();
+        RetrievalService service = indexAndLoad(true);
 
         // Feature 266: java.class now RESOLVES (a roll-up packet). A java.field subject is the still-unsupported
         // probe through the real service (v1 supports java.method + java.class).

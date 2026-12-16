@@ -163,3 +163,125 @@ class ServiceTest(unittest.TestCase):
         self.assertIsNone(fg.receiver(["void f() {"," other.store.save(1);","}"],"store",1))
         self.assertIsNone(fg.receiver(["void f() {"," store.save(1); store.save(2);","}"],"store",1))
         self.assertIsNone(fg.receiver(["void f() {"," store .save(1);","}"],"store",1))
+
+class EvidencePaths(unittest.TestCase):
+    def test_scope_and_limits(self):
+        path="app/src/main/java/p/A.java"
+        def observe(text):
+            from caller_evidence import strip_noise
+            return fg.wiring(strip_noise(text).splitlines(),path,"A")
+        body='public class A {\n @Profile("test")\n void f() {}\n}'
+        marks=observe('package p;\r\n// @Primary 雪\r\n@Profile("secret")\r\n@org.springframework.context.annotation.Primary\r\n'+body)
+        self.assertEqual(marks["status"],"observed")
+        self.assertEqual([(m["name"],m["line"],m["path"]) for m in marks["markers"]],
+                         [("Profile",3,path),("Primary",4,path)])
+        self.assertNotIn("secret",encode(marks))
+        self.assertEqual(observe(body)["markers"],[])
+        for source in ['@Profile("x")\npackage p;\n'+body,'@Other(\n@Primary\n)\n'+body,
+                       'public @Primary class A {}','@Profile("profile") '+body,'class B {}',
+                       '@Profile("x")\npublic class A']:
+            self.assertEqual(observe(source),dict(status="unsupported_prefix",markers=[]))
+        clipped=observe('@Primary\n'*9+body)
+        self.assertEqual(clipped["status"],"truncated")
+        self.assertEqual([m["line"] for m in clipped["markers"]],list(range(1,9)))
+
+    def test_body_rejects_sibling_invocations(self):
+        def isolated(text):
+            lines=text.splitlines()
+            return fg.isolated_body(lines,dict(start=1,end=len(lines),name="run",line=1))
+        self.assertTrue(isolated("public void run() { if(ok) { store.save(); } }"))
+        for text in ["public void run() {} void other() { store.delete(); }",
+                     "public void run() {\n} void other() { store.delete();\n}",
+                     "void before(){ store.save(); } public void run() {}",
+                     "public void run() {", "public void run() { store.delete(); } extra()",
+                     "public void run() { Object x = new X() {void f(){store.delete();}}; }"]:
+            self.assertFalse(isolated(text),text)
+
+    def test_module_layout(self):
+        for path,want in [("src/main/java/A.java","."),("p/q/src/main/java/A.java","p/q"),
+                          ("x/src/main/java/p/src/main/java/A.java",None),
+                          ("src/main/java/src/main/java/A.java",None),("a/src/main/java2/A.java",None),
+                          ("a/MyClass.java",None)]:
+            row=dict(path=path,line=1)
+            sf.annotate([dict(inner=row)])
+            self.assertEqual(row["modulePath"],want)
+
+    def test_request_false_and_malformed(self):
+        req=sf.ServiceFlows(None,None)
+        req.run=lambda args:args
+        self.assertEqual(req.call(dict(ROUTE,evidencePaths=False)),ROUTE)
+        self.assertEqual(req.call(dict(ROUTE,evidencePaths=True)),dict(ROUTE,evidencePaths=True))
+        reversed_args=dict(verb="GET",route="/flow")
+        for args in [reversed_args,dict(reversed_args,evidencePaths=False)]:
+            self.assertEqual(encode(req.call(args)),encode(reversed_args))
+        for invalid in [0,1,None,[],"false"]:
+            self.assertEqual(req.call(dict(ROUTE,evidencePaths=invalid))["code"],"invalid_request")
+
+    def test_stops_and_caps(self):
+        class Trace:
+            def receivers(self,impl):
+                for i in range(1,37):
+                    yield dict(id="field",type=str(i)), "load", i
+            def operation(self,impl,field,name,line):
+                if line>18:
+                    return None
+                return dict(kind="stored_call",target="m",line=line)
+            def mappings(self,key):
+                if key!="18":
+                    yield dict(table=key)
+            def member(self,key):
+                return dict(id=key,path="Store.java",line=1)
+        for repeat in range(2):
+            candidate=dict(implementation=dict(id="one",path="App.java"),paths=[],stops=[])
+            used=dict(paths=0,stops=0)
+            limits=set()
+            sf.collect(Trace(),candidate,limits,used)
+            self.assertEqual([p["operation"]["line"] for p in candidate["paths"]],list(range(1,17)))
+            self.assertEqual([s["line"] for s in candidate["stops"]],list(range(18,34)))
+            self.assertEqual(candidate["stops"][0]["reason"],"missing_mapping")
+            self.assertEqual(candidate["stops"][1]["reason"],"unverified_operation")
+            self.assertTrue({"paths","stops"}<=limits)
+            for stop in candidate["stops"]:
+                self.assertFalse({"target","declaration","table","proof"} & stop.keys())
+            for p in candidate["paths"]:
+                self.assertEqual(p["operation"]["declaration"]["id"],"m")
+
+    def test_full_stop_list_does_not_suppress_later_mappings(self):
+        class Trace:
+            def receivers(self,impl):
+                for line in range(1,19):
+                    yield dict(id="f",type="store" if line==18 else "other"),"lookup",line
+            def operation(self,impl,field,name,line):
+                return dict(kind="source_observation",line=line)
+            def mappings(self,key):
+                if key=="store":
+                    yield dict(table="orders")
+        item=dict(implementation=dict(path="P.java"),paths=[],stops=[])
+        limits=set()
+        sf.collect(Trace(),item,limits,dict(paths=0,stops=0))
+        self.assertEqual(limits,{"stops"})
+        self.assertEqual(len(item["stops"]),16)
+        self.assertEqual(item["paths"][0]["operation"]["line"],18)
+
+    def test_no_missing_reason_for_an_entirely_clipped_branch(self):
+        class Trace:
+            def receivers(self,impl):
+                yield dict(id="field",type="store"),"query",7
+            def operation(self,*args):
+                return dict(kind="source_observation")
+            def mappings(self,key):
+                yield dict(table=key)
+        item=dict(implementation=dict(path="P.java"),paths=[],stops=[])
+        limits=set()
+        sf.collect(Trace(),item,limits,dict(paths=16,stops=0))
+        self.assertEqual(limits,{"paths"})
+        self.assertEqual(item["stops"],[])
+
+    def test_method_evidence_outside_source(self):
+        graph=object.__new__(fg.Graph)
+        graph.methods={"java.method:p.A#f()":dict(generationId="artifacts-1",producer="java-source",
+            qualifiedName="p.A#f()",name="f",sourceLocation="A.java",
+            evidence=[dict(sourcePath="A.java",producer="java-source",lineStart=1,lineEnd=2)])}
+        graph.source=lambda *_:["void f() {}"]
+        with self.assertRaises(ValueError):
+            graph.member("java.method:p.A#f()")

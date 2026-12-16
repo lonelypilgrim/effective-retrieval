@@ -62,28 +62,35 @@ def paths(root, limits):
     return sorted(result)
 
 
-def scan(root, name):
+def scan(root, name, *, examples=None, reasons=None):
     pattern = None if name is None else re.compile(r"(?<![\w$])"+re.escape(name)+r"(?![\w$])")
     limits, hashes, rows = set(), {}, []
     remaining = MAX_TOTAL
+    def reject(path, limit, reason):
+        limits.add(limit)
+        if reasons is not None:
+            reasons.add(reason)
+        if examples is not None and len(examples)<4 and len(path.encode())<=200:
+            examples.append(dict(path=path,reason=reason))
+
     for path in paths(root,limits):
         if not path.endswith(".java"):
             continue
         raw = bounded_file(root,path,min(MAX_FILE,remaining))
         if raw is None:
-            limits.add("inaccessible")
+            reject(path,"inaccessible","inaccessible")
             continue
         remaining -= len(raw)
         if remaining < 0:
             limits.add("bytes")
             break
         if len(raw)>MAX_FILE or b"\0" in raw:
-            limits.add("unsupported_file")
+            reject(path,"unsupported_file","file_bytes" if len(raw)>MAX_FILE else "binary")
             continue
         try:
             text = raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
         except UnicodeDecodeError:
-            limits.add("encoding")
+            reject(path,"encoding","encoding")
             continue
         hashes[path] = "sha256:"+hashlib.sha256(raw).hexdigest()
         if pattern is None:
@@ -107,14 +114,24 @@ def compare_tree(root, published):
     if len(published)>MAX_ENTRIES:
         return dict(status="incomplete",limits=["inventory_entries"])
     for path,digest in published.items():
-        parts = path.split("/")
         if not (relative(path) and path.isprintable() and path.endswith(".java")
-                and not any(p.startswith(".") or p in EXCLUDED for p in parts)
                 and isinstance(digest,str) and re.fullmatch("sha256:[0-9a-f]{64}",digest)):
             return dict(status="incomplete",limits=["inventory_scope"])
-    _,current,limits = scan(root,None)
+        for part in path.split("/"):
+            if part.startswith(".") or part in EXCLUDED:
+                return dict(status="incomplete",limits=["inventory_scope"],
+                            excluded="hidden" if part.startswith(".") else "generated")
+    examples, reasons = [], set()
+    _,current,limits = scan(root,None,examples=examples,reasons=reasons)
     if limits:
-        return dict(status="incomplete",limits=limits)
+        result = dict(status="incomplete",limits=limits)
+        if reasons:
+            result["reasons"] = sorted(reasons)
+        for example in examples:
+            trial = dict(result,examples=result.get("examples",[])+[example])
+            if len(encode(trial).encode())<=720:
+                result = trial
+        return result
     groups = dict(added=current.keys()-published.keys(), removed=published.keys()-current.keys(),
                   changed={p for p in current.keys() & published.keys() if current[p]!=published[p]})
     counts = {k:len(v) for k,v in groups.items()}

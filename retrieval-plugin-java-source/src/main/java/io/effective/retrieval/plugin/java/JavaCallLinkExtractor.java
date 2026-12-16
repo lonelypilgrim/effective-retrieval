@@ -544,7 +544,9 @@ public class JavaCallLinkExtractor implements LinkExtractor {
         JavaVisibleVariables variables = visibleVariableTypes(call, enclosingType.get(), enclosingTypeName,
                 resolver, scoped, keySink);
         Optional<String> scopeType = call.getScope().flatMap(scope ->
-                scopeType(scope, variables, resolver, scoped, enclosingTypeName, keySink));
+                scope instanceof ObjectCreationExpr creation
+                        ? FreshReceiver.owner(creation, call, resolver, scoped, keySink)
+                        : scopeType(scope, variables, resolver, scoped, enclosingTypeName, keySink));
         if (call.getScope().isPresent() && scopeType.isEmpty()) {
             // Feature 084: do NOT silently drop. Emit a budgeted honesty diagnostic so an agent can
             // tell "no dependency" (external) from "receiver untypable" (project-local gap).
@@ -576,7 +578,7 @@ public class JavaCallLinkExtractor implements LinkExtractor {
                 scopeType, call.getScope().map(Object::toString).orElse(enclosingTypeName), call.getNameAsString(),
                 call.getArguments().size(), scoped, sourcePath, snippet(call.getName(), call.getArguments().size()),
                 generationId, lineStart(call), lineEnd(call), chainedReceiver);
-        handleResolution(resolver.resolveMethod(request, keySink), call, sourcePath, links, context, generationId,
+        handleResolution(resolver.resolveMethod(request, keySink, call), call, sourcePath, links, context, generationId,
                 retargeter, caller, call.getNameAsString(), call.getArguments().size(), ledger);
     }
 

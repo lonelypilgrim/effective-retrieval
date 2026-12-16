@@ -4,17 +4,17 @@ import zlib
 
 from caller_evidence import publication, link_health
 from compact import require
-from flow_graph import Graph
+from flow_graph import Graph, wiring, isolated_body
 from lookup_service import encode, error
 from working_tree import compare_tree
 
 VERBS=["GET","POST","PUT","DELETE","PATCH"]
 TOOL=dict(name="trace_service_candidates",description=(
     "Inspect static Spring MVC handler, service implementation candidates and mapped tables. "
-    "Pass route template and HTTP verb. Dispatch and execution are unknown."),
+    "Pass route template and HTTP verb. Use evidencePaths for wiring markers, modules and stops. Dispatch and execution are unknown."),
     inputSchema=dict(type="object",required=["route","verb"],additionalProperties=False,
                      properties=dict(route=dict(type="string",maxLength=512),
-                                     verb=dict(type="string",enum=VERBS))))
+                                     verb=dict(type="string",enum=VERBS),evidencePaths=dict(type="boolean"))))
 
 
 def anchor(data,args):
@@ -75,6 +75,53 @@ def candidates(g,handler,limits):
                                          confidence="EXACT",proof=edge["id"]))
 
 
+def annotate(value):
+    """Attach a layout hint only to locations created by this trace."""
+    if isinstance(value,list):
+        for row in value:
+            annotate(row)
+    elif isinstance(value,dict):
+        if "path" in value:
+            path="/"+value["path"]
+            marker="/src/main/java/"
+            value["modulePath"]=(path.partition(marker)[0][1:] or ".") if 0<=path.find(marker)==path.rfind(marker) else None
+        for child in value.values():
+            annotate(child)
+
+
+def collect(g,item,limits,used):
+    impl=item["implementation"]
+    detailed="stops" in item
+    has_mapping=False
+    for field,name,line in g.receivers(impl):
+        if len(field["id"])>2048:
+            limits.add("field_length")
+            continue
+        op=g.operation(impl,field,name,line)
+        mapped=False
+        if not op:
+            limits.add("unverified_repository_use")
+        else:
+            for mapping in g.mappings(field["type"]):
+                mapped=has_mapping=True
+                if used["paths"]==16:
+                    limits.add("paths")
+                    break
+                if detailed and op["kind"]=="stored_call" and "declaration" not in op:
+                    op["declaration"]=g.member(op["target"])
+                item["paths"].append(dict(mapping,field=field,operation=op,dispatch="unknown",execution="unknown"))
+                used["paths"]+=1
+        if detailed and not mapped:
+            if used["stops"]==16:
+                limits.add("stops")
+                continue
+            item["stops"].append(dict(kind="unresolved",field=field,path=impl["path"],line=line,name=name,
+                                      reason="missing_mapping" if op else "unverified_operation"))
+            used["stops"]+=1
+    if not item["paths"] and not (detailed and has_mapping):
+        limits.add("missing_persistence_witness")
+
+
 def walk(g,data,args):
     result=dict(args,generation=g.generation,coverage="open",dispatch="unknown",execution="unknown",
                 status="no_anchor",candidates=[],limits=[],next="Check the route template and verb.")
@@ -95,29 +142,24 @@ def walk(g,data,args):
     result.update(handler=handler,endpoint=c["artifactId"],status="no_candidates",
                   next="Inspect handler source. No supported service override found.")
     limits=set()
-    count=0
+    used=dict(paths=0,stops=0)
     for item in candidates(g,handler,limits):
         if len(result["candidates"])>=16:
             limits.add("implementations")
             break
         result["candidates"].append(item)
         impl=item["implementation"]
-        for field,name,line in g.receivers(impl):
-            if len(field["id"])>2048:
-                limits.add("field_length")
+        if args.get("evidencePaths"):
+            owner=g.nodes[impl["id"]]["fields"]["containingType"].split(".")[-1]
+            item.update(wiring=wiring(g.masked[impl["path"]],impl["path"],owner),stops=[])
+            if item["wiring"]["status"]=="truncated":
+                limits.add("wiring")
+            if not isolated_body(g.masked[impl["path"]],impl):
+                limits.add("unsupported_body")
                 continue
-            op=g.operation(impl,field,name,line)
-            if not op:
-                limits.add("unverified_repository_use")
-                continue
-            for mapping in g.mappings(field["type"]):
-                if count==16:
-                    limits.add("paths")
-                    break
-                item["paths"].append(dict(mapping,field=field,operation=op,dispatch="unknown",execution="unknown"))
-                count+=1
-        if not item["paths"]:
-            limits.add("missing_persistence_witness")
+        collect(g,item,limits,used)
+    if args.get("evidencePaths"):
+        annotate(result)
     if result["candidates"]:
         result.update(status="candidates",next="Check active wiring and repository configuration in source.")
     result["limits"]=sorted(limits)
@@ -129,10 +171,14 @@ class ServiceFlows:
         self.root,self.backend=root,backend
 
     def call(self,args):
-        if not (isinstance(args,dict) and set(args)=={"route","verb"} and args["verb"] in VERBS
+        if not (isinstance(args,dict) and set(args)-{"evidencePaths"}=={"route","verb"}
+                and type(args.get("evidencePaths",False)) is bool and args["verb"] in VERBS
                 and isinstance(args["route"],str) and re.fullmatch(r"/[A-Za-z0-9_./{}-]{0,511}",args["route"])):
             return error("invalid_request","Pass a literal route template and HTTP verb.")
         try:
+            if args.get("evidencePaths") is False:
+                args=args.copy()
+                del args["evidencePaths"]
             return self.run(args)
         except (ValueError,TypeError,KeyError,IndexError,OSError,RuntimeError,AttributeError,zlib.error,OverflowError,EOFError):
             self.backend.stop()

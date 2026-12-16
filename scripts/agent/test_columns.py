@@ -160,3 +160,11 @@ class Columns(unittest.TestCase):
             self.assertEqual(page["code"],"invalid_request")
             for key in ("intent","declaration","callers","scope"):
                 self.assertIn(key,page["next"])
+
+    def test_ranking_never_assigns_another_columns_cue(self):
+        self.install()
+        first=self.ask(limit=1,rankFor="right")
+        last=self.ask(limit=1,cursor=first["cursor"],rankFor="right")
+        for page in (first,last,self.ask(rankFor="left")):
+            self.assertEqual(page["relevance"],dict(scope="page",status="unavailable"))
+        self.assertEqual(first["sites"]+last["sites"],self.ask()["sites"])

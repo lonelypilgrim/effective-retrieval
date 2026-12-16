@@ -1,6 +1,7 @@
 package io.effective.retrieval.plugin.java;
 
 import com.github.javaparser.ast.ImportDeclaration;
+import com.github.javaparser.ast.expr.MethodCallExpr;
 import io.effective.retrieval.core.api.model.Artifact;
 import io.effective.retrieval.core.api.model.Confidence;
 import io.effective.retrieval.core.api.model.Diagnostic;
@@ -79,6 +80,10 @@ final class JavaCallResolver {
      * ONLY if it recorded the missed probe.
      */
     Resolution resolveMethod(MethodRequest request, java.util.function.Consumer<String> keySink) {
+        return resolveMethod(request, keySink, null);
+    }
+
+    Resolution resolveMethod(MethodRequest request, java.util.function.Consumer<String> keySink, MethodCallExpr call) {
         List<String> typeCandidates = request.scopeType()
                 .map(type -> resolveType(type, request.fileContext(), keySink))
                 .orElse(List.of(request.enclosingType()));
@@ -113,6 +118,13 @@ final class JavaCallResolver {
             }
             return exact(request.sourceId(), candidates.getFirst().id(), "method", "exact-member",
                     "unique project-local method", "Resolved Java method call from AST");
+        }
+        if (candidates.size() > 1 && !request.chainedReceiver()) {
+            var member = PrimitiveOverload.match(call, targetType, candidates, this, request.fileContext(), keySink);
+            if (member.isPresent()) {
+                return exact(request.sourceId(), member.get().id(), "method", "exact-member",
+                        "public primitive signature match", "Resolved Java method call from AST");
+            }
         }
         keySink.accept(JavaResolutionKeys.type(targetType));
         Optional<Artifact> fallbackType = index.type(targetType);

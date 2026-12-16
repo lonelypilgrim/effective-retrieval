@@ -231,3 +231,100 @@ class FreshnessTest(unittest.TestCase):
             self.assertEqual(self.fx.ask()["code"],"tree_incomplete")
         self.manifest.unlink()
         self.assertEqual(self.fx.ask()["code"],"tree_incomplete")
+
+    def test_diagnostic_examples_are_bounded_and_do_not_expose_bytes(self):
+        for i in range(60):
+            (self.fx.root/("Ü"*65+str(i)+".java")).write_bytes(b"PRIVATE\x00")
+        self.new.write_bytes(b"\xff")
+        response = self.fx.ask()
+        tree = response["tree"]
+        self.assertEqual(response["code"],"tree_incomplete")
+        self.assertEqual(tree["limits"],["encoding","unsupported_file"])
+        self.assertIn(dict(path="New.java",reason="encoding"), tree["examples"])
+        self.assertTrue(any(e["reason"]=="binary" for e in tree["examples"]))
+        self.assertNotIn("PRIVATE",json.dumps(response))
+        self.assertNotIn("sites",response)
+        self.assertLessEqual(len(json.dumps(tree,ensure_ascii=False).encode()),720)
+        self.assertLessEqual(len(json.dumps(response,ensure_ascii=False).encode()),1200)
+
+    def test_oversize_and_read_failure(self):
+        self.new.write_bytes(b"x"*100)
+        with patch("working_tree.MAX_FILE",99):
+            self.assertIn(dict(path="New.java",reason="file_bytes"),self.fx.ask()["tree"]["examples"])
+        import working_tree
+        read = working_tree.bounded_file
+        with patch("working_tree.bounded_file",lambda r,p,m:None if p=="New.java" else read(r,p,m)):
+            result = self.fx.ask()
+            self.assertIn(dict(path="New.java",reason="inaccessible"),result["tree"]["examples"])
+            self.assertNotIn("removed",result["tree"])
+
+    def test_excluded_or_untrusted_inventory_paths(self):
+        from working_tree import compare_tree
+        for path,why in (("target/F.java","generated"),(".private/F.java","hidden"),
+                         ("/tmp/Secrets.java",None),("../Secrets.java",None),("bad\nname.java",None)):
+            result = compare_tree(str(self.fx.root),{path:"sha256:"+"0"*64})
+            self.assertEqual(result["limits"],["inventory_scope"])
+            self.assertEqual(result.get("excluded"),why)
+            self.assertNotIn(path,str(result))
+
+    def test_reuse_requires_equal_inventory_and_publication(self):
+        from callers import TreeWindow
+        for key in ("root","gen","info","published"):
+            state = TreeWindow()
+            args = dict(root=str(self.fx.root),gen="g",info={"epoch":"e"},
+                        published={f.PATH:self.fx.cache["entries"][f.PATH]["contentHash"]})
+            self.assertEqual("current",state.check(**args)["status"])
+            if key=="published":
+                args[key]["Other.java"]="sha256:"+"0"*64
+            elif key=="info":
+                args[key]["epoch"]="changed"
+            else:
+                args[key]+="changed"
+            with self.assertRaises(ValueError):
+                state.check(**args)
+
+    def test_abort_or_mid_request_edit_never_delivers_paths(self):
+        from change_tests import ChangeTests
+        service = ChangeTests(str(self.fx.root),self.backend)
+        def edit(result,first,window):
+            result["paths"] = [{"test":"partial"}]
+            stat = self.fx.source.stat()
+            self.fx.source.write_text(f.TEXT.replace("run()", "new()"))
+            os.utime(self.fx.source, ns=(stat.st_atime_ns,stat.st_mtime_ns))
+        def abort(*args):
+            edit(*args)
+            raise ValueError("interrupted")
+        for callback in (edit,abort):
+            self.fx.source.write_text(f.TEXT)
+            with patch.object(service,"compose",side_effect=callback) as compose:
+                r = service.call(dict(name="reset"))
+                compose.assert_called_once()
+                self.assertEqual(r["code"],"tree_changed" if callback is edit else "change_evidence_unavailable")
+                self.assertNotIn("paths",r)
+            self.assertEqual(service.call(dict(name="reset"))["code"],"tree_changed")
+
+    def test_intermediate_lookup_still_checks_link_health(self):
+        from callers import TreeWindow
+        args = dict(name="reset")
+        state = TreeWindow()
+        self.assertEqual(self.fx.service.call(args,window=state)["status"],"verified")
+        self.manifest.write_text(json.dumps(dict(generationId="g",diagnostics=[
+            dict(code="index.extractor_failed",severity="ERROR")])))
+        failed = self.fx.service.call(args,window=state)
+        self.assertEqual(failed["tree"]["limits"],["failed_link_extraction"])
+        self.assertNotIn("sites",failed)
+        self.assertEqual(self.fx.ask(window={})["code"],"invalid_request")
+
+    def test_reason_codes_survive_long_paths_and_example_limit(self):
+        for i in range(4):
+            (self.fx.root/f"Bad{i}.java").write_bytes(b"\xff")
+        long_name = "L"*199+".java"
+        (self.fx.root/long_name).write_bytes(b"\x00")
+        (self.fx.root/"Oversize.java").write_bytes(b"x"*2049)
+        with patch("working_tree.MAX_FILE",2048):
+            tree = self.fx.ask()["tree"]
+        self.assertEqual(tree["reasons"],["binary","encoding","file_bytes"])
+        self.assertEqual(len(tree["examples"]),4)
+        self.assertNotIn(long_name,str(tree))
+        self.assertNotIn("Oversize.java",str(tree))
+        self.assertLessEqual(len(json.dumps(tree).encode()),720)
