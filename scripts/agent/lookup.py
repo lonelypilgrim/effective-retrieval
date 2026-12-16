@@ -58,19 +58,21 @@ class Session:
         self.stamp = None
 
     def dispatch(self,name,args):
-        if name in (CHANGE_TOOL["name"],FLOW_TOOL["name"]):
+        if name in (CHANGE_TOOL["name"],FLOW_TOOL["name"]) and not (
+                isinstance(args,dict) and {"callerContext","inspectRows","rankFor"} & args.keys()):
             return self._dispatch(name,args)
         return brief.request(self.selection, self.engine.backend, name, args,
-                             lambda plain: recover(name,plain,self._dispatch(name,plain)))
+                             lambda plain, sources=None: recover(name,plain,self._dispatch(name,plain,sources)))
 
-    def _dispatch(self,name,args):
+    def _dispatch(self,name,args,sources=None):
         if not self.selection.valid():
             self.discard()
             return changed()
         before = bounded_file(self.selection.root, MANIFEST, 16384)
         if self.stamp is not None and self.stamp != before:
             self.discard()
-        data = self.services[name].call(args)
+        service = self.services[name]
+        data = service.call(args) if sources is None else service.call(args, sources=sources)
         if not self.selection.valid():
             self.discard()
             return changed()
@@ -178,6 +180,8 @@ class Once(argparse.Action):
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--root", action=Once, help="Override environment and ancestor detection")
+    parser.add_argument("--health",action=Once,nargs=0,help="With --project check stored links and current sources")
+    parser.add_argument("--baseline",action=Once,help="Prior observation as JSON with --project --health")
     parser.add_argument("--project", action="store_true", help="Show selected project and publication freshness")
     parser.add_argument("--jar", action=Once, type=Path, required=True)
     parser.add_argument("--fast-start", action="store_true", help="Use a small initial Java heap and tier 1 compilation")
@@ -187,10 +191,16 @@ def main(argv):
                         help="Use the bound Java graph for direct caller and usage evidence")
     parser.add_argument("--trace-service", action=Once, dest="route", help="Inspect service candidates for this route")
     parser.add_argument("--verb", action=Once, help="HTTP verb for --trace-service")
+    parser.add_argument("--evidence-paths", action=Once, nargs=0, dest="evidencePaths",
+                        help="With --trace-service include module hints, wiring markers and stopped sites")
     parser.add_argument("--service-flows", action="store_true",
                         help="Expose trace_service_candidates in batch or MCP mode")
     parser.add_argument("--tests-for", action=Once, metavar="NAME",
                         help="Show checked static JUnit paths for a proposed Java method edit")
+    parser.add_argument("--grouped-tests", action=Once, nargs=0, dest="groupedTests",
+                        help="Group exact identities with --tests-for and expand static paths")
+    parser.add_argument("--site-cursor", action=Once, dest="siteCursor",
+                        help="Resume a --grouped-tests response with unchanged selectors")
     parser.add_argument("--change-tests", action="store_true",
                         help="Expose find_change_tests in batch or MCP mode")
     parser.add_argument("--batch", action="store_true", help="Run companion requests from JSON lines on stdin")
@@ -204,6 +214,11 @@ def main(argv):
     parser.add_argument("--max-bytes", action=Once, dest="maxBytes", type=int)
     views = parser.add_mutually_exclusive_group()
     views.add_argument("--brief", action=Once, nargs=0, help=brief.OPTIONS["brief"]["description"])
+    views.add_argument("--caller-table", action=Once, nargs=0, dest="callerTable", help=brief.TABLE["description"])
+    views.add_argument("--rank-for", action=Once, dest="rankFor", help=brief.RANK["description"])
+    views.add_argument("--caller-context", action=Once, dest="callerContext", help=brief.CONTEXT["description"])
+    parser.add_argument("--inspect-rows", action=Once, dest="inspectRows", nargs="+", type=int,
+                        help=brief.INSPECT["description"])
     views.add_argument("--detail-for", action=Once, dest="detailFor", help=brief.OPTIONS["detailFor"]["description"])
     parser.add_argument("--min-score", action=Once, dest="minScore", type=float)
     parser.add_argument("--usages", action=Once, metavar="NAME",
@@ -212,7 +227,8 @@ def main(argv):
     parser.add_argument("--callers", action=Once, metavar="NAME", dest="name",
                         help="Find direct static Java callers of this method")
     for key in ("owner", "signature", "path", "scope", "cursor", "intent", "selection"):
-        parser.add_argument("--" + key, action=Once)
+        parser.add_argument("--" + key, action=Once,
+                            help=CALLERS_TOOL["inputSchema"]["properties"][key].get("description"))
     parser.add_argument("--line", action=Once, type=int)
     parser.add_argument("query", nargs="?")
     args = vars(parser.parse_args(argv))
@@ -249,16 +265,24 @@ def main(argv):
     if "route" in request:
         tool = FLOW_TOOL
     fields = tool["inputSchema"]["properties"]
-    if project and (mcp or batch or request):
-        parser.error("Use --project by itself with --jar and optional --root.")
+    if project and (mcp or batch or request.keys()-PROJECT_TOOL["inputSchema"]["properties"].keys()):
+        parser.error("Use --project alone or with --health and optional --baseline.")
+    if project and "baseline" in request:
+        try:
+            request["baseline"]=json.loads(request["baseline"],object_pairs_hook=distinct,
+                                            parse_constant=reject_constant,parse_float=finite)
+        except (ValueError,RecursionError):
+            parser.error("Supply a baseline JSON object.")
     if (((mcp or batch) and request) or (not project and not batch and not mcp and not callers and not usages and tests_for is None and "route" not in request and "query" not in request)
-            or request.keys() - fields.keys()):
+            or (not project and request.keys() - fields.keys())):
         parser.error("Choose one of --batch, --mcp, --trace-service ROUTE --verb VERB, --usages NAME, --tests-for NAME, --callers NAME or a lookup query with its own arguments.")
+    if "inspectRows" in request and not brief.valid_inspection(tool["name"],request):
+        parser.error("Use --inspect-rows with --detail-for and 1-4 distinct site positions.")
     try:
         selection = select(root, os.environ.get("EFFECTIVE_RETRIEVAL_ROOT"))
     except Choice as exc:
         failure_page = exc.detail
-        if request.keys() & brief.OPTIONS.keys():
+        if request.keys() & brief.VIEWS:
             failure_page = error(exc.detail["code"], exc.detail["next"])
         print(encode(failure_page),file=sys.stderr if mcp else sys.stdout)
         return 2
@@ -278,8 +302,11 @@ def main(argv):
             print(encode(result))
             return 2 if result["status"]=="error" else 0
         name = PROJECT_TOOL["name"] if project else tool["name"]
-        def ordinary(plain):
-            return recover(name, plain, engine.call(plain) if selection.valid() else changed())
+        def ordinary(plain, sources=None):
+            if not selection.valid():
+                return changed()
+            data = engine.call(plain) if sources is None else engine.call(plain, sources=sources)
+            return recover(name, plain, data)
         result = brief.request(selection, backend, name, request, ordinary)
         print(encode(result))
         return 2 if result["status"] == "error" else 0

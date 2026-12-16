@@ -10,6 +10,47 @@ SCALARS = set("int long char float double short boolean byte".split())
 BOXED = set("String Integer Long Boolean Short Byte Double Float Character".split())
 
 
+MARKERS = {
+    "Profile":"org.springframework.context.annotation.Profile",
+    "Primary":"org.springframework.context.annotation.Primary",
+    "Qualifier":"org.springframework.beans.factory.annotation.Qualifier",
+    "ConditionalOnProperty":"org.springframework.boot.autoconfigure.condition.ConditionalOnProperty",
+}
+
+
+def wiring(lines,path,owner):
+    """Read only a simple top-level class prefix on already masked source."""
+    markers=[]
+    unsupported=dict(status="unsupported_prefix",markers=[])
+    stage="start"
+    for n,line in enumerate(lines,1):
+        text=line.strip()
+        if not text:
+            continue
+        if len(text)>4096:
+            return unsupported
+        if stage=="start" and re.fullmatch(r"package\s+[\w.]+\s*;",text):
+            stage="imports"
+            continue
+        if stage!="annotations" and re.fullmatch(r"import\s+(?:static\s+)?[\w.]+(?:\.\*)?\s*;",text):
+            stage="imports"
+            continue
+        annotation=re.fullmatch(r"@([\w.]+)(?:\s*\([^()@]*\))?",text)
+        if annotation:
+            stage="annotations"
+            spelling=annotation[1]
+            name=spelling.split(".")[-1]
+            if name in MARKERS and spelling in (name,MARKERS[name]) and len(markers)<9:
+                markers.append(dict(name=name,kind="source_observation",path=path,line=n))
+            continue
+        head=re.match(r"(?:(?:public|final|abstract|strictfp)\s+)*class\s+([\w$]+)\b[^;{}]*\{",text)
+        if not head or head[1]!=owner:
+            return unsupported
+        return dict(markers=markers[:8],status="truncated" if len(markers)>8 else
+                    "observed" if markers else "none_observed")
+    return unsupported
+
+
 def resolve(code, name, nodes=()):
     """Resolve only the small subset where source spelling is unambiguous."""
     if name in SCALARS:
@@ -35,6 +76,27 @@ def resolve(code, name, nodes=()):
     if name in BOXED:
         return None if count else "java.lang."+name
     return local if count==1 else None
+
+
+def isolated_body(lines,impl):
+    """The receiver reader sees whole lines. Require exactly one bounded method."""
+    start,n,end=impl["start"],impl["line"],impl["end"]
+    if not 1<=start<=n<=end<=len(lines):
+        return False
+    prefix="\n".join(lines[start-1:n-1])
+    header,brace,body="\n".join(lines[n-1:end]).partition("{")
+    if (not brace or len(body)>65536 or re.search(r"[;{}]",prefix+header)
+            or not re.search(r"(?<![\w$])"+re.escape(impl["name"])+r"\s*\(",header)):
+        return False
+    # Do not assign invocations in a nested anonymous class to the outer method.
+    if re.search(r"\bnew\b[^;{}]*\)\s*\{",body):
+        return False
+    depth=1
+    for i,c in enumerate(body):
+        depth+=(c=="{")-(c=="}")
+        if not depth:
+            return not body[i+1:].strip()
+    return False
 
 
 def receiver(lines, field, index):

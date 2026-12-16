@@ -143,6 +143,120 @@ class BoundedRelinkOracleTest {
                 .anyMatch(f -> f.endsWith(relFromProjRoot));
     }
 
+    private Result editOverload(Path a, Path b, String before, String after) throws IOException {
+        Seed seed = proj -> {
+            write(proj, SRC + "/A.java", """
+                    package com.acme;
+                    class A {
+                        void use() {
+                            T t = new T();
+                            t.send(1);
+                        }
+                    }
+                    """);
+            write(proj, SRC + "/T.java", before);
+        };
+        Edit edit = proj -> write(proj, SRC + "/T.java", after);
+        return runOracle(a, b, seed, edit, false);
+    }
+
+    private void assertOverloadEdit(Path a, Path b, String before, String after, boolean present)
+            throws IOException {
+        Result result = editOverload(a,b,before,after);
+        assertClosureContains(result.closure(), "com/acme/A.java");
+        assertCallerLinkFlipped(result, "com.acme.A");
+        String target = "java.method:com.acme.T#send(int)";
+        var initial = callerLinkFingerprint(result.seedCapture(),"com.acme.A").keySet();
+        var actual = callerLinkFingerprint(result.reindexCapture(),"com.acme.A").keySet();
+        assertThat(initial.stream().anyMatch(k -> k.contains(target))).isEqualTo(!present);
+        assertThat(actual.stream().anyMatch(k -> k.contains(target))).isEqualTo(present);
+    }
+
+    private static final String EXACT = """
+            package com.acme;
+            public class T {
+                public void send(int n) {}
+                public void send(boolean b) {}
+            }
+            """;
+
+    @Test
+    void sameAritySwapAddsOverloadProof(@TempDir Path a, @TempDir Path b) throws IOException {
+        assertOverloadEdit(a,b,EXACT.replace("int n","long n"),EXACT,true);
+    }
+
+    @Test
+    void sameAritySwapRemovesOverloadProof(@TempDir Path a, @TempDir Path b) throws IOException {
+        assertOverloadEdit(a,b,EXACT,EXACT.replace("int n","long n"),false);
+    }
+
+    @Test
+    void publicVisibilityMakesPreviouslyMissedProofEligible(@TempDir Path a,@TempDir Path b) throws IOException {
+        assertOverloadEdit(a,b,EXACT.replace("public void send(int","void send(int"),EXACT,true);
+    }
+
+    @Test
+    void visibilityChangeDropsProof(@TempDir Path a,@TempDir Path b) throws IOException {
+        assertOverloadEdit(a,b,EXACT,EXACT.replace("public void send(int","void send(int"),false);
+    }
+
+    @Test
+    void receiverHeaderEditPreservesExactPrimitiveTarget(@TempDir Path a,@TempDir Path b) throws IOException {
+        var result = editOverload(a,b,EXACT,EXACT.replace("class T","class T<X> implements java.io.Serializable"));
+        String target = "java.method:com.acme.T#send(int)";
+        assertThat(callerLinkFingerprint(result.seedCapture(),"com.acme.A").keySet())
+                .anyMatch(k -> k.contains(target));
+        assertThat(callerLinkFingerprint(result.reindexCapture(),"com.acme.A").keySet())
+                .anyMatch(k -> k.contains(target));
+    }
+
+    @Test
+    void freshReceiverLosesProofWhenDifferentArityCompetes(@TempDir Path a, @TempDir Path b)
+            throws IOException {
+        Seed seed = proj -> {
+            write(proj, SRC + "/A.java", """
+                    package com.acme;
+                    class A { void use() { new T().send(); } }
+                    """);
+            write(proj, SRC + "/T.java", "package com.acme; class T { void send() {} }");
+        };
+        Edit edit = proj -> write(proj, SRC + "/T.java",
+                "package com.acme; class T { void send() {} void send(int n) {} }");
+        Result result = runOracle(a, b, seed, edit, false);
+        assertClosureContains(result.closure(), "com/acme/A.java");
+        assertCallerLinkFlipped(result, "com.acme.A");
+        assertThat(callerLinkFingerprint(result.seedCapture(), "com.acme.A").keySet())
+                .anyMatch(k -> k.contains("java.method:com.acme.T#send()"));
+        assertThat(callerLinkFingerprint(result.reindexCapture(), "com.acme.A").keySet())
+                .noneMatch(k -> k.contains("java.method:com.acme.T#send()"));
+    }
+
+    @Test
+    void freshReceiverRechecksInterfaceAfterImportOnlyEdit(@TempDir Path a, @TempDir Path b)
+            throws IOException {
+        String source = """
+                package com.acme;
+                import clean.Mode;
+                class T implements Mode { void send(String text) {} }
+                """;
+        Seed seed = proj -> {
+            write(proj, "src/main/java/clean/Mode.java", "package clean; public interface Mode {}");
+            write(proj, "src/main/java/busy/Mode.java",
+                    "package busy; public interface Mode { default void send(int n) {} }");
+            write(proj, SRC + "/T.java", source);
+            write(proj, SRC + "/A.java",
+                    "package com.acme; class A { void use() { new T().send(\"a\"); } }");
+        };
+        Edit edit = proj -> write(proj, SRC + "/T.java", source.replace("clean.Mode", "busy.Mode"));
+        Result result = runOracle(a, b, seed, edit, false);
+        assertClosureContains(result.closure(), "com/acme/A.java");
+        assertCallerLinkFlipped(result, "com.acme.A");
+        assertThat(callerLinkFingerprint(result.seedCapture(), "com.acme.A").keySet())
+                .anyMatch(k -> k.contains("java.method:com.acme.T#send(String)"));
+        assertThat(callerLinkFingerprint(result.reindexCapture(), "com.acme.A").keySet())
+                .noneMatch(k -> k.contains("java.method:com.acme.T#send(String)"));
+    }
+
     // =================== edit-class (l): sibling-induced resolution flip ===================
 
     @Test
@@ -870,5 +984,90 @@ class BoundedRelinkOracleTest {
                 .map(l -> l.key())
                 .sorted()
                 .toList();
+    }
+
+    @Test
+    void addingStaticTypeImportInvalidatesUnchangedCreationCaller(@TempDir Path a, @TempDir Path b)
+            throws IOException {
+        String body = "class Child implements Mode { void send(String s) {} }";
+        Seed seed = proj -> {
+            write(proj, SRC + "/Mode.java", "package com.acme; interface Mode {}");
+            write(proj, "src/main/java/other/Outer.java", """
+                    package other;
+                    public class Outer {
+                        public interface Mode { default void send(int n) {} }
+                    }
+                    """);
+            write(proj, SRC + "/Child.java", "package com.acme; " + body);
+            write(proj, SRC + "/A.java",
+                    "package com.acme; class A { void use() { new Child().send(\"a\"); } }");
+        };
+        Edit edit = proj -> write(proj, SRC + "/Child.java",
+                "package com.acme; import static other.Outer.Mode; " + body);
+        Result result = runOracle(a, b, seed, edit, false);
+        assertClosureContains(result.closure(), "com/acme/A.java");
+        assertCallerLinkFlipped(result, "com.acme.A");
+        assertThat(callerLinkFingerprint(result.seedCapture(), "com.acme.A").keySet())
+                .anyMatch(k -> k.contains("java.method:com.acme.Child#send(String)"));
+        assertThat(callerLinkFingerprint(result.reindexCapture(), "com.acme.A").keySet())
+                .noneMatch(k -> k.contains("java.method:com.acme.Child#send(String)"));
+    }
+
+    @Test
+    void importingPackageDecoyInvalidatesCreationCaller(@TempDir Path a, @TempDir Path b) throws IOException {
+        verifyPrefixEdit(a, b, "import other.pkg; ", false);
+    }
+
+    @Test
+    void staticWildcardInvalidatesCreationCaller(@TempDir Path a, @TempDir Path b) throws IOException {
+        verifyPrefixEdit(a, b, "import static other.Holder.*; ", false);
+    }
+
+    @Test
+    void addingSamePackageDecoyInvalidatesCreationCaller(@TempDir Path a, @TempDir Path b) throws IOException {
+        verifyPrefixEdit(a, b, "", false);
+    }
+
+    @Test
+    void removingSamePackageDecoyRestoresCreationCaller(@TempDir Path a, @TempDir Path b) throws IOException {
+        verifyPrefixEdit(a, b, "", true);
+    }
+
+    private void verifyPrefixEdit(Path a, Path b, String addedImport, boolean reverse) throws IOException {
+        String body = "class Child implements pkg.Mode { public void send(Object x) {} }";
+        String holder = "class pkg { public interface Mode { default void send(int n) {} } }";
+        // Keep the colliding Mode type stable. Adding it would force the pre-existing full
+        // relink fallback and would never exercise the prefix miss dependency itself.
+        String shadow = "package com.acme; class Placeholder {} class pkg extends Base {}";
+        String plain = "package com.acme; class Placeholder {}";
+        Seed seed = proj -> {
+            write(proj, "src/main/java/pkg/Mode.java", "package pkg; public interface Mode {}");
+            if (addedImport.contains("static")) {
+                write(proj, "src/main/java/other/Holder.java",
+                        "package other; public class Holder { public static " + holder + " }");
+            } else if (!addedImport.isEmpty()) {
+                write(proj, "src/main/java/other/pkg.java", "package other; public " + holder);
+            } else {
+                write(proj, SRC + "/Base.java", "package com.acme; " + holder.replace("class pkg", "class Base"));
+            }
+            write(proj, SRC + "/Shadow.java", reverse ? shadow : plain);
+            write(proj, SRC + "/Child.java", "package com.acme; " + body);
+            write(proj, SRC + "/A.java", "package com.acme; class A { void use() { new Child().send(1); } }");
+        };
+        Edit edit = proj -> {
+            if (!addedImport.isEmpty()) {
+                write(proj, SRC + "/Child.java", "package com.acme; " + addedImport + body);
+            } else {
+                write(proj, SRC + "/Shadow.java", reverse ? plain : shadow);
+            }
+        };
+        Result result = runOracle(a, b, seed, edit, false);
+        assertClosureContains(result.closure(), "com/acme/A.java");
+        assertCallerLinkFlipped(result, "com.acme.A");
+        String target = "java.method:com.acme.Child#send(Object)";
+        assertThat(callerLinkFingerprint(reverse ? result.reindexCapture() : result.seedCapture(), "com.acme.A")
+                .keySet()).anyMatch(k -> k.contains(target));
+        assertThat(callerLinkFingerprint(reverse ? result.seedCapture() : result.reindexCapture(), "com.acme.A")
+                .keySet()).noneMatch(k -> k.contains(target));
     }
 }

@@ -64,7 +64,23 @@ class PackingSerializationCountTest {
         // the class C1, so its declared dependents (references_type / extends / implements) now enter it. The full
         // packet grows 16,759 → 18,597 bytes, and eight more rows are dropped to fit 6000. With java-source's
         // packetExpansions() emptied the count is 26 again (specs/501-references-type-packet-expansion/evidence/verify.md).
-        assertThat(trace.nestedCount(PACK, TO_JSON)).as("serializations inside pack").isEqualTo(34);
+        // Feature 587: the corpus is a ring of new Cn().m() calls. The previously missing directed
+        // method edges add three resources and five paths. Keep the cost visible at the same 6000-byte cap.
+        var packet = ServingVerificationHarness.call(gateway, "assemble_related_context", FULL);
+        assertThat(packet.path("rankedResources").size()).isEqualTo(13);
+        assertThat(packet.path("relationshipPaths").size()).isEqualTo(15);
+        boolean recovered = false;
+        for (var path : packet.path("relationshipPaths")) {
+            if (path.path("sourceId").asText().equals("java.method:demo.p0.C0#m()")
+                    && path.path("targetId").asText().equals("java.method:demo.p0.C1#m()")
+                    && path.path("pathLength").asInt() == 1) {
+                assertThat(path.path("path").get(0).path("linkType").asText()).isEqualTo("calls");
+                recovered = true;
+            }
+        }
+        assertThat(recovered).as("immediate new C1().m() proof in the untrimmed packet").isTrue();
+        assertThat(trimmed).isLessThanOrEqualTo(6000);
+        assertThat(trace.nestedCount(PACK, TO_JSON)).as("serializations inside pack").isEqualTo(80);
     }
 
     private static int bytes(String text) {

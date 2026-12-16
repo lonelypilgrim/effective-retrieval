@@ -14,7 +14,7 @@ PROPERTIES = {
     **decisions.FIELDS,
     "name": dict(type="string", description="Case-sensitive Java method name"),
     "owner": dict(type="string", description="Simple or qualified owner"),
-    "signature": dict(type="string", description="Exact signature such as save(String)"),
+    "signature": dict(type="string", description="Include the method name, e.g. save(int). Omit signature if unknown."),
     "scope": dict(type="string", enum=["all","tests","production"], default="all"),
     "path": dict(type="string", description="Declaration path with line"),
     "line": dict(type="integer", minimum=1, description="Declaration name line with path"),
@@ -46,6 +46,22 @@ def validate(args):
         require(relative(args["path"]))
     require(args.get("scope","all") in PROPERTIES["scope"]["enum"])
     decisions.validate(args)
+
+
+def signature_repair(args):
+    """Validate the proposed shape only. Never reflect values or dispatch a retry."""
+    if not isinstance(args,dict) or {"selection","cursor"} & args.keys():
+        return None
+    name, suffix = args.get("name"), args.get("signature")
+    if not isinstance(name,str) or not isinstance(suffix,str) or not suffix.startswith("("):
+        return None
+    try:
+        validate(dict(args,signature=name+suffix))
+    except (ValueError,KeyError,TypeError):
+        return None
+    page = error("invalid_request","Prepend name to signature, e.g. save(int). Keep other arguments and resubmit.")
+    page["repair"] = dict(tool="find_callers",field="signature",prependFrom="name",preserveOtherArguments=True)
+    return page
 
 
 def candidate(row):
@@ -128,6 +144,8 @@ def paginate(meta, rows, unresolved, key, token, identity, limit, budget):
         if stop<count:
             page["cursor"] = cursor(stop)
             page["next"] = "Repeat with cursor and unchanged arguments."
+            if page["status"] == "ambiguous" and "intent" in page:
+                page["next"] = "Ask which owner and signature. Use its selection without cursor, or cursor for more choices."
         if stop == offset and count:
             break
         if "intent" in meta:
@@ -137,6 +155,34 @@ def paginate(meta, rows, unresolved, key, token, identity, limit, budget):
     raise Unavailable("increase_max_bytes")
 
 
+class TreeWindow:
+    """One ChangeTests.run, on a stable checkout. Never attach this to a session."""
+    def __init__(self):
+        self.binding = None
+        self.closing = False
+
+    def check(self, root, gen, info, published):
+        if self.binding is not None:
+            require(self.binding == (root,gen,info,published))
+            if not self.closing:
+                return dict(status="current",files=len(published))
+        result = compare_tree(root,published)
+        if result["status"]=="current" and not self.closing:
+            self.binding = (root,gen,dict(info),dict(published))
+        return result
+
+
+class RankLines(dict):
+    """Only unambiguous, masked, already validated invocation lines."""
+    def collect(self, evidence, site, name):
+        path, line = site["path"],site["line"]
+        if line >= evidence.uncertain[path]:
+            return
+        text = evidence.masked[path][line-1]
+        if len(text) <= 4096 and re.findall(r"(?<![\w$])"+re.escape(name)+r"(?![\w$])",text) == [name]:
+            self[path,line] = text
+
+
 class Callers:
     def __init__(self,root,backend,*,force_check=False):
         self.force_check = force_check
@@ -144,17 +190,20 @@ class Callers:
         self.backend = backend
         self.snapshots = None
 
-    def call(self, args, *, unpaged=False):
+    def call(self, args, *, unpaged=False, window=None, sources=None):
         try:
             validate(args)
         except (ValueError,KeyError,TypeError):
+            repair = signature_repair(args)
+            if repair:
+                return repair
             if isinstance(args,dict) and args.keys() & {"intent","selection","callers"}:
                 return error("invalid_request","Use intent=callers with optional scope=all, tests or production, "
                              "or intent=declaration without scope. Check name, selection and filters.")
             return error("invalid_request","Check method name, owner, signature, scope and bounds.")
         signal = None
         try:
-            return self.run(args, unpaged=unpaged)
+            return self.run(args, unpaged=unpaged, window=window, sources=sources)
         except (IndexUnavailable, StaleResponse) as exc:
             code = "caller_evidence_unavailable"
             if str(exc) in ("retrieval.stale_generation", "extraction.incomplete", "resolve.candidate_scan_truncated"):
@@ -178,7 +227,7 @@ class Callers:
             failure["diagnostics"] = [signal]
         return failure
 
-    def run(self,args, *, unpaged=False):
+    def run(self,args, *, unpaged=False, window=None, sources=None):
         require(str(Path(self.root).resolve()) == self.root and self.root.strip() == self.root)
         binding,_ = self.backend.bind(self.root)
         check_binding(binding, self.root)
@@ -191,7 +240,8 @@ class Callers:
             try:
                 if link_health(self.root,gen):
                     published = published_hashes(self.root,gen,info,self.backend,self.snapshots)
-                    tree = compare_tree(self.root,published)
+                    tree = (compare_tree(self.root,published) if window is None
+                            else window.check(self.root,gen,info,published))
                 else:
                     tree = dict(status="incomplete",limits=["failed_link_extraction"])
             except (OSError,EOFError,zlib.error,ValueError,TypeError,KeyError,AttributeError,
@@ -200,7 +250,7 @@ class Callers:
             require(publication(self.root,gen)==info)
             if tree["status"] != "current":
                 code = "tree_changed" if tree["status"]=="changed" else "tree_incomplete"
-                hint = "Use current text leads. Check scope and refresh before citing callers."
+                hint = "Inspect the affected Java scope with find_usages textOnly. Fix inputs and refresh before citing."
                 if "failed_link_extraction" in tree.get("limits",[]):
                     hint = "Use current text leads. Fix extraction errors and refresh before citing callers."
                 return dict(error(code,hint),tree=tree)
@@ -229,7 +279,7 @@ class Callers:
         if len(options) > 1:
             meta.update(status="ambiguous",next="Select an owner and exact signature from choices.")
             if intent:
-                meta["next"] = "Ask which owner and signature. Repeat with its selection and no cursor."
+                meta["next"] = "Ask which owner and signature. Keep filters and repeat with its selection and no cursor."
         elif options:
             selected = options[0]
             if intent == "declaration":
@@ -260,5 +310,14 @@ class Callers:
             identity.append("checked")
         if native:
             identity.append("native")
-        return paginate(meta,output,unresolved,key,args.get("cursor"),identity,
+        page = paginate(meta,output,unresolved,key,args.get("cursor"),identity,
                         args.get("limit",10),args.get("maxBytes",8192))
+        if sources is not None:
+            for site in page.get("sites", []):
+                row, lines, start, end = evidence.method(site["caller"])
+                require(row["sourceLocation"] == site["path"] and start <= site["line"] <= end)
+                if isinstance(sources,RankLines):
+                    sources.collect(evidence,site,args["name"])
+                else:
+                    sources[site["path"],site["caller"]] = (lines,start,end)
+        return page

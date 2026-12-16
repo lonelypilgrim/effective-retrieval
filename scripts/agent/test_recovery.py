@@ -188,3 +188,55 @@ class RecoveryTest(unittest.TestCase):
         size=len(encode(original).encode())
         graph["diagnostics"]=["retrieval.stale_generation"]
         self.assertEqual(render(graph,leads,1,[],10,size),original)
+
+    def test_signature_retry_is_explicit_redacted_and_preserves_filters(self):
+        fx=fixture.CallerTest()
+        fx.setUp()
+        self.addCleanup(fx.doCleanups)
+        session=Session(Lookup(str(fx.root),fx.backend))
+        self.addCleanup(session.selection.close)
+        for view in ({},{"brief":True},{"callerTable":True},{"callerContext":"private"}):
+            for length in (2048,2049):
+                args=dict(name="secret",owner="PrivateOwner",signature="("+"Z"*(length-8)+")",
+                          scope="tests",intent="callers",limit=1,**view)
+                original=args.copy()
+                page=session.dispatch("find_callers",args)
+                self.assertEqual(page["code"],"invalid_request")
+                self.assertEqual(args,original)
+                self.assertLessEqual(len(encode(page).encode()),1200)
+                for value in ("secret","PrivateOwner","ZZZZ"):
+                    self.assertNotIn(value,encode(page))
+                if length==2048:
+                    self.assertEqual(page["repair"],dict(tool="find_callers",field="signature",
+                                     prependFrom="name",preserveOtherArguments=True))
+                else:
+                    self.assertNotIn("repair",page)
+        fx.backend.bind.assert_not_called()
+        fx.backend.call_tool.assert_not_called()
+        for selection in ({},{"inspectRows":[1]}):
+            page=session.dispatch("find_callers",dict(name="reset",signature="()",detailFor="0"*64,**selection))
+            self.assertEqual(page["status"],"error")
+            self.assertNotIn("repair",page)
+            self.assertNotIn("ranges",page)
+        args=dict(name="reset",signature="()",intent="callers",owner="Desk",scope="production")
+        reply=session.dispatch("find_callers",args)
+        self.assertIn("save(int)",reply["next"])
+        repair=reply["repair"]
+        args[repair["field"]] = args[repair["prependFrom"]]+args[repair["field"]]
+        valid=session.dispatch(repair["tool"],args)
+        self.assertEqual(valid["scope"],"production")
+        self.assertEqual(valid["verifiedCount"],2)
+
+    def test_invalid_request_never_invents_a_target(self):
+        fx=fixture.CallerTest()
+        fx.setUp()
+        self.addCleanup(fx.doCleanups)
+        for extra in (dict(intent="find"),dict(intent="declaration",scope="production"),
+                      dict(callers={"scope":"tests"}),dict(scope="test"),dict(signature="other(int)"),
+                      dict(signature="(x)("),dict(cursor="token"),dict(intent="callers",selection="f"*64),
+                      dict(name=None),dict(name="bad name"),dict(signature=["()"])):
+            page=fx.service.call(dict({"name":"reset","signature":"()"},**extra))
+            self.assertEqual(page["code"],"invalid_request")
+            self.assertNotIn("repair",page)
+        fx.backend.bind.assert_not_called()
+        fx.backend.call_tool.assert_not_called()

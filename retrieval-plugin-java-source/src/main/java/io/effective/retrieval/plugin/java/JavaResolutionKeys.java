@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -47,6 +48,13 @@ final class JavaResolutionKeys {
         return "method:" + typeFqn + "#" + methodName + "#" + arity;
     }
 
+    private static final Set<String> PRIMITIVES = Set.of(
+            "boolean", "byte", "char", "short", "int", "long", "float", "double");
+
+    static String publicSignature(String owner, String name, List<?> types) {
+        return "publicSignature:" + owner + "#" + name + types;
+    }
+
     /** The all-arity fallback method key (captured when the exact-arity bucket was empty). */
     static String methodAllArity(String typeFqn, String methodName) {
         return "method:" + typeFqn + "#" + methodName + "#*";
@@ -77,6 +85,29 @@ final class JavaResolutionKeys {
     /** The scope key of a type artifact, or empty when it records neither package nor imports. */
     static Optional<String> scope(Artifact type) {
         return JavaCallResolver.FileContext.ofDeclaringType(type).map(JavaResolutionKeys::scope);
+    }
+
+    // An explicit static import may name a nested interface instead of a same-package type.
+    // Changing only that import leaves the normal file-scope digest unchanged.
+    static String staticImport(Artifact owner, String simpleName) {
+        return "static-import:" + owner.qualifiedName() + "#" + simpleName;
+    }
+
+    static Set<String> staticImports(Artifact owner) {
+        if (!(owner.fields().get(JavaArtifactFields.IMPORTS) instanceof Map<?, ?> imports)) {
+            return Set.of();
+        }
+        Set<String> keys = new LinkedHashSet<>();
+        if (imports.get("static") instanceof List<?> names) {
+            for (Object name : names) {
+                keys.add(staticImport(owner, JavaCallProjectIndex.simpleName(name.toString())));
+            }
+        }
+        if (imports.get("wildcard") instanceof List<?> wildcards
+                && wildcards.stream().anyMatch(name -> name.toString().startsWith("static "))) {
+            keys.add(staticImport(owner, "*"));
+        }
+        return keys;
     }
 
     /** Feature 468 (FR-006): a method's declared return type, as {@code chainedReturnType} reads it. */
@@ -228,6 +259,7 @@ final class JavaResolutionKeys {
             // and the resolve sides and is removed (no orphan key; the resolve side captures it nowhere).
             // Feature 468 (FR-006): the type's file scope, read by every name resolved in its body.
             scope(artifact).ifPresent(keys::add);
+            keys.addAll(staticImports(artifact));
             keys.add(supertypes(artifact));
             keys.add(visibility(artifact));
             keys.add(kind(artifact));
@@ -237,6 +269,11 @@ final class JavaResolutionKeys {
             String name = JavaCallProjectIndex.memberNameOf(artifact);
             keys.add(method(type, name, JavaCallProjectIndex.parameterCount(artifact)));
             keys.add(methodAllArity(type, name));
+            if ("public".equals(artifact.fields().get(JavaArtifactFields.VISIBILITY))
+                    && artifact.fields().get(JavaArtifactFields.PARAMETER_TYPES) instanceof List<?> types
+                    && !types.isEmpty() && PRIMITIVES.containsAll(types)) {
+                keys.add(publicSignature(type, name, types));
+            }
             returnType(artifact).ifPresent(keys::add);
         } else if ("java.field".equals(kind)) {
             fieldType(artifact).ifPresent(keys::add);
