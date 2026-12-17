@@ -168,16 +168,17 @@ class BehaviorStoreTest {
     @Test void externalContentionAndCrashRecovery() throws Exception {
         init();
         store(data);
-        Process owner=new ProcessBuilder("/usr/bin/flock",dir.toString(),"/usr/bin/cat").start();
+        Process owner=new ProcessBuilder("/usr/bin/flock","--no-fork",dir.toString(),"/usr/bin/cat").start();
         try {
             owner.getOutputStream().write('x');
             owner.getOutputStream().flush();
             assertThat(owner.getInputStream().read()).isEqualTo('x');
+            assertThat(owner.descendants()).isEmpty();
             error("busy",this::read);
             error("busy",this::purge);
             error("busy",()->store(changed));
         } finally {
-            owner.descendants().forEach(ProcessHandle::destroyForcibly);
+            // --no-fork replaces flock with cat, so no unawaited child can retain the lock.
             owner.destroyForcibly();
             assertThat(owner.waitFor(5,TimeUnit.SECONDS)).isTrue();
         }

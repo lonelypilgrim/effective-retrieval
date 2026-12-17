@@ -76,7 +76,9 @@ class AgentFilesTest {
         put("a/b/X.java","");
         put("b/yX.java","");
         put("a/AX.java","");
-        put("a/x.java","");
+        // Keep the case pair on sensitive stores and a distinct lowercase suffix elsewhere.
+        String lower=Files.exists(root.resolve("a/x.java")) ? "a/lowx.java" : "a/x.java";
+        put(lower,"");
         put("a/*.java","");
         put("a/?.java","");
         assertThat(paths(file("X.java"))).containsExactly("X.java","a/X.java","a/b/X.java","X.java.bak","a/AX.java");
@@ -84,7 +86,7 @@ class AgentFilesTest {
         assertThat(paths(file("a/X.java","fileMatch","exact"))).containsExactly("a/X.java");
         assertThat(paths(file("?.java","fileMatch","exact"))).containsExactly("a/?.java");
         assertThat(paths(file("*.java","fileMatch","partial"))).containsExactly("a/*.java");
-        assertThat(paths(file("a/*.java","fileMatch","glob"))).containsExactly("a/*.java","a/?.java","a/AX.java","a/X.java","a/x.java");
+        assertThat(paths(file("a/*.java","fileMatch","glob"))).containsExactly("a/*.java","a/?.java","a/AX.java","a/X.java",lower);
         assertThat(paths(file("a/?X.java","fileMatch","glob"))).containsExactly("a/AX.java");
         assertThat(paths(file("a/**/X.java","fileMatch","glob"))).containsExactly("a/X.java","a/b/X.java");
         assertThat(paths(file("**/X.java","fileMatch","glob"))).containsExactly("X.java","a/X.java","a/b/X.java");
@@ -92,7 +94,11 @@ class AgentFilesTest {
         assertThat(paths(file("a/??.java","fileMatch","glob"))).containsExactly("a/AX.java");
         assertThat(paths(file("b/**/x*.java"))).isEmpty();
         assertThat(paths(file("a/","limit",20))).hasSize(6);
-        assertThat(paths(file("x.java"))).containsExactly("a/x.java");
+        assertThat(paths(file("x.java"))).containsExactly(lower);
+        if (!lower.equals("a/x.java")) {
+            assertThat(Files.isSameFile(root.resolve("a/x.java"),root.resolve("a/X.java"))).isTrue();
+            assertThat(paths(file("a/x.java","fileMatch","exact"))).isEmpty();
+        }
         assertThat(paths(file("z"))).isEmpty();
     }
 
@@ -166,6 +172,44 @@ class AgentFilesTest {
         assertThat(find("src/no")).containsKey("error");
         assertThat(find("src2")).containsEntry("status","matches");
         assertThat(root.resolve(".effective-retrieval")).doesNotExist();
+    }
+
+    @Test void currentSearchSkipsOnlyUnsafeNamesAndPreservesCaseAndOrder() throws Exception {
+        put("A/B.java","needle B");
+        put("a/B.java","needle b");
+        put("nested/file:stream.java","needle forbidden");
+        put("ambiguous./Hidden.java","needle hidden");
+        var page=find(".");
+        assertThat(page).containsEntry("status","incomplete");
+        assertThat(page).containsEntry("truncated",true);
+        assertThat(page.toString()).contains("unsafe_entry").doesNotContain("forbidden","hidden");
+        if (Files.isSameFile(root.resolve("A"),root.resolve("a"))) {
+            assertThat(paths(page)).containsExactly("A/B.java");
+            assertThat(find("a")).containsEntry("error","scope_unavailable");
+        } else {
+            assertThat(paths(page)).containsExactly("A/B.java","a/B.java");
+            assertThat(paths(find("a"))).containsExactly("a/B.java");
+        }
+        assertThat(find("nested/file:stream.java")).containsEntry("error","scope_unavailable");
+        assertThat(find("ambiguous.")).containsEntry("error","scope_unavailable");
+        assertThat(paths(find("A/B.java"))).containsExactly("A/B.java");
+        assertThat(paths(file("B.java"))).contains("A/B.java");
+        assertThat(paths(file("java"))).doesNotContain("nested/file:stream.java","ambiguous./Hidden.java");
+        assertThat(find("A")).doesNotContainKey("diagnostics");
+    }
+
+    @Test void nestedScopeKeepsItsEntireDiscoveryAllowance() throws Exception {
+        var chosen=put("src/demo/Chosen.java","needle");
+        var dir=chosen.getParent();
+        for(int i=1;i<50000;i++) Files.createFile(dir.resolve("f"+i));
+        var page=find("src/demo");
+        assertThat(page).containsEntry("status","matches");
+        assertThat(paths(page)).containsExactly("src/demo/Chosen.java");
+        assertThat(page).doesNotContainKey("diagnostics");
+        Files.createFile(dir.resolve("overflow"));
+        var failed=find("src/demo");
+        assertThat(failed).containsEntry("error","scope_unavailable");
+        assertThat(failed).doesNotContainKeys("rows","observed");
     }
 
     @Test void linksAndUnsafeNames() throws Exception {
@@ -350,8 +394,11 @@ class AgentFilesTest {
     }
 
     @Test void oversizedCurrentFilenameStillAllowsProgress() throws Exception {
-        String longName="a".repeat(190);
-        String path=(longName+"/").repeat(6)+"Example.java";
+        // Short escaped POSIX names fit macOS paths. NTFS admits long UTF-16 names but no quotes.
+        boolean windows=java.io.File.separatorChar=='\\';
+        String longName="a" + (windows ? "\u754c" : "\"").repeat(190);
+        String path=(longName+"/").repeat(windows ? 2 : 3)+"Example.java";
+        assertThat(ResponseJson.toJson(path).getBytes(UTF_8).length).isGreaterThan(1024);
         put(path,"needle");
         put("z/Example.java","needle");
         var small=file("Example.java","maxBytes",1024);
@@ -380,8 +427,8 @@ class AgentFilesTest {
         var bytes=new java.util.concurrent.atomic.AtomicLong();
         var args=AgentLookup.parse(Map.of("query","needle","mode","literal","sourceScope",".","maxBytes",32768));
         var scan=new AgentFiles(lookup.project(),args,source -> {
-            opened.merge(source,1,Integer::sum);
-            return new java.io.FilterInputStream(Files.newInputStream(source,LinkOption.NOFOLLOW_LINKS)) {
+            opened.merge(source.path(),1,Integer::sum);
+            return new java.io.FilterInputStream(source.open(2<<20)) {
                 @Override public int read(byte[] b,int off,int len) throws java.io.IOException {
                     int n=super.read(b,off,len);
                     if (n>0) bytes.addAndGet(n);

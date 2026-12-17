@@ -75,6 +75,12 @@
       "declarationStart": {
         "type": "integer",
         "minimum": 1
+      },
+      "verification": {
+        "enum": [
+          "file"
+        ],
+        "description": "Explicit single-file verification without workspace completeness."
       }
     }
   }

@@ -11,7 +11,11 @@ import static io.effective.retrieval.core.runtime.service.LinuxSourceGuard.requi
 import io.effective.retrieval.core.runtime.service.LinuxSourceGuard.Fd;
 
 /** Scoped to an operation. Only pin and generation may survive in the grant table. */
-record ReferenceTree(String generation,String pin,Map<String,String> sources,int excluded,Set<String> unsupportedWindows) {
+record ReferenceTree(String generation,String pin,Map<String,String> sources,int excluded,Set<String> unsupportedWindows,
+                     java.util.function.Function<String,String> loader) {
+    ReferenceTree(String generation,String pin,Map<String,String> sources,int excluded,Set<String> unsupportedWindows) {
+        this(generation,pin,sources,excluded,unsupportedWindows,null);
+    }
     ReferenceTree(String generation,String pin,Map<String,String> sources,int excluded) {
         this(generation,pin,sources,excluded,Set.of());
     }
@@ -19,9 +23,16 @@ record ReferenceTree(String generation,String pin,Map<String,String> sources,int
         this(generation,pin,sources,0);
     }
     String required(String path) {
-        var text=sources.get(path);
+        var text=loader==null ? sources.get(path) : loader.apply(path);
         if (text==null) throw new IllegalArgumentException("unsafe_source");
         return text;
+    }
+    static boolean safe(String s) {
+        return s.codePoints().allMatch(ReferenceTree::safeCodePoint);
+    }
+    static boolean safeCodePoint(int c) {
+        return (!Character.isISOControl(c) || c=='\t' || c=='\n' || c=='\r')
+                && Character.getType(c)!=Character.FORMAT && c!=0x2028 && c!=0x2029;
     }
     interface Read<T> { T apply(ReferenceTree tree) throws Exception; }
     interface Watched<T> { T apply(ReferenceTree tree,LinuxSourceGuard guard) throws Exception; }
@@ -34,12 +45,21 @@ record ReferenceTree(String generation,String pin,Map<String,String> sources,int
     }
     static <T> T watched(AgentProject project,String preview,boolean callers,Watched<T> read) throws Exception {
         require(!callers || preview==null);
-        try (var guard=new LinuxSourceGuard()) {
-            var before=new Scan(project,guard,callers).observe(preview);
-            T result=read.apply(before,guard);
-            var after=new Scan(project,guard,callers).observe(preview);
+        try (var batch=preview==null?project.history.begin():null;
+             var guard=new LinuxSourceGuard()) {
+            var proof=new PublicationProof();
+            ReferenceTree before;
+            T result;
+            try(var selected=new SelectedSources(project,guard)) {
+                before=new Scan(project,guard,callers,preview==null?selected:null,batch).observe(preview,proof);
+                result=read.apply(before,guard);
+                selected.finish();
+            }
+            if (batch!=null) batch.nextPass();
+            var after=new Scan(project,guard,callers,null,batch).observe(preview,proof);
             require(before.pin.equals(after.pin) && project.valid());
             guard.unchanged();
+            if (batch!=null) batch.commit();
             return result;
         }
     }
@@ -50,38 +70,49 @@ record ReferenceTree(String generation,String pin,Map<String,String> sources,int
         private final TreeMap<String,Object> pins=new TreeMap<>();
         private final Map<String,String> sources=new HashMap<>(),hashes=new HashMap<>();
         private final Set<String> unsupportedWindows=new HashSet<>();
-        private int entries,remaining=32<<20;
+        private int entries,excluded;
         private final boolean callers;
-        Scan(AgentProject project,LinuxSourceGuard guard,boolean callers) {
+        private final StreamedSource stream=new StreamedSource();
+        private final SelectedSources selected;
+        private final SourceHistory.Batch batch;
+        Scan(AgentProject project,LinuxSourceGuard guard,boolean callers,SelectedSources selected,SourceHistory.Batch batch) {
+            this.batch=batch;
+            this.selected=selected;
             this.callers=callers;
             this.project=project;
             this.guard=guard;
         }
-        ReferenceTree observe(String preview) throws Exception {
+        ReferenceTree observe(String preview,PublicationProof validation) throws Exception {
+            String cacheDigest;
             String generation="";
             try(var root=guard.root(project.root())) {
                 pins.put(".",root.stamp());
                 if(preview!=null) {
                     require(AgentFiles.relative(preview) && project.source(preview));
                     select(root,preview,preview.split("/"),0);
+                    cacheDigest=null;
                 } else {
                     try(var workspace=guard.child(root,".effective-retrieval",true)) {
                         pins.put(".effective-retrieval",workspace.stamp());
                         metadata(workspace,"index-publication.json",16384);
                         metadata(workspace,"index-manifest.json",16<<20);
-                        metadata(workspace,"fact-cache.json.gz",192<<20);
+                        cacheDigest=metadata(workspace,"fact-cache.json.gz",192<<20);
                         metadata(workspace,"graph-snapshot.json",192<<20);
                     }
                     generation=project.publication();
                     walk(root,"",0);
-                    require(hashes.equals(AgentInventory.published(project.root().resolve(".effective-retrieval"),
-                            generation,project::source)));
                 }
             }
             byte[] proof=ResponseJson.toJsonRaw(List.of(project.identity(),generation,pins)).getBytes(UTF_8);
-            return new ReferenceTree(generation,FileFactCache.contentHash(proof),Map.copyOf(sources),hashes.size()-sources.size(),Set.copyOf(unsupportedWindows));
+            var pin=FileFactCache.contentHash(proof);
+            if (preview==null) {
+                String gen=generation;
+                validation.check(callers?"caller":"strict",pin,()->require(hashes.equals(AgentInventory.inventory(
+                        project.root().resolve(".effective-retrieval"),gen,project::source,cacheDigest))));
+            }
+            return new ReferenceTree(generation,pin,Map.copyOf(sources),excluded,Set.copyOf(unsupportedWindows),selected);
         }
-        private void metadata(Fd parent,String name,int cap) throws Exception {
+        private String metadata(Fd parent,String name,int cap) throws Exception {
             try(var item=guard.child(parent,name,false)) {
                 var initial=item.stamp();
                 require(initial.size()>0 && initial.size()<=cap);
@@ -92,13 +123,15 @@ record ReferenceTree(String generation,String pin,Map<String,String> sources,int
                     for(int n;(n=stream.read(block))!=-1;) require((total+=n)<=cap);
                     require(total==initial.size() && initial.equals(item.stamp()));
                 }
-                pins.put(".effective-retrieval/"+name,List.of(initial,HexFormat.of().formatHex(digest.digest())));
+                var value=HexFormat.of().formatHex(digest.digest());
+                pins.put(".effective-retrieval/"+name,List.of(initial,value));
+                return value;
             }
         }
         private void select(Fd parent,String key,String[] names,int depth) throws IOException {
             String name=names[depth];
             require(depth<32 && !AgentInventory.excluded(name));
-            if (depth==names.length-1) source(parent,key,name);
+            if (depth==names.length-1) preview(parent,key,name);
             else try(var child=guard.child(parent,name,true)) {
                 pins.put(String.join("/",Arrays.copyOf(names,depth+1)),child.stamp());
                 select(child,key,names,depth+1);
@@ -125,33 +158,39 @@ record ReferenceTree(String generation,String pin,Map<String,String> sources,int
                 }
             }
         }
-        private static boolean safe(String s) {
-            return s.codePoints().noneMatch(c-> (Character.isISOControl(c) && c!='\t' && c!='\n' && c!='\r')
-                    || Character.getType(c)==Character.FORMAT || c==0x2028 || c==0x2029);
-        }
         private void source(Fd parent,String key,String name) throws IOException {
             require(safe(key));
             try(var file=guard.child(parent,name,false)) {
                 var initial=file.stamp();
-                require(initial.size()>0 && initial.size()<=Math.min(remaining,2<<20));
+                StreamedSource.Observation observation;
+                try(var input=Files.newInputStream(file.path())) {
+                    observation=batch.read(key,initial,input,stream);
+                }
+                require(initial.equals(file.stamp()));
+                hashes.put(key,observation.hash());
+                pins.put(key,List.of(initial,observation.hash()));
+                if(!observation.safe()) {
+                    require(callers);
+                    excluded++;
+                    return;
+                }
+                if(observation.unsupported()) unsupportedWindows.add(key);
+                if(selected!=null) selected.record(key,initial,observation.hash());
+            }
+        }
+        private void preview(Fd parent,String key,String name) throws IOException {
+            require(safe(key));
+            try(var file=guard.child(parent,name,false)) {
+                var initial=file.stamp();
+                require(initial.size()>0 && initial.size()<=(2<<20));
                 byte[] bytes;
                 try(var in=Files.newInputStream(file.path())) { bytes=in.readNBytes((int)initial.size()); }
                 require(bytes.length==initial.size() && initial.equals(file.stamp()));
-                remaining-=bytes.length;
                 String hash=FileFactCache.contentHash(bytes);
                 hashes.put(key,hash);
                 pins.put(key,List.of(initial,hash));
-                // Every byte affects the proof pin. Only displayable text can reach a caller provider.
-                String text;
-                try { text=UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString(); }
-                catch(java.nio.charset.CharacterCodingException invalid) {
-                    if (!callers) throw invalid;
-                    return;
-                }
-                if (!safe(text)) {
-                    require(callers);
-                    return;
-                }
+                String text=UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString();
+                require(safe(text));
                 String normalized=text.replace("\r\n","\n");
                 if(text.length()>524288 || normalized.contains("\r")) unsupportedWindows.add(key);
                 sources.put(key,normalized.replace('\r','\n'));

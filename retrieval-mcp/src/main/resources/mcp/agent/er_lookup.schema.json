@@ -68,7 +68,22 @@
         "enum": [
           true
         ],
-        "description": "With explicit file (preview) or symbol (declaration) and query only. Optional maxBytes 1024–4096. Requires a selected reference consumer."
+        "description": "Issue handles for exact file or symbol, including with inline. MaxBytes 1024–4096."
+      },
+      "verification": {
+        "type": "string",
+        "enum": [
+          "strict",
+          "file"
+        ],
+        "description": "With references or inline for file or symbol. Default strict. File checks the target only."
+      },
+      "inline": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Exact file preview or symbol with source and declaration citation in one response. Enable open_source and for symbols cite_source. Only mode, query, verification, references and maxBytes 1024–4096."
       }
     }
   },
@@ -88,7 +103,8 @@
         "type": "string"
       },
       "rows": {
-        "type": "array"
+        "type": "array",
+        "description": "Inline results add source and eligible citation within the selected row."
       },
       "groups": {
         "type": "array"
@@ -98,6 +114,12 @@
       },
       "next": {
         "type": "string"
+      },
+      "verification": {
+        "enum": [
+          "file"
+        ],
+        "description": "Explicit single-file verification without workspace completeness."
       }
     }
   }

@@ -12,7 +12,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import io.effective.retrieval.core.runtime.index.IndexingManifestStore;
 import java.nio.file.Path;
-import java.nio.file.attribute.BasicFileAttributes;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +29,7 @@ public final class AgentProject {
     private final Predicate<String> source, config;
     private final String identity;
     private boolean invalid;
+    final SourceHistory history=new SourceHistory();
 
     public AgentProject(Path root, Function<Path, RetrievalStatus> bind, Map<String, String> plugins,
                         List<String> tools, Predicate<String> source, Predicate<String> config) {
@@ -45,17 +45,15 @@ public final class AgentProject {
 
     private String fingerprint() {
         try {
-            var a = Files.readAttributes(root, BasicFileAttributes.class, NOFOLLOW_LINKS);
-            if (a.isDirectory() && a.fileKey() != null && root.equals(root.toRealPath()))
-                return FileFactCache.contentHash((root + "\0" + a.fileKey() + "\0" + a.creationTime()).getBytes(UTF_8)).substring(7);
+            return FileFactCache.contentHash(SourceAccess.identity(root).getBytes(UTF_8)).substring(7);
         } catch (IOException | RuntimeException unavailable) {
             return null;
         }
-        return null;
     }
 
     public synchronized boolean valid() {
         invalid |= !identity.equals(fingerprint());
+        if (invalid) history.clear();
         return !invalid;
     }
 
@@ -74,12 +72,17 @@ public final class AgentProject {
         return project(args,false);
     }
     public synchronized Map<String, Object> project(Map<String, Object> args,boolean behavior) {
+        return project(args,behavior,false);
+    }
+
+    public synchronized Map<String,Object> project(Map<String,Object> args,boolean behavior,boolean suppressed) {
         if (!valid()) return Map.of("error", "project_unavailable");
         boolean deep = Boolean.TRUE.equals(args.get("health"));
         Object prior = args.get("baseline");
         if (!args.isEmpty() && (!deep || !Set.of("health","baseline").containsAll(args.keySet())
                 || args.containsKey("baseline") && !observation(prior))) return Map.of("error", "invalid_request");
-        var result = inspect(deep, prior, behavior);
+        var result = inspect(deep, prior, behavior || suppressed);
+        if (!result.containsKey("error")) result.put("capabilities", AgentCapabilities.probe(root).report(tools,behavior,suppressed));
         if (!valid()) return Map.of("error", "project_unavailable");
         return ResponseJson.toJson(result).getBytes(UTF_8).length <= 65536
                 ? result : Map.of("error", "response_too_large");
@@ -172,9 +175,9 @@ public final class AgentProject {
 
     private static boolean regular(Path file) {
         try {
-            return Files.isRegularFile(file, NOFOLLOW_LINKS)
-                    && Files.getAttribute(file, "unix:nlink", NOFOLLOW_LINKS).equals(1);
-        } catch (IOException | UnsupportedOperationException unavailable) {
+            SourceAccess.file(file);
+            return true;
+        } catch (IOException | RuntimeException unavailable) {
             return false;
         }
     }

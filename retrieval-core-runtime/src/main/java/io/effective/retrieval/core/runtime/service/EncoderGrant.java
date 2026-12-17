@@ -10,7 +10,7 @@ import static io.effective.retrieval.core.runtime.service.LocalEmbeddings.Failur
 import static io.effective.retrieval.core.runtime.service.LinuxSourceGuard.require;
 import io.effective.retrieval.core.runtime.index.FileFactCache;
 
-final class EncoderGrant implements AutoCloseable {
+final class EncoderGrant implements EmbeddingRuntime.Authority {
     private static final ObjectMapper JSON=new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
     private final Path root,file;
@@ -23,7 +23,7 @@ final class EncoderGrant implements AutoCloseable {
     private final Pin pin;
     private boolean closed;
     private final boolean partial;
-    boolean partial() {return partial;}
+    public boolean partial() {return partial;}
     static EncoderGrant cache(Path root,Path file,BooleanSupplier cancel,long millis) {
         return open(root,file,"java.method","cache",cancel,millis);
     }
@@ -89,7 +89,7 @@ final class EncoderGrant implements AutoCloseable {
         if (Thread.currentThread().isInterrupted() || cancelled.getAsBoolean()) throw new Failure("cancelled");
         if (System.nanoTime()-deadline>=0) throw new Failure("timeout");
     }
-    void check() {
+    public void check() {
         if (closed) throw new Failure("revoked");
         clock();
         try(var project=watch.root(root);var directory=watch.root(file.getParent());
@@ -101,7 +101,7 @@ final class EncoderGrant implements AutoCloseable {
         } catch(Exception revoked) {throw new Failure("revoked");}
     }
     long expires() {return expires;}
-    String identity() {return identity;}
+    public String identity() {return identity;}
     public void close() {
         if (closed) return;
         closed=true;

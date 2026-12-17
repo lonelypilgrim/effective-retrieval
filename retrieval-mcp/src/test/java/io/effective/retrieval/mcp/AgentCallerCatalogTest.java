@@ -493,4 +493,253 @@ class AgentCallerCatalogTest {
         assertThat(page.path("sites").isEmpty()).isTrue();
         assertThat(page.toString()).doesNotContain("\"sourceRole\":\"call\"","Other.pay();","PayTest.java");
     }
+
+    private void scoped(JsonNode page,String mode) {
+        assertThat(page.path("verification").asText()).as(page.toString()).isEqualTo(mode);
+        assertThat(page.path("generation").asText()).isNotEmpty();
+        assertThat(page.path("resolution").asText()).isEqualTo("indexed");
+        assertThat(page.path("coverage").asText()).isEqualTo("open");
+        assertThat(page.path("currentComplete").asText()).isEqualTo("unknown");
+        assertThat(page.path("indexedComplete").isBoolean()).isTrue();
+        assertThat(page.path("execution").asText()).isEqualTo("unknown");
+        assertThat(page.path("dispatch").asText()).isEqualTo("unknown");
+        if(!"strict".equals(mode)) assertThat(page.toString()).doesNotContain("sourceRef","sourceRole");
+    }
+
+    @Test void checkedSitesSeparateLocationFromResolutionAndInventory() throws Exception {
+        index();
+        var normal=request("id",TARGET);
+        status(normal,"verified");
+        assertThat(normal.has("verification")).isFalse();
+        var strict=request("verification","strict","id",TARGET);
+        scoped(strict,"strict");
+        assertThat(strict.path("verifiedCount")).isEqualTo(normal.path("verifiedCount"));
+        assertThat(strict.at("/sites/0/sourceRef").asText()).matches("[a-f0-9]{32}");
+        var site=request("verification","sites","id",TARGET);
+        scoped(site,"sites");
+        status(site,"checked_sites");
+        assertThat(site.path("checkedCount").asInt()).isEqualTo(3);
+        assertThat(site.has("verifiedCount")).isFalse();
+        assertThat(site.path("indexedComplete").asBoolean()).isTrue();
+        for(int i=0;i<3;i++) for(String field:List.of("caller","path","line","column","proof","snippet","test")) {
+            String pointer="/sites/"+i+"/"+field;
+            assertThat(site.at(pointer)).isEqualTo(normal.at(pointer));
+        }
+        var ambiguous=request("verification","sites");
+        scoped(ambiguous,"sites");
+        status(ambiguous,"ambiguous");
+        assertThat(ambiguous.path("indexedComplete").asBoolean()).isFalse();
+        var empty=request("verification","sites","name","unused");
+        scoped(empty,"sites");
+        status(empty,"no_sites");
+        assertThat(empty.path("sites")).isEmpty();
+        assertThat(empty.path("indexedComplete").asBoolean()).isTrue();
+    }
+
+    @Test void additionsMustNotPromoteCurrentCompleteness() throws Exception {
+        index();
+        var first=request("verification","sites","id",TARGET);
+        scoped(first,"sites");
+        var extra=root.resolve("src/main/java/p/Extra.java");
+        Files.writeString(extra,"package p; class Extra { void add() { Api.pay(); } }\n");
+        var later=request("verification","sites","id",TARGET);
+        assertThat(later).isEqualTo(first);
+        scoped(later,"sites");
+        error(request("verification","strict","id",TARGET),"evidence_unavailable");
+        error(request("id",TARGET),"evidence_unavailable");
+        var stored=request("verification","indexed","id",TARGET);
+        scoped(stored,"indexed");
+        status(stored,"indexed");
+        assertThat(stored.toString()).doesNotContain("snippet","Extra","verifiedCount");
+        assertThat(stored.path("edges").size()).isGreaterThanOrEqualTo(2);
+        assertThat(stored.path("indexedComplete").asBoolean()).isTrue();
+        assertThat(stored.at("/edges/0/proof").asText()).isNotEmpty();
+        assertThat(stored.at("/edges/0/caller").asText()).startsWith("java.method:");
+        assertThat(stored.at("/edges/0/evidenceCount").asInt()).isPositive();
+        Files.writeString(extra,"package p; class Extra extends Pay { void pay(String s) {} }\n");
+        assertThat(request("verification","sites","id",TARGET)).isEqualTo(first);
+        error(request("verification","strict","id",TARGET),"evidence_unavailable");
+        Files.delete(extra);
+        Files.delete(root.resolve(TEST));
+        assertThat(request("verification","indexed","id",TARGET)).isEqualTo(stored);
+        error(request("verification","sites","id",TARGET),"evidence_unavailable");
+        var production=request("verification","sites","id",TARGET,"scope","production");
+        scoped(production,"sites");
+        assertThat(production.path("sites").size()).isEqualTo(2);
+        assertThat(production.path("scope").asText()).isEqualTo("production");
+    }
+
+    @Test void changesToAnyConsumedSourceRefuseTheWholeSitePage() throws Exception {
+        index();
+        Path changed=root.resolve(TEST);
+        var original=Files.readString(changed);
+        var stamp=Files.getLastModifiedTime(changed);
+        var stored=request("verification","indexed","id",TARGET,"scope","tests");
+        scoped(stored,"indexed");
+        assertThat(stored.path("scope").asText()).isEqualTo("tests");
+        assertThat(stored.path("edges").size()).isOne();
+        for (String content:List.of(original.replace("Api.pay();","Api.foo();"),
+                original.replace("package p;","package p;\nimport other.Api;"),
+                original.replace("class PayTest","class PayTest extends Pay"))) {
+            Files.writeString(changed,content);
+            Files.setLastModifiedTime(changed,stamp);
+            var failure=request("verification","sites","id",TARGET);
+            error(failure,"evidence_unavailable");
+            assertThat(failure.toString()).doesNotContain("sites","snippet","sourceRef","p.Pay");
+            assertThat(request("verification","indexed","id",TARGET,"scope","tests")).isEqualTo(stored);
+        }
+        Files.writeString(changed,original);
+        var api=root.resolve(API);
+        Files.writeString(api,Files.readString(api).replace("pay(int n)","pay(long n)"));
+        error(request("verification","sites","id",TARGET),"evidence_unavailable");
+        error(request("verification","strict","id",TARGET),"evidence_unavailable");
+        Files.delete(api);
+        error(request("verification","sites","id",TARGET),"evidence_unavailable");
+        assertThat(request("verification","indexed","id",TARGET,"scope","tests")).isEqualTo(stored);
+    }
+
+    @Test void storedAnswersRequireExactIdentityAndFreshEvidence() throws Exception {
+        for (String mode:List.of("file","Sites","fresh","")) error(request("verification",mode),"invalid_request");
+        error(request("verification","indexed"),"invalid_request");
+        for (String bad:List.of("pay","java.method:#pay()","java.method:p.Api#other()","java.method:p.Api##pay()",
+                "java.method:p.Api#pay()()","java.method:p.Api#pay(int))","java.method:p.Api#pay((int)",
+                "java.method:p.Api(#pay()","java.method:p.Api#pay(,int)","java.method:p.Api#pay(int,)",
+                "java.method: #pay()","java.method:p.Api#pay(int, ,long)","java.method:p.Api#pay( )",
+                "java.method:p..Api#pay()","java.method:.Api#pay()","java.method:9Api#pay()"))
+            error(request("verification","indexed","id",bad),"invalid_request");
+        error(request("verification","indexed","id",TARGET,"owner","Api"),"invalid_request");
+        error(call(TEXT,Map.of("name","pay","verification","sites")),"invalid_request");
+        error(request("verification","indexed","id",TARGET,"cursor","bad"),"evidence_unavailable");
+        index();
+        var missing=request("verification","indexed","id","java.method:p.Api#absent()","name","absent");
+        status(missing,"no_target");
+        scoped(missing,"indexed");
+        assertThat(missing.path("indexedComplete").asBoolean()).isFalse();
+        error(request("verification","indexed","id","java.method:p.Api#absent()","name","absent","cursor","bad"),"invalid_cursor");
+        error(request("verification","indexed","id",TARGET,"cursor","bad"),"invalid_cursor");
+        var graph=root.resolve(".effective-retrieval/graph-snapshot.json");
+        Files.writeString(graph," ",StandardOpenOption.APPEND);
+        for(String mode:List.of("sites","indexed")) {
+            error(request("verification",mode,"id",TARGET),"evidence_unavailable");
+            error(request("verification",mode,"id",TARGET,"cursor","bad"),"evidence_unavailable");
+        }
+    }
+
+    @Test void cursorIsBoundToModeAndGeneration() throws Exception {
+        index();
+        var cursors=new HashMap<String,String>();
+        for(String mode:List.of("strict","indexed","sites")) {
+            var page=request("verification",mode,"id",TARGET,"limit",1);
+            scoped(page,mode);
+            assertThat(page.path("truncated").asBoolean()).isTrue();
+            assertThat(page.path("indexedComplete").asBoolean()).isFalse();
+            String cursor=page.path("cursor").asText();
+            assertThat(cursor).isNotBlank();
+            cursors.put(mode,cursor);
+            var second=request("verification",mode,"id",TARGET,"limit",1,"cursor",cursor);
+            scoped(second,mode);
+            assertThat(second.path("indexedComplete").asBoolean()).isFalse();
+            assertThat(second).isNotEqualTo(page);
+        }
+        assertThat(new HashSet<>(cursors.values())).hasSize(3);
+        for (var entry:cursors.entrySet()) for(String mode:cursors.keySet()) if(!mode.equals(entry.getKey())) {
+            error(request("verification",mode,"id",TARGET,"limit",1,"cursor",entry.getValue()),"invalid_cursor");
+        }
+        index();
+        for (var entry:cursors.entrySet())
+            error(request("verification",entry.getKey(),"id",TARGET,"limit",1,"cursor",entry.getValue()),"invalid_cursor");
+    }
+
+    @Test void oneInlineCallPerPageBindsProofAndCursor() throws Exception {
+        index();
+        var original=request("id",TARGET);
+        var page=request("id",TARGET,"inline",true);
+        for(int i=0;i<3;i++) {
+            status(page,"verified");
+            assertThat(page.get("sites").size()).isOne();
+            assertThat(page.toString()).doesNotContain("sourceRef");
+            var site=page.at("/sites/0");
+            String ref=original.at("/sites/"+i+"/sourceRef").asText();
+            assertThat(site.get("source")).isEqualTo(call("open_source",Map.of("ref",ref)));
+            assertThat(site.get("citation")).isEqualTo(call("cite_source",Map.of("ref",ref,"role","call")));
+            for(String key:List.of("proof","line","column","path","evidenceIndex","confidence","snippet"))
+                assertThat(site.get("citation").get(key)).isEqualTo(site.get(key));
+            assertThat(site.at("/citation/role").asText()).isEqualTo("call");
+            assertThat(site.at("/citation/callee").asText()).isEqualTo(TARGET);
+            assertThat(page.path("truncated").asBoolean()).isEqualTo(i!=2);
+            if(i<2) {
+                String cursor=page.path("cursor").asText();
+                error(request("id",TARGET,"limit",1,"cursor",cursor),"invalid_cursor");
+                error(request("id",TARGET,"inline",true,"references",true,"cursor",cursor),"invalid_cursor");
+                page=request("id",TARGET,"inline",true,"cursor",cursor);
+            }
+        }
+        var granted=request("id",TARGET,"inline",true,"references",true,"verification","strict","limit",1);
+        assertThat(granted.at("/target/sourceRef").asText()).matches("[0-9a-f]{32}");
+        var key=granted.at("/sites/0/sourceRef").asText();
+        assertThat(key).matches("[0-9a-f]{32}");
+        assertThat(call("open_source",Map.of("ref",key))).isEqualTo(granted.at("/sites/0/source"));
+        assertThat(call("cite_source",Map.of("role","call","ref",key))).isEqualTo(granted.at("/sites/0/citation"));
+        error(call("cite_source",Map.of("role","declaration","ref",key)),"stale_reference");
+    }
+
+    @Test void inlineScopeAndByteCeilingsAreIndependent() throws Exception {
+        index();
+        var sites=request("id",TARGET,"inline",true,"scope","tests","verification","sites");
+        status(sites,"checked_sites");
+        assertThat(sites.toString()).doesNotContain("sourceRef");
+        assertThat(sites.at("/sites/0/test").asBoolean()).isTrue();
+        for(String section:List.of("source","citation")) {
+            var nested=sites.at("/sites/0/"+section);
+            assertThat(nested.path("verification").asText()).isEqualTo("sites");
+            assertThat(nested.path("resolution").asText()).isEqualTo("indexed");
+            assertThat(nested.path("currentComplete").asText()).isEqualTo("unknown");
+            assertThat(nested.path("path").asText()).isEqualTo(TEST);
+            assertThat(nested.path("untrusted").asBoolean()).isTrue();
+        }
+        error(request("id",TARGET,"inline",true,"maxBytes",1024),"increase_max_bytes");
+        for(String name:List.of("pay","unused","missing")) {
+            var empty=request("name",name,"inline",true,"references",true);
+            status(empty,name.equals("pay")?"ambiguous":name.equals("unused")?"no_sites":"no_target");
+            assertThat(empty.toString()).doesNotContain("sourceRef","\"source\"","\"citation\"");
+        }
+        Files.writeString(root.resolve(TEST),"package p; class PayTest { void check() { Api.pay(); } }");
+        error(request("id",TARGET,"verification","sites","inline",true),"evidence_unavailable");
+        Files.writeString(root.resolve(TEST),"package p;\nclass PayTest {\n    // "+"x".repeat(5000)+"\n void check(){ Api.pay(); }\n}\n");
+        index();
+        error(request("id",TARGET,"scope","tests","inline",true,"maxBytes",32768),"response_limit");
+    }
+
+    @Test void callerInlineSelectorGatePrecedesEvidenceChecks() {
+        for(String selection:List.of(CALL,CALL+",open_source",CALL+",cite_source")) {
+            g=start(selection);
+            error(request("inline",true),"references_unavailable");
+            error(request("inline",true,"limit",2),"invalid_request");
+            error(request("inline",false),"invalid_request");
+            error(request("inline",true,"references",false),"invalid_request");
+            error(request("references",true),"invalid_request");
+            error(request("inline",true,"verification","indexed","id",TARGET),"invalid_request");
+            error(request("inline",true,"verification","sites","references",true),"invalid_request");
+        }
+    }
+
+    @Test void inlineUsesExactDecoratedByteCount() throws Exception {
+        index();
+        for(String mode:List.of("strict","sites")) {
+            var args=new HashMap<String,Object>(Map.of("inline",true,"verification",mode,"name","pay","id",TARGET));
+            if(mode.equals("strict")) args.put("references",true);
+            var reference=call(CALL,args);
+            assertThat(reference.path("sites").size()).isOne();
+            int expected=reference.toString().getBytes(UTF_8).length;
+            assertThat(expected).isBetween(1025,8192);
+            args.put("maxBytes",expected);
+            var exact=call(CALL,args);
+            assertThat(exact.path("sites").size()).as(exact.toString()).isOne();
+            assertThat(exact.toString().getBytes(UTF_8).length).isEqualTo(expected);
+            assertThat(exact.at("/sites/0/source")).isEqualTo(reference.at("/sites/0/source"));
+            assertThat(exact.at("/sites/0/citation")).isEqualTo(reference.at("/sites/0/citation"));
+            args.put("maxBytes",expected-1);
+            error(call(CALL,args),"increase_max_bytes");
+        }
+    }
 }

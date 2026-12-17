@@ -47,6 +47,15 @@ class AgentInventoryTest {
                 Map.of(), List.of("er_project"), s -> s.endsWith(".java"), s -> s.endsWith(".xml"));
     }
 
+    @Test void inventedStreamNamesCannotProduceCurrentHealth() throws Exception {
+        assertThat(health().get("status")).isEqualTo("current");
+        var bad=Files.writeString(root.resolve("File:stream.java"),"class Bad {}");
+        assertThat(health().get("status")).isEqualTo("incomplete");
+        assertThat(health().containsKey("observation")).isFalse();
+        Files.delete(bad);
+        assertThat(health().get("status")).isEqualTo("current");
+    }
+
     private Map<?,?> health() {
         var page = project.project(Map.of("health", true));
         assertThat(page).containsEntry("freshness", "FRESH");
@@ -160,6 +169,27 @@ class AgentInventoryTest {
         Files.write(file, new byte[2 * 1024 * 1024 + 1]);
         assertThat(health().get("status")).isEqualTo("incomplete");
         assertThat(health().get("removed")).isNull();
+    }
+
+    @Test void replacementWithTheSameBytesBetweenSamplesCannotClaimCurrent() throws Exception {
+        String old=Files.readString(file);
+        var calls=new AtomicInteger();
+        var changing = new AgentProject(root, p -> new RetrievalStatus(generation, generation, "FRESH",
+                List.of(), "SUCCEEDED", p.toString(), null, null, null, null, null, null, null),
+                Map.of(), List.of("er_project"), name->{
+                    if (name.equals("Example.java") && calls.incrementAndGet()==2) {
+                        try {
+                            Files.move(file,root.resolve(".original"));
+                            Files.writeString(file,old);
+                        } catch(IOException e) { throw new AssertionError(e); }
+                    }
+                    return name.endsWith(".java");
+                }, name->name.endsWith(".xml"));
+        assertThat(changing.project(Map.of("health",true)).get("health")).isEqualTo(Map.of("status","incomplete"));
+        assertThat(calls.get()).isGreaterThanOrEqualTo(2);
+        assertThat(Files.readString(file)).isEqualTo(old);
+        assertThat(Files.isSameFile(file,root.resolve(".original"))).isFalse();
+        assertThat(health().get("status")).isEqualTo("current");
     }
 
     @Test void treeSamplesMustMatch() {

@@ -21,7 +21,7 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 50,
-        "default": 10
+        "description": "Default 10. With inline, omit or use 1."
       },
       "owner": {
         "type": "string",
@@ -64,6 +64,29 @@
         ],
         "description": "Restrict callers, regardless of the selected declaration.",
         "default": "all"
+      },
+      "verification": {
+        "type": "string",
+        "enum": [
+          "strict",
+          "sites",
+          "indexed"
+        ],
+        "description": "Default strict. Sites checks locations with indexed resolution only. Indexed returns stored edges for exact name and method id only."
+      },
+      "inline": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Include source and call citation for one site. Limit 1, strict or sites only. Enable open_source and cite_source."
+      },
+      "references": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Keep handles on an inline strict site. Omit for sites."
       }
     }
   },
@@ -79,7 +102,9 @@
           "verified",
           "ambiguous",
           "no_target",
-          "no_sites"
+          "no_sites",
+          "checked_sites",
+          "indexed"
         ]
       },
       "error": {
@@ -92,7 +117,8 @@
         "type": "array",
         "items": {
           "type": "object"
-        }
+        },
+        "description": "Inline results add source and eligible citation within the selected row."
       },
       "choices": {
         "type": "array",
@@ -143,6 +169,38 @@
         "enum": [
           "unknown"
         ]
+      },
+      "verification": {
+        "enum": [
+          "strict",
+          "sites",
+          "indexed"
+        ]
+      },
+      "currentComplete": {
+        "enum": [
+          "unknown"
+        ]
+      },
+      "resolution": {
+        "enum": [
+          "indexed"
+        ]
+      },
+      "indexedComplete": {
+        "type": "boolean"
+      },
+      "checkedCount": {
+        "type": "integer"
+      },
+      "edgeCount": {
+        "type": "integer"
+      },
+      "edges": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
       }
     }
   }

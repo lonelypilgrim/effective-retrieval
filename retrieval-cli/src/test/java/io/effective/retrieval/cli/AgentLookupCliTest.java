@@ -25,12 +25,14 @@ class AgentLookupCliTest {
         } finally { facade.close(); }
     }
 
-    @Test void rejectsUnknownFieldsOnSharedRoute() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings={"root","verification","inline"})
+    void rejectsUnknownFieldsOnSharedRoute(String key) throws Exception {
         var out=new ByteArrayOutputStream();
         var err=new ByteArrayOutputStream();
         var facade=RetrievalCliFacade.withRuntimeFactory(RetrievalRuntimeFactory.withPlugins(List.of()));
         try {
-            String input="{\"query\":\"Foo\",\"root\":\"/other\"}";
+            String input=new ObjectMapper().writeValueAsString(Map.of("query","Foo",key,key.equals("root")?"/other":key.equals("inline")?true:"sites"));
             int code=JavaRetrievalCli.execute(new String[]{"agent-lookup",input},facade,
                     new PrintStream(out),new PrintStream(err));
             assertThat(code).isOne();

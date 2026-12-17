@@ -54,7 +54,8 @@
           "build",
           "tools",
           "model",
-          "freshness"
+          "freshness",
+          "capabilities"
         ]
       }
     ],
@@ -96,6 +97,81 @@
       },
       "health": {
         "type": "object"
+      },
+      "capabilities": {
+        "type": "object",
+        "properties": {
+          "verification": {
+            "enum": [
+              "strict",
+              "file",
+              "unavailable"
+            ]
+          },
+          "reason": {
+            "enum": [
+              "ready",
+              "filesystem_unavailable",
+              "strict_unavailable"
+            ]
+          },
+          "next": {
+            "enum": [
+              "use_enabled_tools",
+              "use_er_lookup",
+              "check_environment",
+              "restart_with_supported_root"
+            ]
+          },
+          "operations": {
+            "type": "object",
+            "additionalProperties": {
+              "enum": [
+                "eligible",
+                "unsupported",
+                "conditional",
+                "excluded",
+                "unconfigured"
+              ]
+            }
+          },
+          "references": {
+            "enum": [
+              "eligible",
+              "unsupported",
+              "conditional",
+              "excluded",
+              "unconfigured"
+            ]
+          },
+          "semantic": {
+            "enum": [
+              "eligible",
+              "unsupported",
+              "conditional",
+              "excluded",
+              "unconfigured"
+            ]
+          },
+          "graphVerification": {
+            "enum": [
+              "strict",
+              "sites",
+              "excluded",
+              "unavailable"
+            ]
+          }
+        },
+        "required": [
+          "verification",
+          "graphVerification",
+          "reason",
+          "next",
+          "operations",
+          "references",
+          "semantic"
+        ],
+        "additionalProperties": false
       }
     }
   }

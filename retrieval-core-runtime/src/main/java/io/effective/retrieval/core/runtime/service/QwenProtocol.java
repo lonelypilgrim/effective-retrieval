@@ -7,7 +7,7 @@ import io.effective.retrieval.core.runtime.service.LocalEmbeddings.Vector;
 import io.effective.retrieval.core.runtime.service.LocalEmbeddings.Failure;
 
 /** Same pinned llama.cpp tokenizer for preflight and inference. No implicit truncation. */
-record QwenProtocol(Exchange wire) {
+record QwenProtocol(Exchange wire) implements EmbeddingRuntime.Session {
     interface Exchange {JsonNode call(String path,byte[] payload);}
     static final String PREFIX="Instruct: Retrieve Java code implementing the requested behavior\nQuery: ";
     static final int MAX=1<<20;
@@ -24,7 +24,7 @@ record QwenProtocol(Exchange wire) {
         valid(n.isIntegralNumber() && n.canConvertToInt());
         return n.intValue();
     }
-    void context() {
+    public void context() {
         valid(integer(wire.call("/props",null).at("/default_generation_settings/n_ctx"))>=WINDOW);
     }
     private static int bytes(String text,int max) {
@@ -33,7 +33,7 @@ record QwenProtocol(Exchange wire) {
         limit(length<=max);
         return length;
     }
-    int count(String text) {
+    public int count(String text) {
         bytes(text,262144);
         byte[] input=json(Map.of("content",text,"parse_special",true,"add_special",true));
         limit(input.length<=MAX);
@@ -42,7 +42,7 @@ record QwenProtocol(Exchange wire) {
         for(var token:tokens) valid(integer(token)>=0);
         return tokens.size();
     }
-    List<Vector> encode(List<String> documents,List<String> queries) {
+    public List<Vector> encode(List<String> documents,List<String> queries) {
         limit(documents.size()<=20000 && queries.size()<=128);
         int left=64<<20;
         var inputs=new ArrayList<String>();
@@ -125,7 +125,7 @@ record QwenProtocol(Exchange wire) {
         }
         return result;
     }
-    List<Vector> documents(List<String> docs,List<Integer> counts) {
+    public List<Vector> documents(List<String> docs,List<Integer> counts) {
         limit(docs.size()==counts.size() && docs.size()<=20000);
         var lengths=new ArrayList<Integer>();
         int remaining=64<<20;

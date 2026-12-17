@@ -55,6 +55,14 @@
         "type": "integer",
         "minimum": 1,
         "description": "One-based declaration name line. Pair with path."
+      },
+      "verification": {
+        "type": "string",
+        "enum": [
+          "strict",
+          "sites"
+        ],
+        "description": "Default strict. Sites checks locations with indexed resolution only."
       }
     }
   },
@@ -72,7 +80,8 @@
           "no_target",
           "no_sites",
           "unsupported_proof",
-          "no_confirmed_test"
+          "no_confirmed_test",
+          "checked_sites"
         ]
       },
       "error": {
@@ -135,6 +144,25 @@
         "items": {
           "type": "object"
         }
+      },
+      "verification": {
+        "enum": [
+          "strict",
+          "sites"
+        ]
+      },
+      "currentComplete": {
+        "enum": [
+          "unknown"
+        ]
+      },
+      "resolution": {
+        "enum": [
+          "indexed"
+        ]
+      },
+      "indexedComplete": {
+        "type": "boolean"
       }
     }
   }

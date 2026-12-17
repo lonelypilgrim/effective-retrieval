@@ -19,7 +19,7 @@ the 25 shipped providers. [ARCHITECTURE.md](ARCHITECTURE.md) explains the runtim
 
 Plugin discovery and the agent tool list are independent. Installing a
 provider does not add its own MCP endpoint. See [agent lookup](README.md#agent-lookup)
-for the nine default operations and optional behavior search.
+for the platform-dependent default operations and optional behavior search.
 
 ## Table of Contents
 

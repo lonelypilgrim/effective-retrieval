@@ -14,7 +14,7 @@ public final class AgentCallers {
     private final AgentProject project;
     private final RetrievalRuntimeFactory factory;
     private final AgentReferences refs;
-    private static final Set<String> KEYS=Set.of("name","owner","signature","path","line","scope","id","limit","maxBytes","cursor");
+    private static final Set<String> KEYS=Set.of("name","owner","signature","path","line","scope","id","limit","maxBytes","cursor","verification");
 
     public AgentCallers(AgentProject project,RetrievalRuntimeFactory factory,AgentReferences refs) {
         this.project=project;
@@ -23,15 +23,30 @@ public final class AgentCallers {
     }
 
     public Map<String,Object> callers(Map<String,Object> args) {
-        if (!valid(args)) return error("invalid_request","Check name, filters, bounds and paired path and line.");
+        boolean inline=args.containsKey("inline");
+        var filters=new HashMap<>(args);
+        if (inline) {
+            filters.remove("inline");
+            filters.remove("references");
+            if (!InlineEvidence.flags(args) || !Integer.valueOf(1).equals(args.getOrDefault("limit",1))
+                    || "indexed".equals(args.get("verification"))
+                    || "sites".equals(args.get("verification")) && args.containsKey("references"))
+                return error("invalid_request","Use inline=true with one checked site. Only strict can issue references.");
+        }
+        if (!valid(filters) || !GraphEvidence.valid(args,true)) return error("invalid_request","Check name, filters, bounds and paired path and line.");
+        if (inline && !refs.allowsInline(false)) return error("references_unavailable","Select both source consumers.");
         int budget=(int)args.getOrDefault("maxBytes",8192);
-        return refs.verified(budget,(tree,pending)->{
+        // An inline page has at most one row. The graph callback checks its final decorated bytes
+        // before committing any grants. Only a multi-row page needs room reserved while paginating.
+        int available=inline ? budget : budget-GraphEvidence.overhead(args);
+        return refs.graph(args,budget,(tree,pending)->{
             var view=view(tree);
+            if ("indexed".equals(args.get("verification"))) return GraphEvidence.indexed(args,tree,view,available);
             var provider=factory.invocationProvider();
             var choices=select(args,tree,view,provider);
             String scope=(String)args.getOrDefault("scope","all");
             var result=choices.size()==1?verify(tree,view,provider,choices.getFirst().method,scope):new Results();
-            return new CallerPage(args,tree,pending,budget).render(choices,result,scope);
+            return new CallerPage(args,tree,pending,available).render(choices,result,scope);
         });
     }
 

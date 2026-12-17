@@ -9,6 +9,7 @@ import java.util.function.*;
 /** The agent can read and revalidate a published snapshot. Only maintenance invokes refresh. */
 public final class BehaviorIndex {
     private final AgentProject project;
+    AgentProject project() { return project; }
     private final Path home;
     private final boolean partial;
     private final int threshold;
@@ -52,8 +53,9 @@ public final class BehaviorIndex {
         return access(true,cancel,(store,tree,plan,old,check)->{
             BehaviorRefresh.Change change;
             var encoder=encoders.apply(check);
-            try {change=plan.build(old,encoder,check);}
-            finally {if(encoder instanceof AutoCloseable resource) resource.close();}
+            try(var resource=encoder instanceof AutoCloseable closeable?closeable:null) {
+                change=plan.build(old,encoder,check);
+            }
             var result=change.snapshot();
             if(old==null || !old.inventory().equals(result.inventory()) || !old.policy().equals(result.policy())
                     || !old.query().equals(result.query())) store.publish(result,check);
@@ -66,12 +68,13 @@ public final class BehaviorIndex {
         });
     }
     private interface Action<T> {
-        T apply(BehaviorStore store,ReferenceTree tree,BehaviorRefresh plan,BehaviorSnapshot old,Runnable check) throws Exception;
+        T apply(EmbeddingRuntime.Lease store,ReferenceTree tree,BehaviorRefresh plan,BehaviorSnapshot old,Runnable check) throws Exception;
     }
     private <T> T access(boolean write,BooleanSupplier cancel,Action<T> action) {
         var root=project.root();
-        return BehaviorStore.locked(root,home,store->{
-            try(var auth=EncoderGrant.cache(root,home.resolve("policy/grant.json"),cancel,7200000)) {
+        var runtime=EmbeddingRuntime.current();
+        return runtime.locked(root,home,store->{
+            try(var auth=runtime.cache(root,home,cancel)) {
                 if(auth.partial()!=partial) throw new Failure("policy_mismatch");
                 BehaviorSnapshot snapshot=store.load();
                 if(write && snapshot!=null && !auth.identity().equals(snapshot.authority())) {
@@ -93,7 +96,7 @@ public final class BehaviorIndex {
                         // The old watch also observes root directory events. Only independent
                         // confirmation of a lost or replaced grant justifies purging prior rows.
                         boolean withdrawn;
-                        try(var current=EncoderGrant.cache(root,home.resolve("policy/grant.json"),()->false,7200000)) {
+                        try(var current=runtime.cache(root,home,()->false)) {
                             withdrawn=!auth.identity().equals(current.identity());
                         } catch(Failure invalid) {
                             withdrawn="denied".equals(invalid.getMessage());

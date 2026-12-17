@@ -25,13 +25,20 @@ public final class BehaviorSearch {
     public Map<String,Object> search(Map<String,Object> args) {
         try {
             Request request=Request.parse(args);
+            var project=index.project();
+            if (!project.valid()) return AgentLookup.error("project_unavailable","Restart with a valid project root.");
+            if (!AgentCapabilities.probe(project.root()).strict())
+                return AgentLookup.error("platform_unavailable","Check platform prerequisites.");
             if(refs==null) return index.read(page->answer(page,request,null));
             return refs.semantic(index,(page,pending)->answer(page,request,pending));
         } catch(Failure failure) {
-            return AgentLookup.error(failure.getMessage(),"Check the query and index status or use literal lookup.");
+            return failureResponse(failure);
         } catch(Exception invalid) {
             return AgentLookup.error("unavailable","Use literal lookup.");
         }
+    }
+    static Map<String,Object> failureResponse(Failure failure) {
+        return AgentLookup.error(failure.getMessage(),"Check the query and index status or use literal lookup.");
     }
     private Map<String,Object> answer(BehaviorIndex.Page page,Request request,AgentReferences.Pending pending) {
         var question=query.encode(request.query,page.check());

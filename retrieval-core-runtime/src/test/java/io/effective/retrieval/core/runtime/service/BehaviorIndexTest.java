@@ -247,4 +247,98 @@ class BehaviorIndexTest {
         fails("revoked",this::refresh);
         assertThat(active).doesNotExist();
     }
+
+    @Test void runtimeLeaseCanPurgeAfterWithdrawalWithoutWorkerOrGrant() throws Exception {
+        refresh();
+        assertThat(active).exists();
+        Files.delete(lease);
+        counter=null;
+        fails("denied",index::status);
+        assertThat(active).exists();
+        var env=Map.of("EFFECTIVE_RETRIEVAL_ROOT",fixture.project.toString(),"ER_BEHAVIOR_HOME",home.toString());
+        for(int i=0;i<2;i++) {
+            var result=BehaviorCommand.run(new String[]{"purge"},env::get);
+            assertThat(result).containsExactlyEntriesOf(Map.of("status","purged"));
+            assertThat(counter).isNull();
+            assertThat(lease).doesNotExist();
+            assertThat(active).doesNotExist();
+            assertThat(active.resolveSibling(BehaviorStore.PENDING)).doesNotExist();
+            assertThat(active.resolveSibling(BehaviorStore.MARKER)).exists();
+        }
+    }
+
+    @Test void qualifiedRuntimeSerializesReadersAndReleasesAfterCallbackFailure() {
+        refresh();
+        var rt=EmbeddingRuntime.current();
+        fails("cancelled",()->rt.locked(fixture.project,home,store->{
+            assertThat(store.load()).isNotNull();
+            assertThat(store.binding()).startsWith("sha256:");
+            fails("busy",index::status);
+            fails("busy",this::refresh);
+            throw new Failure("cancelled");
+        }));
+        assertThat(index.status()).containsEntry("complete",true);
+        assertThat(refresh()).containsEntry("encoded",0).containsEntry("reused",2);
+    }
+
+    @Test void retainedAndForeignLeasesAreUnusableEvenAfterAnotherLock() {
+        refresh();
+        var runtime=EmbeddingRuntime.current();
+        var retained=runtime.locked(fixture.project,home,store->{
+            var snapshot=store.load();
+            assertThat(snapshot).isNotNull();
+            var other=java.util.concurrent.CompletableFuture.runAsync(()->{
+                fails("invalid_store",store::binding);
+                fails("invalid_store",store::load);
+                fails("invalid_store",store::finishRead);
+                fails("invalid_store",store::purge);
+                fails("invalid_store",()->store.publish(snapshot,()->failCheck()));
+            });
+            other.get(5,java.util.concurrent.TimeUnit.SECONDS);
+            return store;
+        });
+        fails("invalid_store",retained::load);
+        fails("invalid_store",retained::binding);
+        fails("invalid_store",retained::purge);
+        fails("invalid_store",retained::finishRead);
+        runtime.locked(fixture.project,home,current->{
+            assertThat(current).isNotSameAs(retained);
+            var snapshot=current.load();
+            fails("invalid_store",()->retained.publish(snapshot,()->failCheck()));
+            assertThat(current.binding()).startsWith("sha256:");
+            assertThat(active).exists();
+            return null;
+        });
+        assertThat(index.status()).containsEntry("complete",true);
+    }
+    private static void failCheck() {
+        throw new AssertionError("expired lease reached publication");
+    }
+
+    @Test void cleanupFailureCannotHideRevocationFromRefresh() throws Exception {
+        refresh();
+        assertThat(active).exists();
+        var closed=new java.util.concurrent.atomic.AtomicInteger();
+        class FailingEncoder implements BehaviorRefresh.Encoder,AutoCloseable {
+            public int count(String input) {
+                try {Files.delete(lease);}
+                catch(java.io.IOException problem) {throw new AssertionError(problem);}
+                throw new Failure("revoked");
+            }
+            public List<LocalEmbeddings.Vector> encode(List<String> docs,List<Integer> sizes) {
+                throw new AssertionError("revocation must stop encoding");
+            }
+            public void close() {
+                closed.incrementAndGet();
+                throw new Failure("unavailable");
+            }
+        }
+        var changed=new BehaviorIndex(fixture.session,home,false,512,fixture.provider,
+                tree->inventory,check->new FailingEncoder());
+        fails("revoked",()->changed.refresh(stop::get));
+        assertThat(closed.get()).isOne();
+        assertThat(lease).doesNotExist();
+        assertThat(active).doesNotExist();
+        assertThat(active.resolveSibling(BehaviorStore.PENDING)).doesNotExist();
+    }
 }

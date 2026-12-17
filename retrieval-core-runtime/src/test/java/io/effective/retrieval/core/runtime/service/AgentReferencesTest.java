@@ -275,4 +275,65 @@ class AgentReferencesTest {
         });
         assertThat(bare).isTrue();
     }
+
+    @Test void combinedPreviewRemainsEphemeralUnlessExplicitlyRequested() throws Exception {
+        var options=new HashMap<String,Object>(Map.of("mode","file","query","A.java","inline",true));
+        for(String strength:List.of("file","strict")) {
+            refs.clear();
+            options.put("verification",strength);
+            options.remove("references");
+            var first=refs.lookup(options);
+            assertThat(first).containsEntry("status","matches");
+            assertThat(first.toString()).contains("first","fourth","sourceRole=preview").doesNotContain("sourceRef","citation");
+            assertThat(refs.size()).isZero();
+            options.put("references",true);
+            var granted=refs.lookup(options);
+            assertThat(refs.size()).isOne();
+            var row=(Map<?,?>)((List<?>)granted.get("rows")).getFirst();
+            var opened=refs.open(Map.of("ref",row.get("sourceRef")));
+            assertThat(row.get("source")).isEqualTo(opened);
+            assertThat(opened).containsEntry("start",1).containsEntry("end",4);
+            assertThat(opened.get("lines")).isEqualTo(List.of("first","second","third","fourth"));
+            assertThat(refs.size()).isOne();
+        }
+    }
+
+    @Test void noPublicationOrHiddenGrantWhenInlineWouldOverflow() throws Exception {
+        for(String mode:List.of("file","strict")) {
+            var options=Map.<String,Object>of("mode","file","query","A.java","inline",true,
+                    "references",true,"verification",mode,"maxBytes",1024);
+            for(int n:List.of(460,2200)) {
+                Files.writeString(path,"€".repeat(n)+"\n");
+                var answer=refs.lookup(options);
+                assertThat(answer).containsOnlyKeys("status","error","next").containsEntry("error","response_limit");
+                assertThat(answer.toString()).doesNotContain("€","sourceRef","A.java");
+                assertThat(refs.size()).isZero();
+            }
+            Files.writeString(path,"ok\n");
+            assertThat(refs.lookup(options)).containsEntry("status","matches");
+            assertThat(refs.size()).isOne();
+            refs.clear();
+        }
+    }
+
+    @Test void combinedShapePrecedesConsumerGateBeforeBinding() {
+        for(boolean open:List.of(false,true)) {
+            var blocked=new AgentReferences(lookup,null,open,!open,clock::get);
+            var args=new HashMap<String,Object>(Map.of("mode","symbol","query","Missing","inline",true));
+            assertThat(blocked.lookup(args)).containsEntry("error","references_unavailable");
+            for(String key:List.of("limit","role","statementQuery","line","sourceScope","before","after")) {
+                args.put(key,1);
+                assertThat(blocked.lookup(args)).containsEntry("error","invalid_request");
+                args.remove(key);
+            }
+            for(Object flag:List.of(false,"true",1)) {
+                args.put("inline",flag);
+                assertThat(blocked.lookup(args)).containsEntry("error","invalid_request");
+            }
+            args.put("inline",true);
+            args.put("references",false);
+            assertThat(blocked.lookup(args)).containsEntry("error","invalid_request");
+            assertThat(blocked.size()).isZero();
+        }
+    }
 }

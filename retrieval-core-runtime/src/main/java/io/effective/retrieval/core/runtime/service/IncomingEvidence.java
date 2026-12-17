@@ -20,8 +20,6 @@ import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.security.DigestInputStream;
 import java.security.MessageDigest;
@@ -199,11 +197,11 @@ final class IncomingEvidence {
     }
 
     static String digest(Path path) throws Exception {
-        check(Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) && Files.size(path) <= 192L * MIB
-                && ((Number) Files.getAttribute(path, "unix:nlink", LinkOption.NOFOLLOW_LINKS)).intValue() == 1);
+        var file=SourceAccess.file(path);
+        check(file.size()<=192L*MIB);
         var hash = MessageDigest.getInstance("SHA-256");
-        try (var stream = new DigestInputStream(Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS), hash)) {
-            check(stream.transferTo(java.io.OutputStream.nullOutputStream()) <= 192L * MIB);
+        try (var stream = new DigestInputStream(file.open(192L*MIB),hash)) {
+            check(stream.transferTo(java.io.OutputStream.nullOutputStream()) == file.size());
         }
         return HexFormat.of().formatHex(hash.digest());
     }
@@ -213,7 +211,10 @@ final class IncomingEvidence {
     }
 
     static JsonParser parser(Path path, long limit) throws IOException {
-        var raw = Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS);
+        return parser(SourceAccess.file(path).open(192L*MIB),limit);
+    }
+
+    private static JsonParser parser(java.io.InputStream raw,long limit) throws IOException {
         try {
             return JSON.createParser(new FilterInputStream(new GZIPInputStream(raw, 65536)) {
                 long remaining = limit;
@@ -306,8 +307,28 @@ final class IncomingEvidence {
 
     static Map<String, FileProof> fileProofs(Path facts, String generation,
             java.util.function.BiConsumer<String,String> inventory) throws IOException {
+        return decodeFacts(parser(facts),generation,inventory);
+    }
+
+    // Authenticate the exact stream read by the parser, including any compressed suffix.
+    static Map<String,FileProof> verifiedFacts(Path path,String generation,
+            java.util.function.BiConsumer<String,String> inventory,String expected) throws Exception {
+        var digest=MessageDigest.getInstance("SHA-256");
+        try (var input=new DigestInputStream(SourceAccess.file(path).open(192L*MIB),digest)) {
+            var decoder=parser(new FilterInputStream(input) {
+                @Override public void close() { /* outer scope owns the compressed stream */ }
+            },512L*MIB);
+            var facts=decodeFacts(decoder,generation,inventory);
+            input.transferTo(OutputStream.nullOutputStream());
+            check(HexFormat.of().formatHex(digest.digest()).equals(expected));
+            return facts;
+        }
+    }
+
+    private static Map<String,FileProof> decodeFacts(JsonParser parser,String generation,
+            java.util.function.BiConsumer<String,String> inventory) throws IOException {
         var files = new HashMap<String, FileProof>();
-        try (var p = parser(facts)) {
+        try (var p = parser) {
             check(p.nextToken() == JsonToken.START_OBJECT);
             boolean header = false;
             boolean entries = false;

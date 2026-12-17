@@ -41,10 +41,9 @@ record CallerPage(Map<String,Object> args,ReferenceTree tree,AgentReferences.Pen
         row.put("evidenceIndex",token.evidenceIndex());
         row.put("test",s.test());
         row.put("snippet",text);
-        pending.attach(row,new AgentReferences.Anchor(path,token.line(),"call",s.caller().id(),token.line(),
+        return pending.site(args,tree,row,new AgentReferences.Anchor(path,token.line(),"call",s.caller().id(),token.line(),
                 Map.of("callee",s.edge().targetId(),"column",token.column(),"proof",s.edge().id(),
                        "evidenceIndex",token.evidenceIndex(),"confidence",s.edge().confidence().name())));
-        return row;
     }
     Map<String,Object> render(List<Target> choices,Results result,String scope) {
         boolean single=choices.size()==1;
@@ -65,15 +64,17 @@ record CallerPage(Map<String,Object> args,ReferenceTree tree,AgentReferences.Pen
         page.put("dispatch","unknown");
         page.put("untrusted",true);
         if (single) {
-            page.put("target",declaration(choices.getFirst(),true));
+            boolean grant=!args.containsKey("inline") || args.containsKey("references") && !sites.isEmpty();
+            page.put("target",declaration(choices.getFirst(),grant));
             page.put("verifiedCount",count);
             page.put("unresolvedCount",result.unresolved);
         }
         var rows=new ArrayList<Map<String,Object>>();
         page.put(single?"sites":"choices",rows);
-        int stop=Math.min(count,start+(int)args.getOrDefault("limit",10));
+        int stop=Math.min(count,start+(int)args.getOrDefault("limit",args.containsKey("inline")?1:10));
         for(int i=start;i<stop;i++) {
             var row=single?site(sites.get(i)):declaration(choices.get(i),false);
+            if (row.containsKey("error")) return row;
             rows.add(row);
             mark(page,i+1,count);
             if (size(page)>budget) {

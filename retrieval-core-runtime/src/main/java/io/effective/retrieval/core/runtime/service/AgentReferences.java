@@ -50,7 +50,7 @@ public final class AgentReferences {
         String next=switch(code) {
             case "response_limit" -> "Reduce context or inspect the file locally.";
             case "invalid_request" -> "Check the request fields, reference format and bounds.";
-            case "references_unavailable" -> "Check enabled tools, Linux support and native access.";
+            case "references_unavailable" -> "Check selected tools. For trusted working files request verification=file or enable strict native access.";
             case "selection_unavailable" -> "Select one exact file or method signature.";
             case "tree_incomplete" -> "Check ownership and file safety. Refresh the publication for verified reads.";
             default -> "Repeat the selection in this session and use the displayed role.";
@@ -77,20 +77,31 @@ public final class AgentReferences {
         entries.put(ref,new Grant(anchor,pin,clock.getAsLong(),callers,behavior));
     }
 
+    private boolean strict() {
+        var project=lookup.project();
+        return project.valid() && AgentCapabilities.probe(project.root()).strict();
+    }
+
     public synchronized Map<String,Object> lookup(Map<String,Object> args) {
-        if (!args.containsKey("references")) return lookup.lookup(args);
+        boolean inline=args.containsKey("inline");
+        if (!args.containsKey("references") && !inline) return lookup.lookup(args);
         int max=integer(args.getOrDefault("maxBytes",4096),1024,4096);
         boolean file="file".equals(args.get("mode"));
-        if (!Set.of("mode","references","query","maxBytes").containsAll(args.keySet()) ||
-                !Boolean.TRUE.equals(args.get("references")) || max<0 || !(args.get("query") instanceof String q)
+        boolean local="file".equals(args.get("verification"));
+        if (!local && !"strict".equals(args.getOrDefault("verification","strict"))) return error("invalid_request");
+        if (!Set.of("mode","references","query","maxBytes","verification","inline").containsAll(args.keySet()) ||
+                !InlineEvidence.flags(args) || max<0 || !(args.get("query") instanceof String q)
                 || !file && !"symbol".equals(args.get("mode"))) return error("invalid_request");
-        if ((!canOpen && (file || !canCite)) || !LinuxSourceGuard.supported()) return error("references_unavailable");
+
         Map<String,Object> request=file ? Map.of("mode","file","fileMatch","exact","query",q,"maxBytes",32768)
                 : Map.of("mode","symbol","query",q,"maxBytes",32768);
         try { AgentLookup.parse(request); }
         catch(IllegalArgumentException invalid) { return error("invalid_request"); }
         try {
-            String ref=next();
+            if (inline && !allowsInline(file)) return error("references_unavailable");
+            if ((!canOpen && (file || !canCite)) || !(local ? AgentCapabilities.readable(lookup.project().root()) : strict()))
+                return error("references_unavailable");
+            String ref=args.containsKey("references") ? next() : null;
             Selection selected;
             if (file) {
                 var answer=lookup.lookup(request);
@@ -98,37 +109,47 @@ public final class AgentReferences {
                 if (row==null || !(row.get("path") instanceof String path) || !lookup.project().source(path)
                         || q.contains("/") && !q.equals(path))
                     return error("selection_unavailable");
-                selected=ReferenceTree.checked(lookup.project(),path,tree ->
-                        attach(answer,row,new Anchor(path,1,"preview",null,1),tree,ref));
+                ReferenceTree.Read<Selection> action=tree->
+                        attach(answer,row,new Anchor(path,1,"preview",null,1),tree,ref,inline);
+                selected=local ? FileVerification.checked(lookup.project(),path,null,action)
+                        : ReferenceTree.checked(lookup.project(),path,action);
+            } else if (local) {
+                var answer=lookup.lookup(request);
+                if ("increase_max_bytes".equals(answer.get("error"))) return error("response_limit");
+                var row=only(answer,"unique");
+                if (row==null || !(row.get("path") instanceof String path) || !(row.get("artifactId") instanceof String id))
+                    return error("selection_unavailable");
+                selected=FileVerification.checked(lookup.project(),path,id,tree->declaration(answer,tree,ref,inline));
             } else {
-                selected=ReferenceTree.checked(lookup.project(),null,tree->{
-                    var answer=lookup.lookup(request);
-                    if ("increase_max_bytes".equals(answer.get("error")))
-                        return new Selection(null,null,error("response_limit"));
-                    var row=only(answer,"unique");
-                    if (row==null || !tree.generation().equals(answer.get("generation")) ||
-                            !(row.get("path") instanceof String path) || !(row.get("line") instanceof Integer start) ||
-                            !(row.get("artifactId") instanceof String id) || !tree.sources().containsKey(path) ||
-                            row.get("precision")!=RangePrecision.DECLARATION_LINE &&
-                            row.get("precision")!=RangePrecision.ARTIFACT_RANGE ||
-                            !id.equals(row.get("kind")+":"+row.get("qualifiedName"))) return null;
-                    String text=tree.sources().get(path);
-                    int line=provider.declarationLine(id,text,start);
-                    if (line<start || start<1 || line>text.lines().count()) return null;
-                    return attach(answer,row,new Anchor(path,line,"declaration",id,start),tree,ref);
-                });
+                selected=ReferenceTree.checked(lookup.project(),null,tree->declaration(lookup.lookup(request),tree,ref,inline));
             }
             if (selected==null) return error("selection_unavailable");
             if (selected.anchor==null) return selected.answer;
             if (AgentLookup.size(selected.answer)>max) return error("response_limit");
-            register(ref,selected.anchor,selected.pin,false);
+            if (ref!=null) register(ref,selected.anchor,selected.pin,false);
             return selected.answer;
         } catch (Exception failure) {
             // A failed proof observation concerns the publication. Independent previews
             // still revalidate their own file and directory pins on every use.
-            if (!file) entries.values().removeIf(g -> !g.anchor.preview());
+            if (!file && !local) entries.values().removeIf(g -> !g.anchor.preview() && !FileVerification.scoped(g.pin));
             return error("tree_incomplete");
         }
+    }
+
+    private Selection declaration(Map<String,Object> answer,ReferenceTree tree,String ref,boolean inline) {
+        if ("increase_max_bytes".equals(answer.get("error")))
+            return new Selection(null,null,error("response_limit"));
+        var row=only(answer,"unique");
+        if (row==null || !tree.generation().equals(answer.get("generation")) ||
+                !(row.get("path") instanceof String path) || !(row.get("line") instanceof Integer start) ||
+                !(row.get("artifactId") instanceof String id) || tree.loader()==null && !tree.sources().containsKey(path) ||
+                row.get("precision")!=RangePrecision.DECLARATION_LINE &&
+                row.get("precision")!=RangePrecision.ARTIFACT_RANGE ||
+                !id.equals(row.get("kind")+":"+row.get("qualifiedName"))) return null;
+        String text=tree.required(path);
+        int line=provider.declarationLine(id,text,start);
+        if (line<start || start<1 || line>text.lines().count()) return null;
+        return attach(answer,row,new Anchor(path,line,"declaration",id,start),tree,ref,inline);
     }
 
     @SuppressWarnings("unchecked")
@@ -137,12 +158,18 @@ public final class AgentReferences {
                 !(page.get("rows") instanceof List<?> rows) || rows.size()!=1) return null;
         return (Map<String,Object>)rows.getFirst();
     }
-    private static Selection attach(Map<String,Object> answer,Map<String,Object> row,Anchor anchor,ReferenceTree tree,String ref) {
+    boolean allowsInline(boolean preview) { return canOpen && (preview || canCite); }
+
+    private Selection attach(Map<String,Object> answer,Map<String,Object> row,Anchor anchor,ReferenceTree tree,
+                             String ref,boolean inline) {
         var item=new LinkedHashMap<>(row);
+        if (inline && !new InlineEvidence(this,tree,false).add(item,anchor))
+            return new Selection(null,null,error("response_limit"));
         item.put("sourceRole",anchor.role);
-        item.put("sourceRef",ref);
+        if (ref!=null) item.put("sourceRef",ref);
         item.put("sourceLine",anchor.line);
         var page=new LinkedHashMap<>(answer);
+        if (FileVerification.scoped(tree.pin())) page.put("verification","file");
         page.put("rows",List.of(item));
         return new Selection(anchor,tree.pin(),page);
     }
@@ -151,11 +178,21 @@ public final class AgentReferences {
         Map<String,Object> render(ReferenceTree tree,Pending pending) throws Exception;
     }
     final class Pending {
+        private boolean suppress;
         private String file;
         String file() { return file; }
+        Map<String,Object> site(Map<String,Object> args,ReferenceTree tree,Map<String,Object> row,Anchor anchor) {
+            if (args.containsKey("inline")) {
+                var evidence=new InlineEvidence(AgentReferences.this,tree,"sites".equals(args.get("verification")));
+                if (!evidence.add(row,anchor)) return error("response_limit");
+                if (!args.containsKey("references")) return row;
+            }
+            attach(row,anchor);
+            return row;
+        }
         private final LinkedHashMap<String,Anchor> issued=new LinkedHashMap<>();
         void attach(Map<String,Object> row,Anchor anchor) {
-            if (!canOpen && !canCite) return;
+            if (suppress || !canOpen && !canCite) return;
             String token=next();
             issued.put(token,anchor);
             row.put("sourceRole",anchor.role);
@@ -165,12 +202,44 @@ public final class AgentReferences {
         void rollback(int mark) { while (issued.size()>mark) issued.pollLastEntry(); }
         void discard(Map<String,Object> row) { issued.remove(row.get("sourceRef")); }
     }
+    synchronized Map<String,Object> graph(Map<String,Object> args,int budget,Producer producer) {
+        String selector=(String)args.get("fileRef");
+        Producer decorated=(tree,pending)->GraphEvidence.describe(args,producer.render(tree,pending));
+        if ("strict".equals(args.getOrDefault("verification","strict"))) return verified(budget,selector,decorated);
+        if (selector!=null && !preview(selector)) return error("stale_reference");
+        var pending=new Pending();
+        pending.suppress=true;
+        if (selector!=null) pending.file=entries.get(selector).anchor.path;
+        try {
+            var answer=GraphEvidence.checked(lookup.project(),(String)args.get("verification"),
+                    tree->decorated.render(tree,pending));
+            if (selector!=null && !preview(selector)) return error("stale_reference");
+            return AgentLookup.size(answer)<=budget ? answer : AgentLookup.overflow();
+        } catch(Exception invalid) {
+            if (selector!=null && !preview(selector)) return error("stale_reference");
+            return AgentLookup.error("evidence_unavailable","Check indexed sources and generation. Refresh after edits.");
+        }
+    }
+    private boolean preview(String token) {
+        var grant=entries.get(token);
+        if (grant==null || !grant.anchor.preview() || !FileVerification.scoped(grant.pin)) return false;
+        try {
+            if (clock.getAsLong()-grant.birth<LIFE && FileVerification.checked(lookup.project(),grant.anchor.path,null,
+                    tree->tree.pin().equals(grant.pin)) && clock.getAsLong()-grant.birth<LIFE) return true;
+        } catch (Exception invalid) {
+            entries.remove(token);
+            return false;
+        }
+        entries.remove(token);
+        return false;
+    }
+
     synchronized Map<String,Object> verified(int budget,Producer producer) {
         return verified(budget,null,producer);
     }
     private boolean current(String ref) {
         var grant=entries.get(ref);
-        if (grant==null || !grant.anchor.preview()) return false;
+        if (grant==null || FileVerification.scoped(grant.pin) || !grant.anchor.preview()) return false;
         try {
             if (clock.getAsLong()-grant.birth<LIFE && ReferenceTree.checked(lookup.project(),grant.anchor.path,
                     tree->tree.pin().equals(grant.pin)) && clock.getAsLong()-grant.birth<LIFE) return true;
@@ -197,7 +266,7 @@ public final class AgentReferences {
             }
             return result.answer;
         } catch(Exception invalid) {
-            entries.values().removeIf(g->!g.anchor.preview());
+            entries.values().removeIf(g->!g.anchor.preview() && !FileVerification.scoped(g.pin));
             return AgentLookup.error("evidence_unavailable","Narrow the request. Check the Linux source tree, native access and index freshness.");
         }
     }
@@ -224,8 +293,9 @@ public final class AgentReferences {
         if (cite ? !args.keySet().equals(Set.of("ref","role")) || !(args.get("role") instanceof String s) || !ROLES.contains(s)
                 : !Set.of("ref","line","before","after","statementQuery").containsAll(args.keySet()) || line<1 || before<0 || after<0)
             return error("invalid_request");
-        if (!(cite?canCite:canOpen) || !LinuxSourceGuard.supported()) return error("references_unavailable");
+        if (!(cite?canCite:canOpen)) return error("references_unavailable");
         var grant=entries.get(token);
+        if (grant==null && !strict()) return error("references_unavailable");
         if (grant==null || cite && !grant.anchor.role.equals(args.get("role"))) return error("stale_reference");
         var a=grant.anchor;
         if(question!=null && clock.getAsLong()-grant.birth>=LIFE) {
@@ -244,10 +314,17 @@ public final class AgentReferences {
                     if(clock.getAsLong()-grant.birth>=LIFE) throw new IOException("expired");
                     return result;
                 }
-                var answer=ReferenceTree.checked(lookup.project(),a.preview()?a.path:null,grant.callers,tree->{
+                ReferenceTree.Read<Map<String,Object>> action=tree->{
                     if (!tree.pin().equals(grant.pin)) throw new IOException("source changed");
                     return render(tree,a,cite,a.preview()?line:a.line,before,after,question);
-                });
+                };
+                var answer=FileVerification.scoped(grant.pin)
+                        ? FileVerification.checked(lookup.project(),a.path,a.id,tree->{
+                            if (!a.preview() && provider.declarationLine(a.id,tree.required(a.path),a.start)!=a.line)
+                                throw new IOException("anchor changed");
+                            return action.apply(tree);
+                        })
+                        : ReferenceTree.checked(lookup.project(),a.preview()?a.path:null,grant.callers,action);
                 if (clock.getAsLong()-grant.birth<LIFE) return answer;
             } catch(Exception changed) {
                 entries.values().removeIf(item->grant.pin.equals(item.pin));
@@ -257,11 +334,16 @@ public final class AgentReferences {
         return error("stale_reference");
     }
 
+    Map<String,Object> renderDefault(ReferenceTree tree,Anchor a,boolean cite) {
+        return render(tree,a,cite,a.line,3,3,null);
+    }
+
     private Map<String,Object> render(ReferenceTree tree,Anchor a,boolean cite,int line,int before,int after,String question) {
         String[] lines=tree.required(a.path).split("\n",-1);
         if (line>lines.length) return error("invalid_request");
         var out=new LinkedHashMap<String,Object>();
         out.put("status",cite?"citation":"source");
+        if (FileVerification.scoped(tree.pin())) out.put("verification","file");
         if (tree.excluded()>0) out.put("excludedSourceTexts",tree.excluded());
         out.put("path",a.path);
         out.put("line",line);

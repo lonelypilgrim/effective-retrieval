@@ -125,4 +125,110 @@ class ReferenceTreeTest {
         assertThrows(IOException.class,()->view("src/A.java"));
         assertThrows(IOException.class,()->view("other.java"));
     }
+
+    @Test void selectedStringsArePinnedAndReleasedWithTheGuard() throws Exception {
+        try(var guard=new LinuxSourceGuard();var selected=new SelectedSources(project,guard)) {
+            register(selected,guard,"src/A.java");
+            assertThat(selected.used()).isZero();
+            String expected=selected.apply("src/A.java");
+            assertThat(expected).isEqualTo("first\nsecond\nlast\n");
+            assertThat(selected.used()).isEqualTo(Files.size(path));
+            assertThat(selected.apply("src/A.java")).isSameAs(expected);
+            assertThat(selected.used()).isEqualTo(Files.size(path));
+            selected.finish();
+            assertThat(selected.used()).isZero();
+            assertThrows(IllegalArgumentException.class,()->selected.apply("src/A.java"));
+        }
+    }
+    void register(SelectedSources selected,LinuxSourceGuard guard,String key) throws Exception {
+        try(var directory=guard.root(root);var folder=guard.child(directory,"src",true);
+            var file=guard.child(folder,Path.of(key).getFileName().toString(),false)) {
+            var hash=io.effective.retrieval.core.runtime.index.FileFactCache.contentHash(Files.readAllBytes(root.resolve(key)));
+            selected.record(key,file.stamp(),hash);
+        }
+    }
+    @Test void failedSelectionPoisonsCaughtReadsAndForbidsRetry() throws Exception {
+        for(String reason:List.of("digest","grow","replace","missing","unsafe","unrecorded")) {
+            Files.writeString(path,"class A {}");
+            protect(path);
+            try(var guard=new LinuxSourceGuard();var selected=new SelectedSources(project,guard)) {
+                register(selected,guard,"src/A.java");
+                String key="src/A.java";
+                switch(reason) {
+                    case "digest" -> Files.writeString(path,"class B {}");
+                    case "grow" -> Files.writeString(path,"x".repeat((2<<20)+1),StandardOpenOption.APPEND);
+                    case "replace" -> {
+                        Files.move(path,path.resolveSibling("old"));
+                        protect(Files.writeString(path,"class A {}"));
+                    }
+                    case "missing" -> Files.delete(path);
+                    case "unsafe" -> Files.setPosixFilePermissions(path,PosixFilePermissions.fromString("rw-rw----"));
+                    case "unrecorded" -> key="src/../src/A.java";
+                }
+                String selectedKey=key;
+                assertThrows(IllegalArgumentException.class,()->selected.apply(selectedKey));
+                assertThrows(IllegalArgumentException.class,()->selected.apply("src/A.java"));
+                assertThrows(IOException.class,selected::finish);
+            }
+        }
+    }
+    @Test void noSharedAuthorityWhileActiveOrAfterClose() throws Exception {
+        try(var guard=new LinuxSourceGuard();var selected=new SelectedSources(project,guard);
+            var pool=java.util.concurrent.Executors.newSingleThreadExecutor()) {
+            register(selected,guard,"src/A.java");
+            var first=selected.apply("src/A.java");
+            assertThat(first).startsWith("first");
+            var denied=pool.submit(()->assertThrows(IllegalArgumentException.class,()->selected.apply("src/A.java")));
+            assertThat(denied.get(5,java.util.concurrent.TimeUnit.SECONDS)).isNotNull();
+            assertThrows(IOException.class,selected::finish);
+            selected.close();
+            var after=pool.submit(()->assertThrows(IllegalArgumentException.class,()->selected.apply("src/A.java")));
+            assertThat(after.get(5,java.util.concurrent.TimeUnit.SECONDS)).isNotNull();
+            assertThat(selected.used()).isZero();
+        }
+    }
+    @Test void distinctSelectionsHaveTheirOwnBoundedBudget() throws Exception {
+        String large="x".repeat(2<<20);
+        try(var guard=new LinuxSourceGuard();var selected=new SelectedSources(project,guard)) {
+            for(int i=0;i<17;i++) {
+                String name="src/Input"+i+".java";
+                protect(Files.writeString(root.resolve(name),large));
+                register(selected,guard,name);
+                if(i==16) {
+                    assertThrows(IllegalArgumentException.class,()->selected.apply(name));
+                    assertThrows(IOException.class,selected::finish);
+                } else {
+                    var value=selected.apply(name);
+                    assertThat(value.length()).isEqualTo(2<<20);
+                    assertThat(selected.apply(name)).isSameAs(value);
+                    assertThat(selected.used()).isEqualTo((i+1)*(2<<20));
+                }
+            }
+        }
+    }
+
+    @Test void exactRawDigestIsRequiredEvenForTheSameStamp() throws Exception {
+        String normalized="first\nsecond\nlast\n";
+        try(var guard=new LinuxSourceGuard();var selected=new SelectedSources(project,guard);
+            var directory=guard.root(root);var folder=guard.child(directory,"src",true);
+            var file=guard.child(folder,"A.java",false)) {
+            var stamp=file.stamp();
+            var wrong=io.effective.retrieval.core.runtime.index.FileFactCache.contentHash(normalized.getBytes(UTF_8));
+            selected.record("src/A.java",stamp,wrong);
+            assertThrows(IllegalArgumentException.class,()->selected.apply("src/A.java"));
+            assertThat(file.stamp()).isEqualTo(stamp);
+            assertThat(selected.used()).isEqualTo(stamp.size());
+            assertThrows(IOException.class,selected::finish);
+        }
+    }
+    @Test void selectionAfterClosureNeverRetainsOrReopensBytes() throws Exception {
+        try(var guard=new LinuxSourceGuard();var selected=new SelectedSources(project,guard)) {
+            register(selected,guard,"src/A.java");
+            selected.finish();
+            Files.delete(path);
+            assertThrows(IllegalArgumentException.class,()->selected.apply("src/A.java"));
+            assertThat(selected.used()).isZero();
+            assertThrows(IOException.class,selected::finish);
+        }
+    }
 }
