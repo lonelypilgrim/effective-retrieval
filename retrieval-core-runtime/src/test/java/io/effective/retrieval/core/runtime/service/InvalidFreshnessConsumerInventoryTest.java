@@ -213,6 +213,14 @@ class InvalidFreshnessConsumerInventoryTest {
                 "case \"STALE\" -> \"FAILED\";",
                 // The STALE_LOCK manifest-recoverability gate. NOT a load gate; see the comment there.
                 "if (!\"FRESH\".equals(manifestStatus.freshness()) || !GenerationPublication.inspect(root).reusable()"));
+        // Operator indexing cannot publish on INVALID. BehaviorCommandTest.operatorRequiresAnIdenticalFreshPublication.
+        map.put("BehaviorCommand.java", List.of(
+                "if (!\"FRESH\".equals(freshness) || observed==null || !observed.equals(loaded))"));
+        // A project session with INVALID health withholds both generation and observation.
+        // AgentProjectTest.unverifiableStatesCannotIssueObservations exercises this path.
+        map.put("AgentProject.java", List.of(
+                "boolean fresh = matches && \"SUCCEEDED\".equals(status.state()) && \"FRESH\".equals(status.freshness());",
+                "if (matches && \"STALE\".equals(status.freshness())) result.put(\"freshness\", \"STALE\");"));
         // A companion proof requires a fresh publication. INVALID takes the refusal path.
         map.put("IncomingEvidence.java", List.of(
                 "&& generation.equals(status.graphGenerationId()) && \"FRESH\".equals(status.freshness()));"));

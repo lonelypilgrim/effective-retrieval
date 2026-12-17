@@ -114,4 +114,13 @@ public interface ProcessLauncher {
             return out.toByteArray();
         }
     }
+
+    /** Long-lived, operator-controlled workers. Caller owns deadlines, protocol and teardown. */
+    static Process startWorker(List<String> command,Path directory) throws java.io.IOException {
+        var builder=new ProcessBuilder(List.copyOf(command)).directory(directory.toFile())
+                .redirectInput(ProcessBuilder.Redirect.from(new java.io.File("/dev/null")))
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD);
+        builder.environment().clear();
+        return builder.start();
+    }
 }

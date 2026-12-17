@@ -1,0 +1,112 @@
+{
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "maxBytes": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 32768,
+        "default": 8192
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "default": 8
+      },
+      "cursor": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "test": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "Short or full JUnit method ID. Narrow by file before resolving ambiguity."
+      },
+      "fileRef": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{32}$",
+        "description": "Use preview sourceRef from exact er_lookup. Supply name or test."
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "status"
+    ],
+    "properties": {
+      "status": {
+        "enum": [
+          "error",
+          "verified",
+          "ambiguous",
+          "no_target",
+          "no_sites",
+          "unsupported_proof",
+          "no_confirmed_test"
+        ]
+      },
+      "error": {
+        "type": "string"
+      },
+      "next": {
+        "type": "string"
+      },
+      "choices": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "truncated": {
+        "type": "boolean"
+      },
+      "untrusted": {
+        "type": "boolean"
+      },
+      "target": {
+        "type": "object"
+      },
+      "cursor": {
+        "type": "string"
+      },
+      "coverage": {
+        "type": "string"
+      },
+      "generation": {
+        "type": "string"
+      },
+      "unresolvedCount": {
+        "type": "integer"
+      },
+      "excludedSourceTexts": {
+        "type": "integer"
+      },
+      "execution": {
+        "enum": [
+          "unknown"
+        ]
+      },
+      "dispatch": {
+        "enum": [
+          "unknown"
+        ]
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

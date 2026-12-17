@@ -48,4 +48,32 @@ class ProcessLauncherConfinementTest {
             throw new IllegalStateException(ex);
         }
     }
+
+    @Test
+    @org.junit.jupiter.api.condition.EnabledOnOs(org.junit.jupiter.api.condition.OS.LINUX)
+    void isolatedWorkerInheritsNoVariablesOrStreams(@org.junit.jupiter.api.io.TempDir Path temp) throws Exception {
+        var process=ProcessLauncher.startWorker(List.of("/usr/bin/sleep","60"),temp);
+        try {
+            Path proc=Path.of("/proc",Long.toString(process.pid()));
+            assertThat(process.isAlive()).isTrue();
+            assertThat(Files.readAllBytes(proc.resolve("environ"))).isEmpty();
+            assertThat(proc.resolve("cwd").toRealPath()).isEqualTo(temp.toRealPath());
+            for(int fd=0;fd<=2;fd++) {
+                assertThat(proc.resolve("fd/"+fd).toRealPath()).isEqualTo(Path.of("/dev/null"));
+            }
+            assertThat(process.getInputStream().read()).isEqualTo(-1);
+            assertThat(process.getErrorStream().read()).isEqualTo(-1);
+        } finally {
+            process.destroyForcibly();
+            assertThat(process.waitFor(10,java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+        }
+    }
+    @Test
+    @org.junit.jupiter.api.condition.EnabledOnOs(org.junit.jupiter.api.condition.OS.LINUX)
+    void missingWorkerFailsBeforeAnythingRuns(@org.junit.jupiter.api.io.TempDir Path temp) {
+        var missing=temp.resolve("does-not-exist").toString();
+        org.junit.jupiter.api.Assertions.assertThrows(IOException.class,
+                ()->ProcessLauncher.startWorker(List.of(missing),temp));
+        assertThat(temp).isEmptyDirectory();
+    }
 }

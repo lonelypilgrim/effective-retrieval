@@ -81,6 +81,18 @@
         </dependency>
         <dependency>
             <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-spring-data-jpa</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
+            <artifactId>retrieval-plugin-tests-junit</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.effective.retrieval</groupId>
             <artifactId>retrieval-plugin-spring-beans</artifactId>
             <version>${project.version}</version>
             <scope>test</scope>

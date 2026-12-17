@@ -13,6 +13,7 @@ class JavaRetrievalCliEntrypointEdgeTest {
     @Test
     void commandNamesRemainStableAndSorted() {
         assertThat(new JavaRetrievalCli().commandNames()).containsExactly(
+                "agent-lookup", "agent-project",
                 "architecture", // Feature 111 — deterministic one-call architecture overview.
                 "check-facts", // Feature 321 — deterministic batch claim verification (mirrors check_facts).
                 "cluster-for-artifact", // Feature 059 — clustering-retrieval surface.

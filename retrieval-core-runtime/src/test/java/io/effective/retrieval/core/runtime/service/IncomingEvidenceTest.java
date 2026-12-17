@@ -865,4 +865,107 @@ class IncomingEvidenceTest {
         assertEquals(digest, reply.required("files").required(FILE).textValue());
         unavailable(() -> incoming(false));
     }
+
+    @Test void typedReaderSharesValidatedPublicationAndBoundsDirection() {
+        var view=reader.typed(root,store,GEN,false);
+        assertThat(view.artifact(CALLER.id()).evidence()).isEqualTo(CALLER.evidence());
+        assertThat(view.artifact(CALLER.id()).searchableText()).isEmpty();
+        assertThat(view.artifact(TARGET.id()).fields()).isEqualTo(TARGET.fields());
+        assertThat(view.artifacts()).extracting(Artifact::id).containsExactlyInAnyOrderElementsOf(METHODS.stream().map(Artifact::id).toList());
+        var calls=view.incoming(TARGET.id(),"calls");
+        assertThat(calls).hasSize(1);
+        assertThat(calls.getFirst().sourceId()).isEqualTo(CALLER.id());
+        assertThat(calls.getFirst().targetId()).isEqualTo(TARGET.id());
+        assertThat(calls.getFirst().evidence()).hasSize(2);
+        assertThat(view.incoming(CALLER.id(),"calls")).isEmpty();
+        assertThat(view.incoming(TARGET.id(),"reads")).hasSize(1);
+        assertThat(view.incoming(OTHER.id(),"calls")).hasSize(1);
+        assertThat(reader.read(root,store,GEN,List.of(TARGET.id()),"calls",false)).isNotEmpty();
+        publishCalls("older");
+        assertThrowsExactly(IllegalArgumentException.class,()->reader.typed(root,store,GEN,true));
+        assertThrowsExactly(IllegalArgumentException.class,()->reader.typed(root,store,GEN,true));
+        reader.clear();
+        var reloaded=reader.typed(root,store,GEN,true);
+        assertThat(reloaded.incoming(TARGET.id(),"calls").getFirst().generationId()).isEqualTo("older");
+        assertThrowsExactly(IllegalArgumentException.class,()->reader.typed(root,store,GEN,false).incoming(TARGET.id(),"calls"));
+    }
+
+    @Test void typedReaderRequiresAllCarriedProofsAndFileMembership() {
+        publishCalls("old");
+        saveFacts(GEN, Map.of(FILE,entry(CALLER,List.of(site("old",20,21))),
+                TARGET.sourceLocation(),entry(TARGET,List.of())));
+        var view=reader.typed(root,store,GEN,true);
+        assertThrowsExactly(IllegalArgumentException.class,()->view.incoming(TARGET.id(),"calls"));
+        assertThrowsExactly(IllegalArgumentException.class,()->view.artifact(OTHER.id()));
+        assertThrowsExactly(IllegalArgumentException.class,()->view.artifact("java.method:ghost"));
+        assertThrowsExactly(IllegalArgumentException.class,()->reader.typed(root,store,"foreign",true));
+    }
+
+    @Test void evidenceCapacityIsRefusalNotAnEmptyOrPartialPage() {
+        var one=site(GEN,10,10);
+        var refs=java.util.Collections.nCopies(10001,one.evidence().getFirst());
+        var flood=new Link(one.id(),one.sourceId(),one.targetId(),one.type(),one.confidence(),one.reason(),
+                one.fields(),one.producer(),GEN,refs);
+        store.save(graph,store.build(GEN,GEN,METHODS,List.of(flood)));
+        var view=reader.typed(root,store,GEN,false);
+        assertThrowsExactly(IllegalArgumentException.class,()->view.incoming(TARGET.id(),"calls"));
+        assertThat(view.incoming(TARGET.id(),"reads")).isEmpty();
+    }
+
+    @Test void missingAndNonBooleanScopeCannotAuthorizeAnyCaller() {
+        for(Map<String,Object> fields:List.<Map<String,Object>>of(Map.of(),Map.of("testScope","false"),Map.of("testScope",1))) {
+            var a=CALLER;
+            var unknown=new Artifact(a.id(),a.kind(),a.module(),a.name(),a.qualifiedName(),a.summary(),
+                    a.searchableText(),a.sourceLocation(),fields,a.producer(),a.generationId(),a.evidence());
+            var one=site(GEN,10,10);
+            store.save(graph,store.build(GEN,GEN,List.of(unknown,TARGET),List.of(one)));
+            reader.clear();
+            var view=reader.typed(root,store,GEN,false);
+            var tree=new ReferenceTree(GEN,"pin",Map.of(FILE,"text"));
+            for(String scope:List.of("tests","production","all")) {
+                var result=AgentCallers.verify(tree,view,null,TARGET,scope);
+                assertThat(result.sites).as(scope).isEmpty();
+                assertThat(result.unresolved).as(scope).isOne();
+            }
+        }
+    }
+
+    @Test void boundOnIncomingEdgesIncludesUnsupportedRelations() {
+        var many=new ArrayList<Artifact>();
+        var links=new ArrayList<Link>();
+        many.add(TARGET);
+        for(int i=0;i<10001;i++) {
+            var source=method("User"+i,"invoke",true);
+            many.add(source);
+            links.add(new Link("id-"+i,source.id(),TARGET.id(),"reads",Confidence.HEURISTIC,
+                    "context",Map.of(),"other",GEN,List.of(range(source.sourceLocation(),8,9))));
+        }
+        store.save(graph,store.build(GEN,GEN,many,links));
+        var view=reader.typed(root,store,GEN,false);
+        assertThrowsExactly(IllegalArgumentException.class,()->view.incoming(TARGET.id(),"calls"));
+        assertThrowsExactly(IllegalArgumentException.class,()->view.incoming(TARGET.id(),"reads"));
+        assertThat(view.incoming(many.getLast().id(),"calls")).isEmpty();
+    }
+
+    @Test void outgoingChecksDirectionAndRequiresEveryCarriedOccurrence() {
+        var view=reader.typed(root,store,GEN,false);
+        assertThat(view.outgoing(CALLER.id(),"calls",false)).hasSize(1);
+        assertThat(view.outgoing(CALLER.id(),"calls",false)).isEqualTo(view.incoming(TARGET.id(),"calls"));
+        assertThat(view.outgoing(TARGET.id(),"calls",false).getFirst().targetId()).isEqualTo(OTHER.id());
+        assertThat(view.outgoing(TARGET.id(),"reads",false)).isEmpty();
+        assertThat(view.outgoing(OTHER.id(),"reads",false)).hasSize(1);
+        assertThat(view.outgoing(OTHER.id(),"calls",false)).isEmpty();
+        reader.clear();
+        publishCalls("earlier");
+        var old=reader.typed(root,store,GEN,false);
+        assertThrowsExactly(IllegalArgumentException.class,()->old.outgoing(CALLER.id(),"calls",false));
+        var reused=reader.typed(root,store,GEN,true);
+        assertThat(reused.outgoing(CALLER.id(),"calls",false).getFirst().evidence()).hasSize(2);
+        assertThat(reused.outgoing(CALLER.id(),"calls",false)).isEqualTo(reused.incoming(TARGET.id(),"calls"));
+        reader.clear();
+        saveFacts(GEN,Map.of(FILE,entry(CALLER,List.of(site("earlier",20,21))),
+                TARGET.sourceLocation(),entry(TARGET,List.of())));
+        var missing=reader.typed(root,store,GEN,true);
+        assertThrowsExactly(IllegalArgumentException.class,()->missing.outgoing(CALLER.id(),"calls",false));
+    }
 }

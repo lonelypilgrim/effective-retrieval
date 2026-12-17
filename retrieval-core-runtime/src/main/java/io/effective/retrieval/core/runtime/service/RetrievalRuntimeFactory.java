@@ -36,6 +36,15 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 public final class RetrievalRuntimeFactory {
+    EmbeddingDocuments embeddings(String kind) {return EmbeddingDocuments.select(plugins,kind);}
+    <T> T serviceProvider(Class<T> type,String kind) {
+        return plugins.stream().filter(type::isInstance).filter(p->p.descriptor().artifactKinds().contains(kind))
+                .map(type::cast).reduce((a,b)->{throw new IllegalArgumentException("ambiguous_provider");}).orElseThrow();
+    }
+    boolean ownsServiceEdge(String producer,String kind,String relation) {
+        return plugins.stream().map(io.effective.retrieval.core.api.plugin.RetrievalPlugin::descriptor)
+                .anyMatch(d->d.id().equals(producer) && d.artifactKinds().contains(kind) && d.linkTypes().contains(relation));
+    }
     private final List<RetrievalPlugin> plugins;
     private final EdgeTypeRegistry edgeTypeRegistry;
     // Feature 249 (FR-003, D3): the plugin-contributed entrypoint-kind registry, built ONCE here from the
@@ -241,6 +250,45 @@ public final class RetrievalRuntimeFactory {
                 // Feature 272 (T037): the structural-attribute registry for structuralSearch validation +
                 // confidence/cardinality lookup (the SAME instance whose projection() drives the index).
                 .withStructuralAttributeRegistry(structuralAttributeRegistry);
+    }
+
+    public java.util.Map<String,String> pluginVersions() {
+        return plugins.stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
+                p -> p.descriptor().id(), p -> p.descriptor().version()));
+    }
+
+    public io.effective.retrieval.core.api.plugin.InvocationProvider invocationProvider() {
+        return plugins.stream().filter(p -> p.descriptor().artifactKinds().contains("java.method")
+                        && p.descriptor().linkTypes().contains("calls"))
+                .filter(io.effective.retrieval.core.api.plugin.InvocationProvider.class::isInstance)
+                .map(io.effective.retrieval.core.api.plugin.InvocationProvider.class::cast)
+                .reduce((a,b) -> { throw new IllegalStateException("ambiguous_invocation_provider"); })
+                .orElseThrow().forRequest();
+    }
+
+    io.effective.retrieval.core.api.plugin.TestIdentityProvider testIdentity() {
+        return plugins.stream().filter(p -> p.descriptor().artifactKinds().contains("test.junit.method")
+                        && p.descriptor().linkTypes().contains("same_method_as"))
+                .filter(io.effective.retrieval.core.api.plugin.TestIdentityProvider.class::isInstance)
+                .map(io.effective.retrieval.core.api.plugin.TestIdentityProvider.class::cast)
+                .reduce((a,b)->{throw new IllegalStateException("ambiguous_test_provider");}).orElseThrow();
+    }
+
+    public List<io.effective.retrieval.core.api.plugin.StatementProvider> statementProviders() {
+        return plugins.stream().filter(io.effective.retrieval.core.api.plugin.StatementProvider.class::isInstance)
+                .map(io.effective.retrieval.core.api.plugin.StatementProvider.class::cast).toList();
+    }
+
+    public int declarationLine(String id, String source, int start) {
+        int line=0;
+        for (var plugin:plugins) {
+            if (plugin instanceof io.effective.retrieval.core.api.plugin.DeclarationAnchorProvider anchors) {
+                int result=anchors.declarationLine(id,source,start);
+                if (result<0 || result!=0 && line!=0) return 0;
+                if (result!=0) line=result;
+            }
+        }
+        return line;
     }
 
     public List<String> activePluginIds() {

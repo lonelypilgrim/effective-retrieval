@@ -72,7 +72,7 @@ public class JavaRetrievalCli {
             "search", "get", "describe-structure", "cluster-info", "cluster-for-artifact",
             "describe-cluster", "list-clusters", "trace", "traverse", "impact", "explain",
             "trace-boundary-flow", "trace-from-entrypoint", "trace-from-table", "find-unreferenced",
-            "smells", "check-facts", "explain-stack-trace", "status",
+            "smells", "check-facts", "explain-stack-trace", "status", "agent-lookup", "agent-project",
             "structural-search",
             "resolve"); // Feature 292: name→id resolver (mirrors resolve_symbol).
 
@@ -137,9 +137,8 @@ public class JavaRetrievalCli {
     }
 
     public Set<String> commandNames() {
-        // Feature 176: the CLI mirrors the consolidated 20-tool MCP surface by ADDING the consolidated
-        // command names (cluster-info; trace-boundary-flow; the `index status|reindex|bind|diagnose|receipts`
-        // family) alongside the existing standalone commands, which remain as thin convenience aliases
+        // The CLI exposes consolidated commands including cluster-info, boundary flows and the index
+        // family alongside the existing standalone commands, which remain as thin convenience aliases
         // (the shared service path is identical). traverse <from> <to> already covers the old trace.
         return new TreeSet<>(Set.of("index", "search", "source-search", "architecture", "test-coverage",
                 "fix-context",
@@ -161,7 +160,7 @@ public class JavaRetrievalCli {
                 "explain",
                 "trace-boundary-flow", // Feature 176: merged boundary-anchored navigation.
                 "trace-from-entrypoint", "trace-from-table",
-                "loc", "status",
+                "loc", "status", "agent-lookup", "agent-project",
                 "structural-search", // Feature 272: predicate-tree structural attribute search (mirrors structural_search).
                 "resolve", // Feature 292: name→id resolver (mirrors resolve_symbol).
                 "switch-project", "diagnostics", "plugins",
@@ -236,6 +235,7 @@ public class JavaRetrievalCli {
                 case "link-census" -> linkCensus(rest, facade, out, err); // Feature 371
                 case "structural-search" -> structuralSearch(rest, facade, out, err); // Feature 272
                 case "resolve" -> resolve(rest, facade, out, err); // Feature 292
+                case "agent-lookup", "agent-project" -> AgentCommand.execute(command, rest, facade, out);
                 case "status" -> status(rest, facade, out, err);
                 case "switch-project" -> switchProject(rest, facade, out, err);
                 case "diagnostics" -> diagnostics(rest, out, err);

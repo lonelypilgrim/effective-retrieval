@@ -17,7 +17,31 @@ import java.util.Set;
  * required dependency on the {@code java-source} plugin (whose {@code java.method} artifacts the
  * {@code tests} link resolves against).
  */
-public class JUnitRetrievalPlugin implements RetrievalPlugin {
+public class JUnitRetrievalPlugin implements RetrievalPlugin, io.effective.retrieval.core.api.plugin.TestIdentityProvider {
+    @Override public boolean matches(io.effective.retrieval.core.api.model.Artifact test,
+            io.effective.retrieval.core.api.model.Artifact method,io.effective.retrieval.core.api.model.Link link,int line,Set<String> annotations) {
+        if (!annotations.contains("org.junit.Test") && !annotations.contains("org.junit.jupiter.api.Test")) return false;
+        String q=test.fields().get("testClass")+"#"+test.name();
+        if (!(test.fields().get("testClass") instanceof String owner) || owner.isBlank()
+                || !test.id().equals(TEST_KIND+":"+q) || !q.equals(test.qualifiedName())
+                || !test.producer().equals(DESCRIPTOR.id()) || !"artifacts-1".equals(test.generationId())
+                || !"java-source".equals(method.producer()) || !test.generationId().equals(method.generationId())
+                || !method.id().startsWith("java.method:"+q+"(") || !method.id().endsWith(")")
+                || !method.id().equals("java.method:"+method.qualifiedName()) || !test.name().equals(method.name())
+                || !Boolean.TRUE.equals(method.fields().get("testScope")) || test.sourceLocation()==null
+                || !test.sourceLocation().equals(method.sourceLocation()) || test.evidence().size()!=1 || method.evidence().isEmpty()
+                || !link.sourceId().equals(test.id()) || !link.targetId().equals(method.id())
+                || !link.type().equals(JUnitSiblingLinkExtractor.LINK_TYPE) || !link.producer().equals(test.producer())
+                || !link.generationId().equals(test.generationId()) || !link.evidence().equals(test.evidence())
+                || link.confidence()!=io.effective.retrieval.core.api.model.Confidence.EXACT) return false;
+        var e=test.evidence().getFirst();
+        var java=method.evidence().getFirst();
+        return line>0 && test.producer().equals(e.producer()) && test.sourceLocation().equals(e.sourcePath())
+                && e.confidence()==link.confidence() && e.precision()==io.effective.retrieval.core.api.model.EvidencePrecision.EXACT_RANGE
+                && Integer.valueOf(line).equals(e.lineStart()) && java.lineStart()!=null && java.lineStart()<=line
+                && e.lineEnd()!=null && e.lineEnd()>=line && e.lineEnd().equals(java.lineEnd());
+    }
+
 
     private static final String TEST_KIND = "test.junit.method";
 

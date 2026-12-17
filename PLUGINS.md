@@ -17,6 +17,10 @@ the 25 shipped providers. [ARCHITECTURE.md](ARCHITECTURE.md) explains the runtim
 | Integration | Public artifact IDs, `ArtifactLookup` and declared kinds/link types |
 | Execution | Trusted in-process code; SDK admission checks are not a process sandbox |
 
+Plugin discovery and the agent tool list are independent. Installing a
+provider does not add its own MCP endpoint. See [agent lookup](README.md#agent-lookup)
+for the nine default operations and optional behavior search.
+
 ## Table of Contents
 
 1. [Design & Boundaries](#1-design--boundaries)
@@ -70,6 +74,7 @@ is authoritative. Only `descriptor()` is required:
 | `descriptor()` | Identity, produced contracts and integration/configuration metadata |
 | `artifactExtractors()` | Parse files into `Artifact` nodes |
 | `linkExtractors()` | Resolve typed relationships between artifacts |
+| `embedding()` | Optional pure projection of one owned artifact and its checked source range into bounded encoder input |
 | `roleClassifiers()` | Assign plugin-owned architectural roles with provenance |
 | `summarize(artifact)` | Deterministic summary from structured fields; no network, LLM or extra I/O; preserve a safe fallback |
 | `entrypointKinds()` | Declare entrypoint kinds and handler-resolution chains |
@@ -80,6 +85,33 @@ is authoritative. Only `descriptor()` is required:
 | `reboundArtifactIds(artifacts, RebindingContext)` | Use exact prior facts while retaining the same rebind/shrink protocol |
 | `resolutionKeyDeriver()` | Map artifacts to resolution keys for safe bounded re-link |
 | `crossFileAggregateKinds()` | Declare owned kinds assembled from file-local contributions |
+
+### Embedding input
+
+Provide an `EmbeddingProjection` with a declared kind and a revision. Change
+the revision when the input recipe changes. A duplicate owner is an error.
+Java methods keep the relative path, owner, method label and selected lines.
+Overloads retain separate full IDs. For the optional Java method cache, the
+compact projection supplies a relative path and a qualified signature. Keep
+both representations deterministic. The host measures full input and may
+choose the compact alternative above an operator threshold. A change to
+either recipe requires a new revision. Only Java methods participate in
+the persistent behavior cache. JAX-RS emits verbs, URL patterns and the
+handler name. Reject inherited or malformed evidence. Never append arbitrary
+metadata, load models, read other sources or do I/O in a projection. The host
+checks file hashes, producer, claims and physical ranges, counts exclusions
+and owns model selection, grants, transport and limits.
+
+### StatementProvider
+
+An optional provider can claim an exact artifact ID and locate one likely
+invocation in the supplied checked source. The Java source plugin identifies
+a unique overload and its stored start, then checks invocation expressions
+and enclosing controls with JavaParser. Return candidate coordinates,
+withheld for a parsed method with no safe choice, or unsupported for
+refusal. Multiple owners suppress the result. Keep suggestions pure and
+bounded. No project reads, model calls or execution claims belong here.
+The runtime reconstructs the snippet and preserves the original open.
 
 ### LinkTypeSemanticContribution
 
@@ -105,6 +137,54 @@ Only owned link types are accepted. Invalid/unowned declarations produce coded
 diagnostics; conflicting declarations use deterministic resolution. Reserved
 facet keys cannot be redeclared as arbitrary served fields. Check `link-census`
 and the relevant query response to confirm a new relationship is consumed.
+
+### Checking a declaration against source
+
+An existing retrieval plugin can implement `DeclarationAnchorProvider`.
+The runtime supplies a stored artifact ID, checked source text and the
+one-based start from primary declaration or range evidence. Return the
+one-based identifier line only after matching that exact declaration.
+Return zero when unsupported, ambiguous or inconsistent. Multiple positive
+providers invalidate the anchor. The Java source plugin uses the same
+owner and parameter conventions as extraction and parses the supplied text
+locally. It can identify a method name after leading annotations. No new
+provider is installed and ordinary indexed artifacts are unchanged.
+
+### Checking a direct Java invocation
+
+The optional `ServiceSyntax` interface in core-api lets the Java source
+plugin check simple parameter types, unshadowed field receivers and direct
+class annotations on the selected declaration. The Spring plugin supplies
+the `Wiring` allowlist for Profile, Primary, Qualifier and
+ConditionalOnProperty. JPA implements `Tables` for explicit simple unquoted
+table names on an entity class. The trace also needs the Spring Data JPA
+repository binding. These capabilities operate on checked strings or
+typed graph records. They never load project classes or evaluate annotation
+arguments. Open coverage includes unsupported signatures and ambiguous
+types. Test scope is excluded.
+
+The optional `TestIdentityProvider` capability lives in `tests-junit`.
+For navigation the runtime requires a single provider and an exact
+directed `same_method_as` link confirmed in the source cache. The provider
+checks producer, owner, method identity, test scope and the JUnit range
+against the Java declaration name line and end. This also supports a
+unique method with parameters. Require the selected Java declaration to
+carry a fully qualified or explicitly imported JUnit 4 or Jupiter Test
+annotation. A wildcard import alone supplies no proof.
+The MCP test classpath includes this plugin for the same integration
+used by the distribution. File-only navigation works independently.
+
+The installed `java-source` plugin implements `InvocationProvider`. The
+runtime requests a short-lived provider per caller query. It can reuse the
+last parsed compilation unit during that read. Only indexed Java methods
+with matching declaration identities and source ranges qualify. The
+provider checks edge direction, target resolution, invocation form,
+candidate identity, confidence and evidence locality. It returns the
+evidence index and the exact method-name token location. A same-line
+collision requires a one-to-one match to distinct simple receiver calls
+under the exact-member rule. Method references, heuristic chains and
+indistinguishable occurrences stay outside the verified set. No new
+extraction facts or plugin configuration are required.
 
 ## 3. The PluginDescriptor
 
@@ -702,3 +782,5 @@ launch forms.
 - [ ] ServiceLoader, reactor and distribution wiring are exercised.
 - [ ] Tests assert exact graph behavior, diagnostics and negative cases.
 - [ ] Catalog, configuration reference and root counts match the implementation.
+
+Java service traces use the same Java 17 syntax checks as declaration verification and standalone JPA extraction. A newer language construct can leave proof unavailable even on a newer runtime.

@@ -114,6 +114,10 @@ public class RetrievalCliFacade implements AutoCloseable {
         return runtimeFactory == null ? null : runtimeFactory.edgeTypeRegistry();
     }
 
+    RetrievalRuntimeFactory agentFactory() {
+        return Objects.requireNonNull(runtimeFactory, "Agent commands require a local runtime");
+    }
+
     public static RetrievalCliFacade withRuntimeFactory(RetrievalRuntimeFactory runtimeFactory) {
         return new RetrievalCliFacade(new RetrievalService(),
                 Objects.requireNonNull(runtimeFactory, "runtimeFactory"));

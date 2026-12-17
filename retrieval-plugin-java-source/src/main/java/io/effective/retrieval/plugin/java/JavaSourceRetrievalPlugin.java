@@ -32,7 +32,49 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-public class JavaSourceRetrievalPlugin implements RetrievalPlugin {
+public class JavaSourceRetrievalPlugin implements RetrievalPlugin, io.effective.retrieval.core.api.plugin.StatementProvider, io.effective.retrieval.core.api.plugin.DeclarationAnchorProvider,
+        io.effective.retrieval.core.api.plugin.InvocationProvider, io.effective.retrieval.core.api.plugin.ServiceSyntax {
+    @Override public java.util.Optional<io.effective.retrieval.core.api.plugin.EmbeddingProjection> embedding() {
+        return java.util.Optional.of(new io.effective.retrieval.core.api.plugin.EmbeddingProjection() {
+            public String kind() {return "java.method";}
+            public String revision() {return "source-v1";}
+            public String compact(io.effective.retrieval.core.api.model.Artifact a) {
+                return a.sourceLocation()+"\n"+a.qualifiedName();
+            }
+            public String prepare(io.effective.retrieval.core.api.model.Artifact a,String body,String generation) {
+                String name=a.name(),q=a.qualifiedName();
+                int split=q.indexOf('#');
+                if (split<=0 || !q.startsWith("#"+name+"(",split) || !q.endsWith(")")
+                        || !"artifacts-1".equals(a.generationId()) || body.isBlank()) throw new IllegalArgumentException();
+                String type=q.substring(0,split);
+                String owner=type.substring(type.lastIndexOf('.')+1);
+                if (owner.isBlank()) throw new IllegalArgumentException();
+                return a.sourceLocation()+":"+owner+"."+name+"()\nclass "+owner+":\n"+body.stripTrailing();
+            }
+        });
+    }
+    @Override public java.util.Optional<Member> inspect(io.effective.retrieval.core.api.model.Artifact method,String source,Predicate<String> exists) {
+        return ServiceMembers.inspect(method,source,exists);
+    }
+    @Override public io.effective.retrieval.core.api.plugin.InvocationProvider forRequest() { return new JavaInvocation(); }
+    @Override public java.util.Set<String> annotationNames(io.effective.retrieval.core.api.model.Artifact method,String source) {
+        return forRequest().annotationNames(method,source);
+    }
+    @Override public int methodLine(io.effective.retrieval.core.api.model.Artifact method,String source) {
+        return forRequest().methodLine(method,source);
+    }
+    @Override public java.util.List<Token> invocations(io.effective.retrieval.core.api.model.Artifact caller,String source,
+            io.effective.retrieval.core.api.model.Artifact target,io.effective.retrieval.core.api.model.Link edge) {
+        return forRequest().invocations(caller,source,target,edge);
+    }
+    @Override public boolean owns(String id) {return id.startsWith("java.method:");}
+    @Override public Result locate(String id,String text,int start,String query) {
+        return JavaInvocationWindow.locate(id,text,start,query);
+    }
+    @Override public int declarationLine(String id,String text,int start) {
+        return JavaDeclarationAnchor.line(id,text,start);
+    }
+
     private static final String PRODUCER = "java-source";
     private static final String ARTIFACT_GENERATION_ID = "artifacts-1";
     private static final String MIGRATION_RISK_RULE_KEY = "java.deprecated-declaration";

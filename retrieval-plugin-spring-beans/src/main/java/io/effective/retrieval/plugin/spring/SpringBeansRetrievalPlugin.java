@@ -12,7 +12,16 @@ import io.effective.retrieval.core.api.model.Artifact;
 import io.effective.retrieval.core.api.plugin.RoleClassifier;
 import java.util.List;
 
-public class SpringBeansRetrievalPlugin implements RetrievalPlugin {
+public class SpringBeansRetrievalPlugin implements RetrievalPlugin, io.effective.retrieval.core.api.plugin.ServiceSyntax.Wiring {
+    @Override public java.util.Optional<String> marker(String name) {
+        return switch(name) {
+            case "org.springframework.context.annotation.Primary","org.springframework.context.annotation.Profile",
+                 "org.springframework.beans.factory.annotation.Qualifier",
+                 "org.springframework.boot.autoconfigure.condition.ConditionalOnProperty" ->
+                    java.util.Optional.of(name.substring(name.lastIndexOf('.')+1));
+            default -> java.util.Optional.empty();
+        };
+    }
 
     /**
      * Feature 150 — INFO sample limit for {@code spring.endpoint_unresolved} (controllers whose source is

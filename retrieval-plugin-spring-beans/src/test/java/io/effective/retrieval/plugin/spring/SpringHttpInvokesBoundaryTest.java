@@ -137,11 +137,12 @@ class SpringHttpInvokesBoundaryTest {
     /**
      * T-bound-4 — <b>pins</b> R-1: the client-to-endpoint rendezvous is owned here. The oracle is an
      * EXACT-SET assertion over the QUOTED LITERAL {@code "urlPatterns"} across every production source in
-     * the repository: thirteen sites in twelve files, four of them in this module (a writer, a
+     * the repository: fourteen sites in twelve files, four of them in this module (a writer, a
      * {@code summarize} display, THE join and — feature 522 — the native Feign request-line join, a separate
      * verb-checked contract over the same kind-agnostic population), and the eight files outside it are the
      * OTHER three of the four route writers, the three plugin/renderer {@code summarize} displays, the one
-     * generic read model and the cluster-state structural validator. Four plus eight is twelve — the counts
+     * generic read model and the cluster-state structural validator. The JAX-RS display plugin also
+     * projects its own route fields for embedding (#629). Four plus eight is twelve — the counts
      * are stated so a future edit to the set cannot leave the prose behind.
      *
      * <p><b>The quoted literal, never the bare identifier.</b> The identifier also names locals and
@@ -192,8 +193,8 @@ class SpringHttpInvokesBoundaryTest {
                 "retrieval-plugin-spring-beans/src/main/java/io/effective/retrieval/plugin/spring/"
                         + "FeignRequestLineLinkExtractor.java");
         assertThat(occurrenceCount(holders))
-                .as("thirteen sites in twelve files; EntrypointTraceReadModel carries two of them")
-                .isEqualTo(13);
+                .as("fourteen sites in twelve files; EntrypointTraceReadModel and JaxrsRetrievalPlugin each carry two")
+                .isEqualTo(14);
     }
 
     // ===== harness =====

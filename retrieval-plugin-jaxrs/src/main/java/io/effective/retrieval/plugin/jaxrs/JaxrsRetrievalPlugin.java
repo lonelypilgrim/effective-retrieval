@@ -38,6 +38,24 @@ import java.util.Set;
  * the defect feature 249 recorded as its post-impl H1.
  */
 public class JaxrsRetrievalPlugin implements RetrievalPlugin {
+    @Override public java.util.Optional<io.effective.retrieval.core.api.plugin.EmbeddingProjection> embedding() {
+        return java.util.Optional.of(new io.effective.retrieval.core.api.plugin.EmbeddingProjection() {
+            public String kind() {return JaxrsEndpointArtifactExtractor.KIND;}
+            public String revision() {return "endpoint-v1";}
+            private String join(Object values) {
+                if (!(values instanceof List<?> list) || list.isEmpty()
+                        || list.stream().anyMatch(x->!(x instanceof String s) || s.isBlank())) throw new IllegalArgumentException();
+                return String.join(" ",list.stream().map(String.class::cast).toList());
+            }
+            public String prepare(io.effective.retrieval.core.api.model.Artifact a,String body,String generation) {
+                var fields=a.fields();
+                if (!(fields.get("handlerType") instanceof String owner) || !(fields.get("handlerMethod") instanceof String method)
+                        || !generation.equals(a.generationId()) || !"".equals(fields.get("inheritedFrom"))
+                        || !a.qualifiedName().startsWith(owner+"#"+method+"(")) throw new IllegalArgumentException();
+                return join(fields.get("httpMethods"))+" "+join(fields.get("urlPatterns"))+" "+owner+"."+method;
+            }
+        });
+    }
 
     static final String PLUGIN_ID = "jaxrs";
 

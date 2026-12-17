@@ -9,8 +9,8 @@ controls=34
 mcpCandidates=15
 mcpDriverForms=16
 mcpInPopulation=5
-cliCandidates=40
-cliDriverForms=42
+cliCandidates=42
+cliDriverForms=44
 cliInPopulation=7
 cells=408
 divergences=9
@@ -46,6 +46,8 @@ trace-from-entrypoint
 trace-from-table
 
 [cli.outOfPopulation]
+agent-lookup
+agent-project
 architecture
 assemble-review-context
 check-facts

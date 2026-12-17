@@ -15,7 +15,7 @@ and assess a change with source citations.
 | Storage | Local Lucene index and immutable graph snapshots |
 | Extensions | **25 plugins**, discovered with `ServiceLoader<RetrievalPlugin>` |
 | Interfaces | CLI and MCP stdio server over shared retrieval services |
-| MCP tools | Core tier **13 tools** by default; advanced adds **17** = **30 registered** |
+| MCP tools | Agent launch **9 tools** plus optional behavior search. Legacy serve core tier **13 tools**; advanced adds **17** = **30 registered**. Explicit selection also offers er_project, er_lookup, open_source, cite_source, find_callers, find_usages, navigate_java, find_change_tests, trace_service_candidates and search_code_by_behavior |
 | Configuration | `retrieval-profile.yml` in the project being indexed |
 
 ## Table of Contents
@@ -93,17 +93,25 @@ for detailed memory-policy and troubleshooting rules.
 
 ### Agent lookup
 
-Use the optional [local CLI and MCP companion](scripts/agent/README.md#lookup-by-file-symbol-literal-or-description) to start with one query. It chooses a search mode and returns bounded source locations. [File mode](scripts/agent/README.md#find-files-in-the-working-tree) finds current paths without indexing. Run [--project](scripts/agent/README.md#select-a-project-once) to check the selected root and index freshness.
+Launch one Java process per trusted checkout. The distribution contains the
+agent server. No Python interpreter, second server or model is required.
 
-For direct Java invocations, use [find_callers](scripts/agent/README.md#find-direct-java-callers) with a method name and optional owner, signature or test scope. Add [--intent declaration or --intent callers](scripts/agent/README.md#choose-a-declaration-before-citing) for explicit overload choices and guidance on what the agent can cite. If the companion reports `snapshot_limit`, try [--native-callers](scripts/agent/README.md#read-large-indexes-in-java) with a matching JAR. Use [find_usages](scripts/agent/README.md#combine-direct-calls-and-current-java-text) to include matching lines from the working tree.
+| Task | Default tools | What to check |
+|---|---|---|
+| Start before indexing | `er_project`, `er_lookup` | Check the root and freshness. Use file or literal for current text. Index separately for symbols and descriptions. |
+| Verify a location | `open_source`, `cite_source` | Request references and open the returned handle. Only cite eligible roles. Reacquire handles after edits. |
+| Follow a method | `find_callers`, `find_usages` | Separate verified calls from text matches. Narrow by owner and signature for overloads. |
+| Assess a change | `navigate_java`, `find_change_tests` | Inspect call sites and candidate test paths. These tools never execute tests. |
+| Trace a Spring route | `trace_service_candidates` | Inspect static candidates and stops. Runtime wiring remains unknown. |
 
-For a Spring MVC route, try [trace_service_candidates](scripts/agent/README.md#trace-a-service-interface) after a full index. It follows static interface overrides and distinguishes repository call evidence from source observations. Use `--trace-service /books --verb GET` or enable `--service-flows` for MCP.
-
-For a proposed Java change, the experimental [find_change_tests](scripts/agent/README.md#choose-tests-for-a-java-edit) operation returns cited JUnit paths to a selected method. It runs no tests. Enable it explicitly with `--change-tests` for MCP or use `--tests-for NAME` on the CLI.
-
-After editing Java, use [--check-tree](scripts/agent/README.md#check-the-java-tree-before-citing) to detect changed, added and removed sources before citing callers. Use `--usages` for current text when proof is stale. For incremental diagnostic parity, the indexer offers `ER_STRICT_INCREMENTAL_DIAGNOSTICS=1` with full plugin processing and incremental Lucene writes on eligible changes.
-
-With `--intent callers`, [repeated calls](scripts/agent/README.md#read-repeated-calls-on-a-line) can include method columns. Heuristic receiver locations remain unverified. For a small display, [--brief](scripts/agent/README.md#fit-evidence-in-a-small-display) returns whole citations within 1,200 bytes or an explicit refusal. Use [--batch](scripts/agent/README.md#repeat-queries-in-one-process) for repeated terminal queries. For an empty search, [check the suggested follow-up](scripts/agent/README.md#recover-from-a-miss). The companion is separate from the packaged tool catalog.
+On Linux, discover paths with `er_lookup` and `{"mode":"file","query":"**/Invoice.java"}`.
+Use the exact returned path for a preview. For example, send
+`{"mode":"file","query":"src/main/java/p/Invoice.java","references":true}`,
+then call `open_source` with the returned `sourceRef` as `ref`. A statement
+hint or ranked match is a lead. Verify the source before making a claim.
+Use repeated MCP calls for interactive work. The historical research client's
+batch flags, compact formatting and provider choices are separate from this
+protocol. For single requests use `agent-lookup` as shown below.
 
 ### MCP server
 
@@ -121,9 +129,9 @@ This example targets JDK 25:
         "-XX:+UseCompactObjectHeaders",
         "-XX:+UseStringDeduplication",
         "-XX:MaxRAMPercentage=50",
-        "-jar",
+        "-cp",
         "/absolute/path/to/effective-retrieval/retrieval-distribution/target/retrieval-distribution-0.1.0-SNAPSHOT.jar",
-        "serve"
+        "io.effective.retrieval.mcp.AgentServerMain"
       ],
       "env": {
         "EFFECTIVE_RETRIEVAL_ROOT": "/absolute/path/to/project"
@@ -133,11 +141,16 @@ This example targets JDK 25:
 }
 ```
 
-Index that project with the CLI before retrieval. The environment variable lets
-the server bind its persisted index; read `initialize.instructions` for the
-actual readiness and freshness state. To expose advanced tools, also set
-`ER_MCP_TOOL_TIER=advanced` in the client environment and restart the server.
-Keep stdout reserved for JSON-RPC; diagnostics and JVM advisories use stderr.
+Use an absolute canonical root. The agent entry accepts no arguments. Set
+`ER_MCP_TOOLS` to replace the menu. To include a management tool, name it
+explicitly and set `ER_MCP_TOOL_TIER=advanced`. A tier alone adds nothing.
+An invalid selection, the typo `ER_MCP_TIER`, or an invalid project directory
+stops launch. Check stderr if the client cannot connect. Keep stdout for JSON-RPC.
+
+For the legacy catalog or rollback, unset the tool list, tier and behavior
+options and replace the final three arguments with `-jar`, the JAR path
+and `serve`. This restores 13 core tools. That launcher also supports the
+30-tool advanced tier. Check `tools/list` before using examples from either catalog.
 
 For producing commands (`index`, `index reindex`, `snapshot import`), exit **0**
 accepts the result, **1** reports failure, **2** a usage error, and **3** a
@@ -146,7 +159,7 @@ the degraded result with exit 0; it does not repair the generation.
 
 ## Agent Surface
 
-A useful retrieval loop is:
+With the legacy core catalog, use this retrieval loop.
 
 1. Check readiness and the indexed project before trusting results.
 2. Find candidates with `resolve_symbol` for a known name or `search_artifacts`.
@@ -154,10 +167,6 @@ A useful retrieval loop is:
    request a bounded context packet when the question spans files.
 4. Answer with source paths and line ranges. Inspect confidence, missing
    evidence and degraded-state diagnostics before making an absence claim.
-
-For a short terminal view, use the [compact search command](scripts/agent/README.md).
-It groups matches by file and shows indexed lines alongside unverified
-working-tree previews. Existing API defaults are unchanged.
 
 **Who calls a method?** Supply the method name separately using
 `resolve_symbol` with `{"name":"save","callerTargets":true}` or
@@ -191,6 +200,249 @@ page and reduce the limit if the response was too large.
    invocation site. Re-resolve the full signature. Require the same target ID,
    project and current publication across both resolutions and the proof.
    Discard changed or stale results. Static evidence cannot prove execution.
+
+### Choose a Java tool catalog
+
+Set `ER_MCP_TOOLS` to an ordered, comma-separated list of exact tool names.
+For example, set `ER_MCP_TOOLS=er_project,resolve_symbol,search_source`
+and `EFFECTIVE_RETRIEVAL_ROOT` to an existing absolute canonical project
+directory before starting the Java server. Restart to change either setting.
+With no override, the tier catalogs below apply to legacy serve.
+An empty, repeated, unknown or out-of-tier name stops startup. Select
+`read_cached_result` to support deferred answers. Otherwise replies use direct
+delivery. The selection controls discovery and invocation. It provides no
+filesystem isolation. Other tools that accept their own project root retain
+that behavior. Run only on a trusted local checkout.
+
+The additional `er_project` operation reports the pinned directory, server
+version, plugin versions, selected tools, model configuration and publication
+state. A producer version mismatch reports STALE. Missing support for Unix
+file identities, linked publication files and linked Lucene storage prevent
+a fresh observation. Checking the project leaves asynchronous job records
+untouched. Without an explicit directory it uses the launch directory. Use
+`{}` for a publication check or `{"health":true}` for a current Java file
+comparison. The CLI equivalent is `java -jar "$ER_JAR" agent-project '{"health":true}'`.
+The CLI runs with only the project operation selected. A fresh publication can
+have edited files. No health result authorizes a citation.
+
+For config drift, include the last successful `health.observation` as
+`baseline` with `health=true` on the same project and generation. Compare
+only observations you trust. Config covers XML, YAML, properties and Gradle
+files. Module counts group Java files by the path before `src` or by parent.
+Hidden entries and directories named build, target, node_modules or out are
+excluded. The scan can include files ignored by Git. Unsupported links,
+special files, unstable inputs or exceeded limits prevent a complete result.
+Limits are 32 levels, 50,000 entries, 64 modules, 2 MiB per input, 64 MiB in
+total and 64 KiB per reply. Use a smaller checkout if needed.
+
+After `invalid_request` check the argument names and types. After
+`invalid_baseline` or `baseline_unavailable`, recheck the publication and
+request a new observation. Restart after `project_unavailable`. A
+`response_too_large` error withholds the entire reply. Try the basic check.
+
+#### Optional Java encoder
+
+The Java host can run a private Qwen3 Embedding 0.6B Q8_0 job for
+`java.method` or `jaxrs.endpoint` through `LocalEmbeddings.encode`. This API
+requires a fresh private Linux publication, installed pinned native assets,
+native access and an external operator grant. Each job stages about 710 MiB
+and checks authority throughout. The provider returns transient suggestions
+to its Java caller. A vector cannot verify a source claim. Ordinary lookups
+need no model. No weights are included. CodeRankEmbed has no qualified
+Java runtime here.
+
+#### Optional behavior search
+
+A Linux operator can explicitly store private Qwen vectors for indexed Java
+methods. Follow the private setup and rollback guide.
+Run ordinary indexing first, then refresh immediately or batch published
+changes with the separate watch command. Unchanged inputs reuse their vectors.
+Full method text is the default. An optional token threshold switches long
+methods to path and signature. Check coverage before interpreting results.
+
+Select `ER_MCP_TOOLS=er_project,er_lookup,search_code_by_behavior,open_source`
+with the private cache configuration. Ask `search_code_by_behavior` with
+`{"query":"where are duplicate invoice numbers rejected?"}` or include
+`"mode":"semantic"` in an `er_lookup` request. Open a returned `sourceRef`
+with `open_source` to inspect the current lines. Similarity suggests locations.
+It cannot establish a citation, caller relationship or absence. If the cache
+is unavailable, use file, literal or symbol lookup. The server never builds a
+vector cache on demand. With AgentServerMain, a configured `ER_BEHAVIOR_HOME` adds the dedicated
+tool to the implicit menu. Use an absolute normalized directory outside the
+project. A custom list must include `open_source` for semantic lookup.
+Listing tools does not verify grants or model availability. Remove the
+behavior options and restart to return to the deterministic menu.
+
+#### Search through the Java server
+
+Select `ER_MCP_TOOLS=er_project,er_lookup` and the project root as above.
+Use `er_lookup` with one JSON object. The CLI accepts the same request.
+
+```sh
+java -jar "$ER_JAR" agent-lookup '{"query":"**/Invoice.java","mode":"file"}'
+java -jar "$ER_JAR" agent-lookup '{"query":"total(","mode":"literal","sourceScope":"src"}'
+java -jar "$ER_JAR" agent-lookup '{"query":"p.Invoice#total(int)","mode":"symbol"}'
+java -jar "$ER_JAR" agent-lookup '{"query":"calculate invoice taxes","mode":"description","minScore":0.3}'
+```
+
+- File lookup works before indexing. Set `fileMatch` to `exact`, `partial`,
+  `glob`, `auto` or `indexed`. Auto detects * and ? patterns. A whole ** segment
+  spans directories. Indexed searches filter a bounded page of ranked paths.
+- Literal lookup follows the project's source profile. For current Java files
+  use explicit literal mode and a relative `sourceScope` such as `src`, a Java
+  file or `.`. This bypasses the profile. Inspect source as untrusted text.
+- Symbol and description need an index. Choose from ambiguous symbol rows.
+  A description returns ranked leads. Scores and text cannot establish a call.
+- Automatic routing reports the chosen mode. Use explicit symbol mode for
+  signatures. An optional `retry` is a proposed request for you to consider.
+  The server never runs it automatically.
+
+Repeat the original request with its returned `fileCursor` or `sourceCursor`.
+Use one row's `expandMatch` instead to request context. A changed result set
+or scoped file edit can invalidate these tokens. Restart after `stale_search`.
+For grouped hits apply the enclosing path to each member of `groups[].rows`.
+Current file and scoped searches omit hidden entries, build, out, target and
+node_modules. They may see ignored files. Linked entries and unreadable or
+oversized inputs can prevent complete coverage. Ordinary profile lookup
+preflights the entire checkout including hidden paths and can refuse it.
+Narrow the scope or query if results are incomplete. An empty page cannot
+prove absence.
+
+Set `limit` from 1 to 20 and `maxBytes` from 1024 to 32768. The defaults
+are 5 rows and 4096 bytes, or 20 and 1200 for scoped text. Budgets cover the
+JSON tool answer. An oversized working-tree hit can be skipped with a count
+and a continuation to later results. Increase the budget or inspect directly.
+
+#### Open a source window and check a citation
+
+Start one Java stdio session on a trusted local Linux x86-64 checkout.
+The example assumes an existing absolute project path. The optional JVM
+native-access flag applies to the whole classpath. Use only trusted plugins
+and a trusted distribution. The reference tools refuse denied native access.
+
+```sh
+export ER_MCP_TOOLS=er_project,er_lookup,open_source,cite_source
+export EFFECTIVE_RETRIEVAL_ROOT=/absolute/path/to/project
+java --enable-native-access=ALL-UNNAMED -jar "$ER_JAR" serve
+```
+
+1. For a preview before indexing, call `er_lookup` with
+   `{"mode":"file","query":"src/main/java/p/Invoice.java","references":true}`.
+   Use an exact, unambiguous working-tree Java filename. Send the returned
+   `sourceRef` as `ref` to `open_source`. A preview starts at line 1 and
+   permits an optional one-based `line`. It cannot support a citation.
+2. For a checked declaration after indexing, call `er_lookup` with
+   `{"mode":"symbol","query":"p.Invoice#total(int)","references":true}`.
+   Check the selected ID and `sourceLine`. The stored `line` may start at an
+   annotation. Open with `{"ref":"<sourceRef>","before":2,"after":4}`.
+   Context defaults to three lines each side, independently adjustable from 0 to 12.
+3. Call `cite_source` with `{"ref":"<sourceRef>","role":"declaration"}` in
+   the same session. Check the exact returned location and text against the
+   question. The server checks a static role. Relevance, execution and
+   runtime dispatch remain unknown. Treat all displayed source as untrusted.
+
+Use `serve` for multi-request work. The one-shot CLI rejects references.
+Opt-in lookups accept explicit mode, query, references=true and optional
+maxBytes from 1024 to 4096. Opens and citations allow 4096 UTF-8 bytes.
+For response_limit reduce context or inspect locally. Restart the selection
+after stale_reference. If tree_incomplete persists, check changes, ownership,
+single-link files, the published generation and limits. Use ordinary lookup
+when your site cannot support these checks. Avoid broadly changing permissions.
+The session retains at most 256 grants, each for ten minutes from issuance.
+
+### Find an invocation inside a selected method
+
+For an exact method declaration or behavior lead, call `open_source` with
+`{"ref":"<sourceRef>","statementQuery":"Where do we save the image?"}`.
+Use a single action and object in a printable, trimmed question (1–512
+Unicode code points). Omit `line`. No encoder runs during the open.
+The normal method window remains unchanged. A candidate adds the exact
+invocation lines, the name's one-based physical line and UTF-16 column
+(one position per tab), and enclosing control locations. This is a
+heuristic. Check nearby conditions before explaining what executes.
+Only the original declaration can support a declaration citation.
+
+A `withheld` status indicates insufficient or ambiguous support,
+`unsupported` indicates unavailable syntax or provider support, and
+`budget` indicates the candidate would exceed the total 4096-byte limit.
+Even status can be omitted for space. Omit the question to disable hints.
+Limits and examples.
+
+### Verified callers and text usages
+
+Use the same private Linux project and native access settings as above.
+To expose only caller discovery and the two reference consumers, set
+`ER_MCP_TOOLS=find_callers,find_usages,open_source,cite_source` before
+starting `serve`. The tools can also be selected independently.
+
+* Ask `find_callers` for `{"name":"save","scope":"tests"}`. Use
+  `production` or `all` (default) for other caller scopes. Refine
+  `ambiguous` by repeating the name with the exact `id` from a choice,
+  or add `owner` and `signature` such as `"save(int)"`.
+  A relative declaration `path` and its one-based name `line` work together.
+  Check the returned target, source line, enclosing caller, confidence and
+  one-based Unicode code point column. For a site, pass its `sourceRef`
+  as `ref` to `cite_source` with `"role":"call"`. The target uses
+  `"role":"declaration"`. Use `impact` for downstream graph questions.
+* Ask `find_usages` for `{"name":"save","sourceScope":"src"}` to see
+  current Java substrings, including comments, even before indexing.
+  Scope defaults to `.`. Repeat with `sourceCursor` or expand one
+  match with `expandMatch`. Check diagnostics and any skipped hits.
+
+For file and JUnit navigation, set
+`ER_MCP_TOOLS=er_lookup,navigate_java,find_change_tests,open_source,cite_source`.
+Use the indexed Linux project and a single server session.
+
+1. Call `er_lookup` with `{"mode":"file","query":"src/test/java/ApiTest.java","references":true}`.
+   Pass the preview's `sourceRef` to `navigate_java` as `fileRef`, with
+   `"name":"save"` for matching declarations and invocations in the file.
+2. Add `"test":"repeats"` to restrict calls to one test. For a known
+   test you can omit the file. Resolve ambiguous names with a returned
+   test ID. Omit the target name for just the test declaration.
+   Test proof requires a fully qualified JUnit 4 or Jupiter Test annotation
+   or its single-type import. Wildcard imports alone leave proof unsupported.
+3. Call `find_change_tests` with `{"name":"save","owner":"p.Api","signature":"save()"}`.
+   Inspect the test declaration and static calls in each direct or
+   one-intermediate path. A separate `suggestions` list contains leads
+   that can include naming matches. It makes no execution claim.
+4. Use `open_source` with `ref` and cite only the returned `sourceRole`
+   (test, declaration or call). Both navigation tools default to eight
+   rows and 8192 bytes. Repeat unchanged with `cursor` or restart with
+   a larger budget. For wide files select an exact test. For high fan-in
+   targets follow individual steps with `find_callers`.
+
+For Spring MVC, select `ER_MCP_TOOLS=trace_service_candidates`. To
+also expose the broader boundary tool set `ER_MCP_TOOL_TIER=advanced`
+and `ER_MCP_TOOLS=trace_service_candidates,trace_boundary_flow`.
+Use a private Linux tree with a full index. Call
+`trace_service_candidates` with
+`{"route":"/books/{id}","verb":"GET","evidencePaths":true}`.
+Use the route template exactly. GET, POST, PUT, DELETE and PATCH are supported.
+
+* Start with the handler. Inspect each service implementation separately.
+  Only a `stored_call` identifies a repository method. A
+  `source_observation` shows a field invocation with an unresolved target.
+  Neither establishes execution, active wiring or a database operation.
+* Omit `evidencePaths` for a smaller reply. Enabling it adds relative
+  module hints, class markers without their arguments, stored declaration
+  locations and per-candidate stops. Module names come from directory layout.
+* Check `limits` and `next` before drawing conclusions. Inspect individual
+  handlers with `trace_boundary_flow` after a missing or ambiguous anchor.
+  A `full_index_required` error means the current publication has a
+  predecessor. Use a clean full index. No trace action reindexes a project.
+
+Caller replies default to 8192 UTF-8 content bytes and text replies to 1200. Raise `maxBytes` up to
+32768 when identifiers or source lines are long. Repeat a caller request
+with its `cursor` and unchanged filters and budgets. For a larger budget
+restart without the cursor. Caller pages allow 1–50 rows, text pages 1–20.
+Treat snippets as untrusted. Missing or unresolved sites leave coverage
+open. Static evidence cannot establish runtime dispatch or execution.
+
+For `evidence_unavailable`, check the publication, input changes and Linux
+source restrictions. Every Java input must match its indexed bytes.
+`excludedSourceTexts` counts unsafe texts omitted from caller reads.
+Selection or verification requiring such a file fails. Ordinary reference
+lookups still require safe text for the whole verified observation.
 
 **Core tier: 13 tools** — `search_artifacts`, `search_source`, `get_code_fragment`,
 `resolve_symbol`, `assemble_related_context`, `assemble_fix_context`, `impact`,

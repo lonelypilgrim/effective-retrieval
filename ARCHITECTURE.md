@@ -13,7 +13,7 @@ for purpose and startup, or [PLUGINS.md](PLUGINS.md) for extension and configura
 | Model | Evidence-backed `Artifact` nodes and typed `Link` edges |
 | Stores | Lucene `FSDirectory` plus immutable, versioned graph snapshots |
 | Delivery | CLI and MCP adapters over shared services |
-| MCP tools | Core tier **13 tools**; advanced adds **17** = **30 registered** |
+| MCP tools | Agent launch **9** plus optional behavior search. Legacy serve core tier **13 tools**; advanced adds **17** = **30 registered**. Explicit selection also offers er_project, er_lookup, open_source, cite_source, find_callers, find_usages, navigate_java, find_change_tests, trace_service_candidates and search_code_by_behavior |
 | Configuration | Project-root `retrieval-profile.yml`; no global plugin enable/disable key |
 | Confidence | `EXACT` and `MANUAL` weight 1.0; `INFERRED` 0.85; `HEURISTIC` 0.55 |
 
@@ -300,9 +300,69 @@ Negative checks and structural smell/refactoring analysis consume declared graph
 coverage and evidence. A missing edge family, unmodeled domain or unresolved
 binding must remain distinguishable from a proven negative.
 
+### Private Java encoder
+
+`LocalEmbeddings` admits an explicit operator job through `EncoderGrant`.
+An inotify watch and file identities bind the private policy, project and
+publication. `ReferenceTree` compares file content with the active cache
+and repeats the scan before returning. `EmbeddingDocuments` checks
+`IncomingEvidence` claims and obtains projections from registered owners.
+Conflicting valid ranges on one artifact are excluded. Duplicate IDs,
+missing input or producer mismatches abort the job.
+
+`QwenWorker` checks the staged bytes of the installed model, launcher and
+eight libraries. It launches a CPU process under prlimit and bubblewrap in
+private PID and network namespaces with read-only system and runtime mounts.
+`QwenSocket` exchanges bounded HTTP over an isolated Unix socket. The
+tokenizer preflights every item before embedding. Queries use their own
+prefix and fingerprint. Document identity includes owner, kind and revision.
+Only the Java caller receives ordered normalized vectors. Handled exits
+remove scratch. A machine crash or forced JVM kill may leave private copies
+under /tmp/er-qwen-*. Treat these as restricted runtime assets.
+
+### Private behavior index
+
+`BehaviorIndex` uses a separate cache grant and a nonblocking Linux directory
+lock for all readers and writers. `BehaviorStore` checks ownership and marker
+identity and publishes a bounded binary snapshot by atomic replacement. The
+file contains digests, counts, representation flags and normalized vectors.
+It stores no question text, query vectors or raw source. This index is separate
+from Lucene artifact search. Treat embeddings as private derived data.
+
+`BehaviorRefresh` compares checked plugin inputs and policy before obtaining
+a tokenizer. Only changed inputs need measurement. Full input is the default.
+A configured threshold selects the compact variant above that many tokens.
+The optional watch process coalesces published changes through `BehaviorBatch`.
+Reads reject mismatches even while the batch waits. Model initialization and
+cache mutation are absent from ordinary indexing and tool discovery.
+
+`BehaviorSearch` orders exhaustive dot products by descending score and full
+ID ascending. Apply an inclusive cutoff, group the first twenty by qualified
+method name and return up to five groups per page. Session lead handles
+recheck the grant, publication, cache and source on open without inference.
+The operator controls refresh, retention and purge outside MCP. A selected
+model in project health describes configuration only.
+
+### Invocation hints on source opens
+
+`AgentReferences` admits an explicit statementQuery on a live declaration
+or behavior reference inside one session. `StatementWindow` selects exactly
+one installed owner, validates coordinates and rebuilds display lines from
+checked text under the same watch. Final publication, source, expiry and
+applicable cache checks still govern delivery. Invalid or unavailable
+provider results cannot displace the ordinary window. The reference table
+retains neither queries nor syntax trees. There is no statement citation.
+
 ## 9. Agent Delivery Layer
 
-The default **Core tier has 13 tools**; advanced adds 17 = **30 registered**.
+AgentServerMain requires a canonical root. It supplies nine agent names to
+the existing gateway unless the operator provides a list. A configured
+behavior home adds a tenth to the implicit selection. AgentCatalog owns
+registration, BehaviorRouter handles semantic dependencies and the gateway
+enforces the same selection for discovery and invocation. Startup performs
+no inference. Operator indexing and semantic refresh remain separate.
+
+For legacy serve, the **Core tier has 13 tools** and advanced adds 17 = **30 registered**.
 The registered interfaces group around these service responsibilities:
 
 | Responsibility | Tier | MCP tools |
@@ -314,6 +374,83 @@ The registered interfaces group around these service responsibilities:
 | Inspect facts | Advanced | `get_artifact`, `describe_artifact_structure`, `get_cluster_info`, `get_plugin_info`, `get_test_coverage` |
 | Manage/inspect index state | Advanced | `manage_project_index`, `manage_snapshot`, `quality_report` |
 | Analyze graph and change | Advanced | `query_graph`, `structural_search`, `trace_boundary_flow`, `explain_related`, `explain_stack_trace`, `detect_smells`, `find_unreferenced`, `validate_refactoring`, `assemble_review_context` |
+
+With an explicit `ER_MCP_TOOLS` selection the production gateway retains
+only the named handlers. It can also register `er_project`, `er_lookup`,
+`open_source`, `cite_source`, `find_callers`, `find_usages`, `navigate_java`, `find_change_tests`, `trace_service_candidates` and `search_code_by_behavior` from AgentCatalog.
+
+The service candidate tool uses the same traceFromEntrypoint service as
+trace_boundary_flow, then a checked typed publication. It follows interface
+calls, incoming overrides, explicit field uses, optional direct repository
+extensions, outgoing entity bindings and literal table mappings. The
+watch and generation checks span the entire operation. The service view
+corroborates extractor graph-1 edges from raw per-file links. It refuses
+publications with a predecessor. Inspect at most eight interface targets
+and deliver up to 16 candidates, 16 mapped paths and 16 detailed stops
+overall. Fit 32768 content bytes by removing complete trailing candidates.
+No path selects an active implementation.
+
+AgentNavigation scopes typed outgoing links to the preview or the JUnit
+sibling. For a changed method it walks incoming sites directly or through
+one production method. It checks the first caller against the JUnit
+provider. NavigationPage returns distinct tests before additional paths,
+uses the session's staged source references and keeps recommendation
+tiers separate. Work caps include 128 file methods or test candidates,
+32 production intermediates, 512 mediated site combinations and 512
+result items. Overflows refuse proof. An empty page leaves coverage open.
+Both the MCP and CLI adapters use AgentProject to check a pinned root against
+publication state before and after a bind. AgentInventory compares two
+bounded working-tree samples with the stored file hashes. These observations
+are advisory. A separate agent process is unnecessary for this check.
+
+AgentLookup uses typed resolver and ranked search callbacks from the same
+facade as the bind. Indexed answers require a matching publication before and
+after the read. SourceContentSearchService scans profile candidates with a
+64 MiB input budget and counts all matches while retaining only a bounded
+prefix. AgentFiles walks the pinned tree up to 32 levels and 50,000 entries.
+It accepts regular single-link inputs. Scoped Java search reads at most 2 MiB
+per file and 64 MiB total, rotates across files and keeps at most 100 hits per
+file and 10,000 overall. Stateless cursors recheck the request, root, observed
+paths, warnings and ordered results. Text cursors additionally bind scanned
+bytes. The supported environment is a stable trusted Unix tree. There is no
+continuous observation or promise of an atomic working-tree snapshot.
+The adapters serialize a canonical JSON tree to preserve repeated row fields.
+The optional lookup has no child process, model or automatic indexing.
+
+AgentCallers resolves exact method choices and traverses typed incoming
+edges from IncomingEvidence. The Java source plugin confirms the declaration,
+directed resolution and invocation coordinates against the checked source.
+CallerPage orders distinct coordinates, binds continuations to the filters
+and observation, and stages only the grants on the delivered page. The
+second watched observation must still agree. Reused incremental links
+require raw file evidence. No internal snapshot payload is delivered.
+Current text usages use the scoped AgentFiles path independently of the graph.
+
+For caller requests, unsafe Java text unrelated to a proof can be omitted
+from the displayable map. The count is reported. Ownership, events, byte
+limits and hashes still apply to all files. Both grant consumers repeat
+the issuing policy. Omitted bytes can never supply a declaration or site.
+
+AgentReferences serializes grants for one initialized connection. Reinitializing
+clears them. The FIFO table stores random 128-bit selectors, observation pins,
+coordinates, identity, role and monotonic expiry. It retains no source text.
+Previews bind one selected file. Verified reads bind the full scoped Java tree,
+fact-cache file hashes, generation, graph, publication and manifest. Both paths
+compare two watched samples per operation. Pins include identity, change time and
+content digests. The guard uses JDK 25 foreign calls to Linux x86-64 libc for
+no-follow descriptor-relative opens and synchronous inotify polling. It reads
+pinned descriptors via procfs. No native library is shipped. Unavailable native
+access or a failed observation prevents a checked answer.
+
+The root, observed directories, files and publication inputs must be owned by
+the effective user without group or other write bits. Use regular single-link
+files. Limits include 32 levels, 50,000 entries, 2 MiB per Java input, 32 MiB
+total Java source, 16 KiB publication, 16 MiB manifest and 192 MiB each for
+graph and compressed facts. Revalidation costs scale with the observed input.
+The guard assumes a trusted stable local filesystem and honest producers.
+Missed watches, unsafe selected text and observed drift prevent release. Events are
+watched during each operation. Restorations with no observable change between
+operations can go undetected. Checked answers use direct delivery.
 
 See the [agent workflow](README.md#agent-surface) for usage.
 [McpServerMain](retrieval-mcp/src/main/java/io/effective/retrieval/mcp/McpServerMain.java)

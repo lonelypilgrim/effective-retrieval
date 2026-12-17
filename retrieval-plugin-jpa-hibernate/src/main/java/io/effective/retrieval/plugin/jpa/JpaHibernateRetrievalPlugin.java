@@ -15,7 +15,36 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public class JpaHibernateRetrievalPlugin implements RetrievalPlugin {
+public class JpaHibernateRetrievalPlugin implements RetrievalPlugin, io.effective.retrieval.core.api.plugin.ServiceSyntax.Tables {
+    @Override public java.util.Optional<Location> explicitTable(io.effective.retrieval.core.api.model.Artifact entity,
+                                                               String source,String tableId) {
+        if (source.contains("\\u") || !entity.producer().equals(descriptor().id())) return java.util.Optional.empty();
+        var parsed=new com.github.javaparser.JavaParser(new com.github.javaparser.ParserConfiguration()
+                .setLanguageLevel(com.github.javaparser.ParserConfiguration.LanguageLevel.JAVA_17)).parse(source);
+        if (!parsed.isSuccessful()) return java.util.Optional.empty();
+        var unit=parsed.getResult().orElseThrow();
+        if (unit.getTypes().size()!=1 || !(unit.getType(0) instanceof com.github.javaparser.ast.body.ClassOrInterfaceDeclaration type)
+                || type.isInterface() || type.getFullyQualifiedName().filter(q->entity.id().equals("jpa.entity:"+q)).isEmpty())
+            return java.util.Optional.empty();
+        var tables=type.getAnnotations().stream().filter(a->a.getName().getIdentifier().equals("Table")).toList();
+        if (tables.size()!=1 || !tables.getFirst().isNormalAnnotationExpr()) return java.util.Optional.empty();
+        var tag=tables.getFirst().asNormalAnnotationExpr();
+        String qualified=tag.getNameAsString();
+        if (qualified.equals("Table")) {
+            var imports=unit.getImports().stream().filter(i->!i.isAsterisk() && i.getName().getIdentifier().equals("Table")).toList();
+            if (imports.size()!=1 || imports.getFirst().isStatic()) return java.util.Optional.empty();
+            qualified=imports.getFirst().getNameAsString();
+        }
+        if (!qualified.equals("jakarta.persistence.Table") && !qualified.equals("javax.persistence.Table"))
+            return java.util.Optional.empty();
+        var names=tag.getPairs().stream().filter(p->p.getNameAsString().equals("name")).toList();
+        if (names.size()!=1 || !names.getFirst().getValue().isStringLiteralExpr()) return java.util.Optional.empty();
+        String name=names.getFirst().getValue().asStringLiteralExpr().getValue();
+        if (!name.matches("[a-zA-Z_][a-zA-Z_0-9]*") || !tableId.equals(
+                "db.table:catalog=@missing;schema=@missing;table=u:"+name.toUpperCase(java.util.Locale.ROOT)))
+            return java.util.Optional.empty();
+        return java.util.Optional.of(new Location(type.getName().getBegin().get().line,tag.getBegin().get().line));
+    }
     /**
      * Feature 377 / ROADMAP #262 — this plugin's OWN documentation, declared on its descriptor.
      *

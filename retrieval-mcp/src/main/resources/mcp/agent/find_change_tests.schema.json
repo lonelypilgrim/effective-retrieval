@@ -1,0 +1,141 @@
+{
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "maxBytes": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 32768,
+        "default": 8192
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "default": 8
+      },
+      "owner": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "signature": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "Include the name as in save(int)."
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "Exact Java production method ID. Always include name."
+      },
+      "path": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "description": "Relative declaration path. Pair with line."
+      },
+      "cursor": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "line": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "One-based declaration name line. Pair with path."
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "status"
+    ],
+    "properties": {
+      "status": {
+        "enum": [
+          "error",
+          "verified",
+          "ambiguous",
+          "no_target",
+          "no_sites",
+          "unsupported_proof",
+          "no_confirmed_test"
+        ]
+      },
+      "error": {
+        "type": "string"
+      },
+      "next": {
+        "type": "string"
+      },
+      "choices": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "truncated": {
+        "type": "boolean"
+      },
+      "untrusted": {
+        "type": "boolean"
+      },
+      "target": {
+        "type": "object"
+      },
+      "cursor": {
+        "type": "string"
+      },
+      "coverage": {
+        "type": "string"
+      },
+      "generation": {
+        "type": "string"
+      },
+      "unresolvedCount": {
+        "type": "integer"
+      },
+      "excludedSourceTexts": {
+        "type": "integer"
+      },
+      "execution": {
+        "enum": [
+          "unknown"
+        ]
+      },
+      "dispatch": {
+        "enum": [
+          "unknown"
+        ]
+      },
+      "paths": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "suggestionsTruncated": {
+        "type": "boolean"
+      },
+      "suggestions": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}
