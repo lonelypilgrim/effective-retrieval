@@ -1,0 +1,102 @@
+{
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "health": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "baseline": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "root",
+          "config",
+          "generation"
+        ],
+        "properties": {
+          "root": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "config": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "generation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      }
+    },
+    "dependentRequired": {
+      "baseline": [
+        "health"
+      ]
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "oneOf": [
+      {
+        "required": [
+          "error"
+        ]
+      },
+      {
+        "required": [
+          "root",
+          "build",
+          "tools",
+          "model",
+          "freshness"
+        ]
+      }
+    ],
+    "properties": {
+      "error": {
+        "type": "string"
+      },
+      "root": {
+        "type": "string"
+      },
+      "build": {
+        "type": "string"
+      },
+      "plugins": {
+        "type": "object"
+      },
+      "model": {
+        "type": "string"
+      },
+      "tools": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "freshness": {
+        "enum": [
+          "FRESH",
+          "MISSING",
+          "STALE",
+          "UNKNOWN"
+        ]
+      },
+      "generation": {
+        "type": "string"
+      },
+      "degradedExtraction": {
+        "type": "boolean"
+      },
+      "health": {
+        "type": "object"
+      }
+    }
+  }
+}

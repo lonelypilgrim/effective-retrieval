@@ -44,7 +44,7 @@ final class IncomingEvidence {
     private static final int MIB = 1024 * 1024;
     private static final Set<String> LINK_FIELDS = Set.of("sourcePath", "candidateCount", "candidateIds",
             "targetPrecision", "resolutionStrategy", "invocationForm", "targetResolution", "callKind");
-    private record FileProof(String hash, Set<String> ids, List<Link> raw) {}
+    record FileProof(String hash, Set<String> ids, List<Link> raw) {}
     private record Key(Path root, String generation, String graphHash, String cacheHash) {}
     private record Publication(Key key, GraphSnapshot snapshot, Map<String, FileProof> files) {}
     private Publication cached;
@@ -89,28 +89,7 @@ final class IncomingEvidence {
             check(!generation.isBlank() && ids.isEmpty() == inventory && ids.size() <= 800
                     && new HashSet<>(ids).size() == ids.size() && ids.stream().noneMatch(String::isBlank));
             check(inventory || relation == null || !relation.isBlank() && ids.size() == 1);
-            Path dir = root.resolve(".effective-retrieval");
-            check(dir.toRealPath().equals(dir));
-            Path graph = dir.resolve("graph-snapshot.json");
-            Path facts = FileFactCache.cachePath(dir);
-            Key key = new Key(root, generation, digest(graph), digest(facts));
-            // Keep the accepted hashes even if a refusal evicts the decoded publication.
-            if (accepted != null && root.equals(accepted.root) && generation.equals(accepted.generation)) {
-                check(key.equals(accepted));
-            }
-            if (cached == null || !key.equals(cached.key)) {
-                cached = null;
-                long links = validateGraph(graph, generation);
-                var files = fileProofs(facts, generation);
-                // An ordinary cache can hold earlier bytes with matching mtime, size and headers.
-                store.invalidate();
-                GraphSnapshot snapshot = store.load(graph);
-                // The ordinary loader drops dangling links and combines duplicate triples.
-                check(snapshot.linkCount() == links);
-                check(generation.equals(snapshot.artifactGenerationId()) && generation.equals(snapshot.graphGenerationId()));
-                check(key.graphHash.equals(digest(graph)) && key.cacheHash.equals(digest(facts)));
-                cached = new Publication(key, snapshot, files);
-            }
+            load(root,store,generation);
             byte[] result;
             try {
                 result = project(cached, ids, relation, incremental, true);
@@ -118,7 +97,7 @@ final class IncomingEvidence {
                 // Optional hashes must never displace a previously deliverable reference.
                 result = project(cached, ids, relation, incremental, false);
             }
-            accepted = key;
+            accepted = cached.key;
             return result;
         } catch (Exception invalid) {
             cached = null;
@@ -126,7 +105,100 @@ final class IncomingEvidence {
         }
     }
 
-    private static String digest(Path path) throws Exception {
+    private void load(Path root, GraphSnapshotStore store, String generation) throws Exception {
+        Path dir = root.resolve(".effective-retrieval");
+        check(dir.toRealPath().equals(dir));
+        Path graph = dir.resolve("graph-snapshot.json");
+        Path facts = FileFactCache.cachePath(dir);
+        Key key = new Key(root, generation, digest(graph), digest(facts));
+        // Keep the accepted hashes even if a refusal evicts the decoded publication.
+        if (accepted != null && root.equals(accepted.root) && generation.equals(accepted.generation)) {
+            check(key.equals(accepted));
+        }
+        if (cached == null || !key.equals(cached.key)) {
+            cached = null;
+            long links = validateGraph(graph, generation);
+            var files = fileProofs(facts, generation, null);
+            // An ordinary cache can hold earlier bytes with matching mtime, size and headers.
+            store.invalidate();
+            GraphSnapshot snapshot = store.load(graph);
+            // The ordinary loader drops dangling links and combines duplicate triples.
+            check(snapshot.linkCount() == links);
+            check(generation.equals(snapshot.artifactGenerationId()) && generation.equals(snapshot.graphGenerationId()));
+            check(key.graphHash.equals(digest(graph)) && key.cacheHash.equals(digest(facts)));
+            cached = new Publication(key, snapshot, files);
+        }
+    }
+
+    synchronized View typed(Path root,GraphSnapshotStore store,String generation,boolean incremental) {
+        try {
+            load(root,store,generation);
+            accepted=cached.key;
+            return new View(cached,incremental);
+        } catch(Exception invalid) {
+            cached=null;
+            throw new IllegalArgumentException("evidence_unavailable");
+        }
+    }
+
+    static final class View {
+        static void claim(Set<String> ids,String id) {
+            check(ids.add(id));
+            if(ids.size()>20000) throw new LocalEmbeddings.Failure("input_limit");
+        }
+        Set<String> claimed(String kind) {
+            var ids=new HashSet<String>();
+            for(var file:pub.files.values()) for(String id:file.ids)
+                if (id.startsWith(kind+":")) claim(ids,id);
+            return ids;
+        }
+        List<Link> service(String id,String relation,boolean outgoing) {
+            return traverse(id,relation,10_000,outgoing,false,true);
+        }
+        private final Publication pub;
+        private final boolean incremental;
+        private View(Publication pub,boolean incremental) {
+            this.pub=pub;
+            this.incremental=incremental;
+        }
+        Iterable<Artifact> artifacts() { return pub.snapshot.artifacts(); }
+        boolean contains(String id) { return pub.snapshot.artifact(id).isPresent(); }
+        Artifact artifact(String id) {
+            Artifact a=pub.snapshot.artifact(id).orElseThrow(IllegalArgumentException::new);
+            var proof=pub.files.get(a.sourceLocation());
+            check(proof!=null && proof.ids.contains(id) && proof.hash.matches("sha256:[0-9a-f]{64}"));
+            return a;
+        }
+        List<Link> incoming(String id,String relation) {
+            return incoming(id,relation,10_000);
+        }
+        private List<Link> incoming(String id,String relation,long cap) {
+            return traverse(id,relation,cap,false,false);
+        }
+        List<Link> outgoing(String id,String relation,boolean raw) {
+            return traverse(id,relation,10_000,true,raw);
+        }
+        private List<Link> traverse(String id,String relation,long cap,boolean outgoing,boolean raw) {
+            return traverse(id,relation,cap,outgoing,raw,false);
+        }
+        private List<Link> traverse(String id,String relation,long cap,boolean outgoing,boolean raw,boolean service) {
+            var edges=new ArrayList<Link>();
+            long visited=0, evidence=0;
+            for (Link edge:outgoing?pub.snapshot.linksFrom(id):pub.snapshot.linksTo(id)) {
+                check(++visited<=10_000);
+                if (!relation.equals(edge.type())) continue;
+                check(id.equals(outgoing?edge.sourceId():edge.targetId()) && (evidence+=edge.evidence().size())<=cap);
+                if (raw || !edge.generationId().equals(pub.key.generation)) {
+                    check(raw || incremental || service && "graph-1".equals(edge.generationId()));
+                    confirm(pub.files.get(artifact(edge.sourceId()).sourceLocation()),edge);
+                }
+                edges.add(edge);
+            }
+            return edges;
+        }
+    }
+
+    static String digest(Path path) throws Exception {
         check(Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) && Files.size(path) <= 192L * MIB
                 && ((Number) Files.getAttribute(path, "unix:nlink", LinkOption.NOFOLLOW_LINKS)).intValue() == 1);
         var hash = MessageDigest.getInstance("SHA-256");
@@ -137,10 +209,14 @@ final class IncomingEvidence {
     }
 
     private static JsonParser parser(Path path) throws IOException {
+        return parser(path, 512L * MIB);
+    }
+
+    static JsonParser parser(Path path, long limit) throws IOException {
         var raw = Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS);
         try {
             return JSON.createParser(new FilterInputStream(new GZIPInputStream(raw, 65536)) {
-                long remaining = 512L * MIB;
+                long remaining = limit;
                 @Override public int read(byte[] b, int offset, int len) throws IOException {
                     int n = super.read(b, offset, len);
                     if (n > 0) check((remaining -= n) >= 0);
@@ -228,7 +304,8 @@ final class IncomingEvidence {
         }
     }
 
-    private static Map<String, FileProof> fileProofs(Path facts, String generation) throws IOException {
+    static Map<String, FileProof> fileProofs(Path facts, String generation,
+            java.util.function.BiConsumer<String,String> inventory) throws IOException {
         var files = new HashMap<String, FileProof>();
         try (var p = parser(facts)) {
             check(p.nextToken() == JsonToken.START_OBJECT);
@@ -254,6 +331,10 @@ final class IncomingEvidence {
                         while (p.nextToken() == JsonToken.FIELD_NAME) {
                             String field = p.currentName();
                             p.nextToken();
+                            if (inventory != null && !field.equals("contentHash")) {
+                                p.skipChildren();
+                                continue;
+                            }
                             switch (field) {
                                 case "contentHash" -> hash = p.getValueAsString();
                                 case "artifactIds" -> ids = Set.copyOf(Arrays.asList(p.readValueAs(String[].class)));
@@ -272,7 +353,8 @@ final class IncomingEvidence {
                                 default -> p.skipChildren();
                             }
                         }
-                        files.put(path, new FileProof(hash, ids, raw));
+                        if (inventory != null) inventory.accept(path, hash);
+                        else files.put(path, new FileProof(hash, ids, raw));
                     }
                     check(p.currentToken() == JsonToken.END_OBJECT);
                 } else p.skipChildren();
@@ -353,16 +435,8 @@ final class IncomingEvidence {
                 files.put(path, hash);
             }
         } else if (relation != null) {
-            int visited = 0;
-            for (Link edge : pub.snapshot.linksTo(ids.getFirst())) {
-                check(++visited <= 10_000);
-                if (!relation.equals(edge.type())) continue;
-                check(edge.targetId().equals(ids.getFirst()));
+            for (Link edge : new View(pub,incremental).incoming(ids.getFirst(),relation,Long.MAX_VALUE)) {
                 selected.add(edge.sourceId());
-                if (!edge.generationId().equals(pub.key.generation)) {
-                    check(incremental);
-                    confirm(pub.files.get(pub.snapshot.artifact(edge.sourceId()).orElseThrow().sourceLocation()), edge);
-                }
                 links.add(Map.of("id", edge.id(), "sourceId", edge.sourceId(), "targetId", edge.targetId(),
                         "type", edge.type(), "generationId", edge.generationId(), "confidence", edge.confidence(),
                         "producer", edge.producer(), "fields", fields(edge.fields(), LINK_FIELDS),

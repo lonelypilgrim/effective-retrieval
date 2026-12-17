@@ -7,6 +7,8 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.ServiceLoader;
+import io.effective.retrieval.core.api.plugin.RetrievalPlugin;
 
 /**
  * Feature 398 (T004a) — one indexed, bound project and a real {@link McpToolGateway} over it.
@@ -87,10 +89,15 @@ public final class SchemaConformanceFixture {
     @SuppressWarnings("unchecked")
     public static SchemaConformanceFixture boundTo(Path root) throws Exception {
         writeProject(root);
-        McpRetrievalFacade facade = McpRetrievalFacade.withRuntimeFactory(
-                RetrievalRuntimeFactory.localDefault());
-        McpToolGateway gateway = McpServerMain.gatewayForTier(true, facade,
-                RetrievalRuntimeFactory.localDefault());
+        // F1 intentionally exercises find_unreferenced.no_evidence_producers in no_test mode.
+        // Keep this synthetic catalog independent of test producers added for gateway integration.
+        var plugins = ServiceLoader.load(RetrievalPlugin.class).stream()
+                .map(ServiceLoader.Provider::get)
+                .filter(plugin -> !plugin.descriptor().linkTypes().contains("tests"))
+                .toList();
+        var runtime = RetrievalRuntimeFactory.withPlugins(plugins);
+        McpRetrievalFacade facade = McpRetrievalFacade.withRuntimeFactory(runtime);
+        McpToolGateway gateway = McpServerMain.gatewayForTier(true, facade, runtime);
         gateway.invoke("manage_project_index",
                 Map.of("action", "reindex", "projectRoot", root.toString()));
         AwaitUntil.awaitUntil(() -> {

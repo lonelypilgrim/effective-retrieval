@@ -1,0 +1,101 @@
+{
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "route",
+      "verb"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "route": {
+        "type": "string",
+        "pattern": "^/[A-Za-z0-9_./{}-]{0,511}$",
+        "maxLength": 512
+      },
+      "verb": {
+        "type": "string",
+        "enum": [
+          "GET",
+          "POST",
+          "PUT",
+          "DELETE",
+          "PATCH"
+        ]
+      },
+      "evidencePaths": {
+        "type": "boolean"
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "status",
+      "next"
+    ],
+    "properties": {
+      "status": {
+        "enum": [
+          "candidates",
+          "no_anchor",
+          "no_candidates",
+          "error"
+        ]
+      },
+      "error": {
+        "type": "string"
+      },
+      "next": {
+        "type": "string"
+      },
+      "limits": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "generation": {
+        "type": "string"
+      },
+      "route": {
+        "type": "string"
+      },
+      "verb": {
+        "type": "string"
+      },
+      "handler": {
+        "type": "object"
+      },
+      "endpoint": {
+        "type": "string"
+      },
+      "candidates": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "evidencePaths": {
+        "type": "boolean"
+      },
+      "untrusted": {
+        "type": "boolean"
+      },
+      "dispatch": {
+        "enum": [
+          "unknown"
+        ]
+      },
+      "execution": {
+        "enum": [
+          "unknown"
+        ]
+      },
+      "coverage": {
+        "enum": [
+          "open"
+        ]
+      }
+    }
+  }
+}

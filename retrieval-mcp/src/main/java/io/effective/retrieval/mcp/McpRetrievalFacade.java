@@ -371,6 +371,14 @@ public class McpRetrievalFacade {
      * re-switch to the already-active root returns the current manifest-derived status.
      */
     public RetrievalStatus switchProject(Path projectRoot) {
+        return switchProject(projectRoot, false);
+    }
+
+    RetrievalStatus bindAgent(Path root) {
+        return switchProject(root, true);
+    }
+
+    private RetrievalStatus switchProject(Path projectRoot, boolean readOnly) {
         Objects.requireNonNull(projectRoot, "projectRoot");
         Path root = projectRoot.toAbsolutePath().normalize();
         if (runtimeFactory == null) {
@@ -395,6 +403,7 @@ public class McpRetrievalFacade {
                 boundServices().releaseHandedOut();
             }
         }
+        if (readOnly) return statusReader.manifestDerived(root, null, null).orElseGet(() -> switchFailedStatus(root));
         return manifestDerivedStatus(root);
     }
 

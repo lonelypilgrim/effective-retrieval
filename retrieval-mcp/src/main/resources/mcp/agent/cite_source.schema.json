@@ -1,0 +1,81 @@
+{
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "ref",
+      "role"
+    ],
+    "properties": {
+      "ref": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{32}$"
+      },
+      "role": {
+        "enum": [
+          "declaration",
+          "call",
+          "test",
+          "handler"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "status"
+    ],
+    "properties": {
+      "status": {
+        "enum": [
+          "error",
+          "citation"
+        ]
+      },
+      "error": {
+        "type": "string"
+      },
+      "path": {
+        "type": "string"
+      },
+      "line": {
+        "type": "integer"
+      },
+      "role": {
+        "type": "string"
+      },
+      "generation": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "snippet": {
+        "type": "string"
+      },
+      "next": {
+        "type": "string"
+      },
+      "coverage": {
+        "type": "string"
+      },
+      "execution": {
+        "type": "string"
+      },
+      "dispatch": {
+        "type": "string"
+      },
+      "static": {
+        "type": "boolean"
+      },
+      "untrusted": {
+        "type": "boolean"
+      },
+      "declarationStart": {
+        "type": "integer",
+        "minimum": 1
+      }
+    }
+  }
+}

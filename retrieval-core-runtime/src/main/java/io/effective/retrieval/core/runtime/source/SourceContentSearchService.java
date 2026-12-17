@@ -73,6 +73,16 @@ public final class SourceContentSearchService {
 
     /** Runs the bounded, deterministic literal scan over the project's selected file set. Never throws. */
     public SourceSearchResult search(Path projectRoot, SourceSearchRequest request) {
+        return searchWithin(projectRoot, request, Long.MAX_VALUE, null);
+    }
+
+    public SourceSearchResult searchWithin(Path projectRoot, SourceSearchRequest request, long remaining) {
+        return searchWithin(projectRoot, request, remaining, null);
+    }
+
+    /** Refuse an oversized selected scan and record unreadable or partially scanned candidates. */
+    public SourceSearchResult searchWithin(Path projectRoot, SourceSearchRequest request, long remaining,
+                                           java.util.Set<String> incomplete) {
         if (request.isEmptyQuery()) {
             return empty(emptyQueryDiagnostic());
         }
@@ -93,10 +103,22 @@ public final class SourceContentSearchService {
             return empty(winner == null ? scopeEmptyDiagnostic(request) : excludedByRuleDiagnostic(winner));
         }
 
+        if (remaining != Long.MAX_VALUE || incomplete != null) {
+            try {
+                for (String relative : candidates) {
+                    long size = Files.size(root.resolve(relative));
+                    if (incomplete != null && size > SourceSearchRequest.PER_FILE_BYTE_CAP) incomplete.add(relative);
+                    remaining -= Math.min(size, SourceSearchRequest.PER_FILE_BYTE_CAP);
+                    if (remaining < 0) throw new IllegalArgumentException("profile scan exceeds byte ceiling");
+                }
+            } catch (IOException unavailable) {
+                throw new IllegalArgumentException("profile scan unavailable",unavailable);
+            }
+        }
         List<SourceHit> all = new ArrayList<>();
         int total = 0;
         for (String relativePath : candidates) {
-            total += scanFile(root.resolve(relativePath), relativePath, request, all);
+            total += scanFile(root.resolve(relativePath), relativePath, request, all, incomplete);
         }
         // Candidates are pre-sorted by path; hits within a file are produced in line order — so the full
         // list is already (path, line) ordered. Sort defensively to make the determinism guarantee explicit.
@@ -269,10 +291,11 @@ public final class SourceContentSearchService {
 
     // --- per-file scan ---
 
-    private int scanFile(Path file, String relativePath, SourceSearchRequest request, List<SourceHit> sink) {
+    private int scanFile(Path file, String relativePath, SourceSearchRequest request, List<SourceHit> sink, java.util.Set<String> incomplete) {
         // Feature 149 (D-4): delegate to the shared SourceSlicer primitive.
         SourceSlicer.ReadOutcome outcome = SourceSlicer.read(file, SourceSearchRequest.PER_FILE_BYTE_CAP);
         if (!(outcome instanceof SourceSlicer.ReadOutcome.Ok ok)) {
+            if (incomplete != null) incomplete.add(relativePath);
             return 0; // MISSING (IOException) or BINARY: skip, no hit, no error
         }
         String text = new String(ok.bytes(), StandardCharsets.UTF_8);
@@ -286,6 +309,8 @@ public final class SourceContentSearchService {
                 continue;
             }
             matched++;
+            // Candidates and physical lines are already sorted. Count the rest without retaining unservable snippets.
+            if (sink.size() >= request.maxResults()) continue;
             // Feature 149 (C-1): sliceRange is UNBOUNDED — no maxResponseSize here.
             // The response byte budget stays in bound(), NOT in sliceRange().
             SourceSlicer.SliceResult slice = SourceSlicer.sliceRange(

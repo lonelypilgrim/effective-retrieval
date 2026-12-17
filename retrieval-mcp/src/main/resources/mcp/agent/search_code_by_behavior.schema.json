@@ -1,0 +1,72 @@
+{
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5,
+        "default": 5
+      },
+      "maxBytes": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 32768
+      },
+      "cutoff": {
+        "type": "number",
+        "minimum": -1,
+        "maximum": 1,
+        "description": "Semantic only. Inclusive normalized dot product."
+      },
+      "family": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{32}$",
+        "description": "Semantic only. Repeat the query to expand overloads."
+      },
+      "semanticCursor": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{32}$",
+        "description": "Repeat semantic arguments to continue."
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "status"
+    ],
+    "properties": {
+      "status": {
+        "type": "string"
+      },
+      "error": {
+        "type": "string"
+      },
+      "mode": {
+        "type": "string"
+      },
+      "rows": {
+        "type": "array"
+      },
+      "groups": {
+        "type": "array"
+      },
+      "truncated": {
+        "type": "boolean"
+      },
+      "next": {
+        "type": "string"
+      }
+    }
+  }
+}

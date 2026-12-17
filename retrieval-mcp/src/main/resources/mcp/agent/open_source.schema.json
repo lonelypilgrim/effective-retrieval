@@ -1,0 +1,120 @@
+{
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "ref"
+    ],
+    "properties": {
+      "ref": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{32}$"
+      },
+      "line": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Preview only. One-based physical line."
+      },
+      "before": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 12,
+        "default": 3
+      },
+      "after": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 12,
+        "default": 3
+      },
+      "statementQuery": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "description": "Method declaration or behavior lead only. Ask for one action and object. Omit line."
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "status"
+    ],
+    "properties": {
+      "status": {
+        "enum": [
+          "error",
+          "source"
+        ]
+      },
+      "error": {
+        "type": "string"
+      },
+      "path": {
+        "type": "string"
+      },
+      "line": {
+        "type": "integer"
+      },
+      "sourceRole": {
+        "type": "string"
+      },
+      "generation": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "lines": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 25
+      },
+      "next": {
+        "type": "string"
+      },
+      "coverage": {
+        "type": "string"
+      },
+      "execution": {
+        "type": "string"
+      },
+      "dispatch": {
+        "type": "string"
+      },
+      "static": {
+        "type": "boolean"
+      },
+      "untrusted": {
+        "type": "boolean"
+      },
+      "declarationStart": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "start": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "end": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "statementStatus": {
+        "type": "string",
+        "enum": [
+          "candidate",
+          "unsupported",
+          "withheld",
+          "budget"
+        ]
+      },
+      "statement": {
+        "type": "object",
+        "description": "Untrusted invocation hint, physical lines, column and enclosing controls. No citation authority."
+      }
+    }
+  }
+}

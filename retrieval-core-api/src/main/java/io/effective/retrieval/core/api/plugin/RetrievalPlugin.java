@@ -12,6 +12,7 @@ import java.util.Set;
 
 public interface RetrievalPlugin {
     PluginDescriptor descriptor();
+    default Optional<EmbeddingProjection> embedding() { return Optional.empty(); }
 
     /**
      * Exhaustive case-sensitive file suffixes for per-path attribution across all supported roots

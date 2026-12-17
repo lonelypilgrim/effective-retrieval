@@ -44,7 +44,7 @@ class ProjectRootFlagContractTest {
                 "cluster-for-artifact", "describe-cluster", "list-clusters", "trace", "traverse",
                 "impact", "explain", "trace-boundary-flow", "trace-from-entrypoint",
                 "trace-from-table", "find-unreferenced", "smells", "check-facts",
-                "explain-stack-trace", "status",
+                "explain-stack-trace", "status", "agent-lookup", "agent-project",
                 "structural-search", "resolve"}) { // Feature 272/292/321: reads the bound indexed workspace.
             map.put(name, Classification.REJECTS_WORKSPACE);
         }
@@ -72,13 +72,13 @@ class ProjectRootFlagContractTest {
                 .containsExactlyInAnyOrderElementsOf(roster);
         // Feature 267: the `workflow` command retired -> 35; Feature 272: + structural-search -> 36;
         // Feature 292: + resolve -> 37; Feature 321: + check-facts -> 38; Feature 370: + mcp-trace -> 39.
-        assertThat(roster).hasSize(40);
+        assertThat(roster).hasSize(42);
         assertThat(CLASSIFICATION.values())
                 .filteredOn(c -> c == Classification.HONORS).hasSize(11);
         assertThat(CLASSIFICATION.values())
                 .filteredOn(c -> c == Classification.POSITIONAL).hasSize(2);
         assertThat(CLASSIFICATION.values())
-                .filteredOn(c -> c == Classification.REJECTS_WORKSPACE).hasSize(21);
+                .filteredOn(c -> c == Classification.REJECTS_WORKSPACE).hasSize(23);
         assertThat(CLASSIFICATION.values())
                 .filteredOn(c -> c == Classification.REJECTS_GENERIC).hasSize(6);
     }

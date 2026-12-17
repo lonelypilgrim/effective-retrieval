@@ -80,6 +80,8 @@ public final class CliControlCapture {
         DRIVERS.put("snapshot", new String[] {"status"});
         DRIVERS.put("source-search", new String[] {"greet"});
         DRIVERS.put("status", new String[] {});
+        DRIVERS.put("agent-lookup", new String[] {"{}"});
+        DRIVERS.put("agent-project", new String[] {});
         DRIVERS.put("structural-search", new String[] {"--kind", "java.class"});
         DRIVERS.put("switch-project", new String[] {"/tmp/er-401-no-such-root"});
         DRIVERS.put("test-coverage", new String[] {ID});

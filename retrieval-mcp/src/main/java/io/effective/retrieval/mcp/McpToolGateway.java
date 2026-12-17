@@ -33,6 +33,26 @@ public class McpToolGateway {
         handlers.put(descriptor.name(), new Handler(descriptor, handler));
     }
 
+    private Runnable sessionReset = () -> {};
+    void onInitialize(Runnable reset) { sessionReset=reset; }
+    void initializeSession() { sessionReset.run(); }
+
+    private boolean selected;
+
+    boolean selected() { return selected; }
+
+    void select(List<String> names) {
+        var chosen = new LinkedHashMap<String, Handler>();
+        for (String name : names) {
+            if (!handlers.containsKey(name) || chosen.put(name, handlers.get(name)) != null)
+                throw new IllegalArgumentException("Invalid ER_MCP_TOOLS selection");
+        }
+        if (!chosen.containsKey("read_cached_result")) maddContext = null;
+        handlers.clear();
+        handlers.putAll(chosen);
+        selected = true;
+    }
+
     public void registerSearchArtifacts(SearchArtifactsTool tool) {
         register(tool.descriptor(), tool::handle);
     }

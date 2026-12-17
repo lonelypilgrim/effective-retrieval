@@ -169,7 +169,7 @@ public class McpServerMain {
      */
     static McpToolGateway defaultGateway(java.util.function.Function<String, String> environment, PrintStream err) {
         RetrievalRuntimeFactory runtimeFactory = RetrievalRuntimeFactory.localDefault();
-        return gateway(defaultFacade(environment, err, runtimeFactory), runtimeFactory);
+        return AgentCatalog.gateway(environment, err, runtimeFactory);
     }
 
     /** The production facade {@link #defaultGateway()} serves: its index execution comes from the environment. */
@@ -1612,7 +1612,7 @@ public class McpServerMain {
         result.put("protocolVersion", "2024-11-05");
         result.put("serverInfo", serverInfo);
         result.put("capabilities", Map.of("tools", Map.of("listChanged", false)));
-        result.put("instructions", AgentInstructions.text(observed));
+        result.put("instructions", AgentCatalog.instructions(gateway, observed));
         return result;
     }
 

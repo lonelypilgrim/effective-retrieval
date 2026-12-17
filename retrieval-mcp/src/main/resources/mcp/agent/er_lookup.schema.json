@@ -1,0 +1,104 @@
+{
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "mode": {
+        "enum": [
+          "auto",
+          "file",
+          "literal",
+          "symbol",
+          "description"
+        ],
+        "default": "auto"
+      },
+      "fileMatch": {
+        "enum": [
+          "auto",
+          "exact",
+          "partial",
+          "glob",
+          "indexed"
+        ]
+      },
+      "fileCursor": {
+        "type": "string",
+        "maxLength": 96
+      },
+      "sourceScope": {
+        "type": "string",
+        "description": "Explicit literal mode only. Relative Java file or directory, or . for all Java."
+      },
+      "sourceCursor": {
+        "type": "string",
+        "maxLength": 96
+      },
+      "expandMatch": {
+        "type": "string",
+        "maxLength": 96,
+        "description": "Repeat scoped search with a row token to include context."
+      },
+      "minScore": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "Description leads only."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20
+      },
+      "maxBytes": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 32768
+      },
+      "references": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "With explicit file (preview) or symbol (declaration) and query only. Optional maxBytes 1024–4096. Requires a selected reference consumer."
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "status"
+    ],
+    "properties": {
+      "status": {
+        "type": "string"
+      },
+      "error": {
+        "type": "string"
+      },
+      "mode": {
+        "type": "string"
+      },
+      "rows": {
+        "type": "array"
+      },
+      "groups": {
+        "type": "array"
+      },
+      "truncated": {
+        "type": "boolean"
+      },
+      "next": {
+        "type": "string"
+      }
+    }
+  }
+}

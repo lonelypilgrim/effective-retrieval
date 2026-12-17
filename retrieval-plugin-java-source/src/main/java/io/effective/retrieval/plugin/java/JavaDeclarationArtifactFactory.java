@@ -183,7 +183,7 @@ public class JavaDeclarationArtifactFactory {
         // (its canonical-constructor signature), mirroring java.method/java.constructor.
         if (type instanceof RecordDeclaration record) {
             fields.put(JavaArtifactFields.PARAMETER_TYPES,
-                    record.getParameters().stream().map(this::parameterTypeForSignature).toList());
+                    record.getParameters().stream().map(JavaDeclarationArtifactFactory::parameterTypeForSignature).toList());
         }
         // Feature 241 (T037/FR-006b/FR-009): merge ASM bytecode facts ADDITIVELY. Source-derived
         // SUPERCLASS/INTERFACES/ANNOTATIONS are already set above and are NEVER overwritten (source wins).
@@ -237,7 +237,7 @@ public class JavaDeclarationArtifactFactory {
     }
 
     private Artifact methodArtifact(String typeFqn, MethodDeclaration method) {
-        List<String> parameterTypes = method.getParameters().stream().map(this::parameterTypeForSignature).toList();
+        List<String> parameterTypes = method.getParameters().stream().map(JavaDeclarationArtifactFactory::parameterTypeForSignature).toList();
         Map<String, Object> fields = baseMemberFields(typeFqn, method);
         fields.put(JavaArtifactFields.RETURN_TYPE, normalizeType(method.getType().asString()));
         // Feature 272: the flat erased parameter-type FQN list (additive; the rich PARAMETERS stays).
@@ -290,7 +290,7 @@ public class JavaDeclarationArtifactFactory {
     }
 
     private Artifact constructorArtifact(String typeFqn, ConstructorDeclaration constructor) {
-        List<String> parameterTypes = constructor.getParameters().stream().map(this::parameterTypeForSignature).toList();
+        List<String> parameterTypes = constructor.getParameters().stream().map(JavaDeclarationArtifactFactory::parameterTypeForSignature).toList();
         Map<String, Object> fields = baseMemberFields(typeFqn, constructor);
         fields.put(JavaArtifactFields.PARAMETER_TYPES, parameterTypes);
         fields.put(JavaArtifactFields.PARAMETERS, parameters(constructor.getParameters()));
@@ -303,7 +303,7 @@ public class JavaDeclarationArtifactFactory {
     }
 
     private Artifact compactConstructorArtifact(String typeFqn, RecordDeclaration record, CompactConstructorDeclaration constructor) {
-        List<String> parameterTypes = record.getParameters().stream().map(this::parameterTypeForSignature).toList();
+        List<String> parameterTypes = record.getParameters().stream().map(JavaDeclarationArtifactFactory::parameterTypeForSignature).toList();
         Map<String, Object> fields = baseMemberFields(typeFqn, constructor);
         fields.put(JavaArtifactFields.PARAMETER_TYPES, parameterTypes);
         fields.put(JavaArtifactFields.PARAMETERS, parameters(record.getParameters()));
@@ -618,7 +618,7 @@ public class JavaDeclarationArtifactFactory {
         return result;
     }
 
-    private String parameterTypeForSignature(Parameter parameter) {
+    static String parameterTypeForSignature(Parameter parameter) {
         String type = normalizeType(parameter.getType().asString());
         return parameter.isVarArgs() ? type + "..." : type;
     }
