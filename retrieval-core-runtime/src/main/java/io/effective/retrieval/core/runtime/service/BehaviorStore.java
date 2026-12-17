@@ -14,7 +14,7 @@ import static java.nio.file.StandardOpenOption.*;
 import static io.effective.retrieval.core.runtime.service.LinuxSourceGuard.require;
 
 /** Each operation owns an independent directory descriptor and a nonblocking flock. */
-final class BehaviorStore {
+final class BehaviorStore implements EmbeddingRuntime.Lease {
     static final String MARKER="er-v2.owner",ACTIVE="er-v2.active",PENDING="er-v2.pending";
     private static final Set<String> NAMES=Set.of(MARKER,ACTIVE,PENDING);
     private final Path root,home;
@@ -23,6 +23,10 @@ final class BehaviorStore {
     private final String marker;
     private String observed;
     private boolean checked;
+    private Thread owner;
+    private void requireLease() {
+        if (Thread.currentThread()!=owner) throw new Failure("invalid_store");
+    }
 
     interface Use<T> {T apply(BehaviorStore store) throws Exception;}
     static void initialize(Path root,Path home) {
@@ -46,7 +50,10 @@ final class BehaviorStore {
                     var store=new BehaviorStore(root,home,dir,guard,project,base);
                     if(create) store.write(MARKER,store.marker.getBytes(UTF_8));
                     store.validate();
-                    T result=use.apply(store);
+                    T result;
+                    store.owner=Thread.currentThread();
+                    try {result=use.apply(store);}
+                    finally {store.owner=null;}
                     if (!store.checked) store.validate();
                     return result;
                 } finally {guard.unlock(dir);}
@@ -70,7 +77,8 @@ final class BehaviorStore {
         return "ER-V2 "+LocalEmbeddings.hash(id.toString());
     }
     // Check the active file before the final source and grant checks, while both watches are alive.
-    void finishRead() {
+    public void finishRead() {
+        requireLease();
         try {validate(); checked=true;}
         catch(IOException | RuntimeException e) {throw new Failure("invalid_store");}
     }
@@ -110,7 +118,8 @@ final class BehaviorStore {
         if(Files.notExists(dir.path().resolve(ACTIVE),LinkOption.NOFOLLOW_LINKS)) return "";
         return FileFactCache.contentHash(read(ACTIVE,BehaviorSnapshot.MAX));
     }
-    BehaviorSnapshot load() throws IOException {
+    public BehaviorSnapshot load() throws IOException {
+        requireLease();
         if(Files.notExists(dir.path().resolve(ACTIVE),LinkOption.NOFOLLOW_LINKS)) {
             observed="";
             return null;
@@ -119,18 +128,20 @@ final class BehaviorStore {
         observed=FileFactCache.contentHash(bytes);
         return BehaviorSnapshot.decode(bytes);
     }
-    String binding() {return observed;}
+    public String binding() {requireLease(); return observed;}
     private void sync() throws IOException {
         try(var stream=FileChannel.open(dir.path(),READ)) {stream.force(true);}
     }
-    void purge() throws IOException {
+    public void purge() throws IOException {
+        requireLease();
         validate();
         Files.deleteIfExists(dir.path().resolve(PENDING));
         Files.deleteIfExists(dir.path().resolve(ACTIVE));
         observed="";
         sync();
     }
-    void publish(BehaviorSnapshot snapshot,Runnable check) throws IOException {
+    public void publish(BehaviorSnapshot snapshot,Runnable check) throws IOException {
+        requireLease();
         byte[] data=snapshot.encode();
         validate();
         check.run();

@@ -54,15 +54,17 @@ final class ServicePage {
         for(int i=0;i<fields.length;i+=2) row.put((String)fields[i],fields[i+1]);
         return row;
     }
-    Map<String,Object> finish(String status) {
+    Map<String,Object> finish(String status) { return finish(status,Map.of()); }
+    Map<String,Object> finish(String status,Map<String,Object> args) {
         data.put("status",status);
         data.put("next",status.equals("candidates")?"Inspect active wiring and repository configuration.":
                 "Check route, method and handler in trace_boundary_flow.");
-        while(AgentLookup.size(data)>32768) {
+        var response=GraphEvidence.describe(args,data);
+        while(AgentLookup.size(response)>32768) {
             if (candidates.size()<=1) return AgentLookup.error("response_limit","Inspect individual handlers and callers.");
             candidates.removeLast();
             limits.add("bytes");
         }
-        return data;
+        return response;
     }
 }

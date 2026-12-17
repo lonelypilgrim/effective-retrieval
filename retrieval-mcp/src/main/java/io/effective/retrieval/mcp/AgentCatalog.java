@@ -16,6 +16,11 @@ public final class AgentCatalog {
 
     static McpToolGateway gateway(Function<String,String> environment, java.io.PrintStream err,
                                   RetrievalRuntimeFactory runtimeFactory) {
+        return gateway(environment,err,runtimeFactory,false);
+    }
+
+    static McpToolGateway gateway(Function<String,String> environment, java.io.PrintStream err,
+                                  RetrievalRuntimeFactory runtimeFactory,boolean behaviorSuppressed) {
         var facade = McpServerMain.defaultFacade(environment, err, runtimeFactory);
         String tier = environment.apply("ER_MCP_TOOL_TIER");
         String selection = environment.apply("ER_MCP_TOOLS");
@@ -23,7 +28,7 @@ public final class AgentCatalog {
             throw new IllegalArgumentException("Invalid ER_MCP_TOOL_TIER");
         var gateway = McpServerMain.gatewayForTier(McpServerMain.advancedTier(tier), facade, runtimeFactory);
         if (selection != null)
-            configure(gateway, selection, environment.apply("EFFECTIVE_RETRIEVAL_ROOT"), runtimeFactory, facade,environment);
+            configure(gateway, selection, environment.apply("EFFECTIVE_RETRIEVAL_ROOT"), runtimeFactory, facade,environment,behaviorSuppressed);
         return gateway;
     }
 
@@ -31,11 +36,20 @@ public final class AgentCatalog {
         if (gateway == null || !gateway.selected()) return AgentInstructions.text(observed);
         gateway.initializeSession();
         return "Use tools/list for enabled operations. Verify source before citing a location."
-                + (gateway.descriptorFor("er_project").isPresent() ? " Check the index with er_project." : "");
+                + (gateway.descriptorFor("er_lookup").isPresent() && (gateway.descriptorFor("open_source").isPresent()
+                    || gateway.descriptorFor("cite_source").isPresent()) ?
+                    " File and symbol references require strict checks by default. Request verification=file for file-level evidence." : "")
+                + (gateway.descriptorFor("find_callers").isPresent() || gateway.descriptorFor("navigate_java").isPresent()
+                    || gateway.descriptorFor("find_change_tests").isPresent() || gateway.descriptorFor("trace_service_candidates").isPresent()
+                    ? " For checked locations with indexed resolution use verification=sites. Strict is the default. Coverage remains open." : "")
+                + (gateway.descriptorFor("open_source").isPresent() && gateway.descriptorFor("cite_source").isPresent()
+                    && (gateway.descriptorFor("er_lookup").isPresent() || gateway.descriptorFor("find_callers").isPresent())
+                    ? " Where offered, use inline=true for checked evidence in one response." : "")
+                + (gateway.descriptorFor("er_project").isPresent() ? " Check capabilities and index freshness with er_project." : " Check request errors before drawing conclusions.");
     }
 
     private static void configure(McpToolGateway gateway, String selection, String root,
-                          RetrievalRuntimeFactory factory, McpRetrievalFacade facade,Function<String,String> env) {
+                          RetrievalRuntimeFactory factory, McpRetrievalFacade facade,Function<String,String> env,boolean behaviorSuppressed) {
         // Connect-time async status can recover and persist a dead writer. An explicit catalog
         // has its own guidance and does not need that probe.
         gateway.installStatusSupplier(null);
@@ -68,7 +82,7 @@ public final class AgentCatalog {
                         register(gateway,"navigate_java","Inspect a Java preview fileRef with a method name, or select a JUnit test. Check direct invocations and exact overloads.",nav::navigate);
                         register(gateway,"find_change_tests","Find static direct and one-intermediate JUnit paths to a changed method. Separate suggestions do not prove coverage.",nav::change);
                     }
-                    if (names.contains("find_callers")) register(gateway,"find_callers","Verify incoming direct Java calls by method name. Refine ambiguous choices with id. Scope filters callers. Static evidence only.",callers::callers);
+                    if (names.contains("find_callers")) register(gateway,"find_callers","Verify incoming direct Java calls by method name. Refine ambiguous choices with id. Scope filters callers. Static evidence only. Use inline=true for one site with source and citation.",callers::callers);
                 }
                 if (names.contains("find_usages"))
                     register(gateway,"find_usages","Find literal substrings in current Java text, including comments. Unverified leads only. Works before indexing.",lookup::usages);
@@ -81,7 +95,7 @@ public final class AgentCatalog {
             String schema = "mcp/agent/er_project.schema.json";
             gateway.register(new PluginToolDescriptor("er_project",
                     "Inspect selected project and published index. Use health=true for working file drift.",
-                    schema, schema, 65536, "FAST", List.of(), List.of(), "SUPPORTED", ""), args->session.project(args,behavior));
+                    schema, schema, 65536, "FAST", List.of(), List.of(), "SUPPORTED", ""), args->session.project(args,behavior,behaviorSuppressed));
         }
         gateway.select(names);
     }

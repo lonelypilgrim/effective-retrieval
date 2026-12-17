@@ -121,6 +121,66 @@ class AgentReferenceCatalogTest {
         assertThat(root.resolve(".effective-retrieval")).doesNotExist();
     }
 
+    private JsonNode fileDeclaration() {
+        return call("er_lookup",Map.of("mode","symbol","query","p.A#pay(int)",
+                "references",true,"verification","file"));
+    }
+
+    @Test void singleFileAndStrictDeclarationsHaveDistinctAuthority() throws Exception {
+        Path other=Files.writeString(file.resolveSibling("B.java"),"package p; class B {}\n");
+        index();
+        String strict=proof();
+        var selected=fileDeclaration();
+        var local=token(selected,"declaration");
+        assertThat(selected.path("verification").asText()).isEqualTo("file");
+        assertThat(selected.at("/rows/0/sourceLine").asInt()).isEqualTo(4);
+        assertThat(local).isNotEqualTo(strict);
+        var checked=cite(local,"declaration");
+        evidence(checked);
+        assertThat(checked.path("generation")).isEqualTo(selected.path("generation"));
+        assertThat(checked.path("verification").asText()).isEqualTo("file");
+        assertThat(checked.path("snippet").asText()).isEqualTo(" public void pay(int x) {}");
+        assertThat(checked.path("declarationStart").asInt()).isEqualTo(3);
+        assertThat(checked.path("line").asInt()).isEqualTo(4);
+        var window=open(local);
+        assertThat(window.path("verification").asText()).isEqualTo("file");
+        assertThat(window.path("id").asText()).isEqualTo("java.method:p.A#pay(int)");
+        refused(cite(local,"call"),"stale_reference");
+        refused(call("open_source",Map.of("ref",local,"line",5)),"invalid_request");
+        Files.writeString(other,"package p; class B { int unused; }\n");
+        refused(open(strict),"stale_reference");
+        refused(issue("symbol","p.A#pay(int)"),"tree_incomplete");
+        assertThat(cite(local,"declaration")).isEqualTo(checked);
+        assertThat(open(local)).isEqualTo(window);
+        var stamp=Files.getLastModifiedTime(file);
+        Files.writeString(file,TEXT.replace("int x","int y"));
+        Files.setLastModifiedTime(file,stamp);
+        refused(cite(local,"declaration"),"stale_reference");
+        refused(fileDeclaration(),"tree_incomplete");
+        Files.writeString(file,TEXT);
+        refused(open(local),"stale_reference");
+    }
+
+    @Test void portableCitationsRejectMetadataReplacementAndGenerationChange() throws Exception {
+        index();
+        var original=fileDeclaration();
+        var token=token(original,"declaration");
+        Path graph=root.resolve(".effective-retrieval/graph-snapshot.json");
+        var saved=Files.readAllBytes(graph);
+        Files.write(graph,new byte[]{32},StandardOpenOption.APPEND);
+        refused(open(token),"stale_reference");
+        Files.write(graph,saved);
+        refused(cite(token,"declaration"),"stale_reference");
+        var fresh=token(fileDeclaration(),"declaration");
+        index();
+        refused(open(fresh),"stale_reference");
+        assertThat(fileDeclaration().path("generation")).isNotEqualTo(original.path("generation"));
+        var newest=token(fileDeclaration(),"declaration");
+        Files.createLink(root.resolve("linked"),file);
+        refused(cite(newest,"declaration"),"stale_reference");
+        refused(fileDeclaration(),"tree_incomplete");
+    }
+
     @Test void declarationUsesPhysicalMethodNameLine() throws Exception {
         index();
         var page=issue("symbol","p.A#pay(int)");
@@ -549,6 +609,32 @@ class AgentReferenceCatalogTest {
         assertThat(cite(token,"declaration").get("line").asInt()).isEqualTo(4);
         assertThat(open(token)).isEqualTo(plain);
     }
+    @Test void failedFileSelectionCannotEvictIndependentStrictDeclaration() throws Exception {
+        var edge=Files.createDirectory(file.getParent().resolveSibling("edge."));
+        Files.writeString(edge.resolve("B.java"),"package p; public class B { public void other() {} }\n");
+        index();
+        var strict=proof();
+        var before=cite(strict,"declaration");
+        evidence(before);
+        var refused=call("er_lookup",Map.of("mode","symbol","query","p.B#other()",
+                "references",true,"verification","file"));
+        refused(refused,"tree_incomplete");
+        assertThat(cite(strict,"declaration")).isEqualTo(before);
+    }
+
+    @Test void symlinkedPublicationCannotSupportFileProof() throws Exception {
+        index();
+        var checked=token(fileDeclaration(),"declaration");
+        var dir=root.resolve(".effective-retrieval");
+        var moved=Files.move(dir,root.resolve(".moved"));
+        Files.createSymbolicLink(dir,moved);
+        refused(cite(checked,"declaration"),"stale_reference");
+        refused(fileDeclaration(),"selection_unavailable");
+        Files.delete(dir);
+        Files.move(moved,dir);
+        refused(open(checked),"stale_reference");
+    }
+
     @Test void sizeLimitIsBeforePhysicalLineNormalization() throws Exception {
         String text=statementSource("  cache.save(image);").replace("\n","\r\n")+"//";
         String fill=("x".repeat(510)+"\r\n//").repeat(1024);
@@ -559,6 +645,14 @@ class AgentReferenceCatalogTest {
         Files.writeString(root.resolve("retrieval-profile.yml"),"pluginSettings:\n  java-parse:\n    parseMaxFileBytes: 600000\n");
         privateTree();
         index();
+        String local=token(fileDeclaration(),"declaration");
+        var window=open(local);
+        assertThat(window.path("status").asText()).isEqualTo("source");
+        assertThat(window.path("verification").asText()).isEqualTo("file");
+        var portable=hint(local,"save image");
+        assertThat(portable.path("statementStatus").asText()).isEqualTo("unsupported");
+        assertThat(portable.has("statement")).isFalse();
+        assertThat(portable.path("lines")).isEqualTo(window.path("lines"));
         String token=proof();
         var plain=open(token);
         assertThat(plain.get("status").asText()).isEqualTo("source");
@@ -569,5 +663,220 @@ class AgentReferenceCatalogTest {
         assertThat(answer.get("id")).isEqualTo(plain.get("id"));
         assertThat(answer.get("generation")).isEqualTo(plain.get("generation"));
         assertThat(open(token)).isEqualTo(plain);
+    }
+
+    @Test void inlineExactSourceMatchesSeparateReadsAndCitations() throws Exception {
+        index();
+        for(String verification:List.of("strict","file")) {
+            for(String mode:List.of("file","symbol")) {
+                boolean preview=mode.equals("file");
+                String role=preview?"preview":"declaration";
+                var args=new HashMap<String,Object>(Map.of("mode",mode,"inline",true,"verification",verification,
+                        "query",preview?NAME:"p.A#pay(int)"));
+                var page=call("er_lookup",args);
+                var row=page.at("/rows/0");
+                var source=row.get("source");
+                assertThat(page.toString()).doesNotContain("sourceRef");
+                evidence(source);
+                assertThat(source.path("line").asInt()).isEqualTo(preview?1:4);
+                assertThat(source.path("sourceRole").asText()).isEqualTo(role);
+                assertThat(row.has("citation")).isEqualTo(!preview);
+                args.put("references",true);
+                var with=call("er_lookup",args);
+                String ref=token(with,role);
+                assertThat(with.at("/rows/0/source")).isEqualTo(source);
+                assertThat(open(ref)).isEqualTo(source);
+                if(!preview) {
+                    var proof=with.at("/rows/0/citation");
+                    evidence(proof);
+                    assertThat(proof).isEqualTo(row.get("citation")).isEqualTo(cite(ref,role));
+                    assertThat(proof.path("role").asText()).isEqualTo("declaration");
+                    assertThat(proof.path("snippet").asText()).isEqualTo(" public void pay(int x) {}");
+                    assertThat(proof.path("declarationStart").asInt()).isEqualTo(3);
+                    refused(cite(ref,"call"),"stale_reference");
+                } else refused(cite(ref,"declaration"),"stale_reference");
+                args.remove("inline");
+                var ordinary=call("er_lookup",args);
+                assertThat(ordinary.at("/rows/0").has("source")).isFalse();
+                assertThat(open(token(ordinary,role))).isEqualTo(source);
+            }
+        }
+    }
+
+    @Test void inlineLookupChecksSelectionConsumerAndRevision() throws Exception {
+        var preview=Map.<String,Object>of("mode","file","query",NAME,"inline",true);
+        var select=Map.<String,Object>of("mode","symbol","query","p.A#pay(int)","inline",true);
+        for(String tools:List.of("er_lookup","er_lookup,cite_source","er_lookup,open_source")) {
+            g=start(tools);
+            refused(call("er_lookup",select),"references_unavailable");
+            if(tools.contains("open_source")) evidence(call("er_lookup",preview).at("/rows/0/source"));
+            else refused(call("er_lookup",preview),"references_unavailable");
+        }
+        g=start(ALL);
+        index();
+        for(String name:List.of("pay","p.A","p.A#pay(String)"))
+            refused(call("er_lookup",Map.of("mode","symbol","query",name,"inline",true)),"selection_unavailable");
+        refused(call("er_lookup",Map.of("mode","file","query","missing.java","inline",true)),"selection_unavailable");
+        for(String mode:List.of("description","literal","auto","semantic"))
+            refused(call("er_lookup",Map.of("mode",mode,"query","pay","inline",true)),"invalid_request");
+        Files.writeString(file,TEXT.replace("pay","bad"));
+        refused(call("er_lookup",select),"tree_incomplete");
+        refused(call("er_lookup",Map.of("mode","symbol","query","p.A#pay(int)","verification","file","inline",true)),
+                "tree_incomplete");
+    }
+
+    @Test void checkedPairsRefuseChangesInsideDeclarationCallback() throws Exception {
+        index();
+        var factory=RetrievalRuntimeFactory.localDefault();
+        var env=Map.of("EFFECTIVE_RETRIEVAL_ROOT",root.toString());
+        var facade=McpServerMain.defaultFacade(env::get,System.err,factory);
+        var project=AgentCatalog.session(root.toString(),factory,List.of(ALL.split(",")),facade::bindAgent);
+        var lookup=new io.effective.retrieval.core.runtime.service.AgentLookup(project,facade::resolveSymbol,null);
+        for(String scope:List.of("file","strict")) {
+            for(String name:List.of("index-manifest.json","index-publication.json","graph-snapshot.json","fact-cache.json.gz")) {
+                Path p=root.resolve(".effective-retrieval").resolve(name);
+                var contents=Files.readAllBytes(p);
+                var stamp=Files.getLastModifiedTime(p);
+                var calls=new java.util.concurrent.atomic.AtomicInteger();
+                var reader=new io.effective.retrieval.core.runtime.service.AgentReferences(lookup,(id,text,line)->{
+                    var actual=factory.declarationLine(id,text,line);
+                    assertThat(actual).isEqualTo(4);
+                    calls.incrementAndGet();
+                    try {
+                        byte[] changed=contents.clone();
+                        changed[changed.length/2]^=1;
+                        Files.write(p,changed);
+                        Files.setLastModifiedTime(p,stamp);
+                    } catch(java.io.IOException ex) { throw new AssertionError(ex); }
+                    return actual;
+                },true,true,System::nanoTime);
+                try {
+                    var result=reader.lookup(Map.of("inline",true,"references",true,"mode","symbol",
+                            "query","p.A#pay(int)","verification",scope));
+                    assertThat(calls.get()).as(name+scope).isOne();
+                    assertThat(result).containsEntry("error","tree_incomplete").containsOnlyKeys("status","error","next");
+                    assertThat(Files.size(p)).isEqualTo(contents.length);
+                    assertThat(Files.getLastModifiedTime(p)).isEqualTo(stamp);
+                } finally {
+                    Files.write(p,contents);
+                    Files.setLastModifiedTime(p,stamp);
+                    facade.releaseCallScopedBinding();
+                }
+            }
+        }
+    }
+
+    @Test void replacementAndRecoveryRequireNewFileAndStrictGrants() throws Exception {
+        index();
+        var workspace=root.resolve(".effective-retrieval");
+        for (String name:List.of("index-manifest.json","index-publication.json","graph-snapshot.json","fact-cache.json.gz")) {
+            String scoped=token(fileDeclaration(),"declaration");
+            String strict=proof();
+            var metadata=workspace.resolve(name);
+            var stamp=Files.getLastModifiedTime(metadata);
+            var staged=Files.copy(metadata,workspace.resolve("copy"),StandardCopyOption.COPY_ATTRIBUTES);
+            Files.move(staged,metadata,StandardCopyOption.REPLACE_EXISTING);
+            Files.setLastModifiedTime(metadata,stamp);
+            refused(open(scoped),"stale_reference");
+            refused(cite(strict,"declaration"),"stale_reference");
+            evidence(open(token(fileDeclaration(),"declaration")));
+            evidence(cite(proof(),"declaration"));
+        }
+        Path receipt=workspace.resolve("index-publication.json");
+        var first=Files.readAllBytes(receipt);
+        String old=token(fileDeclaration(),"declaration");
+        Files.writeString(file,TEXT+"\n");
+        index();
+        var second=Files.readAllBytes(receipt);
+        assertThat(second).isNotEqualTo(first);
+        refused(open(old),"stale_reference");
+        for(byte[] invalid:List.of(first,new byte[]{'{'})) {
+            String local=token(fileDeclaration(),"declaration");
+            String strict=proof();
+            Files.write(receipt,invalid);
+            refused(open(local),"stale_reference");
+            refused(cite(strict,"declaration"),"stale_reference");
+            refused(fileDeclaration(),"selection_unavailable");
+            Files.write(receipt,second);
+            refused(cite(local,"declaration"),"stale_reference");
+            evidence(open(proof()));
+        }
+        var cache=workspace.resolve("fact-cache.json.gz");
+        var held=Files.move(cache,workspace.resolve("held"));
+        refused(fileDeclaration(),"selection_unavailable");
+        Files.move(held,cache);
+        evidence(cite(token(fileDeclaration(),"declaration"),"declaration"));
+    }
+
+    @Test void unreadableUnrelatedInputNeverSilentlyDowngrades() throws Exception {
+        var other=Files.writeString(file.resolveSibling("Other.java"),"package p; class Other {}");
+        index();
+        var strict=proof();
+        var modes=Map.<String,Object>of("query","p.A#pay(int)","mode","symbol","inline",true);
+        var original=Files.getPosixFilePermissions(other);
+        try {
+            Files.setPosixFilePermissions(other,PosixFilePermissions.fromString("---------"));
+            org.junit.jupiter.api.Assumptions.assumeFalse(Files.isReadable(other),"process bypasses file permissions");
+            org.junit.jupiter.api.Assertions.assertThrows(java.nio.file.AccessDeniedException.class,
+                    () -> Files.readAllBytes(other));
+            refused(open(strict),"stale_reference");
+            refused(cite(strict,"declaration"),"stale_reference");
+            refused(call("er_lookup",modes),"tree_incomplete");
+            evidence(cite(token(fileDeclaration(),"declaration"),"declaration"));
+        } finally {
+            Files.setPosixFilePermissions(other,original);
+        }
+        evidence(call("er_lookup",modes).at("/rows/0/citation"));
+    }
+
+    @Test void groupWritableUnrelatedInputNeverSilentlyDowngrades() throws Exception {
+        var other=Files.writeString(file.resolveSibling("Other.java"),"package p; class Other {}");
+        index();
+        var token=proof();
+        var modes=Map.<String,Object>of("query","p.A#pay(int)","mode","symbol","inline",true);
+        Files.setPosixFilePermissions(other,PosixFilePermissions.fromString("rw-rw----"));
+        refused(open(token),"stale_reference");
+        refused(call("er_lookup",modes),"tree_incomplete");
+        evidence(cite(token(fileDeclaration(),"declaration"),"declaration"));
+        Files.setPosixFilePermissions(other,PosixFilePermissions.fromString("rw-------"));
+        evidence(call("er_lookup",modes).at("/rows/0/citation"));
+        Files.write(file,new byte[]{-1,-2});
+        refused(call("er_lookup",modes),"tree_incomplete");
+        refused(fileDeclaration(),"tree_incomplete");
+    }
+
+    @Test void savedBatchAndMembershipChangesRefusePriorCitationsBeforeRefresh() throws Exception {
+        var other=Files.writeString(file.resolveSibling("Other.java"),"package p; class Other { int v=0; }");
+        index();
+        String local=token(fileDeclaration(),"declaration");
+        var old=proof();
+        var sibling=proof();
+        var time=Files.getLastModifiedTime(other);
+        for(int i=1;i<=8;i++) {
+            Files.writeString(other,"package p; class Other { int v="+i+"; }");
+            Files.setLastModifiedTime(other,time);
+        }
+        refused(cite(old,"declaration"),"stale_reference");
+        evidence(cite(local,"declaration"));
+        Files.writeString(other,"package p; class Other { int v=0; }");
+        Files.setLastModifiedTime(other,time);
+        refused(open(sibling),"stale_reference");
+        evidence(cite(proof(),"declaration"));
+        var renamed=file.resolveSibling("Renamed.java");
+        var prior=proof();
+        Files.move(other,renamed);
+        refused(cite(prior,"declaration"),"stale_reference");
+        refused(issue("symbol","p.A#pay(int)"),"tree_incomplete");
+        index();
+        prior=proof();
+        evidence(open(prior));
+        Files.delete(renamed);
+        refused(cite(prior,"declaration"),"stale_reference");
+        index();
+        prior=proof();
+        Files.writeString(other,"package p; class Other {}");
+        refused(cite(prior,"declaration"),"stale_reference");
+        index();
+        evidence(cite(proof(),"declaration"));
     }
 }

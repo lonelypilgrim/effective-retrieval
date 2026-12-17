@@ -88,6 +88,9 @@ public record AgentLookup(AgentProject project, Function<ResolveSymbolRequest,Re
         try { parsed=parse(request); }
         catch(IllegalArgumentException bad) { return error("invalid_request","Check literal name, bounds and cursor."); }
         try {
+            if (!project.valid()) return error("project_unavailable","Restart with a valid project root.");
+            if (!AgentCapabilities.readable(project.root()))
+                return error("platform_unavailable","Check the project filesystem.");
             var page=new AgentFiles(project,parsed).usages();
             if (project.valid()) return page;
         } catch(IOException | RuntimeException unsafe) {
@@ -114,6 +117,8 @@ public record AgentLookup(AgentProject project, Function<ResolveSymbolRequest,Re
         }
         var unavailable=error("project_unavailable","Restart with a valid project root.");
         if (!project.valid()) return unavailable;
+        if (!AgentCapabilities.readable(project.root()))
+            return error("platform_unavailable","Check the project filesystem.");
         boolean current = r.mode.equals("literal") || r.mode.equals("file") && !r.match.equals("indexed");
         Map<String,Object> reply;
         try {

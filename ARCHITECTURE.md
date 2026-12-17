@@ -13,7 +13,7 @@ for purpose and startup, or [PLUGINS.md](PLUGINS.md) for extension and configura
 | Model | Evidence-backed `Artifact` nodes and typed `Link` edges |
 | Stores | Lucene `FSDirectory` plus immutable, versioned graph snapshots |
 | Delivery | CLI and MCP adapters over shared services |
-| MCP tools | Agent launch **9** plus optional behavior search. Legacy serve core tier **13 tools**; advanced adds **17** = **30 registered**. Explicit selection also offers er_project, er_lookup, open_source, cite_source, find_callers, find_usages, navigate_java, find_change_tests, trace_service_candidates and search_code_by_behavior |
+| MCP tools | Agent launch **up to 9** plus optional behavior search. Legacy serve core tier **13 tools**; advanced adds **17** = **30 registered**. Explicit selection also offers er_project, er_lookup, open_source, cite_source, find_callers, find_usages, navigate_java, find_change_tests, trace_service_candidates and search_code_by_behavior |
 | Configuration | Project-root `retrieval-profile.yml`; no global plugin enable/disable key |
 | Confidence | `EXACT` and `MANUAL` weight 1.0; `INFERRED` 0.85; `HEURISTIC` 0.55 |
 
@@ -310,6 +310,16 @@ and repeats the scan before returning. `EmbeddingDocuments` checks
 Conflicting valid ranges on one artifact are excluded. Duplicate IDs,
 missing input or producer mismatches abort the job.
 
+The internal sealed `EmbeddingRuntime` separates grant authorization, worker
+creation, typed inference sessions and exclusive storage leases from ranking.
+Its only qualified composition is Linux x86-64 with native access. It admits
+no project-supplied code, provider name or model location. No other platform
+has qualified an equivalent sandbox and storage provider. Discovery reads
+no model assets. Store leases reject foreign threads and expire before unlock.
+A failed worker handshake closes the worker. Ordinary retrieval is independent
+of the worker and cache. Explicit purge checks ownership and lock state even
+when a grant has expired or the worker is unavailable.
+
 `QwenWorker` checks the staged bytes of the installed model, launcher and
 eight libraries. It launches a CPU process under prlimit and bubblewrap in
 private PID and network namespaces with read-only system and runtime mounts.
@@ -355,12 +365,54 @@ retains neither queries nor syntax trees. There is no statement citation.
 
 ## 9. Agent Delivery Layer
 
-AgentServerMain requires a canonical root. It supplies nine agent names to
-the existing gateway unless the operator provides a list. A configured
+AgentServerMain requires a canonical root. The default selection uses AgentCapabilities to check the project root. Ordinary and strict hosts get nine deterministic tools. An unsupported filesystem retains diagnostics only. Operator lists remain exact. A configured
 behavior home adds a tenth to the implicit selection. AgentCatalog owns
 registration, BehaviorRouter handles semantic dependencies and the gateway
 enforces the same selection for discovery and invocation. Startup performs
 no inference. Operator indexing and semantic refresh remain separate.
+
+A `PublicationProof` belongs to one synchronous verification pair.
+For a strict inventory or single-file declaration, the first pass decodes
+facts while hashing the same compressed stream, including its suffix.
+It checks that hash against the publication observation and keeps only a
+purpose-bound fingerprint of the successful validation. The second pass
+reads and hashes the publication and source again. The fingerprint must
+match before the answer or any grant can escape. Changes to the receipt,
+manifest, graph, facts or source invalidate this pair. Existing root, link,
+generation and strict native checks remain active. Each follow-up open
+or citation starts a new pair. There is no additional cross-request cache.
+Preview reads have no fact dependency. The independent manifest and graph
+caches retain their own byte checks.
+
+`InlineEvidence` projects a source window and eligible static citation from
+the same immutable observation before the final recheck. An inline selection
+requires the corresponding source consumers. Failed validation or overflow
+discards both results and commits no new grant. The default inline request
+keeps no handle. Explicit handles reuse existing scope and expiration rules.
+Each nested result still has its own 4,096-byte ceiling.
+
+`GraphEvidence` binds each explicit graph query to its observation mode
+and publication. Indexed caller queries read only stored relationships for
+one method ID. In sites mode the same plugins inspect immutable text from
+the files they consume. The response waits for source identity, digest and
+publication checks to repeat successfully. This bounds source work to 2 MiB
+per file and 32 MiB total per observation. It does not validate all resolution
+dependencies. A checked site can coexist with new callers or changed bindings.
+Strict remains the implicit graph mode. Only strict graph answers can mint
+references. Navigation in sites mode accepts a separately checked file preview.
+
+`SourceAccess` separates ordinary local reads from notification and model
+storage. It walks directory handles without following links, checks file
+and parent identity, bounds input and validates on close. Inventory compares
+two samples including identity. Unsupported providers cannot assert current
+health. A future provider must qualify links and replacement handling on
+its own filesystem before enabling reads.
+
+AgentReferences shares a bounded session registry across proof modes.
+Explicit file verification rechecks only the selected source and pins
+publication metadata and artifact membership for a declaration.
+DeclarationAnchorProvider confirms the identifier on issuance and reuse.
+No graph or behavior operation accepts these pins as strict authority.
 
 For legacy serve, the **Core tier has 13 tools** and advanced adds 17 = **30 registered**.
 The registered interfaces group around these service responsibilities:
@@ -444,9 +496,30 @@ access or a failed observation prevents a checked answer.
 
 The root, observed directories, files and publication inputs must be owned by
 the effective user without group or other write bits. Use regular single-link
-files. Limits include 32 levels, 50,000 entries, 2 MiB per Java input, 32 MiB
-total Java source, 16 KiB publication, 16 MiB manifest and 192 MiB each for
+files. Limits include 32 levels, 50,000 entries, 2 MiB per Java input,
+64 MiB streamed Java input per pass, 32 MiB of distinct required Java
+inputs, 16 KiB publication, 16 MiB manifest and 192 MiB each for
 graph and compressed facts. Revalidation costs scale with the observed input.
+Strict full inventory verification hashes every Java input and checks
+UTF-8 and text safety before and after the operation. SourceHistory retains
+at most 4096 relative paths totaling 262144 UTF-16 units per agent project.
+It compares new, changed and missing paths against the last successful pair.
+The key for text safety and window flags includes the path, full Linux stamp
+and freshly computed SHA-256. A same-stamp digest mismatch refuses the
+operation and clears history. Each concurrent pair has a private candidate.
+Overflow disables reuse for the rest of the pair and publishes an empty
+snapshot. Only a successful pair can publish against its original state.
+There is no background watcher between requests. Every strict grant depends
+on the full tree pin. All selected files and publications are checked anew.
+The next strict read coalesces saves without scheduling an index update.
+During the callback, SelectedSources reopens required files under the same
+guard and checks stamps and raw hashes before returning normalized text.
+Repeated access reuses the string on the producer thread only. The loader
+expires before the final scan. Failed selections suppress release even if
+the producer caught the failure. The two scans and materialization can
+read up to 160 MiB of Java inputs per pair. This excludes metadata, plugin
+work and JVM object overhead. Only unsafe text excluded by caller checks
+contributes to excludedSourceTexts. An unrequested file is still verified.
 The guard assumes a trusted stable local filesystem and honest producers.
 Missed watches, unsafe selected text and observed drift prevent release. Events are
 watched during each operation. Restorations with no observable change between

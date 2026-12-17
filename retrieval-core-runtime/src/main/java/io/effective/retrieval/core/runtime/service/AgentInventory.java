@@ -1,12 +1,9 @@
 package io.effective.retrieval.core.runtime.service;
 
-import static java.nio.file.LinkOption.NOFOLLOW_LINKS;
 
 import io.effective.retrieval.core.runtime.index.FileFactCache;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.BasicFileAttributes;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -18,7 +15,8 @@ final class AgentInventory {
     private static final int MAX_FILE = 2 << 20;
     private final Map<String,String> files = new TreeMap<>(), settings = new TreeMap<>();
     private final Map<String,Integer> modules = new TreeMap<>();
-    private int entries, bytes;
+    private final Map<String,SourceAccess.File> observed=new java.util.HashMap<>();
+    private int bytes;
 
     private static void require(boolean value) {
         if (!value) throw new IllegalArgumentException("inventory_incomplete");
@@ -28,46 +26,40 @@ final class AgentInventory {
         return part.startsWith(".") || Set.of("out","target","node_modules","build").contains(part);
     }
 
-    private void walk(Path root, Path dir, int depth, Predicate<String> source, Predicate<String> config)
-            throws IOException {
-        require(depth <= 32);
-        try (var children = Files.newDirectoryStream(dir)) {
-            for (Path file : children) {
-                require(++entries <= 50000);
-                String name = file.getFileName().toString();
-                if (excluded(name)) continue;
-                require(!name.contains("\\") && name.chars().noneMatch(Character::isISOControl));
-                var info = Files.readAttributes(file, BasicFileAttributes.class, NOFOLLOW_LINKS);
-                if (info.isDirectory()) {
-                    walk(root, file, depth + 1, source, config);
-                    continue;
-                }
-                require(info.isRegularFile());
-                boolean selected = source.test(name);
-                if (!selected && !config.test(name)) continue;
-                require(info.size() <= MAX_FILE && (bytes += (int)info.size()) <= (64 << 20)
-                        && Files.getAttribute(file, "unix:nlink", NOFOLLOW_LINKS).equals(1));
-                String path = root.relativize(file).toString();
-                try (var input = Files.newInputStream(file, NOFOLLOW_LINKS)) {
-                    byte[] content = input.readNBytes((int)info.size()+1);
-                    require(content.length == info.size());
-                    (selected ? files : settings).put(path, FileFactCache.contentHash(content));
-                }
-                if (selected) {
-                    int cut = path.startsWith("src/") ? 0 : path.indexOf("/src/");
-                    if (cut < 0) cut = path.lastIndexOf('/');
-                    modules.merge(cut <= 0 ? "." : path.substring(0,cut), 1, Integer::sum);
-                    require(modules.size() <= 64);
-                }
+    private void walk(Path root,Predicate<String> source,Predicate<String> config) throws IOException {
+        SourceAccess.walk(root,null,false,(path,file,explicit)->{
+            require(file!=null);
+            String name=file.path().getFileName().toString();
+            boolean selected=source.test(name);
+            if (!selected && !config.test(name)) return;
+            require(observed.put(path,file)==null);
+            require(file.size()<=MAX_FILE && (bytes+=(int)file.size())<=(64<<20));
+            try(var input=file.open(MAX_FILE)) {
+                var content=input.readNBytes((int)file.size()+1);
+                require(content.length==file.size());
+                (selected?files:settings).put(path,FileFactCache.contentHash(content));
             }
-        }
+            if (selected) {
+                int cut=path.startsWith("src/") ? 0 : path.indexOf("/src/");
+                if (cut<0) cut=path.lastIndexOf('/');
+                modules.merge(cut<=0 ? "." : path.substring(0,cut),1,Integer::sum);
+                require(modules.size()<=64);
+            }
+        });
     }
 
     static Map<String,String> published(Path workspace, String generation, Predicate<String> source) throws Exception {
         Path cache = FileFactCache.cachePath(workspace);
-        var hashes = new TreeMap<String,String>();
         var digest = IncomingEvidence.digest(cache);
-        IncomingEvidence.fileProofs(cache, generation, (path, hash) -> {
+        var hashes = inventory(workspace,generation,source,digest);
+        require(digest.equals(IncomingEvidence.digest(cache)));
+        return hashes;
+    }
+
+    static Map<String,String> inventory(Path workspace,String generation,Predicate<String> source,String digest)
+            throws Exception {
+        var hashes = new TreeMap<String,String>();
+        IncomingEvidence.verifiedFacts(FileFactCache.cachePath(workspace), generation, (path, hash) -> {
             boolean skip = false;
             for (String part : path.split("/", -1)) {
                 require(!part.isEmpty() && !part.equals(".") && !part.equals("..") && !part.contains("\\")
@@ -77,18 +69,18 @@ final class AgentInventory {
             if (skip || !source.test(path.substring(path.lastIndexOf('/')+1))) return;
             require(hash != null && hash.matches("sha256:[0-9a-f]{64}") && hashes.size() < 50000);
             hashes.put(path,hash);
-        });
-        require(digest.equals(IncomingEvidence.digest(cache)));
+        },digest);
         return hashes;
     }
 
     static Map<String,Object> compare(Path root, Path workspace, String generation, String identity,
                                       Predicate<String> source, Predicate<String> config) throws Exception {
         var first = new AgentInventory();
-        first.walk(root, root, 0, source, config);
+        first.walk(root,source,config);
         var recorded = published(workspace,generation,source);
         var second = new AgentInventory();
-        second.walk(root, root, 0, source, config);
+        second.walk(root,source,config);
+        require(first.observed.equals(second.observed));
         require(first.files.equals(second.files) && first.settings.equals(second.settings));
         int added = 0, changed = 0;
         for (var entry : first.files.entrySet()) {

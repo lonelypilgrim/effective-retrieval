@@ -625,4 +625,26 @@ class AgentServicePathsTest {
             }
         }
     }
+
+    @Test void scopedRouteIsNeverACurrentBindingClaim() throws Exception {
+        index();
+        var args=new HashMap<>(FULL);
+        args.put("verification","sites");
+        var page=call(args);
+        status(page,"candidates");
+        assertThat(page.path("verification").asText()).isEqualTo("sites");
+        assertThat(page.path("currentComplete").asText()).isEqualTo("unknown");
+        assertThat(page.path("resolution").asText()).isEqualTo("indexed");
+        assertThat(page.path("indexedComplete").asBoolean(true)).isFalse();
+        assertThat(page.path("candidates")).isEqualTo(call(FULL).path("candidates"));
+        assertThat(page.toString()).doesNotContain("sourceRef");
+        Files.writeString(root.resolve("application.properties"),"spring.profiles.active=other");
+        assertThat(call(args)).isEqualTo(page);
+        write("impl","First",IMPL.replace("@Profile(\"do-not-copy\")","@Profile(\"new\")"));
+        refused(call(args),"evidence_unavailable");
+        args.put("verification","indexed");
+        refused(call(args),"invalid_request");
+        args.put("verification","strict");
+        refused(call(args),"evidence_unavailable");
+    }
 }

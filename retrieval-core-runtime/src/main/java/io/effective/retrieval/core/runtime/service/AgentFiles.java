@@ -5,10 +5,8 @@ import java.util.*;
 import java.nio.file.*;
 import java.io.IOException;
 import io.effective.retrieval.core.runtime.output.ResponseJson;
-import static java.nio.file.LinkOption.NOFOLLOW_LINKS;
 import static io.effective.retrieval.core.runtime.service.AgentLookup.*;
 import io.effective.retrieval.core.runtime.index.FileFactCache;
-import java.nio.file.attribute.BasicFileAttributes;
 
 /** One stateless search. Reconstruct ordered hits before accepting any page selector. */
 final class AgentFiles {
@@ -20,11 +18,12 @@ final class AgentFiles {
     private final List<Hit> hits=new ArrayList<>();
     private record Hit(String path,int line,int occurrence) {}
     @FunctionalInterface interface Input {
-        java.io.InputStream open(Path source) throws IOException;
+        java.io.InputStream open(SourceAccess.File source) throws IOException;
     }
     private final Input input;
     private final Map<String,String> selected=new HashMap<>();
-    private int entries,bytes;
+    private final Map<String,SourceAccess.File> observed=new HashMap<>();
+    private int bytes;
     private String stamp;
     private boolean textOnly;
     Map<String,Object> usages() throws IOException {
@@ -33,7 +32,7 @@ final class AgentFiles {
     }
 
     AgentFiles(AgentProject project,Request r) {
-        this(project,r,source -> Files.newInputStream(source,NOFOLLOW_LINKS));
+        this(project,r,source -> source.open(2<<20));
     }
     AgentFiles(AgentProject project,Request r,Input input) {
         this.input=input;
@@ -49,39 +48,21 @@ final class AgentFiles {
         if (!safe) throw new IOException("unsafe scope");
     }
     void preflight() throws IOException {
-        visit(root,0,true,true);
-    }
-    private void visit(Path file,int depth,boolean all,boolean explicit) throws IOException {
-        require(++entries<=50001 && depth<=32);
-        String path=root.relativize(file).toString();
-        if (!path.isEmpty() && !all && AgentInventory.excluded(file.getFileName().toString())) return;
-        var info=Files.readAttributes(file,BasicFileAttributes.class,NOFOLLOW_LINKS);
-        if ((!path.isEmpty() && (!relative(path) || !root.resolve(path).equals(file))) || (!info.isDirectory() &&
-                (!info.isRegularFile() || !Files.getAttribute(file,"unix:nlink",NOFOLLOW_LINKS).equals(1)))) {
-            require(!all && !explicit);
-            warnings.add("unsafe_entry");
-        } else if (info.isDirectory()) {
-            try (var children=Files.newDirectoryStream(file)) {
-                for (Path child:children) visit(child,depth+1,all,false);
-            }
-        } else if (!all) {
-            boolean selected=r.scope()==null || project.source(path);
-            require(!explicit || selected);
-            if (selected) paths.put(path,"");
-        }
+        SourceAccess.walk(root,null,true,(path,file,explicit)->{});
     }
     private void inventory() throws IOException {
-        Path dir=root;
-        int depth=0;
-        if (r.scope()!=null && !r.scope().equals(".")) {
-            require(relative(r.scope()));
-            for (String name:r.scope().split("/")) {
-                require(!AgentInventory.excluded(name) && Files.isDirectory(dir,NOFOLLOW_LINKS));
-                dir=dir.resolve(name);
-                require(++depth<=32 && !Files.isSymbolicLink(dir) && dir.equals(dir.toRealPath()));
+        SourceAccess.walk(root,r.scope(),false,(path,file,explicit)->{
+            if (file==null) {
+                warnings.add("unsafe_entry");
+                return;
             }
-        }
-        visit(dir,depth,false,true);
+            boolean selected=r.scope()==null || project.source(path);
+            require(!explicit || selected);
+            if (selected) {
+                paths.put(path,"");
+                if (r.scope()!=null) observed.put(path,file);
+            }
+        });
     }
 
     private static boolean wildcard(String pattern,String name) {
@@ -125,15 +106,15 @@ final class AgentFiles {
     }
 
     private String read(String path) throws IOException {
-        var source=root.resolve(path);
-        long size=Files.readAttributes(source,BasicFileAttributes.class,NOFOLLOW_LINKS).size();
+        var source=observed.get(path);
+        long size=source.size();
         if (size>(2<<20) || size+bytes>(64<<20)) {
             warnings.add("byte_cap");
             return null;
         }
         try(var stream=input.open(source)) {
             byte[] data=stream.readNBytes((int)size);
-            require(data.length==size && Files.size(source)==size);
+            require(data.length==size);
             bytes+=data.length;
             paths.put(path,FileFactCache.contentHash(data));
             String text=new String(data,UTF_8);

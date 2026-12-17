@@ -35,21 +35,21 @@ public final class LocalEmbeddings {
         return io.effective.retrieval.core.runtime.index.FileFactCache.contentHash(
                 text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
-    private static final String SPACE="qwen:last:1024:unit-f32-v1:"+QwenWorker.ASSETS;
-    static String querySpace() {return hash(SPACE+"\0query\0"+QwenProtocol.PREFIX);}
+    private static final String SPACE=EmbeddingRuntime.space();
+    static String querySpace() {return hash(SPACE+"\0query\0"+EmbeddingRuntime.prefix());}
     static String documentSpace(EmbeddingDocuments provider) {
         var p=provider.projection();
         return hash(SPACE+"\0document\0"+io.effective.retrieval.core.runtime.output.ResponseJson.toJsonRaw(
                 List.of(provider.owner(),p.kind(),p.revision())));
     }
-    interface Read<T> {T apply(ReferenceTree tree,EncoderGrant authority,Runnable check) throws Exception;}
+    interface Read<T> {T apply(ReferenceTree tree,EmbeddingRuntime.Authority authority,Runnable check) throws Exception;}
     static <T> T checked(AgentProject project,Path file,String kind,long millis,BooleanSupplier cancel,Read<T> read) {
-        try(var authority=EncoderGrant.open(project.root(),file,kind,"indexed-java",cancel,millis)) {
+        try(var authority=EmbeddingRuntime.current().authorize(project.root(),file,kind,cancel,millis)) {
             return watched(project,authority,read);
         } catch(Failure f) {throw new Failure(f.getMessage());}
         catch(Exception | LinkageError e) {throw new Failure("unavailable");}
     }
-    static <T> T watched(AgentProject project,EncoderGrant authority,Read<T> read) {
+    static <T> T watched(AgentProject project,EmbeddingRuntime.Authority authority,Read<T> read) {
         var completed=new boolean[1];
         try {
             T value=ReferenceTree.watched(project,null,true,(tree,guard)->{
@@ -72,12 +72,8 @@ public final class LocalEmbeddings {
         catch(Exception | LinkageError e) {throw new Failure(completed[0]?"revoked":"unavailable");}
     }
     static List<Vector> infer(List<String> documents,List<String> queries,Runnable check) {
-        try(var worker=QwenWorker.start(Path.of(System.getProperty("user.home")),Path.of("/tmp"),check)) {
-            var protocol=worker.protocol();
-            protocol.context();
-            var vectors=protocol.encode(documents,queries);
-            worker.alive();
-            return vectors;
+        try(var encoder=new BehaviorEncoder(check)) {
+            return encoder.infer(documents,queries);
         }
     }
     static Result result(String generation,EmbeddingDocuments provider,EmbeddingDocuments.Inventory inventory,List<Vector> vectors) {
@@ -95,7 +91,7 @@ public final class LocalEmbeddings {
     public static Result encode(AgentProject project,RetrievalRuntimeFactory factory,Path grant,String kind,
                                 List<String> queries,long millis,BooleanSupplier cancel) {
         return checked(project,grant,kind,millis,cancel,(tree,authority,check)->{
-            QwenProtocol.limit(queries!=null && queries.size()<=128);
+            if(queries==null || queries.size()>128) throw new Failure("input_limit");
             List<String> questions;
             try {questions=List.copyOf(queries);}
             catch(NullPointerException invalid) {throw new Failure("input_limit");}

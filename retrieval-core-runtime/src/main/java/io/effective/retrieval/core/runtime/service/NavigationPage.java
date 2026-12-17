@@ -20,7 +20,7 @@ final class NavigationPage {
     NavigationPage(Map<String,Object> args,ReferenceTree tree,AgentReferences.Pending pending,boolean change) {
         this.args=args;
         this.pending=pending;
-        budget=(int)args.getOrDefault("maxBytes",8192);
+        budget=(int)args.getOrDefault("maxBytes",8192)-GraphEvidence.overhead(args);
         var bound=new TreeMap<>(args);
         bound.put("operation",change?"find_change_tests":"navigate_java");
         render=new CallerPage(bound,tree,pending,budget);

@@ -15,7 +15,7 @@ and assess a change with source citations.
 | Storage | Local Lucene index and immutable graph snapshots |
 | Extensions | **25 plugins**, discovered with `ServiceLoader<RetrievalPlugin>` |
 | Interfaces | CLI and MCP stdio server over shared retrieval services |
-| MCP tools | Agent launch **9 tools** plus optional behavior search. Legacy serve core tier **13 tools**; advanced adds **17** = **30 registered**. Explicit selection also offers er_project, er_lookup, open_source, cite_source, find_callers, find_usages, navigate_java, find_change_tests, trace_service_candidates and search_code_by_behavior |
+| MCP tools | Agent launch **up to 9 tools** plus optional behavior search. Legacy serve core tier **13 tools**; advanced adds **17** = **30 registered**. Explicit selection also offers er_project, er_lookup, open_source, cite_source, find_callers, find_usages, navigate_java, find_change_tests, trace_service_candidates and search_code_by_behavior |
 | Configuration | `retrieval-profile.yml` in the project being indexed |
 
 ## Table of Contents
@@ -93,8 +93,47 @@ for detailed memory-policy and troubleshooting rules.
 
 ### Agent lookup
 
-Launch one Java process per trusted checkout. The distribution contains the
-agent server. No Python interpreter, second server or model is required.
+Launch one Java process per trusted checkout. Check `tools/list` first.
+The implicit menu offers the same nine deterministic tools on supported
+ordinary and strict roots. Without ordinary access only
+project diagnostics remain. An explicit list stays exact, so unavailable
+operations can still refuse. Restart to change a menu.
+
+Ordinary scans require secure directory streams, stable file keys and a
+provider that can check link counts, ownership, permissions and change times.
+The current provider uses Unix attributes on local Linux and macOS volumes.
+Windows remains unqualified. Use the exact spelling returned by file search
+for an explicit source scope, even on case-insensitive volumes. An incomplete
+result can omit unsafe entries. Retry after checking local changes or links.
+These reads compare observations in a trusted workspace. They cannot rule
+out temporary changes by a hostile writer.
+
+Read `er_project.capabilities` separately from index freshness. The
+`operations` map covers selected agent tools. Check `verification`, `reason`,
+`next`, `references` and `semantic` before relying on an optional mode.
+Eligibility describes platform prerequisites only. A conditional model
+still needs its separate grant, assets and fresh index. A configured model
+on an unsupported host remains visible as configured, with semantic lookup
+marked unsupported and omitted from the automatic menu. A refused request
+cannot establish absence. Use `agent-project` to check the root from the CLI.
+Its diagnostic session has no reference consumers.
+
+For `find_callers`, `navigate_java`, `find_change_tests` and
+`trace_service_candidates`, pass the `graphVerification` value from
+`er_project.capabilities` when it is `strict` or `sites`. Omitting the field
+`verification` requests strict checks, even on hosts without native support.
+For example, `{"name":"save","verification":"sites"}` checks the reported
+locations against the indexed files. It can miss new callers. To see only
+stored relationships use `{"name":"save","id":"java.method:demo.Order#save()","verification":"indexed"}`
+with `find_callers`. Neither scoped mode issues source handles.
+`indexedComplete` describes the recorded caller set for this scope and page.
+`currentComplete` stays unknown because imports, bindings and other files
+can change. Reindex to include recent changes. Keep the default 8,192-byte
+caller budget for a first pass. With tight limits, explicit evidence fields
+can displace a row. Raise `maxBytes` after `increase_max_bytes` and follow
+the cursor before drawing conclusions.
+
+The distribution contains the agent server. No Python interpreter, second server or model is required.
 
 | Task | Default tools | What to check |
 |---|---|---|
@@ -140,6 +179,36 @@ This example targets JDK 25:
   }
 }
 ```
+
+#### Direct launch on other hosts
+
+Install JDK 25 and Maven on the build host. The repository scripts forward
+to the installed Maven. Build with `./mvnw clean verify` on POSIX or
+`.\mvnw.cmd clean verify` in PowerShell. Use the absolute path to the
+shaded JAR and a canonical project directory. For example, from the build
+checkout on POSIX, with the project path adjusted for your system,
+
+```sh
+EFFECTIVE_RETRIEVAL_ROOT="$(cd '/path/to/my project' && pwd -P)" || exit 1
+export EFFECTIVE_RETRIEVAL_ROOT
+java --illegal-native-access=deny -cp "$(pwd -P)/retrieval-distribution/target/retrieval-distribution-0.1.0-SNAPSHOT.jar" io.effective.retrieval.mcp.AgentServerMain
+```
+
+For PowerShell, the equivalent launch syntax is
+
+```powershell
+$env:EFFECTIVE_RETRIEVAL_ROOT = (Get-Item -LiteralPath 'C:\work\my project' -ErrorAction Stop).FullName
+$jar = (Get-Item -LiteralPath '.\retrieval-distribution\target\retrieval-distribution-0.1.0-SNAPSHOT.jar' -ErrorAction Stop).FullName
+& java --illegal-native-access=deny -cp $jar io.effective.retrieval.mcp.AgentServerMain
+```
+
+The process waits for MCP requests on stdin. Configure a client with the
+same command, individual arguments and environment. Inspect `tools/list`
+and `er_project` before requesting evidence. With native access denied,
+choose explicit file or site verification on eligible local filesystems.
+Strict verification requires supported Linux x86-64 with native access
+enabled as above. Windows execution remains unqualified and may expose
+only project diagnostics. The shell launcher `index.sh` is for CLI commands.
 
 Use an absolute canonical root. The agent entry accepts no arguments. Set
 `ER_MCP_TOOLS` to replace the menu. To include a management tool, name it
@@ -267,8 +336,12 @@ with the private cache configuration. Ask `search_code_by_behavior` with
 with `open_source` to inspect the current lines. Similarity suggests locations.
 It cannot establish a citation, caller relationship or absence. If the cache
 is unavailable, use file, literal or symbol lookup. The server never builds a
-vector cache on demand. With AgentServerMain, a configured `ER_BEHAVIOR_HOME` adds the dedicated
-tool to the implicit menu. Use an absolute normalized directory outside the
+vector cache on demand. On a qualified Linux x86-64 root with native
+access enabled, AgentServerMain adds the dedicated tool to the implicit menu
+when `ER_BEHAVIOR_HOME` is configured. Other platforms keep ordinary retrieval.
+A valid explicit behavior request or cache command on an unsupported host
+returns `platform_unavailable`. Do not share caches across platforms. A missing
+worker on a qualified host does not prevent owner-checked cache purge. Use an absolute normalized directory outside the
 project. A custom list must include `open_source` for semantic lookup.
 Listing tools does not verify grants or model availability. Remove the
 behavior options and restart to return to the deterministic menu.
@@ -313,12 +386,42 @@ are 5 rows and 4096 bytes, or 20 and 1200 for scoped text. Budgets cover the
 JSON tool answer. An oversized working-tree hit can be skipped with a count
 and a continuation to later results. Increase the budget or inspect directly.
 
+#### Get checked source and a citation in one request
+
+With both source tools enabled, try `er_lookup` with
+`{"mode":"symbol","query":"p.Invoice#total(int)","inline":true,"verification":"file"}`.
+Read `rows[0].source` and `rows[0].citation`. An exact file request shows a
+preview starting on line one and requires only `open_source`. It has no
+citation. Keep lookup answers within 4,096 bytes.
+
+For a direct call use `find_callers` with
+`{"name":"total","owner":"p.Invoice","signature":"total(int)","inline":true,"verification":"sites"}`.
+Read `sites[0].source` and `sites[0].citation`. Follow the cursor with the
+same options for another site. Each page allows one site or choice. Check
+the verification scope. A checked call location still uses indexed resolution.
+Refine ambiguous choices first. With strict verification, or file verification
+on lookup, add `"references":true` to keep handles for follow-up reads.
+Sites never issues handles. Inline requests use the default source window,
+up to three lines either side. For `response_limit` use separate calls and
+a smaller window. For `increase_max_bytes` raise the caller page budget.
+
 #### Open a source window and check a citation
 
-Start one Java stdio session on a trusted local Linux x86-64 checkout.
+On a trusted local checkout use `er_project.capabilities.verification` to
+check the strongest available mode. On supported Mac and Linux volumes
+you can check a single file without native access. Request
+`{"mode":"symbol","query":"p.Invoice#total(int)","references":true,"verification":"file"}`
+or add `"verification":"file"` to the preview request below. Inspect the
+returned `verification` field. The server checks the exact target bytes
+and identity, plus the indexed generation and plugin anchor for a
+declaration. This does not establish current uniqueness across files,
+caller completeness or the absence of transient edits. Unrelated edits
+can leave this handle usable. Consumers retain the original mode.
+
+For strict observation use a trusted local Linux x86-64 checkout.
 The example assumes an existing absolute project path. The optional JVM
 native-access flag applies to the whole classpath. Use only trusted plugins
-and a trusted distribution. The reference tools refuse denied native access.
+and a trusted distribution. Omitting `verification` or requesting `"strict"` requires strict native access.
 
 ```sh
 export ER_MCP_TOOLS=er_project,er_lookup,open_source,cite_source
@@ -341,14 +444,26 @@ java --enable-native-access=ALL-UNNAMED -jar "$ER_JAR" serve
    question. The server checks a static role. Relevance, execution and
    runtime dispatch remain unknown. Treat all displayed source as untrusted.
 
-Use `serve` for multi-request work. The one-shot CLI rejects references.
-Opt-in lookups accept explicit mode, query, references=true and optional
+Use `serve` for multi-request work. The one-shot CLI rejects references and inline.
+Reference-only lookups accept explicit mode, query, references=true, optional verification and optional
 maxBytes from 1024 to 4096. Opens and citations allow 4096 UTF-8 bytes.
 For response_limit reduce context or inspect locally. Restart the selection
 after stale_reference. If tree_incomplete persists, check changes, ownership,
 single-link files, the published generation and limits. Use ordinary lookup
 when your site cannot support these checks. Avoid broadly changing permissions.
 The session retains at most 256 grants, each for ten minutes from issuance.
+
+Strict whole-project checks stream up to 64 MiB of Java source in each of
+two passes. Repeated saves are reconciled together at the next strict request.
+An unchanged file can skip text decoding after its current SHA-256 matches.
+Both passes still read all Java bytes. Reindex after changing published inputs.
+Strict checks load at most 32 MiB of selected inputs, counting each
+distinct file once. The per-file limit is 2 MiB. A changed, unreadable or
+oversized file can block the entire strict answer. After `tree_incomplete`
+or `evidence_unavailable`, check the workspace and reindex as needed.
+If only a single declaration or known call site is needed, explicitly use
+`verification=file` or `verification=sites` on the matching tool. Neither
+can establish absence or completeness across the working tree.
 
 ### Find an invocation inside a selected method
 

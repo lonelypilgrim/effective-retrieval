@@ -520,4 +520,52 @@ class AgentNavigationCatalogTest {
         var answer=changes("name","save","id",ZERO);
         assertThat(answer.path("suggestionsTruncated").isBoolean()).isTrue();
     }
+
+    @Test void sitesVerifyNavigationAndChangeWithoutGrantAuthority() throws Exception {
+        index();
+        var test=nav("verification","sites","test",ID,"name","save");
+        status(test,"checked_sites");
+        assertThat(test.path("rows").size()).isGreaterThanOrEqualTo(3);
+        assertThat(test.at("/rows/0/line").asInt()).isEqualTo(5);
+        assertThat(test.at("/rows/1/line").asInt()).isEqualTo(7);
+        var change=changes("verification","sites","name","save","id",ZERO);
+        status(change,"checked_sites");
+        assertThat(change.path("paths").size()).isEqualTo(3);
+        for (var page:List.of(test,change)) {
+            assertThat(page.path("verification").asText()).isEqualTo("sites");
+            assertThat(page.path("resolution").asText()).isEqualTo("indexed");
+            assertThat(page.path("currentComplete").asText()).isEqualTo("unknown");
+            assertThat(page.path("indexedComplete").asBoolean(true)).isFalse();
+            assertThat(page.toString()).doesNotContain("sourceRef","sourceRole");
+        }
+        refused(nav("verification","indexed","test",ID),"invalid_request");
+        refused(changes("verification","indexed","name","save","id",ZERO),"invalid_request");
+        var strict=changes("verification","strict","name","save","id",ZERO);
+        assertThat(strict.path("verification").asText()).isEqualTo("strict");
+        assertThat(strict.at("/target/sourceRef").asText()).isNotBlank();
+        Files.writeString(root.resolve(FILE),"package alpha; class ApiTest {}");
+        refused(nav("verification","sites","test",ID),"evidence_unavailable");
+        refused(changes("verification","sites","name","save","id",ZERO),"evidence_unavailable");
+    }
+
+    @Test void selectorRoleAndModeAreBoundAndRechecked() throws Exception {
+        index();
+        String token=call("er_lookup","mode","file","references",true,"query",FILE,"verification","file")
+                .at("/rows/0/sourceRef").asText();
+        String strict=preview(FILE);
+        assertThat(token).matches("[a-f0-9]{32}");
+        var page=nav("verification","sites","fileRef",token,"name","save");
+        status(page,"checked_sites");
+        assertThat(page.path("rows").size()).isPositive();
+        assertThat(page.toString()).doesNotContain("sourceRef");
+        refused(nav("verification","strict","fileRef",token,"name","save"),"stale_reference");
+        refused(nav("verification","sites","fileRef",strict,"name","save"),"stale_reference");
+        refused(nav("verification","sites","fileRef","invalid","name","save"),"invalid_request");
+        var callRef=nav("test",ID,"name","save").at("/rows/1/sourceRef").asText();
+        assertThat(callRef).isNotEmpty();
+        refused(nav("verification","sites","fileRef",callRef,"name","save"),"stale_reference");
+        assertThat(nav("verification","sites","fileRef",token,"name","save")).isEqualTo(page);
+        Files.writeString(root.resolve(FILE),"package alpha; class ApiTest {}");
+        refused(nav("verification","sites","fileRef",token,"name","save"),"stale_reference");
+    }
 }

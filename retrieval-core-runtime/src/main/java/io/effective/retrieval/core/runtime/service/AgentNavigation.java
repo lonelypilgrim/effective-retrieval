@@ -14,9 +14,9 @@ public record AgentNavigation(AgentReferences refs,AgentCallers callers,Retrieva
     public Map<String,Object> change(Map<String,Object> args) { return run(args,true); }
 
     static boolean valid(Map<String,Object> args,boolean change) {
-        if (args.containsKey("scope") || !(args.getOrDefault("limit",8) instanceof Integer n) || n>20) return false;
+        if (!GraphEvidence.valid(args,false) || args.containsKey("scope") || !(args.getOrDefault("limit",8) instanceof Integer n) || n>20) return false;
         if (change) return AgentCallers.valid(args);
-        if (!Set.of("name","test","fileRef","cursor","limit","maxBytes").containsAll(args.keySet())
+        if (!Set.of("name","test","fileRef","cursor","limit","maxBytes","verification").containsAll(args.keySet())
                 || args.containsKey("fileRef") && (!(args.get("fileRef") instanceof String f) || !f.matches("[a-f0-9]{32}"))
                 || !args.containsKey("test") && !(args.containsKey("fileRef") && args.containsKey("name"))) return false;
         var copy=new HashMap<>(args);
@@ -31,7 +31,7 @@ public record AgentNavigation(AgentReferences refs,AgentCallers callers,Retrieva
     private Map<String,Object> run(Map<String,Object> args,boolean change) {
         if (!valid(args,change)) return AgentLookup.error("invalid_request",change?
                 "Use name plus optional method filters.":"Use test or fileRef with name.");
-        return refs.verified((int)args.getOrDefault("maxBytes",8192),(String)args.get("fileRef"),(tree,pending)->{
+        return refs.graph(args,(int)args.getOrDefault("maxBytes",8192),(tree,pending)->{
             var page=new NavigationPage(args,tree,pending,change);
             var walk=new Walk(tree,callers.view(tree),factory.invocationProvider(),factory,page);
             return change?walk.change(args,recommend):walk.navigate(pending.file(),(String)args.get("test"),(String)args.get("name"));

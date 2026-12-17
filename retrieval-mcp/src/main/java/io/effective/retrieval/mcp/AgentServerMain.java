@@ -1,14 +1,14 @@
 package io.effective.retrieval.mcp;
 
 import java.io.*;
+import io.effective.retrieval.core.runtime.service.AgentCapabilities;
+import io.effective.retrieval.core.runtime.service.BehaviorCommand;
+import io.effective.retrieval.core.runtime.service.RetrievalRuntimeFactory;
 import java.nio.file.*;
 import java.util.function.Function;
 
 /** Single-project stdio launcher. All selection and request handling stays in the MCP gateway. */
 public final class AgentServerMain {
-    private static final String DEFAULTS = "er_lookup,find_callers,find_usages,open_source,cite_source,"
-            + "er_project,navigate_java,find_change_tests,trace_service_candidates";
-
     private AgentServerMain() {}
 
     public static void main(String[] args) {
@@ -38,8 +38,14 @@ public final class AgentServerMain {
             if (!store.isAbsolute() || !store.normalize().equals(store)) throw new IllegalArgumentException();
         }
         String requested = env.apply("ER_MCP_TOOLS");
-        String implicit = home == null ? DEFAULTS : DEFAULTS + "," + BehaviorRouter.TOOL;
-        return McpServerMain.defaultGateway(key -> "ER_MCP_TOOLS".equals(key) && requested == null
-                ? implicit : env.apply(key), err);
+        if (requested != null) return McpServerMain.defaultGateway(env,err);
+        if (home != null) BehaviorCommand.options(env);
+        var capabilities=AgentCapabilities.probe(project);
+        String implicit=String.join(",",capabilities.defaults(home!=null));
+        return AgentCatalog.gateway(key -> switch(key) {
+            case "ER_MCP_TOOLS" -> implicit;
+            case "ER_BEHAVIOR_HOME" -> capabilities.strict() ? home : null;
+            default -> env.apply(key);
+        },err,RetrievalRuntimeFactory.localDefault(),home!=null && !capabilities.strict());
     }
 }

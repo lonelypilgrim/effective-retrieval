@@ -130,6 +130,8 @@ class BehaviorRouterTest {
             assertThat(gateway.descriptorFor(action)).isEmpty();
             assertThrows(IllegalArgumentException.class,()->gateway.invoke(action,Map.of()));
         }
+        var inline=json.valueToTree(gateway.invokeBounded("er_lookup",Map.of("mode","semantic","query","save","inline",true)));
+        assertThat(inline.path("error").asText()).isEqualTo("invalid_request");
         var bad=json.valueToTree(gateway.invokeBounded("er_lookup",Map.of("mode","semantic","query","save","minScore",.5)));
         assertThat(bad.path("error").asText()).isEqualTo("invalid_request");
     }

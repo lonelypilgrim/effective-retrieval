@@ -64,6 +64,7 @@ class IncomingEvidenceTest {
 
     @BeforeEach
     void publish() throws IOException {
+        root = root.toRealPath();
         Path workspace = Files.createDirectory(root.resolve(".effective-retrieval"));
         graph = workspace.resolve("graph-snapshot.json");
         cache = FileFactCache.cachePath(workspace);

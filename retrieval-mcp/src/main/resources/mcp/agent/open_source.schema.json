@@ -114,6 +114,12 @@
       "statement": {
         "type": "object",
         "description": "Untrusted invocation hint, physical lines, column and enclosing controls. No citation authority."
+      },
+      "verification": {
+        "enum": [
+          "file"
+        ],
+        "description": "Explicit single-file verification without workspace completeness."
       }
     }
   }

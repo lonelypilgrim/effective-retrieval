@@ -57,17 +57,24 @@ public final class BehaviorCommand {
                 if(!root.isAbsolute() || !root.normalize().equals(root)) throw new Failure("invalid_request");
             } catch(IllegalArgumentException | NullPointerException invalid) {throw new Failure("invalid_request");}
             String command=args[0];
+            if(!Set.of("init","purge","refresh","status","watch","query").contains(command))
+                throw new Failure("invalid_request");
+            var query=command.equals("query") ? parse(args[1]) : null;
+            if(query!=null) {
+                try {BehaviorSearch.Request.parse(query);}
+                catch(Failure invalid) {return BehaviorSearch.failureResponse(invalid);}
+            }
+            var runtime=EmbeddingRuntime.current();
             if(command.equals("init")) {
-                BehaviorStore.initialize(root,opts.home);
+                runtime.initialize(root,opts.home);
                 return Map.of("status","initialized");
             }
             if(command.equals("purge")) {
-                return BehaviorStore.locked(root,opts.home,s->{
+                return runtime.locked(root,opts.home,s->{
                     s.purge();
                     return Map.of("status","purged");
                 });
             }
-            if(!Set.of("refresh","status","watch","query").contains(command)) throw new Failure("invalid_request");
             var factory=RetrievalRuntimeFactory.localDefault();
             var service=factory.create(root);
             try {
@@ -79,10 +86,7 @@ public final class BehaviorCommand {
                 },factory.pluginVersions(),List.of(),s->s.endsWith(".java"),s->false);
                 var index=BehaviorIndex.configured(project,factory,opts.home,opts.partial,opts.threshold);
                 BooleanSupplier stop=Thread.currentThread()::isInterrupted;
-                if(command.equals("query")) {
-                    var request=parse(args[1]);
-                    return new BehaviorSearch(index,null).search(request);
-                }
+                if(query!=null) return new BehaviorSearch(index,null).search(query);
                 if(command.equals("status")) return index.status();
                 if(command.equals("refresh")) return index.refresh(stop);
                 BehaviorBatch.watch(()->System.nanoTime()/1000000,stop,()->publication(project.root()),

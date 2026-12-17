@@ -24,6 +24,14 @@
       },
       "evidencePaths": {
         "type": "boolean"
+      },
+      "verification": {
+        "type": "string",
+        "enum": [
+          "strict",
+          "sites"
+        ],
+        "description": "Default strict. Sites checks locations with indexed resolution only."
       }
     }
   },
@@ -95,6 +103,25 @@
         "enum": [
           "open"
         ]
+      },
+      "verification": {
+        "enum": [
+          "strict",
+          "sites"
+        ]
+      },
+      "currentComplete": {
+        "enum": [
+          "unknown"
+        ]
+      },
+      "resolution": {
+        "enum": [
+          "indexed"
+        ]
+      },
+      "indexedComplete": {
+        "type": "boolean"
       }
     }
   }

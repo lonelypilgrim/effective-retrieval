@@ -30,7 +30,7 @@ final class BehaviorRouter {
             }
         }
         String lookup="mcp/agent/"+(enabled?"semantic_lookup":"er_lookup")+".schema.json";
-        String description="Find a file or literal before indexing. Use symbol for indexed identity, description for ranked leads. Check source before citing.";
+        String description="Find a file or literal before indexing. Use symbol for indexed identity, description for ranked leads. Check source before citing. For an exact file or symbol use inline=true to include source. For file or symbol references use verification=file for a checked file only, otherwise strict.";
         if(enabled) description+=" Use semantic for behavior leads with open_source. Semantic limit 1–5.";
         var behavior=search;
         gateway.register(new PluginToolDescriptor("er_lookup",description,lookup,lookup,32768,"FAST",

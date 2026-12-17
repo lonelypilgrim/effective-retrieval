@@ -15,6 +15,8 @@ import org.junitpioneer.jupiter.DefaultLocale;
  * {@code double}: a tolerance assertion would pass for {@code "0.046"}, {@code "0.0458"} and
  * {@code "0,0458"} alike, which is the parity break FR-026 forbids.
  */
+// The XML parser also consults the JVM locale without participating in Pioneer locks.
+@io.effective.retrieval.core.api.testing.Sequential
 class CompletenessSerializationTest {
 
     @Test
