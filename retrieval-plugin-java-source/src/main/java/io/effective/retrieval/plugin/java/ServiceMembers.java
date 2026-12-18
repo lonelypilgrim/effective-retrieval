@@ -38,9 +38,11 @@ record ServiceMembers(CompilationUnit unit,Predicate<String> exists) {
         var imports=unit.getImports().stream().filter(i->!i.isAsterisk() && i.getName().getIdentifier().equals(name)).toList();
         return imports.size()==1 && !imports.getFirst().isStatic()?imports.getFirst().getNameAsString():null;
     }
-    private String resolve(Type type) {
+    String resolve(Type type) {
         if (type.isPrimitiveType()) return type.asString();
-        String name=type.asString();
+        return resolveName(type.asString());
+    }
+    String resolveName(String name) {
         if (!name.matches("[A-Za-z_$][A-Za-z0-9_$]*") || unit.getPackageDeclaration().isEmpty()
                 || unit.findAll(TypeDeclaration.class).size()>1) return null;
         String imported=singleImport(name);

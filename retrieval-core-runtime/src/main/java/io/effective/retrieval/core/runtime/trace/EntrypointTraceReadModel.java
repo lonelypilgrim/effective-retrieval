@@ -176,7 +176,7 @@ public final class EntrypointTraceReadModel {
         // URL-pattern candidates (spring.endpoint, web.mapping) via the specificity matcher.
         List<UrlSpecificityMatcher.Candidate> urlCandidates = new ArrayList<>();
         for (Artifact artifact : all) {
-            List<String> patterns = stringList(artifact.fields().get("urlPatterns"));
+            List<String> patterns = stringList(storedPatterns(artifact));
             if (!patterns.isEmpty()) {
                 urlCandidates.add(new UrlSpecificityMatcher.Candidate(artifact.id(), patterns));
             }
@@ -538,6 +538,15 @@ public final class EntrypointTraceReadModel {
     }
 
     @SuppressWarnings("unchecked")
+    private static Object storedPatterns(Artifact artifact) {
+        return artifact.fields().get("urlPatterns");
+    }
+
+    /** Check literal membership without the normalization used for ranking. */
+    public static boolean hasLiteralPattern(Artifact artifact, String path) {
+        return storedPatterns(artifact) instanceof List<?> patterns && patterns.contains(path);
+    }
+
     private static List<String> stringList(Object value) {
         if (value instanceof List<?> list) {
             List<String> result = new ArrayList<>();

@@ -152,6 +152,38 @@ Use repeated MCP calls for interactive work. The historical research client's
 batch flags, compact formatting and provider choices are separate from this
 protocol. For single requests use `agent-lookup` as shown below.
 
+### First Java citation
+
+Use JDK 25, an absolute trusted distribution path in `ER_JAR` and the canonical checkout
+directory in `EFFECTIVE_RETRIEVAL_ROOT`. Get host approval for the launch, reads and index
+writes first. Stop if denied. Start a stdio session with the root passed in its environment.
+Replace both example paths before running.
+
+```sh
+export ER_JAR=/absolute/path/to/distribution.jar
+export EFFECTIVE_RETRIEVAL_ROOT=/absolute/path/to/project
+java --illegal-native-access=deny -cp "$ER_JAR" io.effective.retrieval.mcp.AgentServerMain
+```
+
+1. Check `tools/list` for `er_project`, `er_lookup`, `open_source` and `cite_source`.
+   Stop if any is absent. Confirm the root, freshness and verification with `er_project`.
+2. For a trusted working tree use explicit file verification. With an example Invoice
+   project, send `{"mode":"file","query":"src/main/java/p/Invoice.java","references":true,"verification":"file"}`
+   to `er_lookup`. Pass the returned `sourceRef` as `ref` to `open_source`. This is a preview.
+   For strict verification on supported Linux hosts, first authorize native access
+   for the entire trusted classpath. Replace the JVM flag with `--enable-native-access=ALL-UNNAMED`
+   at launch and use `"verification":"strict"` in both lookups (steps 2 and 4).
+   Stop on refusal.
+3. When missing or out of date, index separately with
+   `java -jar "$ER_JAR" index "$EFFECTIVE_RETRIEVAL_ROOT"` and check for FRESH in
+   `er_project`. If interrupted or busy, check for a running writer before retrying.
+   Use current file or literal lookup while waiting. Incomplete access cannot prove absence.
+4. Send `{"mode":"symbol","query":"p.Invoice#save(int)","references":true,"verification":"file"}`
+   to `er_lookup`. Check the exact ID and `sourceLine`, then call `cite_source` with
+   `{"ref":"<sourceRef>","role":"declaration"}`. Match path, line, role and untrusted text.
+   After an edit, restart or `stale_reference`, check freshness and select again in the
+   current session. A declaration alone cannot prove execution.
+
 ### MCP server
 
 Build first, then configure a stdio MCP client. Replace both absolute paths below.
@@ -538,9 +570,28 @@ Use the route template exactly. GET, POST, PUT, DELETE and PATCH are supported.
   Only a `stored_call` identifies a repository method. A
   `source_observation` shows a field invocation with an unresolved target.
   Neither establishes execution, active wiring or a database operation.
+* For a compact view pass `{"route":"/books/{id}","verb":"GET","compact":true}`.
+  This retains names, relative paths, lines, operation evidence strength, stored
+  repository method targets, mapped table IDs, limits and uncertainty. Omit
+  `compact` to see the full signatures, field bindings and proof identifiers.
+  Enabling both `compact` and `evidencePaths` returns `invalid_request`.
 * Omit `evidencePaths` for a smaller reply. Enabling it adds relative
   module hints, class markers without their arguments, stored declaration
   locations and per-candidate stops. Module names come from directory layout.
+* When an explicit table literal relies on a JPA wildcard import, the verifier
+  checks the indexed package for competing Table types. Only java.util.* is
+  permitted as an additional wildcard. This check covers indexed declarations
+  and cannot establish which external dependencies are present.
+* A unique literal Spring path can outrank variable templates in a complete
+  match set. Check `less_specific_anchors` for omitted broader matches.
+  Tied literals, ambiguous templates and incomplete windows remain unresolved.
+* An `inheritance` block shows the concrete type arguments, constructor
+  forwarding and field assignment for one generic service layer. The handler
+  call remains unresolved. Check the operation kind separately.
+* A mapped path with `via` follows one extra stored call from a facade or
+  service to another service interface. Inspect the nested implementation
+  and terminal operation separately. Direct stops describe only that layer.
+  Extra paths use remaining capacity after direct paths.
 * Check `limits` and `next` before drawing conclusions. Inspect individual
   handlers with `trace_boundary_flow` after a missing or ambiguous anchor.
   A `full_index_required` error means the current publication has a

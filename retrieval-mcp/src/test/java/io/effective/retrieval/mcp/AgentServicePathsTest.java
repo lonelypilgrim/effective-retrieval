@@ -127,6 +127,7 @@ class AgentServicePathsTest {
             var schema=mapper.readTree(input);
             assertThat(schema.at("/inputSchema/additionalProperties").asBoolean(true)).isFalse();
             assertThat(schema.at("/inputSchema/properties/evidencePaths/type").asText()).isEqualTo("boolean");
+            assertThat(schema.at("/inputSchema/properties/compact/type").asText()).isEqualTo("boolean");
             assertThat(schema.at("/inputSchema/properties/route/maxLength").asInt()).isEqualTo(512);
             assertThat(schema.at("/outputSchema/properties/status/enum").toString()).contains("candidates","no_anchor","error");
         }
@@ -646,5 +647,150 @@ class AgentServicePathsTest {
         refused(call(args),"invalid_request");
         args.put("verification","strict");
         refused(call(args),"evidence_unavailable");
+    }
+    static final Map<String,Object> COMPACT=Map.of("route","/flow","verb","GET","compact",true);
+
+    private void sameFields(JsonNode actual,JsonNode original,String... fields) {
+        for(String field:fields) {
+            assertThat(actual.has(field)).as(field).isTrue();
+            assertThat(actual.get(field)).as(field).isEqualTo(original.get(field));
+        }
+    }
+    @Test void compactTraceIsOptInAndSmaller() throws Exception {
+        index();
+        var standard=call(BASIC);
+        var small=call(COMPACT);
+        status(small,"candidates");
+        assertThat(small.path("compact").asBoolean()).isTrue();
+        assertThat(call(COMPACT)).isEqualTo(small);
+        assertThat(call(Map.of("route","/flow","verb","GET","compact",false))).isEqualTo(standard);
+        assertThat(call(Map.of("route","/flow","verb","GET","compact",false,"evidencePaths",true))).isEqualTo(call(FULL));
+        assertThat(standard.has("compact")).isFalse();
+        assertThat(mapper.writeValueAsBytes(small).length*10)
+                .isLessThanOrEqualTo(mapper.writeValueAsBytes(standard).length*7);
+        sameFields(small,standard,"route","verb","generation","limits","status","coverage","untrusted","execution","dispatch");
+        sameFields(small.path("handler"),standard.path("handler"),"path","line","name");
+        assertThat(small.has("endpoint")).isFalse();
+        assertThat(small.toString()).doesNotContain("caller","proof","callee","override","java.field:");
+        assertThat(small.path("candidates").size()).isEqualTo(2);
+        for(int i=0;i<2;i++) {
+            var a=small.at("/candidates/"+i);
+            var b=standard.at("/candidates/"+i);
+            sameFields(a,b,"dispatch");
+            sameFields(a.path("call"),b.path("call"),"line","column","path","confidence");
+            for(String key:List.of("implementation","service"))
+                sameFields(a.path(key),b.path(key),"path","line","name");
+            assertThat(a.path("paths").size()).isOne();
+            var path=a.at("/paths/0");
+            var full=b.at("/paths/0");
+            sameFields(path,full,"execution","dispatch");
+            for(String key:List.of("entity","repository","table","operation"))
+                sameFields(path.get(key),full.get(key),"path","line");
+            sameFields(path.get("operation"),full.get("operation"),"name","target","kind","methodResolution","confidence");
+            sameFields(path.get("table"),full.get("table"),"id","mappingLine");
+        }
+    }
+    @Test void compactInputAndErrors() throws Exception {
+        start(TOOL);
+        for(Object value:List.of(1,"true",List.of(),Map.of()))
+            refused(call(Map.of("route","/flow","verb","GET","compact",value)),"invalid_request");
+        refused(call(Map.of("route","/flow","verb","GET","compact",true,"evidencePaths",true)),"invalid_request");
+        refused(call(COMPACT),"evidence_unavailable");
+        index();
+        var sites=call(Map.of("route","/flow","verb","GET","compact",true,"verification","sites"));
+        status(sites,"candidates");
+        assertThat(sites.path("verification").asText()).isEqualTo("sites");
+        assertThat(sites.path("currentComplete").asText()).isEqualTo("unknown");
+        assertThat(sites.path("resolution").asText()).isEqualTo("indexed");
+        Files.writeString(file("data","Item")," ",StandardOpenOption.APPEND);
+        refused(call(COMPACT),"evidence_unavailable");
+    }
+    @Test void compactLeavesObservationsUnresolved() throws Exception {
+        write("impl","First",IMPL.replace("store.fetch()","store.findAll()").replace("clock.tick();",""));
+        index();
+        var small=call(COMPACT);
+        status(small,"candidates");
+        var op=small.at("/candidates/0/paths/0/operation");
+        assertThat(op.path("name").asText()).isEqualTo("findAll");
+        assertThat(op.path("kind").asText()).isEqualTo("source_observation");
+        assertThat(op.path("methodResolution").asText()).isEqualTo("unresolved");
+        assertThat(op.path("hint").asText()).isEqualTo("HEURISTIC");
+        assertThat(op.toString()).doesNotContain("target","confidence");
+    }
+    @Test void compactMissingMappingAndAmbiguity() throws Exception {
+        write("data","Item",DATA.replace("@Table(name = \"logs\")",""));
+        index();
+        var partial=call(COMPACT);
+        status(partial,"candidates");
+        assertThat(partial.at("/candidates/0/paths").isEmpty()).isTrue();
+        assertThat(partial.path("limits").toString()).contains("missing_persistence_witness","missing_mapping");
+        assertThat(partial.toString()).doesNotContain("db.table:");
+    }
+    @Test void compactMultipleAnchorsNeverSelectOne() throws Exception {
+        write("web","Other",WEB.replace("class Web","class Other"));
+        index();
+        var small=call(COMPACT);
+        status(small,"no_anchor");
+        assertThat(small.path("limits").toString()).contains("multiple_anchors");
+        assertThat(small.has("handler")).isFalse();
+        assertThat(small.path("candidates").isEmpty()).isTrue();
+    }
+
+    @Test void wildcardTableTrace() throws Exception {
+        write("data","Item",DATA.replace("import jakarta.persistence.Table;","import javax.persistence.*;\nimport java.util.*;"));
+        index();
+        for(var args:List.of(BASIC,COMPACT,FULL)) {
+            var page=call(args);
+            status(page,"candidates");
+            var table=page.at("/candidates/0/paths/0/table");
+            assertThat(table.path("line").asInt()).isEqualTo(6);
+            assertThat(table.path("path").asText()).isEqualTo("data/src/main/java/p/Item.java");
+            assertThat(table.path("id").asText()).endsWith(";table=u:LOGS");
+        }
+        Files.writeString(file("data","Item")," ",StandardOpenOption.APPEND);
+        refused(call(COMPACT),"evidence_unavailable");
+    }
+    @Test void wildcardTablePackageShadow() throws Exception {
+        write("data","Item",DATA.replace("import jakarta.persistence.Table;","import jakarta.persistence.*;"));
+        write("data","Table","public @interface Table { String name(); }");
+        index();
+        var page=call(COMPACT);
+        status(page,"candidates");
+        assertThat(page.at("/candidates/0/paths").size()).isZero();
+        assertThat(page.path("limits").toString()).contains("missing_mapping");
+    }
+
+    @Test void literalRouteOutranksTemplateOnlyForExactStoredPath() throws Exception {
+        write("web","Other",WEB.replace("class Web","class Other").replace("/flow","/{id}"));
+        index();
+        for(var args:List.of(BASIC,COMPACT,FULL)) {
+            var result=call(args);
+            status(result,"candidates");
+            assertThat(call(args)).isEqualTo(result);
+            assertThat(result.at("/handler/path").asText()).endsWith("/Web.java");
+            assertThat(result.toString()).doesNotContain("Other.java","multiple_anchors");
+            assertThat(result.get("limits").toString()).contains("less_specific_anchors");
+            assertThat(result.at("/candidates/0/paths/0/table/id").asText()).endsWith(";table=u:LOGS");
+        }
+        var slash=call(Map.of("route","/flow/","verb","GET"));
+        status(slash,"no_anchor");
+        assertThat(slash.get("limits").toString()).contains("multiple_anchors");
+        refused(call(Map.of("route","/flow","verb","GET","verification","indexed")),"invalid_request");
+        Files.writeString(file("web","Web")," ",StandardOpenOption.APPEND);
+        refused(call(BASIC),"evidence_unavailable");
+    }
+
+    @Test void competingTemplatesDoNotSelectAService() throws Exception {
+        write("web","Web",WEB.replace("/flow","/{name}"));
+        write("web","Other",WEB.replace("class Web","class Other").replace("/flow","/{id}"));
+        index();
+        for(var args:List.of(BASIC,COMPACT,FULL)) {
+            var response=call(args);
+            status(response,"no_anchor");
+            assertThat(response.get("limits").toString()).contains("multiple_anchors");
+            assertThat(response.has("handler")).isFalse();
+            assertThat(response.get("candidates").size()).isZero();
+            assertThat(response.toString()).doesNotContain("Web.java","Other.java","less_specific_anchors");
+        }
     }
 }

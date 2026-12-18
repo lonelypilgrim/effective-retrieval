@@ -52,4 +52,71 @@ class ServiceMappingTest {
         assertThat(tables.explicitTable(entity("p.Item"),TEXT,"db.table:LOGS")).isEmpty();
         assertThat(tables.explicitTable(entity("p.Item"),TEXT,TABLE.replace("u:","q:"))).isEmpty();
     }
+
+    private Optional<Tables.Location> indexed(String imports,Set<String> ids) {
+        return tables.explicitTable(entity("p.Item"),TEXT.replace("import jakarta.persistence.Table;",imports),TABLE,ids::contains);
+    }
+    @Test void indexedWildcardsPreservePositions() {
+        for(String pkg:List.of("javax.persistence","jakarta.persistence")) {
+            var star="import "+pkg+".*;";
+            assertThat(indexed(star,Set.of())).contains(new Tables.Location(4,3));
+            assertThat(indexed(star+"\nimport java.util.*;",Set.of())).contains(new Tables.Location(5,4));
+            assertThat(indexed("import java.util.*;\n"+star,Set.of("java.annotation:q.Table")))
+                    .contains(new Tables.Location(5,4));
+            assertThat(table(TEXT.replace("import jakarta.persistence.Table;",star))).isEmpty();
+            assertThat(indexed(star+"\nimport x.Table;",Set.of())).isEmpty();
+            assertThat(indexed(star+"\nimport static x.Other.Table;",Set.of())).isEmpty();
+            assertThat(indexed(star+"\nimport x.*;",Set.of())).isEmpty();
+            assertThat(indexed(star+"\nimport static x.Other.*;",Set.of())).isEmpty();
+            assertThat(indexed(star+"\n"+star,Set.of())).isEmpty();
+            for(String kind:List.of("annotation","enum","record","class","interface")) {
+                assertThat(indexed(star,Set.of("java."+kind+":p.Table"))).isEmpty();
+                assertThat(indexed(star,Set.of("java."+kind+":"+pkg+".Table"))).isEmpty();
+            }
+        }
+        assertThat(indexed("import jakarta.persistence.*; import javax.persistence.*;",Set.of())).isEmpty();
+        assertThat(indexed("import java.util.*;",Set.of())).isEmpty();
+        assertThat(indexed("import javax.persistence.foo.*;",Set.of())).isEmpty();
+        assertThat(indexed("import static javax.persistence.*;",Set.of())).isEmpty();
+    }
+    @Test void wildcardStillRequiresExactTableAndNoLocalType() {
+        String text=TEXT.replace("Table;","*;");
+        assertThat(tables.explicitTable(entity("p.Item"),text,TABLE+"x",id->false)).isEmpty();
+        assertThat(tables.explicitTable(entity("p.Item"),text.replace("{}", "{ @interface Table {} }"),TABLE,id->false)).isEmpty();
+        assertThat(tables.explicitTable(entity("p.Item"),text.replace("\"logs\"","NAME"),TABLE,id->false)).isEmpty();
+        assertThat(tables.explicitTable(entity("p.Item"),text.replace("Item","Other"),TABLE,id->false)).isEmpty();
+        assertThat(tables.explicitTable(entity("p.Item"),text.replace("@Table","@x.Table"),TABLE,id->false)).isEmpty();
+        assertThat(tables.explicitTable(entity("p.Item"),text.replace("@Table","@javax.persistence.Table"),TABLE,id->true))
+                .contains(new Tables.Location(4,3));
+    }
+
+    @Test void lookupIsBoundedAndUnusedForDirectImports() {
+        var ids=new HashSet<String>();
+        String source=TEXT.replace("Table;","*;");
+        var result=tables.explicitTable(entity("p.Item"),source,TABLE,id->{
+            assertThat(ids.add(id)).isTrue();
+            return false;
+        });
+        assertThat(result).contains(new Tables.Location(4,3));
+        assertThat(ids).hasSize(10);
+        assertThat(ids).contains("java.annotation:p.Table","java.annotation:jakarta.persistence.Table");
+        assertThat(ids).doesNotContain("java.annotation:javax.persistence.Table");
+        assertThat(tables.explicitTable(entity("p.Item"),TEXT,TABLE,id->{
+            throw new AssertionError("direct import triggered lookup");
+        })).contains(new Tables.Location(4,3));
+    }
+
+    @Test void legacyPluginReceivesItsOriginalArguments() {
+        var expected=entity("p.Item");
+        Tables legacy=(artifact,text,id)->{
+            assertThat(artifact).isSameAs(expected);
+            assertThat(text).isEqualTo(TEXT);
+            assertThat(id).isEqualTo(TABLE);
+            return Optional.of(new Tables.Location(4,3));
+        };
+        var result=legacy.explicitTable(expected,TEXT,TABLE,id->{
+            throw new AssertionError("legacy provider must not require graph access");
+        });
+        assertThat(result).contains(new Tables.Location(4,3));
+    }
 }
