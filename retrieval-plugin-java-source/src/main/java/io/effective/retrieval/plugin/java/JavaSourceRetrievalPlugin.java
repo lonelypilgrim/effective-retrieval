@@ -33,7 +33,21 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 public class JavaSourceRetrievalPlugin implements RetrievalPlugin, io.effective.retrieval.core.api.plugin.StatementProvider, io.effective.retrieval.core.api.plugin.DeclarationAnchorProvider,
-        io.effective.retrieval.core.api.plugin.InvocationProvider, io.effective.retrieval.core.api.plugin.ServiceSyntax {
+        io.effective.retrieval.core.api.plugin.InvocationProvider, io.effective.retrieval.core.api.plugin.ServiceSyntax,
+        io.effective.retrieval.core.api.plugin.ServiceSyntax.Generic {
+    @Override public java.util.Optional<Binding> bind(String method, TypeSource port, TypeSource contract, TypeSource impl,
+                                                      TypeSource base, java.util.Optional<TypeSource> parent, Predicate<String> exists) {
+        return GenericBinding.bind(method,port,contract,impl,base,parent,exists);
+    }
+    @Override public boolean accepts(Binding binding,TypeSource repository,Predicate<String> exists) {
+        return GenericBinding.accepts(binding,repository,exists);
+    }
+    @Override public boolean unary(io.effective.retrieval.core.api.model.Artifact method,String source,Use site) {
+        var m=new JavaInvocation().method(method,source);
+        return m!=null && m.findAll(com.github.javaparser.ast.expr.MethodCallExpr.class).stream()
+                .anyMatch(c->c.getNameAsString().equals(site.operation()) && c.getArguments().size()==1
+                        && c.getName().getBegin().orElseThrow().line==site.line());
+    }
     @Override public java.util.Optional<io.effective.retrieval.core.api.plugin.EmbeddingProjection> embedding() {
         return java.util.Optional.of(new io.effective.retrieval.core.api.plugin.EmbeddingProjection() {
             public String kind() {return "java.method";}
@@ -121,7 +135,7 @@ public class JavaSourceRetrievalPlugin implements RetrievalPlugin, io.effective.
             // (pkg.Outer.Local, not pkg.Local), so an older index carries ids no new link names and is rebuilt.
             // Feature 587: reindex to include calls whose immediate receiver is a named creation.
             // Feature 620: rebuild to capture implicit calls to exact primitive overloads.
-            "0.1.11",
+            "0.1.12",
             List.of(),
             List.of(),
             List.of(

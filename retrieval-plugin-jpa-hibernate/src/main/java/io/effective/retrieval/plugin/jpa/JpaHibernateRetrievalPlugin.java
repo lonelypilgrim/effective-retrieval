@@ -18,6 +18,29 @@ import java.util.Map;
 public class JpaHibernateRetrievalPlugin implements RetrievalPlugin, io.effective.retrieval.core.api.plugin.ServiceSyntax.Tables {
     @Override public java.util.Optional<Location> explicitTable(io.effective.retrieval.core.api.model.Artifact entity,
                                                                String source,String tableId) {
+        return explicitTable(entity,source,tableId,null);
+    }
+    private static boolean indexedWildcard(com.github.javaparser.ast.CompilationUnit unit,
+                                            java.util.function.Predicate<String> indexed) {
+        if (indexed==null || unit.findAll(com.github.javaparser.ast.body.TypeDeclaration.class).stream()
+                .anyMatch(t->"Table".equals(t.getNameAsString()))) return false;
+        String provider=null;
+        for(var imp:unit.getImports()) {
+            if (!imp.isAsterisk()) continue;
+            if (imp.isStatic()) return false;
+            String pkg=imp.getNameAsString();
+            if ("java.util".equals(pkg)) continue;
+            if (provider!=null || !("javax.persistence".equals(pkg) || "jakarta.persistence".equals(pkg))) return false;
+            provider=pkg+".Table";
+        }
+        if (provider==null) return false;
+        String local=unit.getPackageDeclaration().map(p->p.getNameAsString()+".").orElse("")+"Table";
+        for(String kind:List.of("java.class:","java.interface:","java.enum:","java.annotation:","java.record:"))
+            if (indexed.test(kind+local) || indexed.test(kind+provider)) return false;
+        return true;
+    }
+    @Override public java.util.Optional<Location> explicitTable(Artifact entity,String source,String tableId,
+                                                               java.util.function.Predicate<String> indexed) {
         if (source.contains("\\u") || !entity.producer().equals(descriptor().id())) return java.util.Optional.empty();
         var parsed=new com.github.javaparser.JavaParser(new com.github.javaparser.ParserConfiguration()
                 .setLanguageLevel(com.github.javaparser.ParserConfiguration.LanguageLevel.JAVA_17)).parse(source);
@@ -32,10 +55,12 @@ public class JpaHibernateRetrievalPlugin implements RetrievalPlugin, io.effectiv
         String qualified=tag.getNameAsString();
         if (qualified.equals("Table")) {
             var imports=unit.getImports().stream().filter(i->!i.isAsterisk() && i.getName().getIdentifier().equals("Table")).toList();
-            if (imports.size()!=1 || imports.getFirst().isStatic()) return java.util.Optional.empty();
-            qualified=imports.getFirst().getNameAsString();
+            if (!imports.isEmpty()) {
+                if (imports.size()!=1 || imports.getFirst().isStatic() || imports.getFirst().getName().getQualifier().isEmpty()) return java.util.Optional.empty();
+                qualified=imports.getFirst().getNameAsString();
+            } else if (!indexedWildcard(unit,indexed)) return java.util.Optional.empty();
         }
-        if (!qualified.equals("jakarta.persistence.Table") && !qualified.equals("javax.persistence.Table"))
+        if (!qualified.equals("Table") && !qualified.equals("jakarta.persistence.Table") && !qualified.equals("javax.persistence.Table"))
             return java.util.Optional.empty();
         var names=tag.getPairs().stream().filter(p->p.getNameAsString().equals("name")).toList();
         if (names.size()!=1 || !names.getFirst().getValue().isStringLiteralExpr()) return java.util.Optional.empty();

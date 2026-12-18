@@ -11,7 +11,41 @@ and typed **links** into Lucene plus an immutable graph snapshot. Facts are dete
 no embeddings on the fact path, and the server is not a general notes or wiki search — use `qmd` for
 markdown corpora.
 
-## Check readiness before you trust an answer
+## First Java citation
+
+Use JDK 25, an absolute trusted distribution path in `ER_JAR` and the canonical checkout
+directory in `EFFECTIVE_RETRIEVAL_ROOT`. Get host approval for the launch, reads and index
+writes first. Stop if denied. Start a stdio session with the root passed in its environment.
+Replace both example paths before running.
+
+```sh
+export ER_JAR=/absolute/path/to/distribution.jar
+export EFFECTIVE_RETRIEVAL_ROOT=/absolute/path/to/project
+java --illegal-native-access=deny -cp "$ER_JAR" io.effective.retrieval.mcp.AgentServerMain
+```
+
+1. Check `tools/list` for `er_project`, `er_lookup`, `open_source` and `cite_source`.
+   Stop if any is absent. Confirm the root, freshness and verification with `er_project`.
+2. For a trusted working tree use explicit file verification. With an example Invoice
+   project, send `{"mode":"file","query":"src/main/java/p/Invoice.java","references":true,"verification":"file"}`
+   to `er_lookup`. Pass the returned `sourceRef` as `ref` to `open_source`. This is a preview.
+   For strict verification on supported Linux hosts, first authorize native access
+   for the entire trusted classpath. Replace the JVM flag with `--enable-native-access=ALL-UNNAMED`
+   at launch and use `"verification":"strict"` in both lookups (steps 2 and 4).
+   Stop on refusal.
+3. When missing or out of date, index separately with
+   `java -jar "$ER_JAR" index "$EFFECTIVE_RETRIEVAL_ROOT"` and check for FRESH in
+   `er_project`. If interrupted or busy, check for a running writer before retrying.
+   Use current file or literal lookup while waiting. Incomplete access cannot prove absence.
+4. Send `{"mode":"symbol","query":"p.Invoice#save(int)","references":true,"verification":"file"}`
+   to `er_lookup`. Check the exact ID and `sourceLine`, then call `cite_source` with
+   `{"ref":"<sourceRef>","role":"declaration"}`. Match path, line, role and untrusted text.
+   After an edit, restart or `stale_reference`, check freshness and select again in the
+   current session. A declaration alone cannot prove execution.
+
+The rest of this guide covers legacy tools and assumes an installed `er` wrapper.
+
+## Legacy serve and er wrapper readiness
 
 On connect, the MCP `initialize` result carries an `instructions` string that reports the **real**
 index state: the bound project root, the artifact count, and freshness. Read it.
@@ -37,7 +71,7 @@ If instructions say `Index state: unavailable at connect time`, the state could 
 is being claimed about the index either way; check with `er index status` (or
 `manage_project_index action=inspect` on the Advanced tier) before relying on results.
 
-## The retrieval loop
+## Legacy retrieval loop
 
 1. **`search_artifacts`** (or `resolve_symbol` for a known name) to find candidates.
 2. **`get_code_fragment`** on the chosen `artifactId`, `contextLines` 3–10, to read the real source.
@@ -47,7 +81,7 @@ is being claimed about the index either way; check with `er index status` (or
 snippets is how fabricated structure gets into an answer — the whole point of this server is that
 every claim traces to a line of source you actually read.
 
-## Tiers
+## Legacy tiers
 
 Core tools are available by default: `search_artifacts`, `get_code_fragment`,
 `assemble_related_context`, `assemble_fix_context`, `impact`, `recommend_tests`, `get_architecture`,

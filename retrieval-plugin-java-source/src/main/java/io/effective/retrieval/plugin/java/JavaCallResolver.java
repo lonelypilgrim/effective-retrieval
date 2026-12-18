@@ -121,6 +121,9 @@ final class JavaCallResolver {
         }
         if (candidates.size() > 1 && !request.chainedReceiver()) {
             var member = PrimitiveOverload.match(call, targetType, candidates, request.sourcePath(), this, request.fileContext(), keySink);
+            if (member.isEmpty()) {
+                member = StaticParameterOverload.match(call, targetType, candidates, this, request.fileContext(), keySink);
+            }
             if (member.isPresent()) {
                 return exact(request.sourceId(), member.get().id(), "method", "exact-member",
                         "public primitive signature match", "Resolved Java method call from AST");

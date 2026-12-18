@@ -1108,4 +1108,85 @@ class BoundedRelinkOracleTest {
     void implicitMethodLosesVisibility(@TempDir Path a,@TempDir Path b) throws IOException {
         implicitEdit(a,b,IMPLICIT,IMPLICIT.replace("public void send(int","private void send(int"),true,false);
     }
+
+    private static final String STATIC_PARAMETER = """
+            package com.acme;
+            public class T {
+                public static void send(int n) {}
+                public static void send(String n) {}
+            }
+            """;
+    private static final String STATIC_CALLER = """
+            package com.acme;
+            class A {
+                void apply(int n) {
+                    T.send(n);
+                }
+            }
+            """;
+
+    private void assertStaticTransition(Path root, String target, String caller, boolean enable) throws IOException {
+        boolean callerEdit = !caller.equals(STATIC_CALLER);
+        String targetBefore = enable ? target : STATIC_PARAMETER;
+        String targetAfter = enable ? STATIC_PARAMETER : target;
+        String callerBefore = enable ? caller : STATIC_CALLER;
+        String callerAfter = enable ? STATIC_CALLER : caller;
+        Seed seed = proj -> {
+            write(proj, SRC + "/T.java", targetBefore);
+            write(proj, SRC + "/A.java", callerBefore);
+        };
+        Edit edit = proj -> {
+            if (callerEdit) {
+                write(proj, SRC + "/A.java", callerAfter);
+            } else {
+                write(proj, SRC + "/T.java", targetAfter);
+            }
+        };
+        var result = runOracle(root.resolve("inc"), root.resolve("full"), seed, edit, false);
+        if (!callerEdit) {
+            assertClosureContains(result.closure(), "com/acme/A.java");
+        }
+        assertCallerLinkFlipped(result, "com.acme.A");
+        String member = "java.method:com.acme.T#send(int)";
+        var seedLinks = callerLinkFingerprint(result.seedCapture(), "com.acme.A");
+        var changed = callerLinkFingerprint(result.reindexCapture(), "com.acme.A");
+        assertThat(seedLinks.keySet().stream().anyMatch(k -> k.contains(member))).isEqualTo(!enable);
+        assertThat(changed.keySet().stream().anyMatch(k -> k.contains(member))).isEqualTo(enable);
+        assertThat(changed.keySet()).noneMatch(k -> k.contains("#send(String)"));
+    }
+
+    private void checkBothDirections(Path root, String target, String caller) throws IOException {
+        assertStaticTransition(root.resolve("remove"), target, caller, false);
+        assertStaticTransition(root.resolve("restore"), target, caller, true);
+    }
+
+    @Test
+    void staticParameterMemberModifierAloneInvalidatesCaller(@TempDir Path root) throws IOException {
+        String instance = STATIC_PARAMETER.replace("static void send(int", "void send(int");
+        checkBothDirections(root, instance, STATIC_CALLER);
+    }
+
+    @Test
+    void staticParameterMemberVisibilityAloneInvalidatesCaller(@TempDir Path root) throws IOException {
+        String hidden = STATIC_PARAMETER.replace("public static void send(int", "static void send(int");
+        checkBothDirections(root, hidden, STATIC_CALLER);
+    }
+
+    @Test
+    void staticParameterMemberSignatureInvalidatesCaller(@TempDir Path root) throws IOException {
+        String widened = STATIC_PARAMETER.replace("send(int", "send(long");
+        checkBothDirections(root, widened, STATIC_CALLER);
+    }
+
+    @Test
+    void staticParameterTypeInvalidatesProof(@TempDir Path root) throws IOException {
+        String widened = STATIC_CALLER.replace("apply(int", "apply(short");
+        checkBothDirections(root, STATIC_PARAMETER, widened);
+    }
+
+    @Test
+    void staticParameterClassKindInvalidatesProof(@TempDir Path root) throws IOException {
+        String replacement = STATIC_PARAMETER.replace("class T", "interface T");
+        checkBothDirections(root, replacement, STATIC_CALLER);
+    }
 }

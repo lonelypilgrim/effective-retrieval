@@ -295,4 +295,51 @@ class ServicePathChecksTest {
             assertThat(reads.get()).isEqualTo(2);
         }
     }
+
+    private EntrypointCandidate ranked(String suffix,int rank,EntrypointCandidate c) {
+        return new EntrypointCandidate(ENDPOINT+suffix,c.kind(),c.matchedString(),rank,"cost",c.httpMethods(),
+                c.handler(),c.unresolvedReason());
+    }
+    @Test void uniqueLiteralRequiresCorroborationAndIgnoresOrder() {
+        var exact=ranked("",0,match);
+        var other=ranked("a",1,match);
+        var last=ranked("b",1,match);
+        for(var result:List.of(current(other,last,exact),current(exact,other,last),current(other,exact,last))) {
+            var local=new ServicePage("/flow","GET",false,"g");
+            assertThat(local.anchor(result,ENDPOINT::equals)).isEqualTo(exact);
+            assertThat(local.limits).containsExactly("less_specific_anchors");
+            assertThat(local.anchor(result,ENDPOINT::equals)).isEqualTo(exact);
+        }
+        var result=current(exact,other);
+        assertThat(page.anchor(result)).isNull();
+        assertThat(page.anchor(result,id->false)).isNull();
+        assertThat(page.limits).containsExactly("multiple_anchors");
+    }
+    @Test void noFallbackWhenLiteralMissingTiedOrInvalid() {
+        var exact=ranked("",0,match);
+        var other=ranked("other",1,match);
+        var weak=new TraceHop(ID,"java.method",LINK,OWNER,FILE,5,8,"reason",HINT);
+        var wrong=new TraceHop(ID,"java.method","calls",OWNER,FILE,5,8,"reason",EXACT);
+        for(var result:List.of(current(exact,ranked("tie",0,match)),current(exact,exact),
+                current(exact,other,other),current(exact,ranked("neg",-1,match)),
+                current(exact,ranked("xml",1,candidate("xml","/flow","GET",handler))),
+                current(ranked("",2,match),other),
+                current(ranked("",0,candidate(KIND,"/flow","POST",handler)),other),
+                current(ranked("",0,candidate(KIND,"/flow",null,handler)),other),
+                current(ranked("",0,candidate(KIND,"/other","GET",handler)),other),
+                current(ranked("",0,candidate(KIND,"/flow","GET",weak)),other),
+                current(ranked("",0,candidate(KIND,"/flow","GET",wrong)),other),
+                current(ranked("",0,candidate(KIND,"/flow","GET",null)),other))) {
+            var local=new ServicePage("/flow","GET",true,"g");
+            assertThat(local.anchor(result,id->true)).isNull();
+            assertThat(local.limits).containsExactly("multiple_anchors");
+        }
+        var q=candidate(KIND,"/{id}","GET",handler);
+        var variable=new ServicePage("/{id}","GET",false,"g");
+        assertThat(variable.anchor(current(ranked("",0,q),ranked("b",1,q)),id->true)).isNull();
+        assertThat(variable.limits).containsExactly("multiple_anchors");
+        var truncated=result(true,null,GenerationFreshnessState.CURRENT,exact,other);
+        assertThat(page.anchor(truncated,id->true)).isNull();
+        assertThat(page.limits).containsExactly("anchor_window");
+    }
 }

@@ -55,6 +55,10 @@ final class JavaResolutionKeys {
         return "publicSignature:" + owner + "#" + name + types;
     }
 
+    static String staticSignature(String owner, String name, String primitive) {
+        return "publicStaticSignature:" + owner + "#" + name + "(" + primitive + ")";
+    }
+
     /** The all-arity fallback method key (captured when the exact-arity bucket was empty). */
     static String methodAllArity(String typeFqn, String methodName) {
         return "method:" + typeFqn + "#" + methodName + "#*";
@@ -273,6 +277,10 @@ final class JavaResolutionKeys {
                     && artifact.fields().get(JavaArtifactFields.PARAMETER_TYPES) instanceof List<?> types
                     && !types.isEmpty() && PRIMITIVES.containsAll(types)) {
                 keys.add(publicSignature(type, name, types));
+                if (types.size() == 1 && artifact.fields().get(JavaArtifactFields.MODIFIERS) instanceof List<?> mods
+                        && mods.contains("static")) {
+                    keys.add(staticSignature(type, name, types.getFirst().toString()));
+                }
             }
             returnType(artifact).ifPresent(keys::add);
         } else if ("java.field".equals(kind)) {
