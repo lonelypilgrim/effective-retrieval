@@ -154,7 +154,7 @@ public record AgentNavigation(AgentReferences refs,AgentCallers callers,Retrieva
             return page.finish(routes.isEmpty()?"no_sites":"verified","paths",recommendations.apply(changed.id()),unresolved);
         }
         private void emit(Route route) {
-            page.add(()->Map.of("test",page.test(route.test,true),"kind",route.calls.size()==1?"direct":"mediated",
+            page.addRoute(route.calls.size()==1?route.calls.getFirst():null,()->Map.of("test",page.test(route.test,true),"kind",route.calls.size()==1?"direct":"mediated",
                     "calls",route.calls.stream().map(page::call).toList()));
         }
         private boolean add(Map<String,Optional<Artifact>> tests,List<Route> routes,List<Site> path) {

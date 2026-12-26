@@ -16,6 +16,19 @@ public interface ServiceSyntax {
         }
     }
     Optional<Member> inspect(Artifact method,String source,Predicate<String> exists);
+    /** Receiver facts only. Never use these as proof of an override signature. */
+    default List<Use> receiverUses(Artifact method,String source,Predicate<String> exists) {
+        return inspect(method,source,exists).filter(Member::concrete).map(Member::uses).orElse(List.of());
+    }
+    /** Confirm a previously extracted field use against a single graph observation. */
+    default boolean qualifiedObservation(Artifact method,String source,Use use,
+                                         io.effective.retrieval.core.api.model.Evidence evidence) {
+        return false;
+    }
+    record Domain(String entity,String parent,int line) {}
+    interface Repository {
+        Optional<Domain> domain(String qualified,String source);
+    }
     record TypeSource(String name,String source) {}
     record Binding(String repository,String marker,String key,String entity,boolean override,int forward,
                    int assignment,String field,int declaration,String operation,int invocation,int contractLine,int methodLine) {}
@@ -28,6 +41,10 @@ public interface ServiceSyntax {
         Optional<String> marker(String qualifiedName);
     }
     interface Tables {
+        /** Only return a table line when the name literal itself was verified. */
+        default Optional<Location> explicitTableLiteral(Artifact entity,String source,String id,Predicate<String> indexed) {
+            return Optional.empty();
+        }
         record Location(int entityLine,int tableLine) {}
         Optional<Location> explicitTable(Artifact entity,String source,String tableId);
         default Optional<Location> explicitTable(Artifact entity,String source,String tableId,Predicate<String> indexed) {

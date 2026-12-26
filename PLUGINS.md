@@ -469,6 +469,13 @@ generic providers use shared format or configured rules.
 
 <!-- CATALOG:END -->
 
+**Spring MVC handler signatures.** Reindex after upgrading `spring-beans` to
+0.1.3. If same-name Java methods exist, a signed endpoint requires a unique
+matching qualified signature and source file. A mismatch emits
+`spring.endpoint_unresolved`. Legacy name-only endpoints retain the overload
+warning and deterministic selection. With no indexed methods, a controller
+class can still provide an inferred fallback.
+
 **Native Feign request lines (`feign.http.invokes`).** Spring's plugin joins an
 interface method with literal `@RequestLine("VERB /path")` to endpoints exposing
 `urlPatterns`, including `jaxrs.endpoint` and `spring.endpoint`. It strips query

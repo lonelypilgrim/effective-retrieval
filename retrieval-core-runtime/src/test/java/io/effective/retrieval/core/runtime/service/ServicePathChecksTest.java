@@ -342,4 +342,41 @@ class ServicePathChecksTest {
         assertThat(page.anchor(truncated,id->true)).isNull();
         assertThat(page.limits).containsExactly("anchor_window");
     }
+    @Test void requireUniqueGroupedHintAssignment() {
+        var next=new Evidence(OWNER,FILE,3,3,"port.find()","reason",HINT,EvidencePrecision.EXACT_RANGE);
+        var group=edge(OWNER,HINT,hint,evidence,next);
+        var first=new ServiceSyntax.Use("port","p.Port",1,"go",2,6,false);
+        var second=new ServiceSyntax.Use("port","p.Port",1,"find",3,6,false);
+        var uses=List.of(first,second);
+        assertThat(ServiceWalk.groupedHint(group,method,"p.Port",uses,List.of(group))).isTrue();
+        assertThat(ServiceWalk.groupedHint(group,method,"p.Port",List.of(first),List.of(group))).isFalse();
+        assertThat(ServiceWalk.groupedHint(group,method,"p.Port",List.of(first,second,second),List.of(group))).isFalse();
+        assertThat(ServiceWalk.groupedHint(group,method,"p.Port",List.of(
+                first,new ServiceSyntax.Use("other","p.Port",1,"find",3,6,false)),List.of(group))).isFalse();
+        for(var bad:List.of(evidence,
+                new Evidence(OWNER,FILE,3,4,"port.find()","reason",HINT,EvidencePrecision.EXACT_RANGE),
+                new Evidence(OWNER,FILE,3,3,"port.load()","reason",HINT,EvidencePrecision.EXACT_RANGE),
+                new Evidence(OWNER,FILE,3,3,"port.find()","reason",HINT,EvidencePrecision.PARTIAL_LINE),
+                new Evidence(OWNER,"Other.java",3,3,"port.find()","reason",HINT,EvidencePrecision.EXACT_RANGE))) {
+            var broken=edge(OWNER,HINT,hint,evidence,bad);
+            assertThat(ServiceWalk.groupedHint(broken,method,"p.Port",uses,List.of(broken))).as(bad.toString()).isFalse();
+        }
+        var competing=new Link("other",ID,"java.method:p.Port#read()","calls",EXACT,"stored",
+                Map.of(),OWNER,"g",List.of(next));
+        assertThat(ServiceWalk.groupedHint(group,method,"p.Port",uses,List.of(group,competing))).isFalse();
+        var sameType=edge(OWNER,HINT,hint,next);
+        assertThat(ServiceWalk.groupedHint(group,method,"p.Port",uses,List.of(group,sameType))).isFalse();
+        var span=edge(OWNER,HINT,hint,new Evidence(OWNER,FILE,1,4,"port.go()","reason",HINT,EvidencePrecision.EXACT_RANGE));
+        assertThat(ServiceWalk.groupedHint(group,method,"p.Port",uses,List.of(group,span))).isFalse();
+        var separate=edge(OWNER,HINT,hint,new Evidence(OWNER,FILE,4,4,"port.go()","reason",HINT,EvidencePrecision.EXACT_RANGE));
+        assertThat(ServiceWalk.groupedHint(group,method,"p.Port",uses,List.of(group,separate))).isTrue();
+        var many=new ArrayList<ServiceSyntax.Use>();
+        var proofs=new ArrayList<Evidence>();
+        for(int i=2;i<131;i++) {
+            many.add(new ServiceSyntax.Use("port","p.Port",1,"go",i,6,false));
+            proofs.add(new Evidence(OWNER,FILE,i,i,"port.go()","reason",HINT,EvidencePrecision.EXACT_RANGE));
+        }
+        var huge=edge(OWNER,HINT,hint,proofs.toArray(Evidence[]::new));
+        assertThat(ServiceWalk.groupedHint(huge,method,"p.Port",many,List.of(huge))).isFalse();
+    }
 }

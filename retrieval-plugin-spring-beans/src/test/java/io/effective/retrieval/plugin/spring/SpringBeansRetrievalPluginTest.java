@@ -32,7 +32,7 @@ class SpringBeansRetrievalPluginTest {
                 FeignRequestLineLinkExtractor.DIAGNOSTIC_AMBIGUOUS,
                 FeignRequestLineLinkExtractor.DIAGNOSTIC_NOT_LITERAL);
         // Feature 522 (plan D7): links only, so the plugin version stays where 517 left it (344 precedent).
-        assertThat(plugin.descriptor().version()).isEqualTo("0.1.2");
+        assertThat(plugin.descriptor().version()).isEqualTo("0.1.3");
         assertThat(plugin.descriptor().diagnostics()).contains(
                 SpringExtractionDiagnosticCodes.INJECTION_AMBIGUOUS,
                 SpringExtractionDiagnosticCodes.CONFIGURED_AS_UNRESOLVED,

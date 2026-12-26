@@ -12,6 +12,9 @@ import java.util.function.Predicate;
 /** Conservative source facts, never symbol solving against an external classpath. */
 record ServiceMembers(CompilationUnit unit,Predicate<String> exists) {
     static Optional<Member> inspect(Artifact a,String source,Predicate<String> exists) {
+        return inspect(a,source,exists,true);
+    }
+    static Optional<Member> inspect(Artifact a,String source,Predicate<String> exists,boolean resolveSignature) {
         var m=new JavaInvocation().method(a,source);
         if (m==null || m.isStatic() || m.isPrivate() || !m.getTypeParameters().isEmpty()
                 || !(m.getParentNode().orElse(null) instanceof ClassOrInterfaceDeclaration type)
@@ -20,8 +23,8 @@ record ServiceMembers(CompilationUnit unit,Predicate<String> exists) {
         if (unit.getTypes().size()!=1) return Optional.empty();
         var types=new ServiceMembers(unit,exists);
         var signature=new ArrayList<String>();
-        for (var param:m.getParameters()) {
-            String id=types.resolve(param.getType());
+        if (resolveSignature) for (var param:m.getParameters()) {
+            String id=types.parameter(param.getType());
             if (param.isVarArgs() || id==null) return Optional.empty();
             signature.add(id);
         }
@@ -32,12 +35,27 @@ record ServiceMembers(CompilationUnit unit,Predicate<String> exists) {
             if (name!=null) annotations.add(new Marker(name,a1.getBegin().orElseThrow().line));
         }
         boolean concrete=!type.isInterface() && !type.isAbstract() && !m.isAbstract() && m.getBody().isPresent();
-        return Optional.of(new Member(signature,concrete,annotations,concrete?types.uses(type,m,source):List.of()));
+        return Optional.of(new Member(signature,concrete,annotations,concrete?types.uses(type,m,source,!resolveSignature):List.of()));
     }
     private String singleImport(String name) {
         var imports=unit.getImports().stream().filter(i->!i.isAsterisk() && i.getName().getIdentifier().equals(name)).toList();
         return imports.size()==1 && !imports.getFirst().isStatic()?imports.getFirst().getNameAsString():null;
     }
+    // Arrays belong in signatures only. Never peel a receiver field into its component.
+    private String parameter(Type type) {
+        if (!type.isArrayType()) return resolve(type);
+        int rank=0;
+        while (type.isArrayType()) {
+            if (++rank>255 || !type.getAnnotations().isEmpty()) return null;
+            type=type.asArrayType().getComponentType();
+        }
+        if (!type.getAnnotations().isEmpty() || !type.isPrimitiveType() &&
+                (!type.isClassOrInterfaceType() || type.asClassOrInterfaceType().getScope().isPresent()
+                        || type.asClassOrInterfaceType().getTypeArguments().isPresent())) return null;
+        String leaf=resolve(type);
+        return leaf==null?null:leaf+"[]".repeat(rank);
+    }
+
     String resolve(Type type) {
         if (type.isPrimitiveType()) return type.asString();
         return resolveName(type.asString());
@@ -47,6 +65,9 @@ record ServiceMembers(CompilationUnit unit,Predicate<String> exists) {
                 || unit.findAll(TypeDeclaration.class).size()>1) return null;
         String imported=singleImport(name);
         if (imported!=null) return imported;
+        return samePackage(name);
+    }
+    private String samePackage(String name) {
         if (unit.getImports().stream().anyMatch(i->i.isAsterisk() || i.getName().getIdentifier().equals(name))) return null;
         String fq=unit.getPackageDeclaration().get().getNameAsString()+"."+name;
         long count=List.of("java.interface","java.class","java.record","java.enum").stream()
@@ -55,7 +76,28 @@ record ServiceMembers(CompilationUnit unit,Predicate<String> exists) {
             return count==0?"java.lang."+name:null;
         return count==1?fq:null;
     }
-    private List<Use> uses(ClassOrInterfaceDeclaration owner,MethodDeclaration m,String source) {
+    // Only a direct receiver can use this exception. Signatures and generic bindings stay strict.
+    private String recordReceiver(ClassOrInterfaceDeclaration owner,String field,Type type) {
+        String name=type.asString();
+        if (!name.matches("[A-Za-z_$][A-Za-z0-9_$]*") || unit.getPackageDeclaration().isEmpty()
+                || !owner.getExtendedTypes().isEmpty() || !owner.getImplementedTypes().isEmpty()) return null;
+        var names=new HashSet<String>();
+        names.add(owner.getNameAsString());
+        names.add(name);
+        names.add(field);
+        boolean record=false;
+        for (var other:unit.findAll(TypeDeclaration.class)) {
+            if (other==owner) continue;
+            if (!(other instanceof RecordDeclaration) || other.getParentNode().orElse(null)!=owner
+                    || !names.add(other.getNameAsString())) return null;
+            record=true;
+        }
+        if (!record) return null;
+        String id=samePackage(name);
+        return id!=null && id.equals(unit.getPackageDeclaration().get().getNameAsString()+"."+name) ? id : null;
+    }
+
+    private List<Use> uses(ClassOrInterfaceDeclaration owner,MethodDeclaration m,String source,boolean receiverOnly) {
         var uses=new ArrayList<Use>();
         var calls=m.findAll(MethodCallExpr.class);
         record Site(int line,String name) {}
@@ -83,6 +125,7 @@ record ServiceMembers(CompilationUnit unit,Predicate<String> exists) {
             if (fields.size()!=1) continue;
             var field=fields.getFirst();
             String id=resolve(field.getType());
+            if (id==null && receiverOnly) id=recordReceiver(owner,name,field.getType());
             if (id!=null) uses.add(new Use(name,id,field.getName().getBegin().get().line,call.getNameAsString(),pos.line,
                     lines[pos.line-1].codePointCount(0,pos.column-1)+1,count.get(new Site(pos.line,call.getNameAsString()))!=1));
         }

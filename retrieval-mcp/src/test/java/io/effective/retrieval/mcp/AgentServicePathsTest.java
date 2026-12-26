@@ -152,6 +152,8 @@ class AgentServicePathsTest {
         for(String verb:List.of("POST","PUT","DELETE","PATCH")) {
             var page=call(Map.of("route","/flow","verb",verb));
             status(page,"no_anchor");
+            assertThat(page.toString()).isEqualTo(call(Map.of("verb",verb,"route","/flow")).toString());
+            assertThat(page.path("limits").isArray()).isTrue();
             assertThat(page.has("handler")).isFalse();
             assertThat(page.path("candidates").size()).isZero();
         }
@@ -214,6 +216,9 @@ class AgentServicePathsTest {
             assertThat(path.at("/repository/extension").isNull()).isTrue();
             assertThat(path.at("/operation/line").asInt()).isEqualTo(9);
             assertThat(path.at("/operation/kind").asText()).isEqualTo("stored_call");
+            assertThat(path.get("operation").fieldNames()).toIterable().containsExactly(
+                    "path","line","modulePath","name","caller","confidence","kind","methodResolution",
+                    "proof","target","declaration");
             assertThat(path.at("/operation/name").asText()).isEqualTo("fetch");
             assertThat(path.at("/operation/target").asText()).isEqualTo("java.method:p.Store#fetch()");
             assertThat(path.at("/operation/declaration/line").asInt()).isEqualTo(4);
@@ -258,6 +263,8 @@ class AgentServicePathsTest {
                 assertThat(row.at("/wiring/markers/0/name").asText()).isEqualTo("Profile");
                 var op=row.at("/paths/0/operation");
                 assertThat(op.path("kind").asText()).isEqualTo("source_observation");
+                assertThat(op.fieldNames()).toIterable().containsExactly(
+                        "path","line","modulePath","name","caller","hint","kind","methodResolution");
                 assertThat(op.path("name").asText()).isEqualTo("findAll");
                 assertThat(op.path("hint").asText()).isEqualTo("HEURISTIC");
                 assertThat(op.path("methodResolution").asText()).isEqualTo("unresolved");
@@ -792,5 +799,64 @@ class AgentServicePathsTest {
             assertThat(response.get("candidates").size()).isZero();
             assertThat(response.toString()).doesNotContain("Web.java","Other.java","less_specific_anchors");
         }
+    }
+
+    private void withLombok() throws Exception {
+        write("data", "Item", DATA.replace("import jakarta.persistence.Table;",
+                "import lombok.*;\nimport jakarta.persistence.*;"));
+    }
+
+    @Test void lombokAndPersistenceOnIndexedEntity() throws Exception {
+        withLombok();
+        index();
+        for (var args : List.of(BASIC, COMPACT, FULL)) {
+            var page = call(args);
+            status(page, "candidates");
+            var table = page.at("/candidates/0/paths/0/table");
+            assertThat(table.path("line").asInt()).isEqualTo(6);
+            assertThat(table.path("path").asText()).isEqualTo("data/src/main/java/p/Item.java");
+            assertThat(table.path("id").asText()).isEqualTo("db.table:catalog=@missing;schema=@missing;table=u:LOGS");
+        }
+        Files.writeString(file("data", "Item"), " ", StandardOpenOption.APPEND);
+        refused(call(COMPACT), "evidence_unavailable");
+    }
+
+    @Test void indexedLombokTableCannotBeTreatedAsPersistence() throws Exception {
+        withLombok();
+        Path shadow = root.resolve("data/src/main/java/lombok/Table.java");
+        Files.createDirectories(shadow.getParent());
+        Files.writeString(shadow, "package lombok;\npublic @interface Table { String name(); }");
+        index();
+        var page = call(COMPACT);
+        status(page, "candidates");
+        assertThat(page.at("/candidates/0/paths").size()).isZero();
+        assertThat(page.path("limits").toString()).contains("missing_mapping");
+    }
+
+    @Test void emptyNeighborBelongsToThePublishedInventory() throws Exception {
+        var path=Files.createFile(file("web","Empty"));
+        index();
+        var first=call(BASIC);
+        status(first,"candidates");
+        assertThat(first.toString()).doesNotContain("Empty.java");
+        assertThat(call(BASIC)).isEqualTo(first);
+        var sites=new HashMap<>(FULL);
+        sites.put("verification","sites");
+        var original=call(sites);
+        status(original,"candidates");
+        Files.writeString(path,"class Added {}");
+        refused(call(BASIC),"evidence_unavailable");
+        assertThat(call(sites)).isEqualTo(original);
+        Files.delete(path);
+        refused(call(BASIC),"evidence_unavailable");
+        Files.createSymbolicLink(path,file("web","Web"));
+        refused(call(BASIC),"evidence_unavailable");
+    }
+
+    @Test void extraEmptyFileCannotHideInTheTree() throws Exception {
+        index();
+        status(call(BASIC),"candidates");
+        Files.createFile(file("web","Extra"));
+        refused(call(BASIC),"evidence_unavailable");
     }
 }

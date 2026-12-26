@@ -48,7 +48,7 @@ public class SpringBeansRetrievalPlugin implements RetrievalPlugin, io.effective
 
     private static final PluginDescriptor DESCRIPTOR = new PluginDescriptor(
             "spring-beans",
-            "0.1.2",
+            "0.1.3",
             List.of(new PluginDependency("PLUGIN", "java-source", "[0.1.0,1.0.0)", false, "")),
             List.of(),
             List.of("spring.bean", SpringEndpointArtifactExtractor.KIND),

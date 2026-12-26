@@ -119,4 +119,66 @@ class SpringEndpointLinkExtractorTest {
         return new Artifact("java.class:" + fqcn, "java.class", "root", "C", fqcn, "class", fqcn,
                 "src/main/java/C.java", Map.of(), "java-source", "artifacts-1", List.of(evidence));
     }
+    private static Artifact changed(Artifact a,String id,String name,String path) {
+        return new Artifact(id,a.kind(),a.module(),a.name(),name,a.summary(),a.searchableText(),path,
+                a.fields(),a.producer(),a.generationId(),a.evidence());
+    }
+    private static Artifact signed(String params) {
+        var a=endpoint("save");
+        String full=a.qualifiedName()+"("+params+")";
+        return changed(a,"spring.endpoint:"+full,full,a.sourceLocation());
+    }
+    @Test void exactSignatureWinsRegardlessOfOrder() {
+        var first=javaMethod(FQCN,"save","Long");
+        var last=javaMethod(FQCN,"save","String");
+        for(var methods:List.of(List.of(first,last),List.of(last,first))) {
+            var artifacts=new ArrayList<>(methods);
+            artifacts.add(signed("String"));
+            artifacts.add(signed("Long"));
+            var notes=new ArrayList<Diagnostic>();
+            var links=new SpringEndpointLinkExtractor().extract(artifacts,notes::add);
+            assertThat(notes).isEmpty();
+            assertThat(links).hasSize(2);
+            assertThat(links.getFirst().sourceId()).isEqualTo(signed("String").id());
+            assertThat(links.getFirst().targetId()).isEqualTo(last.id());
+            assertThat(links.getLast().targetId()).isEqualTo(first.id());
+            for(var edge:links) {
+                assertThat(edge.confidence()).isEqualTo(Confidence.EXACT);
+                assertThat(edge.evidence().getFirst().sourcePath()).isEqualTo("src/main/java/C.java");
+                assertThat(edge.evidence().getFirst().lineStart()).isEqualTo(5);
+            }
+        }
+    }
+    @Test void signedConflictNeverFallsThroughToAnotherMethod() {
+        var a=signed("Long");
+        var m=javaMethod(FQCN,"save","Long");
+        var other=javaMethod(FQCN,"save","String");
+        for(var inputs:List.of(List.of(a,m,m),
+                List.of(a,m,changed(m,m.id(),m.qualifiedName(),"src/main/java/Other.java")),
+                List.of(a,other,javaClass(FQCN)),
+                List.of(a,other,javaMethod(FQCN,"save","Double")),
+                List.of(a,changed(m,m.id(),m.qualifiedName(),"src/main/java/Other.java")),
+                List.of(a,changed(m,other.id(),m.qualifiedName(),m.sourceLocation())),
+                List.of(changed(a,signed("String").id(),a.qualifiedName(),a.sourceLocation()),m),
+                List.of(changed(a,a.id(),endpoint("save").qualifiedName(),a.sourceLocation()),m))) {
+            var notes=new ArrayList<Diagnostic>();
+            var links=new SpringEndpointLinkExtractor().extract(inputs,notes::add);
+            assertThat(links).as(inputs.toString()).isEmpty();
+            assertThat(notes).extracting(Diagnostic::code).containsExactly("spring.endpoint_unresolved");
+        }
+    }
+    @Test void signedClassOnlyAndParameterless() {
+        var notes=new ArrayList<Diagnostic>();
+        var endpoint=signed("");
+        var extractor=new SpringEndpointLinkExtractor();
+        var fallback=extractor.extract(List.of(endpoint,javaClass(FQCN)),notes::add);
+        assertThat(fallback).hasSize(1);
+        assertThat(fallback.getFirst().confidence()).isEqualTo(Confidence.INFERRED);
+        assertThat(fallback.getFirst().targetId()).isEqualTo(javaClass(FQCN).id());
+        var method=javaMethod(FQCN,"save","");
+        var exact=extractor.extract(List.of(endpoint,method),notes::add);
+        assertThat(exact.getFirst().targetId()).isEqualTo(method.id());
+        assertThat(exact.getFirst().confidence()).isEqualTo(Confidence.EXACT);
+        assertThat(notes).isEmpty();
+    }
 }

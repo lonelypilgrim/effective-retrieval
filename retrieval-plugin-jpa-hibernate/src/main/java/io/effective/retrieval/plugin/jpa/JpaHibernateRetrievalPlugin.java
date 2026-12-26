@@ -25,22 +25,39 @@ public class JpaHibernateRetrievalPlugin implements RetrievalPlugin, io.effectiv
         if (indexed==null || unit.findAll(com.github.javaparser.ast.body.TypeDeclaration.class).stream()
                 .anyMatch(t->"Table".equals(t.getNameAsString()))) return false;
         String provider=null;
+        boolean lombok=false;
+        int stars=0;
         for(var imp:unit.getImports()) {
             if (!imp.isAsterisk()) continue;
             if (imp.isStatic()) return false;
+            stars++;
             String pkg=imp.getNameAsString();
             if ("java.util".equals(pkg)) continue;
+            if ("lombok".equals(pkg)) {
+                lombok=true;
+                continue;
+            }
             if (provider!=null || !("javax.persistence".equals(pkg) || "jakarta.persistence".equals(pkg))) return false;
             provider=pkg+".Table";
         }
-        if (provider==null) return false;
+        // Only the exact two-star combination adds the Lombok namespace.
+        if (provider==null || (lombok && stars!=2)) return false;
         String local=unit.getPackageDeclaration().map(p->p.getNameAsString()+".").orElse("")+"Table";
         for(String kind:List.of("java.class:","java.interface:","java.enum:","java.annotation:","java.record:"))
-            if (indexed.test(kind+local) || indexed.test(kind+provider)) return false;
+            if (indexed.test(kind+local) || indexed.test(kind+provider)
+                    || (lombok && indexed.test(kind+"lombok.Table"))) return false;
         return true;
     }
     @Override public java.util.Optional<Location> explicitTable(Artifact entity,String source,String tableId,
                                                                java.util.function.Predicate<String> indexed) {
+        return tablePosition(entity,source,tableId,indexed,false);
+    }
+    @Override public java.util.Optional<Location> explicitTableLiteral(Artifact entity,String source,String tableId,
+                                                                      java.util.function.Predicate<String> indexed) {
+        return tablePosition(entity,source,tableId,indexed,true);
+    }
+    private java.util.Optional<Location> tablePosition(Artifact entity,String source,String tableId,
+                                                        java.util.function.Predicate<String> indexed,boolean literal) {
         if (source.contains("\\u") || !entity.producer().equals(descriptor().id())) return java.util.Optional.empty();
         var parsed=new com.github.javaparser.JavaParser(new com.github.javaparser.ParserConfiguration()
                 .setLanguageLevel(com.github.javaparser.ParserConfiguration.LanguageLevel.JAVA_17)).parse(source);
@@ -68,7 +85,7 @@ public class JpaHibernateRetrievalPlugin implements RetrievalPlugin, io.effectiv
         if (!name.matches("[a-zA-Z_][a-zA-Z_0-9]*") || !tableId.equals(
                 "db.table:catalog=@missing;schema=@missing;table=u:"+name.toUpperCase(java.util.Locale.ROOT)))
             return java.util.Optional.empty();
-        return java.util.Optional.of(new Location(type.getName().getBegin().get().line,tag.getBegin().get().line));
+        return java.util.Optional.of(new Location(type.getName().getBegin().get().line,(literal?names.getFirst().getValue():tag).getBegin().get().line));
     }
     /**
      * Feature 377 / ROADMAP #262 — this plugin's OWN documentation, declared on its descriptor.

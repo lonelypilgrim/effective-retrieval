@@ -75,6 +75,7 @@ class StreamedSourceTest {
             assertThat(result.safe()).isTrue();
             assertThat(result.unsupported()).isTrue();
         }
+        assertThat(read(new byte[0],1).safe()).isTrue();
         var one=new ByteArrayInputStream(new byte[]{1});
         assertThatThrownBy(()->scan.read(one,1)).isInstanceOf(IOException.class);
         assertThat(one.available()).isOne();
@@ -109,5 +110,18 @@ class StreamedSourceTest {
             assertThat(actual.safe()).isEqualTo(ReferenceTree.safe(value));
             if(actual.safe()) assertThat(actual.unsupported()).isEqualTo(value.replace("\r\n","\n").contains("\r"));
         }
+    }
+
+    @Test void emptyReadsStillProveEofAndCheckThePreviousDigest() throws Exception {
+        var empty=read(new byte[0],1);
+        assertThat(empty.safe()).isTrue();
+        assertThat(empty.unsupported()).isFalse();
+        assertThat(scan.read(InputStream.nullInputStream(),0,empty)).isSameAs(empty);
+        var other=read(new byte[]{65},1);
+        assertThatThrownBy(()->scan.read(InputStream.nullInputStream(),0,other)).isInstanceOf(IOException.class);
+        assertThatThrownBy(()->scan.read(InputStream.nullInputStream(),1)).isInstanceOf(IOException.class);
+        assertThatThrownBy(()->scan.read(InputStream.nullInputStream(),-1)).isInstanceOf(IOException.class);
+        var hidden=new InputStream(){ public int read(){return 0;} };
+        assertThatThrownBy(()->scan.read(hidden,0,empty)).isInstanceOf(IOException.class);
     }
 }
