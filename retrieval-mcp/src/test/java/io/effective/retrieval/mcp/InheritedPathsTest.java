@@ -59,6 +59,12 @@ class InheritedPathsTest {
             assertThat(page.path("candidates").size()).isEqualTo(2);
             var get=page.at("/candidates/0");
             var remove=page.at("/candidates/1");
+            assertThat(page.at("/methodChains/0/service").asText()).isEqualTo("load");
+            assertThat(page.at("/methodChains/0/operation").asText()).isEqualTo("fetch");
+            assertThat(page.at("/methodChains/0/serviceCall").asText()).isEqualTo("source_observation");
+            assertThat(page.at("/methodChains/1/service").asText()).isEqualTo("remove");
+            assertThat(page.at("/methodChains/1/operation").asText()).isEqualTo("delete");
+            assertThat(page.at("/methodChains/1/operationKind").asText()).isEqualTo("source_observation");
             for(var branch:page.path("candidates")) {
                 assertThat(branch.path("dispatch").asText()).isEqualTo("unknown");
                 assertThat(branch.at("/call/kind").asText()).isEqualTo("source_observation");

@@ -92,7 +92,8 @@ final class ServicePage {
         }
         while(true) {
             var response=GraphEvidence.describe(args,data);
-            if (AgentLookup.size(response)<=32768) return response;
+            int size=AgentLookup.size(response);
+            if (size<=32768) return withMethods(response,size);
             if (dropDelegation()) {limits.add("bytes");continue;}
             if (candidates.size()<=1) return AgentLookup.error("response_limit","Inspect individual handlers and callers.");
             candidates.removeLast();
@@ -100,6 +101,44 @@ final class ServicePage {
         }
     }
 
+    // Summarize only the evidence that survived byte trimming. A client with a
+    // 6 KiB display must not lose an otherwise usable reply to optional names.
+    private Map<String,Object> withMethods(Map<String,Object> response,int size) {
+        if (!(response.get("handler") instanceof Map<?,?> handler)) return response;
+        var rows=new ArrayList<Map<String,Object>>();
+        for (int i=0;i<candidates.size();i++) {
+            var branch=candidates.get(i);
+            var paths=(List<?>)branch.get("paths");
+            for (int j=0;j<paths.size();j++) {
+                var path=(Map<?,?>)paths.get(j);
+                var service=path.get("via") instanceof Map<?,?> via?via:branch;
+                var op=(Map<?,?>)path.get("operation");
+                var table=(Map<?,?>)path.get("table");
+                var call=(Map<?,?>)service.get("call");
+                var row=new LinkedHashMap<String,Object>();
+                row.put("handler",handler.get("name"));
+                if (service!=branch) row.put("facade",implementation(branch));
+                row.put("service",implementation(service));
+                row.put("operation",op.get("name"));
+                row.put("table",DatabaseTableIdentity.parse((String)table.get("id"),"indexed").table().normalized());
+                row.put("serviceCall",call.containsKey("kind")?call.get("kind"):"stored_call");
+                row.put("operationKind",op.get("kind"));
+                if (path.get("repository") instanceof Map<?,?> repo)
+                    for (var key:List.of("binding","sql","backingStore")) if (repo.containsKey(key)) row.put(key,repo.get(key));
+                row.put("candidate",i);
+                row.put("path",j);
+                rows.add(row);
+            }
+        }
+        if (rows.isEmpty()) return response;
+        rows.sort(Comparator.comparing(r->!"stored_call".equals(r.get("operationKind"))));
+        var result=new LinkedHashMap<>(response);
+        result.put("methodChains",rows);
+        return AgentLookup.size(result)<=(size<=6144?6144:32768)?result:response;
+    }
+    private static Object implementation(Map<?,?> branch) {
+        return ((Map<?,?>)branch.get("implementation")).get("name");
+    }
     private boolean dropDelegation() {
         for(var branch:candidates.reversed()) {
             if (branch.get("paths") instanceof List<?> paths && !paths.isEmpty()
@@ -119,11 +158,15 @@ final class ServicePage {
         for(String key:extra) if(source.containsKey(key)) result.put(key,source.get(key));
         return result;
     }
+    // Map.of has process-dependent iteration order. Fix it before preserving insertion order.
+    static LinkedHashMap<String,Object> orderedFields(Map<String,Object> fields) {
+        return new LinkedHashMap<>(new TreeMap<>(fields));
+    }
     private static Map<String,Object> compact(Map<String,Object> branch) {
         var paths=new ArrayList<Map<String,Object>>();
         for(Object item:(List<?>)branch.get("paths")) {
             var path=(Map<?,?>)item;
-            var small=new LinkedHashMap<String,Object>(Map.of("repository",locationOnly(path.get("repository")),
+            var small=orderedFields(Map.of("repository",locationOnly(path.get("repository"),"binding","sql","backingStore"),
                     "entity",locationOnly(path.get("entity")),
                     "operation",locationOnly(path.get("operation"),"name","kind","methodResolution","hint","target","confidence"),
                     "table",locationOnly(path.get("table"),"id","mappingLine"),
@@ -136,10 +179,13 @@ final class ServicePage {
             }
             paths.add(small);
         }
-        var row=new LinkedHashMap<String,Object>(Map.of("implementation",locationOnly(branch.get("implementation"),"name"),
+        var row=orderedFields(Map.of("implementation",locationOnly(branch.get("implementation"),"name"),
                 "service",locationOnly(branch.get("service"),"name"),
                 "call",locationOnly(branch.get("call"),"column","confidence","kind","methodResolution","hint"),
                 "dispatch",branch.get("dispatch"),"paths",paths));
+        if(paths.stream().anyMatch(p->((Map<?,?>)p.get("repository")).containsKey("binding")))
+            row.put("interfaceProof",locationOnly(branch.get("override"),"confidence"));
+        if(branch.containsKey("direct")) row.put("direct",locationOnly(branch.get("direct"),"name"));
         if(branch.containsKey("inheritance")) row.put("inheritance",branch.get("inheritance"));
         return row;
     }

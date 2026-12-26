@@ -62,6 +62,13 @@ class DelegatedPathsTest {
             direct(rows.get(0));
             var path=rows.get(1);
             var via=path.path("via");
+            if (Boolean.TRUE.equals(args.get("compact"))) {
+                assertThat(path.fieldNames()).toIterable().containsExactly(
+                        "dispatch","entity","execution","operation","repository","table","via");
+            } else {
+                assertThat(path.fieldNames()).toIterable().containsExactly(
+                        "dispatch","entity","execution","field","operation","repository","table","via");
+            }
             assertThat(via.at("/call/path").asText()).endsWith("/First.java");
             assertThat(via.at("/call/line").asInt()).isEqualTo(10);
             assertThat(via.at("/call/column").asInt()).isEqualTo(14);

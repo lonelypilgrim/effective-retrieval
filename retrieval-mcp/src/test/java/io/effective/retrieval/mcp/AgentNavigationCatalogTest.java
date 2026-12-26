@@ -568,4 +568,182 @@ class AgentNavigationCatalogTest {
         Files.writeString(root.resolve(FILE),"package alpha; class ApiTest {}");
         refused(nav("verification","sites","fileRef",token,"name","save"),"stale_reference");
     }
+
+    private void matchesWitness(JsonNode extra,JsonNode path) {
+        assertThat(path.path("kind").asText()).isEqualTo("direct");
+        assertThat(path.get("calls").size()).isOne();
+        var expected=path.at("/calls/0");
+        assertThat(expected.get("test").asBoolean()).isTrue();
+        var fields=List.of("path","line","column","proof","evidenceIndex","caller","id","confidence");
+        assertThat(extra.size()).isEqualTo(fields.size());
+        for (String field:fields) {
+            assertThat(expected.hasNonNull(field)).as(field).isTrue();
+            assertThat(extra.get(field)).as(field).isEqualTo(expected.get(field));
+        }
+        assertThat(extra.get("path")).isEqualTo(path.at("/test/path"));
+        assertThat(extra.get("id").asText()).isEqualTo(ZERO);
+        assertThat(extra.toString()).doesNotContain("sourceRef","sourceRole","snippet","beta");
+    }
+
+    @Test void extraInvocationIsContextOnlyAndDoesNotAdvanceTheCursor() throws Exception {
+        index();
+        var first=changes("name","save","id",ZERO,"limit",1);
+        trust(first);
+        assertThat(first.path("paths").size()).isOne();
+        assertThat(first.path("truncated").asBoolean()).isTrue();
+        assertThat(first.at("/paths/0/test/id").asText()).isEqualTo(ID);
+        assertThat(first.at("/paths/0/otherInvocations").size()).isOne();
+        var extra=first.at("/paths/0/otherInvocations/0");
+        assertThat(extra.path("line").asInt()).isEqualTo(8);
+        check(first.at("/paths/0/test"),"test",5,FILE);
+        check(first.at("/paths/0/calls/0"),"call",7,FILE);
+        var cursor=first.get("cursor").asText();
+        assertThat(cursor).startsWith("1.");
+        refused(changes("name","save","id",ZERO,"limit",1,"cursor","2."+cursor.substring(2)),"invalid_cursor");
+        var second=changes("name","save","id",ZERO,"limit",1,"cursor",cursor);
+        trust(second);
+        assertThat(second.at("/paths/0/kind").asText()).isEqualTo("mediated");
+        assertThat(second.toString()).doesNotContain("otherInvocations");
+        assertThat(second.path("cursor").asText()).startsWith("2.");
+        var third=changes("name","save","id",ZERO,"limit",1,"cursor",second.get("cursor").asText());
+        trust(third);
+        assertThat(third.has("cursor")).isFalse();
+        assertThat(third.path("truncated").asBoolean()).isFalse();
+        assertThat(third.toString()).doesNotContain("otherInvocations");
+        matchesWitness(extra,third.at("/paths/0"));
+        check(third.at("/paths/0/calls/0"),"call",8,FILE);
+        assertThat(first.get("suggestions")).isEqualTo(third.get("suggestions"));
+        assertThat(changes("name","save","id",ZERO).toString()).doesNotContain("otherInvocations");
+        assertThat(nav("test",ID,"name","save","limit",1).toString()).doesNotContain("otherInvocations");
+        Files.writeString(root.resolve(FILE),"\n",StandardOpenOption.APPEND);
+        refused(changes("name","save","id",ZERO,"limit",1),"evidence_unavailable");
+    }
+
+    @Test void sameLineOverloadsRemainUnresolvedRatherThanAddingGuessedColumns() throws Exception {
+        write(FILE,TEST.replace("MOD","alpha").replace("Api.save(1);","Api.save(); Api.save(1); Api.save();"));
+        index();
+        var page=changes("name","save","id",ZERO,"limit",2);
+        trust(page);
+        assertThat(page.path("paths").size()).isEqualTo(2);
+        var extras=page.at("/paths/0/otherInvocations");
+        assertThat(extras.findValuesAsText("line")).containsExactly("8");
+        assertThat(page.path("unresolvedCount").asInt()).isGreaterThanOrEqualTo(2);
+        assertThat(extras.findValuesAsText("caller")).containsOnly("java.method:alpha.ApiTest#repeats()");
+        assertThat(page.at("/paths/1").has("otherInvocations")).isFalse();
+        var full=changes("name","save","id",ZERO,"limit",10);
+        trust(full);
+        assertThat(full.path("paths").size()).isEqualTo(3);
+        matchesWitness(extras.get(0),full.at("/paths/2"));
+        assertThat(full.toString()).doesNotContain("otherInvocations");
+        var other=changes("name","save","id",INT,"limit",1);
+        status(other,"no_sites");
+        assertThat(other.path("unresolvedCount").asInt()).isPositive();
+        assertThat(other.toString()).doesNotContain("otherInvocations");
+    }
+
+    @Test void exactResidualBudgetPreservesSuggestionsAndDropsOnlyOptionalSites() throws Exception {
+        index();
+        var rich=changes("name","save","id",ZERO,"limit",1,"maxBytes",32768);
+        trust(rich);
+        assertThat(rich.at("/paths/0/otherInvocations").size()).isOne();
+        int exact=rich.toString().getBytes(UTF_8).length;
+        var fit=changes("name","save","id",ZERO,"limit",1,"maxBytes",exact);
+        trust(fit);
+        assertThat(fit.at("/paths/0/otherInvocations")).isEqualTo(rich.at("/paths/0/otherInvocations"));
+        var tight=changes("name","save","id",ZERO,"limit",1,"maxBytes",exact-1);
+        trust(tight);
+        assertThat(tight.path("truncated").asBoolean()).isTrue();
+        assertThat(tight.path("paths").size()).isOne();
+        assertThat(tight.at("/paths/0/test/id").asText()).isEqualTo(ID);
+        assertThat(tight.get("suggestions")).isEqualTo(rich.get("suggestions"));
+        assertThat(tight.toString()).doesNotContain("otherInvocations");
+        check(tight.at("/paths/0/calls/0"),"call",7,FILE);
+        check(tight.at("/paths/0/test"),"test",5,FILE);
+        assertThat(tight.get("cursor").asText()).startsWith("1.");
+    }
+
+    @Test void nestedOwnersWithTheSameTestNameRemainSeparate() throws Exception {
+        write(FILE,TEST.replace("MOD","alpha").replace("    void helper()", """
+                    static class Inner {
+                        @Test
+                        void repeats() {
+                            Api.save();
+                            Api.save();
+                        }
+                    }
+                    void helper()"""));
+        index();
+        var full=changes("name","save","id",ZERO);
+        trust(full);
+        var all=full.get("paths");
+        assertThat(all.size()).isOne();
+        assertThat(all.get(0).path("kind").asText()).isEqualTo("mediated");
+        assertThat(full.path("unresolvedCount").asInt()).isGreaterThanOrEqualTo(4);
+        var first=changes("name","save","id",ZERO,"limit",1);
+        trust(first);
+        assertThat(first.path("truncated").asBoolean()).isFalse();
+        assertThat(first.toString()).doesNotContain("otherInvocations");
+    }
+
+    @Test void sameNameInSeparateTestFilesCannotMixSites() throws Exception {
+        String file=FILE.replace("ApiTest","MoreTest");
+        write(file,"""
+                package alpha;
+                import org.junit.jupiter.api.Test;
+                class MoreTest {
+                    @Test
+                    void repeats() {
+                        Api.save();
+                          Api.save();
+                    }
+                }
+                """);
+        index();
+        var front=changes("name","save","id",ZERO,"limit",3);
+        trust(front);
+        var full=changes("name","save","id",ZERO,"limit",10);
+        trust(full);
+        var all=full.get("paths");
+        assertThat(all.size()).isEqualTo(5);
+        var rows=front.get("paths");
+        assertThat(rows.size()).isEqualTo(3);
+        assertThat(rows.get(0).at("/test/id").asText()).isEqualTo(ID);
+        assertThat(rows.get(1).at("/test/id").asText()).isEqualTo("test.junit.method:alpha.MoreTest#repeats");
+        for(int i=0;i<2;i++) {
+            var path=rows.get(i);
+            var next=all.get(3+i);
+            assertThat(path.at("/test/id")).isEqualTo(next.at("/test/id"));
+            assertThat(path.get("otherInvocations").size()).isOne();
+            var extra=path.at("/otherInvocations/0");
+            assertThat(extra.get("caller")).isEqualTo(path.at("/calls/0/caller"));
+            assertThat(extra.get("path")).isEqualTo(path.at("/test/path"));
+            matchesWitness(extra,next);
+        }
+        assertThat(rows.get(2).path("kind").asText()).isEqualTo("mediated");
+        assertThat(rows.get(2).has("otherInvocations")).isFalse();
+    }
+
+    @Test void firstOversizedSiteStopsBeforeASmallerLaterSite() throws Exception {
+        write(FILE,TEST.replace("MOD","alpha").replace("        Api.save(1);",
+                " ".repeat(120)+"Api.save();\nApi.save();\n        Api.save(1);"));
+        index();
+        var first=changes("name","save","id",ZERO,"limit",1,"maxBytes",32768);
+        trust(first);
+        var sites=first.at("/paths/0/otherInvocations");
+        assertThat(sites.size()).isEqualTo(3);
+        assertThat(sites.findValuesAsText("line")).containsExactly("8","9","10");
+        assertThat(sites.get(1).toString().getBytes(UTF_8).length)
+                .isGreaterThan(sites.get(2).toString().getBytes(UTF_8).length);
+        var hypothetical=first.deepCopy();
+        ((com.fasterxml.jackson.databind.node.ArrayNode)hypothetical.at("/paths/0/otherInvocations")).remove(1);
+        int budget=hypothetical.toString().getBytes(UTF_8).length;
+        var tight=changes("name","save","id",ZERO,"limit",1,"maxBytes",budget);
+        trust(tight);
+        assertThat(tight.at("/paths/0/otherInvocations").size()).isOne();
+        assertThat(tight.at("/paths/0/otherInvocations/0")).isEqualTo(sites.get(0));
+        assertThat(tight.get("suggestions")).isEqualTo(first.get("suggestions"));
+        assertThat(tight.get("cursor").asText()).startsWith("1.");
+        check(tight.at("/paths/0/calls/0"),"call",7,FILE);
+        check(tight.at("/paths/0/test"),"test",5,FILE);
+    }
 }

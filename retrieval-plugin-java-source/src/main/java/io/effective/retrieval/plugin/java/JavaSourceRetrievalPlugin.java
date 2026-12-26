@@ -35,6 +35,23 @@ import java.util.stream.Collectors;
 public class JavaSourceRetrievalPlugin implements RetrievalPlugin, io.effective.retrieval.core.api.plugin.StatementProvider, io.effective.retrieval.core.api.plugin.DeclarationAnchorProvider,
         io.effective.retrieval.core.api.plugin.InvocationProvider, io.effective.retrieval.core.api.plugin.ServiceSyntax,
         io.effective.retrieval.core.api.plugin.ServiceSyntax.Generic {
+    @Override public boolean qualifiedObservation(Artifact method,String source,Use use,
+                                                   io.effective.retrieval.core.api.model.Evidence e) {
+        if (use.ambiguous() || source.contains("\\u") || !method.sourceLocation().equals(e.sourcePath())
+                || e.snippet()==null || !e.snippet().startsWith("this."+use.field()+"."+use.operation()+"(")) return false;
+        var m=new JavaInvocation().method(method,source);
+        if (m==null || !Integer.valueOf(use.line()).equals(e.lineStart()) || e.lineEnd()==null) return false;
+        var calls=m.findAll(com.github.javaparser.ast.expr.MethodCallExpr.class);
+        var matches=calls.stream().filter(c->c.getBegin().orElseThrow().line<=e.lineEnd()
+                && c.getEnd().orElseThrow().line>=use.line()).toList();
+        if (matches.size()!=1) return false;
+        var call=matches.getFirst();
+        var pos=call.getName().getBegin().orElseThrow();
+        return pos.line==use.line() && call.getBegin().orElseThrow().line==use.line()
+                && call.getEnd().orElseThrow().line==e.lineEnd()
+                && call.getNameAsString().equals(use.operation()) && e.snippet().equals(call.toString())
+                && source.lines().skip(pos.line-1).findFirst().orElseThrow().codePointCount(0,pos.column-1)+1==use.column();
+    }
     @Override public java.util.Optional<Binding> bind(String method, TypeSource port, TypeSource contract, TypeSource impl,
                                                       TypeSource base, java.util.Optional<TypeSource> parent, Predicate<String> exists) {
         return GenericBinding.bind(method,port,contract,impl,base,parent,exists);
@@ -66,6 +83,11 @@ public class JavaSourceRetrievalPlugin implements RetrievalPlugin, io.effective.
                 return a.sourceLocation()+":"+owner+"."+name+"()\nclass "+owner+":\n"+body.stripTrailing();
             }
         });
+    }
+    @Override public java.util.List<Use> receiverUses(io.effective.retrieval.core.api.model.Artifact method,
+                                                      String source, Predicate<String> exists) {
+        return ServiceMembers.inspect(method,source,exists,false).filter(Member::concrete)
+                .map(Member::uses).orElse(java.util.List.of());
     }
     @Override public java.util.Optional<Member> inspect(io.effective.retrieval.core.api.model.Artifact method,String source,Predicate<String> exists) {
         return ServiceMembers.inspect(method,source,exists);

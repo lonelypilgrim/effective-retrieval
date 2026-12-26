@@ -119,4 +119,54 @@ class ServiceMappingTest {
         });
         assertThat(result).contains(new Tables.Location(4,3));
     }
+
+    @Test void lombokWildcardPreservesLiteralAndDeclarationLines() {
+        for (var pkg : List.of("jakarta.persistence", "javax.persistence")) {
+            String star = "import " + pkg + ".*;";
+            String lombok = "import lombok.*;";
+            for (String pair : List.of(star + "\n" + lombok, lombok + "\n" + star)) {
+                String src = TEXT.replace("import jakarta.persistence.Table;", pair)
+                        .replace("name = ", "\n name =\n ");
+                assertThat(table(src)).isEmpty();
+                var visited = new HashSet<String>();
+                assertThat(tables.explicitTable(entity("p.Item"), src, TABLE, id -> !visited.add(id)))
+                        .contains(new Tables.Location(7, 4));
+                assertThat(tables.explicitTableLiteral(entity("p.Item"), src, TABLE, id -> false))
+                        .contains(new Tables.Location(7, 6));
+                var expected = new HashSet<String>();
+                for (String kind : List.of("annotation", "enum", "record", "interface", "class")) {
+                    for (String owner : List.of("p", pkg, "lombok")) {
+                        String id = "java." + kind + ":" + owner + ".Table";
+                        expected.add(id);
+                        assertThat(indexed(pair, Set.of(id))).as(id).isEmpty();
+                    }
+                }
+                assertThat(visited).isEqualTo(expected);
+            }
+        }
+    }
+
+    @Test void lombokIsNotAnotherProviderOrAnArbitraryWildcard() {
+        String lombok = "import lombok.*;";
+        String star = "import jakarta.persistence.*;";
+        String pair = star + lombok;
+        for (var imports : List.of(lombok, lombok + lombok, pair + lombok, pair + star,
+                pair + "import java.util.*;", pair + "import javax.persistence.*;",
+                pair + "import custom.Table;", star + "import static lombok.*;",
+                star + "import lombok.experimental.*;", star + "import Lombok.*;")) {
+            assertThat(indexed(imports, Set.of())).as(imports).isEmpty();
+        }
+        String src = TEXT.replace("import jakarta.persistence.Table;", pair);
+        assertThat(tables.explicitTable(entity("p.Item"), src, TABLE + "2", id -> false)).isEmpty();
+        assertThat(tables.explicitTable(entity("p.Item"), src.replace("{}", "{class Table {}}"),
+                TABLE, id -> false)).isEmpty();
+        var failure = new IllegalStateException("index unavailable");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                tables.explicitTableLiteral(entity("p.Item"), src, TABLE, id -> {
+                    if (id.equals("java.annotation:lombok.Table")) throw failure;
+                    return false;
+                })).isSameAs(failure);
+        assertThat(indexed(pair + "import javax.persistence.Table;", Set.of("java.class:lombok.Table")))
+                .contains(new Tables.Location(4, 3));
+    }
 }

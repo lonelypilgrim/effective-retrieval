@@ -36,6 +36,47 @@ final class NavigationPage {
         if (items.size()>=512) throw new IllegalArgumentException("navigation_limit");
         items.add(row);
     }
+    // Indexed exactly like the ordinary path stream. Each direct site has already
+    // passed the sibling test, declaration span and changed-target checks.
+    private final Map<Integer,Site> direct=new LinkedHashMap<>();
+
+    void addRoute(Site single,Supplier<Map<String,Object>> row) {
+        if (single!=null) direct.put(items.size(),single);
+        add(row);
+    }
+
+    private void supplement(List<Map<String,Object>> rows) {
+        var first=new HashMap<String,Integer>();
+        var groups=new HashMap<String,List<Map<String,Object>>>();
+        for (var entry:direct.entrySet()) {
+            var site=entry.getValue();
+            String owner=site.caller().id();
+            if (entry.getKey()<rows.size()) {
+                first.putIfAbsent(owner,entry.getKey());
+                continue;
+            }
+            Integer index=first.get(owner);
+            if (index==null) continue;
+            var group=groups.computeIfAbsent(owner,key->{
+                var extra=new ArrayList<Map<String,Object>>();
+                var copy=new LinkedHashMap<>(rows.get(index));
+                copy.put("otherInvocations",extra);
+                rows.set(index,copy);
+                return extra;
+            });
+            var token=site.token();
+            var edge=site.edge();
+            group.add(Map.of("caller",owner,"id",edge.targetId(),"path",site.caller().sourceLocation(),
+                    "line",token.line(),"column",token.column(),"evidenceIndex",token.evidenceIndex(),
+                    "proof",edge.id(),"confidence",edge.confidence().name()));
+            if (size(page)>budget) {
+                group.removeLast();
+                if (group.isEmpty()) rows.get(index).remove("otherInvocations");
+                break;
+            }
+        }
+    }
+
     void target(Target method) { page.put("target",render.declaration(method,true)); }
     void declaration(Target method,boolean grant) {
         add(()->{
@@ -111,6 +152,7 @@ final class NavigationPage {
             }
             page.put("suggestionsTruncated",limited);
         }
+        if (start==0 && rows.size()<items.size() && !direct.isEmpty()) supplement(rows);
         return size(page)<=budget?page:overflow();
     }
     private void mark(int end) {

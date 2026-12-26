@@ -227,7 +227,7 @@ class AnnotationConstantFoldEndToEndTest {
         java.util.ServiceLoader.load(io.effective.retrieval.core.api.plugin.RetrievalPlugin.class)
                 .forEach(plugin -> versions.put(plugin.descriptor().id(), plugin.descriptor().version()));
         assertThat(versions).containsEntry("jaxrs", "0.1.1").containsEntry("jpa-hibernate", "0.1.2")
-                .containsEntry("spring-beans", "0.1.2").containsEntry("annotation-entrypoint", "0.1.1");
+                .containsEntry("spring-beans", "0.1.3").containsEntry("annotation-entrypoint", "0.1.1");
     }
 
     /**

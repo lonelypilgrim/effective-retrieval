@@ -550,7 +550,11 @@ Use the indexed Linux project and a single server session.
    or its single-type import. Wildcard imports alone leave proof unsupported.
 3. Call `find_change_tests` with `{"name":"save","owner":"p.Api","signature":"save()"}`.
    Inspect the test declaration and static calls in each direct or
-   one-intermediate path. A separate `suggestions` list contains leads
+   one-intermediate path. On a truncated first page, a direct test may also
+   include `otherInvocations` for additional verified calls in that same test
+   to the same target. These optional locations use remaining space and
+   grant no source access. Follow the cursor for each full path.
+   A separate `suggestions` list contains leads
    that can include naming matches. It makes no execution claim.
 4. Use `open_source` with `ref` and cite only the returned `sourceRole`
    (test, declaration or call). Both navigation tools default to eight
@@ -570,6 +574,15 @@ Use the route template exactly. GET, POST, PUT, DELETE and PATCH are supported.
   Only a `stored_call` identifies a repository method. A
   `source_observation` shows a field invocation with an unresolved target.
   Neither establishes execution, active wiring or a database operation.
+* When no interface candidate is available, the trace can follow a field
+  declared as a concrete Spring service. A `direct` marker cites the service
+  annotation. The service and implementation refer to the same class method,
+  with no override. Overloaded names and ambiguous receivers stay unresolved.
+  The fallback inspects up to eight class targets and skips handlers with
+  more than 128 field uses. Subclass dispatch and proxies remain unknown.
+  For direct paths, `table.line` locates the name literal. Separate calls grouped
+  under a repository type can appear as unresolved observations when each
+  has independent source evidence. The mapping proof retains its own line.
 * For a compact view pass `{"route":"/books/{id}","verb":"GET","compact":true}`.
   This retains names, relative paths, lines, operation evidence strength, stored
   repository method targets, mapped table IDs, limits and uncertainty. Omit
@@ -579,15 +592,26 @@ Use the route template exactly. GET, POST, PUT, DELETE and PATCH are supported.
   module hints, class markers without their arguments, stored declaration
   locations and per-candidate stops. Module names come from directory layout.
 * When an explicit table literal relies on a JPA wildcard import, the verifier
-  checks the indexed package for competing Table types. Only java.util.* is
-  permitted as an additional wildcard. This check covers indexed declarations
-  and cannot establish which external dependencies are present.
+  checks the local and persistence packages for competing indexed `Table` types.
+  Alongside one persistence wildcard it accepts `java.util.*` or a single
+  `lombok.*` import. The latter requires exactly two wildcards and no indexed
+  `lombok.Table`. These checks cannot establish the external classpath.
 * A unique literal Spring path can outrank variable templates in a complete
   match set. Check `less_specific_anchors` for omitted broader matches.
   Tied literals, ambiguous templates and incomplete windows remain unresolved.
 * An `inheritance` block shows the concrete type arguments, constructor
   forwarding and field assignment for one generic service layer. The handler
   call remains unresolved. Check the operation kind separately.
+* Use `methodChains` to read the bare handler, service method, repository
+  operation and normalized table name together. Follow zero-based `candidate`
+  and `path` into `candidates[candidate].paths[path]` for the source locations
+  and full table identity. With delegation, `facade` names the outer method
+  and `service` names the method containing the repository call. Check
+  `serviceCall` and `operationKind` separately. Stored repository targets
+  appear first. An observation still has an unresolved method target.
+  Check which operation serves the request, especially for secondary lookups.
+  The optional list is omitted if it would displace evidence or push a
+  previously fitting response over 6 KiB.
 * A mapped path with `via` follows one extra stored call from a facade or
   service to another service interface. Inspect the nested implementation
   and terminal operation separately. Direct stops describe only that layer.

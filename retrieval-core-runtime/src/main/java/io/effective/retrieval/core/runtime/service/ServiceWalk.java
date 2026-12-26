@@ -152,6 +152,72 @@ final class ServiceWalk {
                     inherited(handler,use,plugin);
             }
         }
+        if (page.candidates.isEmpty() && pending.isEmpty()
+                && page.limits.stream().allMatch("less_specific_anchors"::equals)) concrete(handler,direct);
+    }
+
+    // Only supplement an empty legacy walk. A class declaration is not an override.
+    private void concrete(Artifact handler,List<Link> calls) {
+        var uses=syntax.receiverUses(handler,source(handler),graph::contains);
+        if (uses.size()>128) {page.limits.add("concrete_uses");return;}
+        int targets=0;
+        for (var call:calls) {
+            if (!call.targetId().startsWith("java.method:")) continue;
+            var target=graph.artifact(call.targetId());
+            if (owner(handler).equals(owner(target)) || !graph.contains("java.class:"+owner(target))) continue;
+            if (++targets>8) {page.limits.add("concrete_targets");return;}
+            if (!declared(target,"java.class")) continue;
+            var sites=java.invocations(handler,source(handler),target,call);
+            if (sites.isEmpty() || sites.size()!=call.evidence().size()) continue;
+            var facts=syntax.inspect(target,source(target),graph::contains);
+            if (facts.isEmpty() || !facts.get().concrete()) continue;
+            var marker=directMarker(target,facts.get());
+            if (marker==null) continue;
+            for (var site:sites.stream().sorted(Comparator.comparingInt(InvocationProvider.Token::line)
+                    .thenComparingInt(InvocationProvider.Token::column)).toList()) {
+                if (!receiver(handler,target,uses,site)) continue;
+                if (page.candidates.size()>=16) {page.limits.add("implementations");return;}
+                var branch=new LinkedHashMap<String,Object>();
+                branch.put("direct",marker);
+                branch.put("dispatch","unknown");
+                branch.put("service",member(target));
+                branch.put("implementation",branch.get("service"));
+                branch.put("call",page.location(handler.sourceLocation(),site.line(),"column",site.column(),
+                        "caller",handler.id(),"callee",target.id(),"proof",call.id(),"confidence",call.confidence().name()));
+                collect(target,facts.get(),branch,new ArrayList<>(),null,null);
+                page.candidates.add(branch);
+            }
+        }
+    }
+
+    private boolean receiver(Artifact caller,Artifact target,List<ServiceSyntax.Use> uses,InvocationProvider.Token token) {
+        var matched=uses.stream().filter(u->u.line()==token.line() && u.column()==token.column()).toList();
+        if (matched.size()!=1) return false;
+        var use=matched.getFirst();
+        if (use.ambiguous() || !use.type().equals(owner(target)) || !use.operation().equals(target.name())) return false;
+        String id="java.field:"+owner(caller)+"#"+use.field();
+        if (!graph.contains(id)) return false;
+        var field=graph.artifact(id);
+        return caller.sourceLocation().equals(field.sourceLocation()) && declared(field,"java.class");
+    }
+
+    private Map<String,Object> directMarker(Artifact target,ServiceSyntax.Member facts) {
+        String type="java.class:"+owner(target);
+        if (edges(type,"declares",true).stream().filter(e->e.targetId().startsWith(
+                "java.method:"+owner(target)+"#"+target.name()+"(")).count()!=1) return null;
+        var bindings=edges(type,"configured_as",false);
+        if (bindings.size()!=1) return null;
+        var link=bindings.getFirst();
+        var bean=graph.artifact(link.sourceId());
+        if (!"spring.bean".equals(bean.kind()) || !production(bean)
+                || !"role.service".equals(bean.fields().get("architecturalRole"))
+                || !owner(target).equals(bean.fields().get("targetJavaQualifiedName"))
+                || !target.sourceLocation().equals(bean.sourceLocation())) return null;
+        witness(link,bean,target.sourceLocation());
+        var markers=facts.annotations().stream().filter(m->m.name().equals(bean.fields().get("annotationType"))).toList();
+        if (markers.size()!=1) return null;
+        var marker=markers.getFirst();
+        return page.location(target.sourceLocation(),marker.line(),"name",marker.name());
     }
     private Artifact related(Artifact owner,String kind,boolean out,String prefix) {
         var links=edges(owner.id(),kind,out);
@@ -211,7 +277,7 @@ final class ServiceWalk {
             var field=page.location(file,b.declaration(),"id","java.field:"+base.qualifiedName()+"#"+b.field(),"type",b.marker());
             var op=page.location(file,b.invocation(),"caller",impl.id(),"name",b.operation(),"kind","source_observation",
                     "methodResolution","unresolved","hint","HEURISTIC");
-            map(key,field,op,paths,true);
+            map(key,field,op,paths,true,false);
             branch.put("paths",paths);
         }
         if (!paths.isEmpty()) page.candidates.add(branch);
@@ -240,8 +306,16 @@ final class ServiceWalk {
             if (!path.equals(field.sourceLocation()) || !declared(field,"java.class")
                     || !production(graph.artifact(api))) continue;
             var binding=page.location(path,use.declaration(),"id",id,"type",api);
-            var op=use.ambiguous()?null:operation(impl,calls,use,api);
-            if (op!=null && map(api,binding,op,paths,only!=null)) continue;
+            boolean direct=branch.containsKey("direct");
+            var op=use.ambiguous()?null:operation(impl,calls,use,api,direct?facts.uses():List.of());
+            boolean qualified=op==null && origin!=null && !use.ambiguous() && qualified(impl,api,calls,use);
+            if (qualified) {
+                op=page.location(path,use.line(),"name",use.operation(),"caller",impl.id(),"kind","source_observation",
+                        "methodResolution","unresolved","hint","HEURISTIC");
+                if (!graph.contains("springdata.repository:"+use.type())
+                        && domainPath(graph.artifact(api),binding,op,paths)) continue;
+            }
+            if (op!=null && map(api,binding,op,paths,only!=null || qualified,direct)) continue;
             if (origin!=null && op!=null && "stored_call".equals(op.get("kind")) && !origin.equals(use.type())
                     && !graph.contains("springdata.repository:"+use.type())) {
                 if (pending.size()==16) page.limits.add("delegation_sites");
@@ -290,14 +364,15 @@ final class ServiceWalk {
                 collect(impl,facts.get(),via,mapped,null,null);
                 via.remove("paths");
                 for (var path:mapped) {
-                    var row=new LinkedHashMap<>(path);
+                    var row=ServicePage.orderedFields(path);
                     row.put("via",via);
                     job.paths().add(row);
                 }
             }
         }
     }
-    private Map<String,Object> operation(Artifact impl,List<Link> calls,ServiceSyntax.Use use,String api) {
+    private Map<String,Object> operation(Artifact impl,List<Link> calls,ServiceSyntax.Use use,String api,
+                                         List<ServiceSyntax.Use> directUses) {
         String file=impl.sourceLocation();
         var op=page.location(file,use.line(),"name",use.operation(),"caller",impl.id());
         var same=calls.stream().filter(e->api.equals(e.targetId()) || e.targetId().startsWith("java.method:"+use.type()+"#"+use.operation()+"("))
@@ -305,8 +380,10 @@ final class ServiceWalk {
                 && Integer.valueOf(use.line()).equals(v.lineStart()) && v.lineStart().equals(v.lineEnd()))).toList();
         if (same.size()!=1) return null;
         Link edge=same.getFirst();
-        if (api.equals(edge.targetId()) && observation(edge,impl) && edge.evidence().getFirst().snippet().startsWith(use.field()+"."+use.operation()+"(")) {
-            op.putAll(Map.of("kind","source_observation","methodResolution","unresolved","hint","HEURISTIC"));
+        if (api.equals(edge.targetId()) && (observation(edge,impl)
+                ? edge.evidence().getFirst().snippet().startsWith(use.field()+"."+use.operation()+"(")
+                : groupedHint(edge,impl,use.type(),directUses,calls))) {
+            op.putAll(new TreeMap<>(Map.of("kind","source_observation","methodResolution","unresolved","hint","HEURISTIC")));
             return op;
         }
         if (!edge.targetId().startsWith("java.method:"+use.type()+"#"+use.operation()+"(")) return null;
@@ -314,10 +391,71 @@ final class ServiceWalk {
         if (!declared(target,"java.interface") || java.methodLine(target,source(target))<1) return null;
         var tokens=java.invocations(impl,source(impl),target,edge);
         if (tokens.stream().filter(t->t.line()==use.line() && t.column()==use.column()).count()!=1) return null;
-        op.putAll(Map.of("kind","stored_call","methodResolution","must","proof",edge.id(),
-                "target",target.id(),"confidence",edge.confidence().name()));
+        op.putAll(new TreeMap<>(Map.of("kind","stored_call","methodResolution","must","proof",edge.id(),
+                "target",target.id(),"confidence",edge.confidence().name())));
         if (page.detailed) op.put("declaration",member(target));
         return op;
+    }
+    private boolean qualified(Artifact impl,String api,List<Link> calls,ServiceSyntax.Use use) {
+        var hints=calls.stream().filter(e->api.equals(e.targetId())).toList();
+        if (hints.size()!=1 || !observation(hints.getFirst(),impl)) return false;
+        var evidence=hints.getFirst().evidence().getFirst();
+        if (!syntax.qualifiedObservation(impl,source(impl),use,evidence)) return false;
+        return calls.stream().filter(e->e!=hints.getFirst()).flatMap(e->e.evidence().stream())
+                .noneMatch(e->e.lineStart()==null || e.lineEnd()==null
+                        || e.lineStart()<=evidence.lineEnd() && e.lineEnd()>=use.line());
+    }
+    private boolean domainPath(Artifact repo,Map<String,Object> field,Map<String,Object> op,List<Map<String,Object>> out) {
+        if (!repo.id().equals("java.interface:"+repo.qualifiedName())) return false;
+        var domain=factory.optionalServiceProvider(ServiceSyntax.Repository.class,"springdata.repository")
+                .flatMap(provider->provider.domain(repo.qualifiedName(),source(repo))).orElse(null);
+        if (domain==null || !graph.contains("jpa.entity:"+domain.entity())) return false;
+        var parents=edges(repo.id(),"extends",true).stream()
+                .filter(e->e.targetId().equals("external.java.type:"+domain.parent())).toList();
+        if (parents.size()!=1) return false;
+        var parent=parents.getFirst();
+        String file=repo.sourceLocation();
+        if (parent.confidence()!=Confidence.INFERRED || !parent.producer().equals(repo.producer())
+                || !factory.ownsServiceEdge(parent.producer(),repo.kind(),"extends") || parent.evidence().size()!=1
+                || !file.equals(parent.evidence().getFirst().sourcePath())) return false;
+        var entity=graph.artifact("jpa.entity:"+domain.entity());
+        var links=edges(entity.id(),"maps_to",true);
+        if (!production(entity) || links.size()!=1 || !links.getFirst().targetId().startsWith("db.table:")) return false;
+        var edge=links.getFirst();
+        var pos=tables.explicitTableLiteral(entity,source(entity),edge.targetId(),graph::contains).orElse(null);
+        if (pos==null) return false;
+        if (page.paths>=16) {page.limits.add("paths");return true;}
+        page.paths++;
+        String path=entity.sourceLocation();
+        var info=page.location(file,domain.line(),"id",repo.id(),"binding","declared_domain_only",
+                "sql","unknown","backingStore","unknown");
+        out.add(Map.of("repository",info,"entity",page.location(path,pos.entityLine(),"id",entity.id()),
+                "table",page.location(path,pos.tableLine(),"id",edge.targetId(),"mappingLine",witness(edge,entity,path)),
+                "operation",op,"field",field,"execution","unknown","dispatch","unknown"));
+        return true;
+    }
+    // A merged type edge can corroborate separate source sites, never method resolution.
+    static boolean groupedHint(Link edge,Artifact caller,String type,List<ServiceSyntax.Use> uses,List<Link> calls) {
+        if (edge.evidence().size()<2 || edge.evidence().size()>128 || uses.isEmpty()) return false;
+        var lines=new TreeSet<Integer>();
+        for (var v:edge.evidence()) {
+            if (!hint(edge,caller,v) || !caller.sourceLocation().equals(v.sourcePath())
+                    || v.lineStart()==null || !v.lineStart().equals(v.lineEnd()) || !lines.add(v.lineStart())) return false;
+            var matches=uses.stream().filter(u->u.type().equals(type) && v.lineStart()==u.line()).toList();
+            if (matches.size()!=1 || matches.getFirst().ambiguous()) return false;
+            var u=matches.getFirst();
+            if (v.snippet()==null || !v.snippet().startsWith(u.field()+"."+u.operation()+"(")) return false;
+        }
+        for (var other:calls) {
+            if (other==edge || !(other.targetId().equals(edge.targetId())
+                    || other.targetId().startsWith("java.method:"+type+"#"))) continue;
+            for (var v:other.evidence()) {
+                if (v.lineStart()==null || v.lineEnd()==null) return false;
+                var overlap=lines.ceiling(v.lineStart());
+                if (overlap!=null && overlap<=v.lineEnd()) return false;
+            }
+        }
+        return true;
     }
     static boolean observation(Link e,Artifact method) {
         return e.evidence().size()==1 && hint(e,method,e.evidence().getFirst());
@@ -330,7 +468,7 @@ final class ServiceWalk {
                 && Integer.valueOf(0).equals(f.get("candidateCount")) && List.of().equals(f.get("candidateIds"))
                 && "may".equals(f.get("targetResolution")) && "method".equals(f.get("callKind")) && "direct".equals(f.get("invocationForm"));
     }
-    private boolean map(String api,Map<String,Object> field,Map<String,Object> op,List<Map<String,Object>> out,boolean exact) {
+    private boolean map(String api,Map<String,Object> field,Map<String,Object> op,List<Map<String,Object>> out,boolean exact,boolean direct) {
         var choices=new LinkedHashMap<String,Object>();
         choices.put(api,null);
         if (!exact) for(var edge:edges(api,"extends",false)) {
@@ -353,7 +491,8 @@ final class ServiceWalk {
             if (!production(entity)) continue;
             for(var edge:edges(entity.id(),"maps_to",true)) {
                 if (!edge.targetId().startsWith("db.table:")) continue;
-                var pos=tables.explicitTable(entity,source(entity),edge.targetId(),graph::contains);
+                var pos=direct?tables.explicitTableLiteral(entity,source(entity),edge.targetId(),graph::contains)
+                        :tables.explicitTable(entity,source(entity),edge.targetId(),graph::contains);
                 if (pos.isEmpty()) continue;
                 if (page.paths>=16) {page.limits.add("paths");return true;}
                 page.paths++;

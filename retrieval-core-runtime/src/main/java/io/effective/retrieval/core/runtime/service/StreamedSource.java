@@ -20,7 +20,8 @@ final class StreamedSource {
     }
 
     Observation read(InputStream input,long size,Observation previous) throws IOException {
-        require(size>0 && size<=Math.min(remaining,2<<20));
+        require(size>=0 && size<=Math.min(remaining,2<<20));
+        if(size==0) require(input.available()==0 && input.read()==-1);
         remaining-=(int)size;
         int left=(int)size,units=0;
         boolean safe=true,bare=false,cr=false;

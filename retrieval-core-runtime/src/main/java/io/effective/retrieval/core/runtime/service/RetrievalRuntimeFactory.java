@@ -38,8 +38,11 @@ import java.util.stream.Collectors;
 public final class RetrievalRuntimeFactory {
     EmbeddingDocuments embeddings(String kind) {return EmbeddingDocuments.select(plugins,kind);}
     <T> T serviceProvider(Class<T> type,String kind) {
+        return optionalServiceProvider(type,kind).orElseThrow();
+    }
+    <T> java.util.Optional<T> optionalServiceProvider(Class<T> type,String kind) {
         return plugins.stream().filter(type::isInstance).filter(p->p.descriptor().artifactKinds().contains(kind))
-                .map(type::cast).reduce((a,b)->{throw new IllegalArgumentException("ambiguous_provider");}).orElseThrow();
+                .map(type::cast).reduce((a,b)->{throw new IllegalArgumentException("ambiguous_provider");});
     }
     boolean ownsServiceEdge(String producer,String kind,String relation) {
         return plugins.stream().map(io.effective.retrieval.core.api.plugin.RetrievalPlugin::descriptor)
