@@ -74,7 +74,7 @@ public final class AgentCatalog {
                                 (route,verb)->facade.traceFromEntrypoint(route,verb,
                                         io.effective.retrieval.core.api.model.RetrievalControls.defaults(),null),()->facade.servedGeneration().generationId());
                         register(gateway,"trace_service_candidates",
-                                "Trace a Spring MVC route and verb to possible services and mapped tables. Use evidencePaths for stops and wiring. Runtime dispatch is unknown.",service::trace);
+                                "Trace a Spring MVC route and verb with investigation=true for service and table evidence. For HTTP callers of an implementation pass id or name, path and line instead. With id, request references=true for a fresh declaration reference. Runtime dispatch is unknown.",service::trace);
                     }
                     if (navigation) {
                         var nav=new io.effective.retrieval.core.runtime.service.AgentNavigation(refs,callers,factory,
@@ -82,7 +82,7 @@ public final class AgentCatalog {
                         register(gateway,"navigate_java","Inspect a Java preview fileRef with a method name, or select a JUnit test. Check direct invocations and exact overloads.",nav::navigate);
                         register(gateway,"find_change_tests","Find static direct and one-intermediate JUnit paths to a changed method. Separate suggestions do not prove coverage.",nav::change);
                     }
-                    if (names.contains("find_callers")) register(gateway,"find_callers","Verify incoming direct Java calls by method name. Refine ambiguous choices with id. Scope filters callers. Static evidence only. Use inline=true for one site with source and citation.",callers::callers);
+                    if (names.contains("find_callers")) register(gateway,"find_callers","Verify incoming direct Java calls by method name. Refine ambiguous choices with id. Scope filters callers. For controller, test or both candidates supply evidenceRole, name, id, generation and verification=sites. Exclude known positions with known. For an implementation and its direct interface contracts use serviceChange=true instead of known. Add ranked=true for compact mapping and JUnit priority pages. Add witness=true with ranked=true for checked line hashes and full proof counts. Repeat settings with cursor to continue. Omit ranked for recovery. Add recoverFrom with 1–8 exact caller method IDs for separate checked source positions. Add explainDispatch=true for static interface provenance and alternatives. Add testRoles=true with test or both for per-test-site static intent and reason. Coverage stays open. For bounded outgoing calls use indexedRoute=true with start and two goals as exact method IDs. Static evidence only. Use inline=true for one site with source and citation.",callers::callers);
                 }
                 if (names.contains("find_usages"))
                     register(gateway,"find_usages","Find literal substrings in current Java text, including comments. Unverified leads only. Works before indexing.",lookup::usages);

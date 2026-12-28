@@ -14,10 +14,15 @@ final class SelectedSources implements AutoCloseable,java.util.function.Function
     private final Map<String,String> text=new HashMap<>();
     private final AgentProject project;
     private final LinuxSourceGuard guard;
+    private final VerificationPhase.Attempt phase;
     private final Thread owner=Thread.currentThread();
     private int used;
     private boolean closed,failed;
     SelectedSources(AgentProject project,LinuxSourceGuard guard) {
+        this(project,guard,new VerificationPhase.Attempt());
+    }
+    SelectedSources(AgentProject project,LinuxSourceGuard guard,VerificationPhase.Attempt phase) {
+        this.phase=phase;
         this.project=project;
         this.guard=guard;
     }
@@ -58,6 +63,7 @@ final class SelectedSources implements AutoCloseable,java.util.function.Function
             text.put(path,normalized);
             return normalized;
         } catch(Exception failure) {
+            if(!closed) phase.rejectRead();
             failed=true;
             throw new IllegalArgumentException("unsafe_source");
         }

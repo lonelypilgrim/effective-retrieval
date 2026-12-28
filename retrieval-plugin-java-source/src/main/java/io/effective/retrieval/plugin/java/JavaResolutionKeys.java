@@ -36,6 +36,8 @@ final class JavaResolutionKeys {
         return "type:" + JavaCallProjectIndex.eraseGenericArguments(fqn);
     }
 
+    static String selfType(String id) { return "self-type:" + id; }
+
     static String simpleName(String simple) {
         return "simpleName:" + simple;
     }
@@ -89,6 +91,30 @@ final class JavaResolutionKeys {
     /** The scope key of a type artifact, or empty when it records neither package nor imports. */
     static Optional<String> scope(Artifact type) {
         return JavaCallResolver.FileContext.ofDeclaringType(type).map(JavaResolutionKeys::scope);
+    }
+
+    static String fieldTypeShadow(String owner, String name) {
+        return "field-type-shadow:" + owner + "#" + name;
+    }
+
+    /** The normal import map collapses collisions and excludes type parameters. */
+    static Set<String> fieldTypeShadows(Artifact owner) {
+        var shadows = new LinkedHashSet<String>();
+        if (owner.fields().get(JavaArtifactFields.TYPE_PARAMETERS) instanceof List<?> params) {
+            for (var param : params) {
+                if (param instanceof Map<?, ?> entry && entry.get("name") instanceof String name)
+                    shadows.add(fieldTypeShadow(owner.qualifiedName(), name));
+            }
+        }
+        if (owner.fields().get(JavaArtifactFields.IMPORTS) instanceof Map<?, ?> imports
+                && imports.get("normal") instanceof List<?> names) {
+            var seen = new LinkedHashSet<String>();
+            for (var imported : names) {
+                String name = JavaCallProjectIndex.simpleName(imported.toString());
+                if (!seen.add(name)) shadows.add(fieldTypeShadow(owner.qualifiedName(), name));
+            }
+        }
+        return shadows;
     }
 
     // An explicit static import may name a nested interface instead of a same-package type.
@@ -234,6 +260,23 @@ final class JavaResolutionKeys {
         }
     }
 
+    static String genericHeader(Artifact type) {
+        var fields = type.fields();
+        return "generic-header:" + type.qualifiedName() + "=" + digest(fields.get(JavaArtifactFields.SUPERCLASS)
+                + "|" + fields.get(JavaArtifactFields.TYPE_PARAMETERS) + "|" + fields.containsKey("duplicateOccurrenceCount"));
+    }
+
+    static String genericField(String owner, String name, String type, boolean isStatic, boolean duplicate) {
+        return "generic-field:" + owner + "#" + name + "=" + digest(type + "|" + isStatic + "|" + duplicate);
+    }
+
+    static String genericMethod(Artifact method) {
+        var fields = method.fields();
+        return "generic-method:" + method.id() + "=" + digest(fields.get(JavaArtifactFields.VISIBILITY)
+                + "|" + fields.get(JavaArtifactFields.MODIFIERS) + "|" + fields.get(JavaArtifactFields.TYPE_PARAMETERS)
+                + "|" + fields.containsKey("duplicateOccurrenceCount"));
+    }
+
     /**
      * The keys an artifact's PRESENCE contributes cardinality to (the DERIVE side; FR-002). A type
      * contributes its {@code type:<fqn>} + {@code simpleName:<simple>} (the {@code iface:<simple>} keys were
@@ -251,6 +294,7 @@ final class JavaResolutionKeys {
             return keys;
         }
         String kind = artifact.kind();
+        if (SelfTypeOverload.eligible(artifact)) keys.add(selfType(artifact.id()));
         if (JavaCallProjectIndex.isTypeKind(kind)) {
             String fqn = JavaCallProjectIndex.eraseGenericArguments(artifact.qualifiedName());
             keys.add(type(fqn));
@@ -264,7 +308,9 @@ final class JavaResolutionKeys {
             // Feature 468 (FR-006): the type's file scope, read by every name resolved in its body.
             scope(artifact).ifPresent(keys::add);
             keys.addAll(staticImports(artifact));
+            keys.addAll(fieldTypeShadows(artifact));
             keys.add(supertypes(artifact));
+            keys.add(genericHeader(artifact));
             keys.add(visibility(artifact));
             keys.add(kind(artifact));
         } else if ("java.method".equals(kind)) {
@@ -273,6 +319,7 @@ final class JavaResolutionKeys {
             String name = JavaCallProjectIndex.memberNameOf(artifact);
             keys.add(method(type, name, JavaCallProjectIndex.parameterCount(artifact)));
             keys.add(methodAllArity(type, name));
+            if (artifact.fields().containsKey(JavaArtifactFields.VISIBILITY)) keys.add(genericMethod(artifact));
             if ("public".equals(artifact.fields().get(JavaArtifactFields.VISIBILITY))
                     && artifact.fields().get(JavaArtifactFields.PARAMETER_TYPES) instanceof List<?> types
                     && !types.isEmpty() && PRIMITIVES.containsAll(types)) {
@@ -287,6 +334,10 @@ final class JavaResolutionKeys {
             fieldType(artifact).ifPresent(keys::add);
             // Feature 469 (FR-005): presence and declared visibility, read by both inherited-field walks.
             keys.add(fieldPresence(artifact));
+            keys.add(genericField(memberType(artifact), artifact.name(),
+                    String.valueOf(artifact.fields().get(JavaArtifactFields.FIELD_TYPE)),
+                    Boolean.TRUE.equals(artifact.fields().get(JavaArtifactFields.STATIC)),
+                    artifact.fields().containsKey("duplicateOccurrenceCount")));
             keys.add(fieldVisibility(artifact));
         } else if ("java.enum_constant".equals(kind)) {
             // Feature 490 (research R4): an enum constant is an implicitly static field (JLS 8.9.1). A

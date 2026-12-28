@@ -5,7 +5,8 @@ import com.github.javaparser.ParseResult;
 import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.Range;
 import com.github.javaparser.ast.CompilationUnit;
-import com.github.javaparser.ast.Node;
+import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
+import com.github.javaparser.ast.body.BodyDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.TypeDeclaration;
 import com.github.javaparser.ast.expr.AnnotationExpr;
@@ -50,9 +51,8 @@ import java.util.function.Predicate;
  * {@code test.junit.method} carries its TRUE {@code begin..end} source span (the scanner collapsed
  * {@code lineEnd} onto the declaration line). {@code lineStart} stays the declaration line (the method
  * name token, excluding annotations) to preserve IDs/links; {@code lineEnd} is the method's closing
- * brace. Detection matches an annotation whose last name segment is exactly {@code Test} (so JUnit 5
- * meta-annotations such as {@code @ParameterizedTest} are excluded, as before). Nested/@Nested methods
- * stay attributed to their enclosing TOP-LEVEL runnable type (nested-FQN granularity is deferred).
+ * brace. Top-level eligibility remains unchanged.
+ * Nested Jupiter methods retain the runnable top level separately from their dotted declaring type.
  */
 public class JUnitTestArtifactExtractor {
 
@@ -266,17 +266,20 @@ public class JUnitTestArtifactExtractor {
         }
         String packageName = cu.getPackageDeclaration().map(declaration -> declaration.getNameAsString())
                 .orElse("");
-        for (MethodDeclaration method : cu.findAll(MethodDeclaration.class)) {
-            if (!isTestMethod(method)) {
-                continue;
+        var imports = new LinkedHashMap<String, String>();
+        cu.getImports().stream().filter(i -> !i.isAsterisk()).forEach(i -> imports.merge(
+                i.getName().getIdentifier(), i.isStatic() ? "" : i.getNameAsString(), (a, b) -> ""));
+        cu.getTypes().forEach(type -> imports.put(type.getNameAsString(), ""));
+        for (var top : cu.getTypes()) {
+            String fqn = packageName.isEmpty() ? top.getNameAsString() : packageName + "." + top.getNameAsString();
+            for (var method : top.findAll(MethodDeclaration.class)) {
+                if (!(method.getParentNode().orElse(null) instanceof TypeDeclaration<?> owner)) continue;
+                String declaring = owner == top ? (isTestMethod(method) ? fqn : null)
+                        : nestedOwner(method, owner, top, fqn, imports);
+                if (declaring != null) {
+                    artifacts.add(testMethod(declaring, fqn, method, relativePath, diagnostics, projectRoot, generationId));
+                }
             }
-            TypeDeclaration<?> topLevel = topLevelType(method);
-            if (topLevel == null) {
-                continue;
-            }
-            String className = topLevel.getNameAsString();
-            String fqn = packageName.isEmpty() ? className : packageName + "." + className;
-            artifacts.add(testMethod(fqn, method, relativePath, diagnostics, projectRoot, generationId));
         }
         // Feature 259 lane (a) — record one ParsedClass per top-level class declaration so the recall pass
         // can resolve extends chains across files. DOES NOT change the direct-@Test emission above.
@@ -287,8 +290,7 @@ public class JUnitTestArtifactExtractor {
      * Feature 259 lane (a) — build {@link AncestorTestMethodResolver.ParsedClass} records for every
      * top-level class declaration in {@code cu}: its FQN, package, direct superclass (best-effort name),
      * and methods (with the {@code @Test} flag and the JUnit3 {@code public void testXxx()} shape). Only
-     * top-level classes are recorded (nested types are attributed to their enclosing type, matching the
-     * direct path's granularity).
+     * top-level classes participate in inherited recall.
      */
     private static void collectParsedClasses(CompilationUnit cu, String packageName, String relativePath,
             List<AncestorTestMethodResolver.ParsedClass> out) {
@@ -422,24 +424,52 @@ public class JUnitTestArtifactExtractor {
         return false;
     }
 
-    /**
-     * Feature 219 — the OUTERMOST enclosing type of {@code method}, so nested/@Nested methods are
-     * attributed to their top-level RUNNABLE type (preserving IDs, the tests/sibling link join, and
-     * {@code -Dtest=} selectors). Mirrors the production extractor's parent-walk style.
-     */
-    private static TypeDeclaration<?> topLevelType(MethodDeclaration method) {
-        TypeDeclaration<?> result = null;
-        Node current = method;
-        while (current != null) {
-            if (current instanceof TypeDeclaration<?> declaration) {
-                result = declaration;
-            }
-            current = current.getParentNode().orElse(null);
-        }
-        return result;
+    private static boolean annotated(BodyDeclaration<?> node, String expected, Map<String, String> imports) {
+        return node.getAnnotations().stream().map(AnnotationExpr::getNameAsString)
+                .anyMatch(name -> {
+                    if (!expected.equals(name)) return expected.equals(imports.get(name))
+                            && annotationVisible(node, name, false);
+                    String prefix = name.substring(0, name.indexOf('.'));
+                    return !imports.containsKey(prefix) && annotationVisible(node, prefix, true);
+                });
     }
 
-    private Artifact testMethod(String fqn, MethodDeclaration method, String relativePath,
+    private static boolean annotationVisible(BodyDeclaration<?> node, String name, boolean qualified) {
+        if (node instanceof MethodDeclaration method
+                && method.getTypeParameters().stream().anyMatch(p -> p.getNameAsString().equals(name))) return false;
+        // A class annotation is in the parent's scope. Inherited member types cannot be ruled out here.
+        var scope = node.getParentNode().orElse(null);
+        while (scope instanceof ClassOrInterfaceDeclaration type) {
+            if (!qualified && (!type.getExtendedTypes().isEmpty() || !type.getImplementedTypes().isEmpty())
+                    || qualified && io.effective.retrieval.javaparse.JavaAnnotationScope.inheritedPrefix(type, name)
+                    || type.getTypeParameters().stream().anyMatch(p -> p.getNameAsString().equals(name))
+                    || type.getMembers().stream().anyMatch(m -> m instanceof TypeDeclaration<?> t
+                            && t.getNameAsString().equals(name))) return false;
+            scope = type.getParentNode().orElse(null);
+        }
+        return scope instanceof CompilationUnit;
+    }
+
+    private static String nestedOwner(MethodDeclaration method, TypeDeclaration<?> owner,
+            TypeDeclaration<?> top, String fqn, Map<String, String> imports) {
+        if (method.isPrivate() || method.isStatic() || !method.getType().isVoidType() || method.getBody().isEmpty()
+                || !(top instanceof ClassOrInterfaceDeclaration outer) || outer.isInterface()
+                || !(annotated(method, "org.junit.jupiter.api.Test", imports)
+                    || annotated(method, "org.junit.jupiter.params.ParameterizedTest", imports))
+                || owner.getMethodsByName(method.getNameAsString()).size() != 1) return null;
+        var names = new java.util.ArrayDeque<String>();
+        while (owner != top) {
+            if (names.size() == 16 || !(owner instanceof ClassOrInterfaceDeclaration member)
+                    || member.isInterface() || member.isStatic() || member.isPrivate() || member.isAbstract()
+                    || !annotated(member, "org.junit.jupiter.api.Nested", imports)
+                    || !(member.getParentNode().orElse(null) instanceof TypeDeclaration<?> parent)) return null;
+            names.addFirst(member.getNameAsString());
+            owner = parent;
+        }
+        return fqn + "." + String.join(".", names);
+    }
+
+    private Artifact testMethod(String fqn, String runnable, MethodDeclaration method, String relativePath,
             List<Diagnostic> diagnostics, Path projectRoot, String generationId) {
         String name = method.getNameAsString();
         String qualifiedName = fqn + "#" + name;
@@ -460,7 +490,8 @@ public class JUnitTestArtifactExtractor {
         return new Artifact(ArtifactIds.junitMethod(fqn, name), "test.junit.method", "root",
                 name, qualifiedName, "JUnit test " + qualifiedName,
                 name + " " + qualifiedName, relativePath,
-                Map.of("testClass", fqn), PRODUCER, GENERATION_ID, List.of(evidence));
+                fqn.equals(runnable) ? Map.of("testClass", fqn) : Map.of("testClass", runnable, "declaringType", fqn),
+                PRODUCER, GENERATION_ID, List.of(evidence));
     }
 
     private Diagnostic parseFailed(Path projectRoot, String relativePath, String detail,

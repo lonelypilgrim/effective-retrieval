@@ -12,7 +12,16 @@ import io.effective.retrieval.core.api.model.Artifact;
 import io.effective.retrieval.core.api.plugin.RoleClassifier;
 import java.util.List;
 
-public class SpringBeansRetrievalPlugin implements RetrievalPlugin, io.effective.retrieval.core.api.plugin.ServiceSyntax.Wiring {
+public class SpringBeansRetrievalPlugin implements RetrievalPlugin, io.effective.retrieval.core.api.plugin.ServiceSyntax.Wiring,
+        io.effective.retrieval.core.api.plugin.ServiceSyntax.Mapping {
+    @Override public boolean supports(String name) {
+        return SpringEndpointArtifactExtractor.supports(name);
+    }
+    @Override public java.util.Optional<java.util.function.BiPredicate<String,String>> injection() {
+        return java.util.Optional.of((marker,literal)->
+                "org.springframework.beans.factory.annotation.Autowired".equals(marker)
+                && "org.springframework.beans.factory.annotation.Qualifier".equals(literal));
+    }
     @Override public java.util.Optional<String> marker(String name) {
         return switch(name) {
             case "org.springframework.context.annotation.Primary","org.springframework.context.annotation.Profile",

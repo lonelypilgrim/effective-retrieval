@@ -50,13 +50,17 @@ public class JpaHibernateRetrievalPlugin implements RetrievalPlugin, io.effectiv
     }
     @Override public java.util.Optional<Location> explicitTable(Artifact entity,String source,String tableId,
                                                                java.util.function.Predicate<String> indexed) {
-        return tablePosition(entity,source,tableId,indexed,false);
+        return tablePosition(entity,source,tableId,indexed,false).map(Spelling::location);
     }
     @Override public java.util.Optional<Location> explicitTableLiteral(Artifact entity,String source,String tableId,
                                                                       java.util.function.Predicate<String> indexed) {
+        return spelling(entity,source,tableId,indexed).map(Spelling::location);
+    }
+    @Override public java.util.Optional<Spelling> spelling(Artifact entity,String source,String tableId,
+                                                            java.util.function.Predicate<String> indexed) {
         return tablePosition(entity,source,tableId,indexed,true);
     }
-    private java.util.Optional<Location> tablePosition(Artifact entity,String source,String tableId,
+    private java.util.Optional<Spelling> tablePosition(Artifact entity,String source,String tableId,
                                                         java.util.function.Predicate<String> indexed,boolean literal) {
         if (source.contains("\\u") || !entity.producer().equals(descriptor().id())) return java.util.Optional.empty();
         var parsed=new com.github.javaparser.JavaParser(new com.github.javaparser.ParserConfiguration()
@@ -85,7 +89,9 @@ public class JpaHibernateRetrievalPlugin implements RetrievalPlugin, io.effectiv
         if (!name.matches("[a-zA-Z_][a-zA-Z_0-9]*") || !tableId.equals(
                 "db.table:catalog=@missing;schema=@missing;table=u:"+name.toUpperCase(java.util.Locale.ROOT)))
             return java.util.Optional.empty();
-        return java.util.Optional.of(new Location(type.getName().getBegin().get().line,(literal?names.getFirst().getValue():tag).getBegin().get().line));
+        var position=new Location(type.getName().getBegin().get().line,
+                (literal?names.getFirst().getValue():tag).getBegin().get().line);
+        return java.util.Optional.of(new Spelling(position,name));
     }
     /**
      * Feature 377 / ROADMAP #262 — this plugin's OWN documentation, declared on its descriptor.

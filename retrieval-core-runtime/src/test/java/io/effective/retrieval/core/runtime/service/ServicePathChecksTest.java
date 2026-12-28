@@ -190,6 +190,26 @@ class ServicePathChecksTest {
         var reversed=RetrievalRuntimeFactory.withPlugins(List.of(provider,new Fixture("other",KIND)));
         assertThrows(IllegalArgumentException.class,()->reversed.serviceProvider(wiring,KIND));
     }
+    @Test void indexMappingsAreLiteralOnlyAndNeverCoerced() {
+        var endpoint=new Artifact(ENDPOINT,KIND,"m","go","p.Web#go()","endpoint","",FILE,
+                Map.of("httpMethods",List.of("POST",false),"urlPatterns",List.of("/items/{id}",5)),
+                OWNER,"artifacts-1",List.of(evidence));
+        var routes=EntrypointTraceReadModel.storedPatterns(endpoint);
+        var verbs=EntrypointTraceReadModel.storedMethods(endpoint);
+        assertThat(routes).isEqualTo(List.of("/items/{id}",5));
+        assertThat(verbs).isEqualTo(List.of("POST",false));
+        assertThrows(UnsupportedOperationException.class,routes::clear);
+        assertThrows(UnsupportedOperationException.class,verbs::clear);
+        assertThat(EntrypointTraceReadModel.hasLiteralPattern(endpoint,"/items/1")).isFalse();
+        assertThat(EntrypointTraceReadModel.hasLiteralPattern(endpoint,"/items/{id}")).isTrue();
+        assertThat(EntrypointTraceReadModel.storedPatterns(method)).isEmpty();
+        assertThat(EntrypointTraceReadModel.storedMethods(method)).isEmpty();
+        var impact=new ServiceImpact();
+        assertThat(impact.values(verbs,true)).containsExactly("POST");
+        assertThat(impact.values(routes,false)).containsExactly("/items/{id}");
+        assertThat(impact.unsupported).isEqualTo(2);
+    }
+
     final Evidence evidence=new Evidence(OWNER,FILE,2,2,"port.go()","reason",HINT,EvidencePrecision.EXACT_RANGE);
     final Artifact method=new Artifact(ID,"java.method","m","go","p.Web#go()","method","",FILE,
             Map.of("testScope",false),OWNER,"artifacts-1",List.of(evidence));

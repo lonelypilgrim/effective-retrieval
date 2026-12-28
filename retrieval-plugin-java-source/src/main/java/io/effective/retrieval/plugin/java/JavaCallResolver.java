@@ -128,6 +128,11 @@ final class JavaCallResolver {
                 return exact(request.sourceId(), member.get().id(), "method", "exact-member",
                         "public primitive signature match", "Resolved Java method call from AST");
             }
+            member = SelfTypeOverload.match(call, targetType, candidates, index, request.fileContext(), keySink);
+            if (member.isPresent()) {
+                return exact(request.sourceId(), member.get().id(), "method", "exact-member",
+                        "public self-type signature match", "Resolved Java method call from AST");
+            }
         }
         keySink.accept(JavaResolutionKeys.type(targetType));
         Optional<Artifact> fallbackType = index.type(targetType);

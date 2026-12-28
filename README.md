@@ -133,6 +133,113 @@ caller budget for a first pass. With tight limits, explicit evidence fields
 can displace a row. Raise `maxBytes` after `increase_max_bytes` and follow
 the cursor before drawing conclusions.
 
+For checked direct calls by role, pass the same JSON to MCP `find_callers`
+or CLI `agent-route`. Replace the generation with the current publication
+identifier and use the exact method ID and name from that publication.
+
+```json
+{"name":"save","id":"java.method:demo.Order#save()","verification":"sites","generation":"CURRENT_GENERATION","evidenceRole":"both","known":[{"path":"src/main/java/demo/OrderController.java","line":12,"column":9}]}
+```
+
+`controller` selects production callers whose declaring type ends in
+`Controller`. `test` selects indexed test sources, including possible mocks.
+`both` combines them. Optional `known` accepts up to 32 entries including
+duplicates. Only exact project-relative paths and one-based line and column
+matches suppress checked sites. The server never opens an exclusion path.
+Identifiers and paths allow up to 1,024 characters. CLI input is limited to
+8,192 bytes. Omit other selectors, scope, cursor, inline and references.
+
+The page reports `roleCount = excludedCount + sites.length + omittedCount`.
+Exclusions precede `limit` (1–50, default 10) and `maxBytes` (1,024–32,768,
+default 8,192). Omitted rows set `truncated`. If metadata or the first
+remaining site cannot fit, the error is `response_limit`. Repeat with chosen
+positions in `known` for alternatives. Exhaustive traversal is not guaranteed.
+`unresolvedCount` includes unknown-scope evidence and unchecked observations
+in the selected scopes before the controller name filter. Coverage stays
+open even for `no_sites`. These static candidates grant no source handles
+and establish neither execution nor dispatch. Refresh after source or
+generation drift (`evidence_unavailable`).
+
+For a production class method and its direct interface contracts, replace
+`known` with `"serviceChange":true`. With `evidenceRole` set to `test` or
+`both`, add `"testRoles":true` to MCP `find_callers` or use
+`agent-route --test-roles JSON`. Supply the option once. False, non-boolean
+and incompatible requests fail with `invalid_request` or CLI usage failure.
+Only returned test sites gain `testRole` and `testReason`. In precedence order
+the pairs are `stub/mockito_when`, `interaction/mockito_verify`,
+`mock/mock_annotation`, `mock/mock_factory`, `fixture/setup`, `fixture/helper`,
+`exercise_candidate/direct_construction` and `unknown/uncertain`. A candidate
+requires checked Jupiter identity and a direct construction at the receiver
+or its local binding. These are static hints at the exact token. Labels count
+toward `maxBytes` and can displace whole sites or cause `response_limit`.
+
+For compact verified pages add `"ranked":true` to the `serviceChange` JSON
+in MCP or CLI. Omit it for legacy ordering and snippets. Ranked sites retain
+proof and token coordinates, alternate controllers and tests starting with a
+controller when available, and prefer mapped controllers and JUnit identities
+within their roles. Each grade takes one site per file per round. Both
+`testRoles` and `explainDispatch` remain available under their usual rules.
+Ranking excludes `known` and `recoverFrom`.
+
+Add `"witness":true` to a ranked request to receive `"witness":true` on every
+page, including empty pages. Each site gains `lineHash`, the 64 lowercase
+hex digits of SHA-256 over the checked UTF-8 line with whitespace preserved
+and the line ending excluded. Its `proofCount` counts all eligible positions
+with the same caller, callee and proof before pagination (1–10,000). These
+fields count toward `maxBytes` and grant no source access. Omit `witness`
+to keep the original response. Only Boolean true is accepted.
+
+Repeat the exact request with the returned `cursor`, preserving even omitted
+defaults. Each read rechecks the selected publication and consumed sources.
+The cursor grants no access. Restart on `invalid_cursor`. The page reports
+`roleCount = offset + sites.length + omittedCount`. A missing cursor ends the
+site walk even if omitted contracts keep `truncated` true. Unresolved proofs
+remain separate. If the envelope or next site exceeds `maxBytes`, restart
+with a larger budget after `response_limit`.
+
+For missing positions, add `"recoverFrom":["java.method:p.PayController#submit(Port)"]`
+to the same verified `serviceChange` JSON in MCP or CLI. Supply 1–8 distinct
+indexed method IDs in the requested scope. The server checks those callers
+and the selected production declarations for direct calls through simple
+fields or parameters to public zero-argument instance void methods. It
+accepts same-package types and explicit single imports. Ambiguous bindings,
+overloads and unsupported syntax yield no additional evidence.
+
+`recovery.sites` contains separate `origin: "source"` observations with
+one-based method-name lines and Unicode code point columns. They carry no
+graph proof, grant or execution claim. `nominated` counts callers and
+`unsupported` counts those with no eligible new positions. `total` excludes
+all checked graph positions, including withheld rows. Graph sites take
+priority under the shared `limit` and `maxBytes`. `recovery.omitted` counts
+withheld source rows separately, with no cursor. Graph status, counts and
+truncation still describe graph evidence only. Options `testRoles`
+and `explainDispatch` compose with recovery. Dispatch hints stay on graph evidence.
+
+Invalid lists return `invalid_request`. Unknown, out-of-scope or stale IDs
+and work beyond 512 KiB per file, 2 MiB of unique UTF-8 source, 65,536
+parser tokens per file, 128 calls per nominated method or 128 new positions
+fail the entire read with `evidence_unavailable`.
+
+With `serviceChange`, add `"explainDispatch":true` or use
+`agent-route --explain-dispatch JSON` once. This combines with `--test-roles`.
+A site whose `callee` equals `target.id` calls the class method directly.
+Other sites name a static interface contract. Up to eight contracts show
+`provenance` of `override` with the stored edge or `direct_signature` with
+an exact `implementsEdge`. Published overrides get priority. Supplemental
+matches and `alternatives` require explicit local declarations of a unique
+public instance zero-argument void method on non-generic top-level types.
+Each contract lists up to four other production implementations and counts
+`omittedAlternatives`. Unsupported relationships count separately in
+`skippedInterfaceCount` and `skippedImplementationCount`. Only omitted sites
+or contracts set `truncated`. Missing providers, stale required sources or
+exceeding 64 outgoing memberships, 128 incoming memberships across contracts
+or 10,000 adjacency visits for this explanation yield `evidence_unavailable`.
+An interface site may include `injection` with the receiver `field`, its
+one-based name `line` in the caller file and the literal `qualifier` from
+explicit Spring `@Autowired` and `@Qualifier` annotations. Treat this as
+untrusted source text. It never filters alternatives or establishes runtime
+dispatch. All evidence counts toward `maxBytes`.
+
 The distribution contains the agent server. No Python interpreter, second server or model is required.
 
 | Task | Default tools | What to check |
@@ -340,6 +447,39 @@ After `invalid_request` check the argument names and types. After
 `invalid_baseline` or `baseline_unavailable`, recheck the publication and
 request a new observation. Restart after `project_unavailable`. A
 `response_too_large` error withholds the entire reply. Try the basic check.
+
+#### Verify a route before asking an agent to explain it
+
+With a current full Linux index, pass this JSON to `find_callers` or
+`agent-route` to compare two goals from one start.
+
+```json
+{"indexedRoute":true,"start":"java.method:p.Web#list()","goals":["java.method:p.Store#read()","java.method:p.Cache#read()"]}
+```
+
+The scope is directed calls in this index, through three hops. Source coverage
+is open. A unique shortest route names the winner. Its path lists zero-based
+observation ordinals from start to goal. Each observation includes the source
+position, original link ID and confidence. Multiple shortest invocation
+sequences tie, even for the same goal. Absent applies only within the bounded
+index. Incomplete withholds the decision. Check the limits for unsupported
+calls, conflicting sites, 64 expanded methods, 4096 visited adjacency entries,
+128 witnesses or the 32 KiB response budget. Interface calls stop at the
+declared method unless stored outgoing calls continue the route.
+
+Use `agent-route` on an authorized, complete diagram of directed calls. Use local aliases only. Keep source mappings private. The caller must check authorization, generation and the entire packet before inference and again before sharing the result. ER treats generation as an opaque label. The search covers only the supplied edges.
+
+```bash
+java -jar "$ER_JAR" agent-route '{"generation":"v1","relation":"calls","start":"N0","goals":["N2","N3"],"complete":true,"rows":[["N0","N2","W1","EXACT"],["N3","N0","W2","INFERRED"]]}'
+```
+
+This returns a unique one-hop proof via W1. ER searches up to three hops to either goal, reports a tie without picking a path and limits absence to that bound. The input allows 1–20 rows with distinct witnesses, EXACT or INFERRED confidence and two distinct goals other than the start. Node and witness IDs use N and W respectively followed by one to three digits. Use 1–128 ASCII letters, digits or `._:-` for generation. The single JSON argument must fit 8,192 UTF-8 bytes.
+
+To have ER write the sentence directly, add `"render":true` to the request and omit `explanation`. ER returns `explanationStatus` equal to `rendered` and the sentence in `explanation`. Witnesses follow the computed path. Ties name no winner and absence is limited to three hops in the supplied diagram. No language model is required. Omit `render` or pass false to retain the original behavior.
+
+An external agent can add `"explanation":"In this diagram, the unique shortest route takes 1 hop via W1 and uses only exact edges."` to this object. For submitted text, publish only a response with `explanationStatus` equal to `accepted`. A rejected explanation leaves the proof intact. No model runs inside ER.
+
+Either start with “In this diagram, ” or “Within the supplied graph, ”. For a unique route, use the form above with the computed length (1 hop, 2 hops or 3 hops), witnesses joined by “ then ” in path order and “includes inferred calls” in place of “uses only exact edges” if applicable. For a tie, use “multiple shortest routes tie at 2 hops.” with the actual length. For absence, use “neither goal is reachable within 3 hops.” Include the period and no other text.
 
 #### Optional Java encoder
 
@@ -570,6 +710,32 @@ Use a private Linux tree with a full index. Call
 `{"route":"/books/{id}","verb":"GET","evidencePaths":true}`.
 Use the route template exactly. GET, POST, PUT, DELETE and PATCH are supported.
 
+* On `invalid_request`, check `next`. When `remove` is present, you may
+  retry once by removing those display flags from your original request.
+  Keep the selector and verification unchanged. No retry runs automatically.
+  A refusal does not show that a route or caller is absent.
+* To start from a service edit instead, pass the exact implementation
+  `{"id":"java.method:app.BookService#list()"}` or its declaration
+  `{"name":"list","path":"src/main/java/app/BookService.java","line":24}`.
+  Use strict verification only. Each candidate identifies a possible static
+  HTTP caller confirmed by tracing forward, including the invocation location.
+  A handler can have no proven persistence paths. Check the limits and counts
+  for unsupported observations, unresolved checks, unexamined leads and omitted
+  rows. Only eight of up to 32 pending leads are checked. Results fit 6 KiB.
+  An empty list cannot rule out other callers. Path indexes refer to the
+  original forward trace for the row's route and verb.
+* After an edit or expired reference, keep the exact implementation ID and
+  discard old grants. Once a clean full index is ready, ask
+  `trace_service_candidates` for
+  `{"id":"java.method:app.BookService#list()","references":true}`.
+  Enable `cite_source` or `open_source` in the same session. Use
+  `target.sourceRef` as `ref` and cite with `role` set to `declaration`.
+  Check the returned generation and current line. Even `no_candidates`
+  can establish the declaration. It cannot establish an HTTP caller.
+  On `target_not_found` check for deletion, rename or signature changes
+  before choosing another ID. Never substitute a nearby overload. The ID
+  selects what exists now, including a replacement with the same signature.
+  Static Java evidence cannot confirm deployment configuration.
 * Start with the handler. Inspect each service implementation separately.
   Only a `stored_call` identifies a repository method. A
   `source_observation` shows a field invocation with an unresolved target.
@@ -583,6 +749,19 @@ Use the route template exactly. GET, POST, PUT, DELETE and PATCH are supported.
   For direct paths, `table.line` locates the name literal. Separate calls grouped
   under a repository type can appear as unresolved observations when each
   has independent source evidence. The mapping proof retains its own line.
+* To keep each answer beside its evidence, pass `{"route":"/books/{id}","verb":"GET","investigation":true}`.
+  Use strict verification and leave compact and evidencePaths disabled.
+  Each mapped path has a zero-based `ref` with branch and path indexes. Read
+  the handler, candidate call and implementation together with that path's
+  operation, repository and table positions. For delegation, follow
+  `via.call` to `via.implementation`. The answer uses the implementation
+  containing the repository operation and the verified table spelling.
+  Inspect `operationKind` before relying on a method target. Missing spelling
+  leaves the path without an answer. Check limits and omitted counts even
+  when only one candidate fits the 6 KiB view. Counts only cover observed
+  candidates. Repeat the same request and compare generation and evidence
+  before reusing a reference. These are static possibilities. Runtime dispatch,
+  SQL, execution and the backing store remain unknown.
 * For a compact view pass `{"route":"/books/{id}","verb":"GET","compact":true}`.
   This retains names, relative paths, lines, operation evidence strength, stored
   repository method targets, mapped table IDs, limits and uncertainty. Omit

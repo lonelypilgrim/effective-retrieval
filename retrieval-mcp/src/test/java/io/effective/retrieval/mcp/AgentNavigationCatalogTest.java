@@ -456,7 +456,7 @@ class AgentNavigationCatalogTest {
             """);
         index();
         var selected=nav("test","test.junit.method:alpha.ApiTest#run","name","save");
-        status(selected,"unsupported_proof");
+        status(selected,"no_confirmed_test");
         assertThat(selected.toString()).doesNotContain("sourceRef","Api.save");
         var answer=changes("name","save","id",ZERO);
         status(answer,"no_sites");
@@ -676,13 +676,19 @@ class AgentNavigationCatalogTest {
         var full=changes("name","save","id",ZERO);
         trust(full);
         var all=full.get("paths");
-        assertThat(all.size()).isOne();
-        assertThat(all.get(0).path("kind").asText()).isEqualTo("mediated");
-        assertThat(full.path("unresolvedCount").asInt()).isGreaterThanOrEqualTo(4);
+        assertThat(all.size()).isEqualTo(3);
+        assertThat(all.at("/0/test/id").asText()).isEqualTo(ID);
+        assertThat(all.at("/1/test/id").asText()).isEqualTo("test.junit.method:alpha.ApiTest#indirect");
+        assertThat(all.at("/2/test/id").asText()).isEqualTo(ID);
+        check(all.at("/0/calls/0"),"call",7,FILE);
+        check(all.at("/2/calls/0"),"call",8,FILE);
+        assertThat(all.toString()).doesNotContain(".Inner");
+        assertThat(full.path("unresolvedCount").asInt()).isGreaterThanOrEqualTo(2);
         var first=changes("name","save","id",ZERO,"limit",1);
         trust(first);
-        assertThat(first.path("truncated").asBoolean()).isFalse();
-        assertThat(first.toString()).doesNotContain("otherInvocations");
+        assertThat(first.path("truncated").asBoolean()).isTrue();
+        assertThat(first.at("/paths/0/test/id").asText()).isEqualTo(ID);
+        assertThat(first.toString()).doesNotContain(".Inner");
     }
 
     @Test void sameNameInSeparateTestFilesCannotMixSites() throws Exception {

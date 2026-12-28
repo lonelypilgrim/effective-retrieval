@@ -89,6 +89,19 @@ class MethodChainsTest {
         t.write("data","Event",DATA.replace("Item","Event").replace("logs","events"));
         t.write("data","Events",STORE.replace("Store","Events").replace("Item","Event").replace("fetch","record"));
         t.index();
+        var joined=t.call(INVESTIGATE);
+        t.status(joined,"candidates");
+        var first=joined.at("/candidates/0");
+        assertThat(first.at("/implementation/name").textValue()).isEqualTo("run");
+        assertThat(first.at("/paths/0/answer/table").textValue()).isEqualTo("logs");
+        var joinedPath=first.at("/paths/1");
+        assertThat(joinedPath.at("/answer/service").textValue()).isEqualTo("tick");
+        assertThat(joinedPath.at("/answer/operation").textValue()).isEqualTo("record");
+        assertThat(joinedPath.at("/answer/table").textValue()).isEqualTo("events");
+        assertThat(joinedPath.at("/via/implementation/name").textValue()).isEqualTo("tick");
+        assertThat(joinedPath.at("/via/call/line").intValue()).isEqualTo(10);
+        assertThat(joinedPath.at("/ref/path").intValue()).isEqualTo(1);
+        assertThat(joined.path("observedPaths").intValue()).isEqualTo(2);
         for(var view:VIEWS) {
             var page=t.call(view);
             t.status(page,"candidates");

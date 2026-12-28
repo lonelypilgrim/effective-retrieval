@@ -1,5 +1,9 @@
 package io.effective.retrieval.plugin.junit;
 
+import io.effective.retrieval.core.api.model.Artifact;
+import io.effective.retrieval.core.api.model.Confidence;
+import io.effective.retrieval.core.api.model.EvidencePrecision;
+import io.effective.retrieval.core.api.model.Link;
 import io.effective.retrieval.core.api.model.LinkExtractionScope;
 import io.effective.retrieval.core.api.model.PluginDependency;
 import io.effective.retrieval.core.api.model.PluginDescriptor;
@@ -8,6 +12,7 @@ import io.effective.retrieval.core.api.plugin.ArtifactExtractor;
 import io.effective.retrieval.core.api.plugin.LinkExtractor;
 import io.effective.retrieval.core.api.plugin.RetrievalPlugin;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -18,11 +23,19 @@ import java.util.Set;
  * {@code tests} link resolves against).
  */
 public class JUnitRetrievalPlugin implements RetrievalPlugin, io.effective.retrieval.core.api.plugin.TestIdentityProvider {
-    @Override public boolean matches(io.effective.retrieval.core.api.model.Artifact test,
-            io.effective.retrieval.core.api.model.Artifact method,io.effective.retrieval.core.api.model.Link link,int line,Set<String> annotations) {
-        if (!annotations.contains("org.junit.Test") && !annotations.contains("org.junit.jupiter.api.Test")) return false;
-        String q=test.fields().get("testClass")+"#"+test.name();
+    @Override public boolean matches(Artifact test, Artifact method, Link link, int line, Set<String> annotations) {
+        boolean nested = test.fields().containsKey("declaringType");
+        if (!annotations.contains("org.junit.jupiter.api.Test") && !annotations.contains(
+                nested ? "org.junit.jupiter.params.ParameterizedTest" : "org.junit.Test")) return false;
+        return compatible(test, method, link, line);
+    }
+
+    static boolean compatible(Artifact test, Artifact method, Link link, int line) {
+        Object declaring = test.fields().get("declaringType");
+        String q = test.fields().getOrDefault("declaringType", test.fields().get("testClass")) + "#" + test.name();
         if (!(test.fields().get("testClass") instanceof String owner) || owner.isBlank()
+                || declaring != null && (!(declaring instanceof String type) || !type.startsWith(owner + ".")
+                    || !type.equals(method.fields().get("containingType")))
                 || !test.id().equals(TEST_KIND+":"+q) || !q.equals(test.qualifiedName())
                 || !test.producer().equals(DESCRIPTOR.id()) || !"artifacts-1".equals(test.generationId())
                 || !"java-source".equals(method.producer()) || !test.generationId().equals(method.generationId())
@@ -36,6 +49,11 @@ public class JUnitRetrievalPlugin implements RetrievalPlugin, io.effective.retri
                 || link.confidence()!=io.effective.retrieval.core.api.model.Confidence.EXACT) return false;
         var e=test.evidence().getFirst();
         var java=method.evidence().getFirst();
+        if (declaring != null && (!"java.method".equals(method.kind()) || !TEST_KIND.equals(test.kind())
+                || method.evidence().stream().anyMatch(proof -> !method.producer().equals(proof.producer())
+                    || !method.sourceLocation().equals(proof.sourcePath()) || proof.confidence()!=Confidence.EXACT
+                    || proof.precision()!=EvidencePrecision.EXACT_RANGE || proof.lineStart()==null
+                    || !proof.lineStart().equals(java.lineStart()) || !Objects.equals(proof.lineEnd(), e.lineEnd())))) return false;
         return line>0 && test.producer().equals(e.producer()) && test.sourceLocation().equals(e.sourcePath())
                 && e.confidence()==link.confidence() && e.precision()==io.effective.retrieval.core.api.model.EvidencePrecision.EXACT_RANGE
                 && Integer.valueOf(line).equals(e.lineStart()) && java.lineStart()!=null && java.lineStart()<=line
@@ -47,7 +65,7 @@ public class JUnitRetrievalPlugin implements RetrievalPlugin, io.effective.retri
 
     private static final PluginDescriptor DESCRIPTOR = new PluginDescriptor(
             "tests-junit",
-            "0.1.0",
+            "0.1.1",
             List.of(new PluginDependency("PLUGIN", "java-source", "", false,
                     "Resolve test → production method links against java.method artifacts")),
             List.of(),

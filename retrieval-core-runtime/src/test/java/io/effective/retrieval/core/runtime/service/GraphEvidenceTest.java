@@ -402,4 +402,38 @@ class GraphEvidenceTest {
         assertThat(project.history.decodes()).isOne();
         assertThat(project.history.dirty()).isOne();
     }
+    @Test
+    @org.junit.jupiter.api.condition.EnabledOnOs(value=org.junit.jupiter.api.condition.OS.LINUX,
+            architectures={"amd64","x86_64"})
+    void impactOverflowNeverCommitsAPendingDeclaration() throws Exception {
+        try(var files=Files.walk(root)) {
+            for(Path path:files.toList()) Files.setPosixFilePermissions(path,
+                    java.nio.file.attribute.PosixFilePermissions.fromString(
+                            Files.isDirectory(path)?"rwx------":"rw-------"));
+        }
+        var captured=new ArrayList<String>();
+        for(boolean oversized:List.of(true,false)) {
+            var response=refs.graph(Map.of("verification","strict"),6144,(tree,pending)->{
+                var target=new HashMap<String,Object>(Map.of("id","java.class:A","path","A.java","line",1));
+                pending.attach(target,new AgentReferences.Anchor("A.java",1,"declaration","java.class:A",1));
+                assertThat(pending.mark()).isOne();
+                captured.add((String)target.get("sourceRef"));
+                var impact=new ServiceImpact();
+                if (oversized) impact.rows.add(Map.of("body","x".repeat(6144)));
+                return impact.finish(Map.of("verification","strict"),tree.generation(),target);
+            });
+            if (oversized) {
+                assertThat(response).containsEntry("error","response_limit").doesNotContainKeys("target","generation");
+                assertThat(refs.size()).isZero();
+                assertThat(refs.cite(Map.of("ref",captured.getFirst(),"role","declaration")))
+                        .containsEntry("error","stale_reference");
+            } else {
+                assertThat(response).containsEntry("status","no_candidates");
+                assertThat(refs.size()).isOne();
+                assertThat(captured).hasSize(2).doesNotHaveDuplicates();
+                assertThat(refs.cite(Map.of("ref",captured.getLast(),"role","declaration")))
+                        .containsEntry("status","citation").containsEntry("snippet","class A {}");
+            }
+        }
+    }
 }

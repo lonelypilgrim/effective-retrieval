@@ -405,6 +405,19 @@ final class ServiceWalk {
                 .noneMatch(e->e.lineStart()==null || e.lineEnd()==null
                         || e.lineStart()<=evidence.lineEnd() && e.lineEnd()>=use.line());
     }
+    private Map<String,Object> table(Artifact entity,Link edge,ServiceSyntax.Tables.Location pos) {
+        String path=entity.sourceLocation();
+        var site=page.location(path,pos.tableLine(),"id",edge.targetId(),"mappingLine",witness(edge,entity,path));
+        if (page.investigation) {
+            tables.spelling(entity,source(entity),edge.targetId(),graph::contains)
+                    .filter(s->s.location().entityLine()==pos.entityLine() && s.location().tableLine()>0)
+                    .ifPresent(s->{
+                        site.put("line",s.location().tableLine());
+                        site.put("spelling",s.name());
+                    });
+        }
+        return site;
+    }
     private boolean domainPath(Artifact repo,Map<String,Object> field,Map<String,Object> op,List<Map<String,Object>> out) {
         if (!repo.id().equals("java.interface:"+repo.qualifiedName())) return false;
         var domain=factory.optionalServiceProvider(ServiceSyntax.Repository.class,"springdata.repository")
@@ -430,7 +443,7 @@ final class ServiceWalk {
         var info=page.location(file,domain.line(),"id",repo.id(),"binding","declared_domain_only",
                 "sql","unknown","backingStore","unknown");
         out.add(Map.of("repository",info,"entity",page.location(path,pos.entityLine(),"id",entity.id()),
-                "table",page.location(path,pos.tableLine(),"id",edge.targetId(),"mappingLine",witness(edge,entity,path)),
+                "table",table(entity,edge,pos),
                 "operation",op,"field",field,"execution","unknown","dispatch","unknown"));
         return true;
     }
@@ -499,7 +512,7 @@ final class ServiceWalk {
                 String path=entity.sourceLocation(),file=repo.sourceLocation();
                 var info=page.location(file,witness(binding,repo,file),"id",id,"interface",key,"extension",entry.getValue());
                 out.add(Map.of("repository",info,"entity",page.location(path,pos.get().entityLine(),"id",entity.id()),
-                        "table",page.location(path,pos.get().tableLine(),"id",edge.targetId(),"mappingLine",witness(edge,entity,path)),
+                        "table",table(entity,edge,pos.get()),
                         "operation",op,"field",field,"execution","unknown","dispatch","unknown"));
                 found=true;
             }

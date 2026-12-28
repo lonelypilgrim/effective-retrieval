@@ -9,6 +9,7 @@ import static io.effective.retrieval.core.runtime.service.AgentLookup.error;
 
 /** Read only checked publication facts. The text tool uses a separate working-tree path. */
 public final class AgentCallers {
+    private final Object proofOwner=new Object();
     private final IncomingEvidence reader=new IncomingEvidence();
     private final CachingGraphSnapshotStore store=new CachingGraphSnapshotStore();
     private final AgentProject project;
@@ -23,6 +24,8 @@ public final class AgentCallers {
     }
 
     public Map<String,Object> callers(Map<String,Object> args) {
+        if (args.containsKey("recoverFrom") || args.containsKey("serviceChange") || args.containsKey("evidenceRole")) return RoleEvidence.read(args,this,refs,factory,proofOwner);
+        if (args.containsKey("indexedRoute")) return new IndexedCallRoute().read(args,this,project,refs,factory);
         boolean inline=args.containsKey("inline");
         var filters=new HashMap<>(args);
         if (inline) {
@@ -64,8 +67,7 @@ public final class AgentCallers {
                 case "limit" -> v instanceof Integer i && i>=1 && i<=50;
                 case "maxBytes" -> v instanceof Integer i && i>=1024 && i<=32768;
                 case "line" -> v instanceof Integer i && i>=1;
-                default -> v instanceof String s && !s.isBlank() && s.codePointCount(0,s.length())<=1024 &&
-                        s.chars().noneMatch(Character::isISOControl) && java.nio.charset.StandardCharsets.UTF_8.newEncoder().canEncode(s);
+                default -> validText(v);
             };
             if (!ok) return false;
         }
@@ -73,10 +75,17 @@ public final class AgentCallers {
                 && (!(args.get("path") instanceof String path) || AgentFiles.relative(path));
     }
 
+    static boolean validText(Object value) {
+        return value instanceof String s && !s.isBlank() && s.codePointCount(0,s.length())<=1024
+                && s.chars().noneMatch(Character::isISOControl) && java.nio.charset.StandardCharsets.UTF_8.newEncoder().canEncode(s);
+    }
+
     record Target(Artifact method,int line,String signature) {}
     static List<Target> select(Map<String,Object> args,ReferenceTree tree,IncomingEvidence.View view,InvocationProvider provider) {
         var selected=new ArrayList<Target>();
-        for(var a:view.artifacts()) {
+        Iterable<Artifact> candidates=args.containsKey("recoverFrom") && args.get("id") instanceof String id
+                ? (view.contains(id)?List.of(view.artifact(id)):List.of()) : view.artifacts();
+        for(var a:candidates) {
             if (!"java.method".equals(a.kind()) || !a.name().equals(args.get("name"))
                     || args.containsKey("path") && !args.get("path").equals(a.sourceLocation())
                     || args.containsKey("id") && !args.get("id").equals(a.id())) continue;
@@ -107,8 +116,12 @@ public final class AgentCallers {
     }
 
     static Results verify(ReferenceTree tree,IncomingEvidence.View view,InvocationProvider provider,Artifact target,String scope) {
+        return verify(tree,view,provider,target,scope,view.incoming(target.id(),"calls"));
+    }
+
+    static Results verify(ReferenceTree tree,IncomingEvidence.View view,InvocationProvider provider,Artifact target,String scope,List<Link> edges) {
         var result=new Results();
-        for(var edge:view.incoming(target.id(),"calls")) {
+        for(var edge:edges) {
             var caller=view.artifact(edge.sourceId());
             if (!(caller.fields().get("testScope") instanceof Boolean test)) {
                 result.unresolved+=edge.evidence().size();

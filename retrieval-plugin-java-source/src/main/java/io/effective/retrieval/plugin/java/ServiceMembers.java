@@ -37,7 +37,7 @@ record ServiceMembers(CompilationUnit unit,Predicate<String> exists) {
         boolean concrete=!type.isInterface() && !type.isAbstract() && !m.isAbstract() && m.getBody().isPresent();
         return Optional.of(new Member(signature,concrete,annotations,concrete?types.uses(type,m,source,!resolveSignature):List.of()));
     }
-    private String singleImport(String name) {
+    String singleImport(String name) {
         var imports=unit.getImports().stream().filter(i->!i.isAsterisk() && i.getName().getIdentifier().equals(name)).toList();
         return imports.size()==1 && !imports.getFirst().isStatic()?imports.getFirst().getNameAsString():null;
     }
@@ -97,7 +97,7 @@ record ServiceMembers(CompilationUnit unit,Predicate<String> exists) {
         return id!=null && id.equals(unit.getPackageDeclaration().get().getNameAsString()+"."+name) ? id : null;
     }
 
-    private List<Use> uses(ClassOrInterfaceDeclaration owner,MethodDeclaration m,String source,boolean receiverOnly) {
+    List<Use> uses(ClassOrInterfaceDeclaration owner,MethodDeclaration m,String source,boolean receiverOnly) {
         var uses=new ArrayList<Use>();
         var calls=m.findAll(MethodCallExpr.class);
         record Site(int line,String name) {}

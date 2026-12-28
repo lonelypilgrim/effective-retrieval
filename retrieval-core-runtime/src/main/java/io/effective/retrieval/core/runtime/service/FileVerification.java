@@ -51,9 +51,9 @@ final class FileVerification {
     static String publication(Path root,String generation) throws Exception {
         return inspect(root,generation).pin();
     }
-    private record Publication(String pin,String facts) {}
-    private static Publication inspect(Path root,String generation) throws Exception {
-        String facts=null;
+    record Publication(String pin,String facts,String graph) {}
+    static Publication inspect(Path root,String generation) throws Exception {
+        String facts=null,graph=null;
         var parts=new ArrayList<>(List.of(generation));
         Path dir=root.resolve(".effective-retrieval");
         for (var name:List.of("index-publication.json","index-manifest.json","graph-snapshot.json","fact-cache.json.gz")) {
@@ -69,8 +69,9 @@ final class FileVerification {
             var hash=IncomingEvidence.digest(entry);
             parts.add(hash);
             if (name.equals("fact-cache.json.gz")) facts=hash;
+            if (name.equals("graph-snapshot.json")) graph=hash;
         }
-        return new Publication(FileFactCache.contentHash(String.join("\0",parts).getBytes(UTF_8)),facts);
+        return new Publication(FileFactCache.contentHash(String.join("\0",parts).getBytes(UTF_8)),facts,graph);
     }
 
     private static ReferenceTree observe(AgentProject project,String path,String artifact,PublicationProof proof) throws Exception {

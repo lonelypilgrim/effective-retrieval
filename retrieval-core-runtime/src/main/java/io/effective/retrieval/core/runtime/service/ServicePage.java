@@ -8,9 +8,13 @@ final class ServicePage {
     final List<Map<String,Object>> candidates=new ArrayList<>();
     final Map<String,Object> data=new LinkedHashMap<>();
     final Set<String> limits=new TreeSet<>();
-    final boolean detailed;
+    final boolean detailed,investigation;
     int paths,stops;
     ServicePage(String route,String verb,boolean detailed,String generation) {
+        this(route,verb,detailed,generation,false);
+    }
+    ServicePage(String route,String verb,boolean detailed,String generation,boolean investigation) {
+        this.investigation=investigation;
         this.detailed=detailed;
         data.put("route",route);
         data.put("verb",verb);
@@ -83,7 +87,9 @@ final class ServicePage {
     Map<String,Object> finish(String status,Map<String,Object> args) {
         data.put("status",status);
         data.put("next",status.equals("candidates")?"Inspect active wiring and repository configuration.":
-                "Check route, method and handler in trace_boundary_flow.");
+                status.equals("no_anchor")?"Check the exact route template and verb. Try trace_boundary_flow if enabled. Open coverage cannot prove absence.":
+                "Inspect the handler and its service calls in source. Static verification may be incomplete.");
+        if (Boolean.TRUE.equals(args.get("investigation"))) return ServiceInvestigation.project(this,args);
         if (Boolean.TRUE.equals(args.get("compact"))) {
             data.put("compact",true);
             data.remove("endpoint");
@@ -162,7 +168,7 @@ final class ServicePage {
     static LinkedHashMap<String,Object> orderedFields(Map<String,Object> fields) {
         return new LinkedHashMap<>(new TreeMap<>(fields));
     }
-    private static Map<String,Object> compact(Map<String,Object> branch) {
+    static Map<String,Object> compact(Map<String,Object> branch) {
         var paths=new ArrayList<Map<String,Object>>();
         for(Object item:(List<?>)branch.get("paths")) {
             var path=(Map<?,?>)item;
@@ -172,10 +178,10 @@ final class ServicePage {
                     "table",locationOnly(path.get("table"),"id","mappingLine"),
                     "dispatch",path.get("dispatch"),"execution",path.get("execution")));
             if (path.get("via") instanceof Map<?,?> via) {
-                small.put("via",Map.of("dispatch",via.get("dispatch"),
+                small.put("via",orderedFields(Map.of("dispatch",via.get("dispatch"),
                         "call",locationOnly(via.get("call"),"column","kind","methodResolution","confidence"),
                         "service",locationOnly(via.get("service"),"name"),
-                        "implementation",locationOnly(via.get("implementation"),"name")));
+                        "implementation",locationOnly(via.get("implementation"),"name"))));
             }
             paths.add(small);
         }
