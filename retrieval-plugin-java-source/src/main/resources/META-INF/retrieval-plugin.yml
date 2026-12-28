@@ -1,5 +1,5 @@
 id: java-source
-version: 0.1.0
+version: 0.1.15
 produces:
   artifactKinds: [java.class, java.interface, java.enum, java.record, java.annotation, java.method, java.constructor, java.field, java.enum_constant, java.record_component, java.annotation_member, migration.risk, external.java.type]
   # Feature 273 (CG1): extends/implements/overrides appended (additive inheritance edges) so this

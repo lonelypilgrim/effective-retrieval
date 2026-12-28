@@ -85,7 +85,7 @@ public class JavaRetrievalCli {
     private static final Set<String> PROJECT_ROOT_REJECTS_GENERIC = Set.of(
             "q", "diagnostics", "plugins", "tool-docs",
             // Feature 370: mcp-trace reads trace files and never opens an index.
-            "mcp-trace");
+            "mcp-trace", "agent-route");
 
     /**
      * Feature 194 (FR-014/FR-015, adjudicated D7 — CENTRALIZED rollout): scans the RAW args for the
@@ -160,7 +160,7 @@ public class JavaRetrievalCli {
                 "explain",
                 "trace-boundary-flow", // Feature 176: merged boundary-anchored navigation.
                 "trace-from-entrypoint", "trace-from-table",
-                "loc", "status", "agent-lookup", "agent-project",
+                "loc", "status", "agent-lookup", "agent-project", "agent-route",
                 "structural-search", // Feature 272: predicate-tree structural attribute search (mirrors structural_search).
                 "resolve", // Feature 292: name→id resolver (mirrors resolve_symbol).
                 "switch-project", "diagnostics", "plugins",
@@ -235,7 +235,7 @@ public class JavaRetrievalCli {
                 case "link-census" -> linkCensus(rest, facade, out, err); // Feature 371
                 case "structural-search" -> structuralSearch(rest, facade, out, err); // Feature 272
                 case "resolve" -> resolve(rest, facade, out, err); // Feature 292
-                case "agent-lookup", "agent-project" -> AgentCommand.execute(command, rest, facade, out);
+                case "agent-lookup", "agent-project", "agent-route" -> AgentCommand.execute(command, rest, facade, out);
                 case "status" -> status(rest, facade, out, err);
                 case "switch-project" -> switchProject(rest, facade, out, err);
                 case "diagnostics" -> diagnostics(rest, out, err);

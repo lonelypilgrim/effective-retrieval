@@ -43,7 +43,10 @@ public final class AgentReferences {
         this.canCite=canCite;
         this.clock=clock;
     }
-    public synchronized void clear() { entries.clear(); }
+    private VerifiedEvidence evidence;
+    private VerifiedEvidence.Work work;
+    synchronized VerifiedEvidence.Work evidenceWork() { return work; }
+    public synchronized void clear() { entries.clear(); evidence=null; work=null; }
     synchronized int size() { return entries.size(); }
 
     private static Map<String,Object> error(String code) {
@@ -203,6 +206,23 @@ public final class AgentReferences {
         void discard(Map<String,Object> row) { issued.remove(row.get("sourceRef")); }
     }
     synchronized Map<String,Object> graph(Map<String,Object> args,int budget,Producer producer) {
+        return renderGraph(args,budget,producer,null);
+    }
+
+    interface RoleProducer {
+        Map<String,Object> render(ReferenceTree tree,Pending pending,VerifiedEvidence memo) throws Exception;
+    }
+    synchronized Map<String,Object> graph(Map<String,Object> args,int budget,Object owner,RoleProducer producer) {
+        var memo=evidence!=null && evidence.owner==owner ? evidence : new VerifiedEvidence(owner);
+        evidence=null;
+        work=memo.work=new VerifiedEvidence.Work();
+        var answer=renderGraph(args,budget,(tree,pending)->producer.render(tree,pending,memo),memo);
+        if (work==memo.work && memo.eligible && ("checked_sites".equals(answer.get("status"))
+                || "no_sites".equals(answer.get("status")))) evidence=memo;
+        return answer;
+    }
+
+    private Map<String,Object> renderGraph(Map<String,Object> args,int budget,Producer producer,VerifiedEvidence memo) {
         String selector=(String)args.get("fileRef");
         Producer decorated=(tree,pending)->GraphEvidence.describe(args,producer.render(tree,pending));
         if ("strict".equals(args.getOrDefault("verification","strict"))) return verified(budget,selector,decorated);
@@ -211,7 +231,7 @@ public final class AgentReferences {
         pending.suppress=true;
         if (selector!=null) pending.file=entries.get(selector).anchor.path;
         try {
-            var answer=GraphEvidence.checked(lookup.project(),(String)args.get("verification"),
+            var answer=GraphEvidence.checked(lookup.project(),(String)args.get("verification"),memo,
                     tree->decorated.render(tree,pending));
             if (selector!=null && !preview(selector)) return error("stale_reference");
             return AgentLookup.size(answer)<=budget ? answer : AgentLookup.overflow();
@@ -251,23 +271,33 @@ public final class AgentReferences {
         return false;
     }
     synchronized Map<String,Object> verified(int budget,String fileRef,Producer producer) {
-        if (fileRef!=null && !current(fileRef)) return error("stale_reference");
+        return observed(budget,fileRef,producer).answer();
+    }
+
+    record Observation(Map<String,Object> answer,VerificationPhase refusal) {}
+
+    synchronized Observation observed(int budget,String fileRef,Producer producer) {
+        if (fileRef!=null && !current(fileRef)) return new Observation(error("stale_reference"),VerificationPhase.SELECTOR);
         var pending=new Pending();
         if (fileRef!=null) pending.file=entries.get(fileRef).anchor.path;
+        var phase=new VerificationPhase.Attempt();
         try {
-            var result=ReferenceTree.checked(lookup.project(),null,true,tree->
+            var result=ReferenceTree.watched(lookup.project(),null,true,phase,(tree,guard)->
                     new Selection(null,tree.pin(),producer.render(tree,pending)));
-            if (fileRef!=null && !current(fileRef)) return error("stale_reference");
-            if (AgentLookup.size(result.answer)>budget) return AgentLookup.overflow();
+            if (fileRef!=null && !current(fileRef)) return new Observation(error("stale_reference"),VerificationPhase.SELECTOR);
+            phase.current=VerificationPhase.BUDGET;
+            if (AgentLookup.size(result.answer)>budget)
+                return new Observation(AgentLookup.overflow(),VerificationPhase.BUDGET);
+            phase.current=VerificationPhase.COMPLETION;
             if (!result.answer.containsKey("error")) {
                 // Keep the active selector ahead of FIFO eviction without extending its lifetime.
                 if (fileRef!=null) entries.putLast(fileRef,entries.get(fileRef));
                 pending.issued.forEach((ref,a)->register(ref,a,result.pin,true));
             }
-            return result.answer;
+            return new Observation(result.answer,null);
         } catch(Exception invalid) {
             entries.values().removeIf(g->!g.anchor.preview() && !FileVerification.scoped(g.pin));
-            return AgentLookup.error("evidence_unavailable","Narrow the request. Check the Linux source tree, native access and index freshness.");
+            return new Observation(AgentLookup.error("evidence_unavailable","Narrow the request. Check the Linux source tree, native access and index freshness."),phase.failure());
         }
     }
 

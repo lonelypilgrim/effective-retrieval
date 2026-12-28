@@ -17,7 +17,7 @@ import java.util.Map;
 /**
  * Feature 118 — emits the {@code same_method_as} sibling link from each {@code test.junit.method} to
  * its UNIQUE {@code java.method} sibling: the {@code java.method} whose {@code containingType} equals
- * the test's {@code testClass} FQN AND whose name equals the test method name. Resolved over the
+ * the declaring FQN (defaulting to {@code testClass}) AND whose name equals the test method name. Resolved over the
  * extractor's OWN {@code context.artifacts()} (no graph access, no I/O, no new dependency), exactly as
  * {@link JUnitTestsLinkExtractor} resolves the {@code tests} link.
  *
@@ -63,13 +63,21 @@ public class JUnitSiblingLinkExtractor implements LinkExtractor {
             if (!"test.junit.method".equals(test.kind())) {
                 continue;
             }
-            String testClass = stringField(test, "testClass");
+            boolean nested = test.fields().containsKey("declaringType");
+            String testClass = stringField(test, nested ? "declaringType" : "testClass");
             if (testClass == null || test.name() == null) {
                 continue;
             }
             List<Artifact> candidates = siblingIndex.getOrDefault(testClass + "#" + test.name(), List.of());
             if (candidates.size() == 1) {
-                links.add(link(test, candidates.get(0)));
+                var sibling = candidates.getFirst();
+                var edge = link(test, sibling);
+                if (!nested || !test.evidence().isEmpty() && test.evidence().getFirst().lineStart() != null
+                        && JUnitRetrievalPlugin.compatible(test, sibling, edge, test.evidence().getFirst().lineStart())) {
+                    links.add(edge);
+                } else {
+                    context.emitBudgeted(missing(test));
+                }
             } else if (candidates.size() > 1) {
                 context.emitBudgeted(ambiguous(test, candidates.size()));
             } else {

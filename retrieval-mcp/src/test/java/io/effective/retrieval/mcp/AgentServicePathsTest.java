@@ -859,4 +859,187 @@ class AgentServicePathsTest {
         Files.createFile(file("web","Extra"));
         refused(call(BASIC),"evidence_unavailable");
     }
+
+    static final Map<String,Object> INVESTIGATE=Map.of("verb","GET","route","/flow","investigation",true);
+
+    private void site(JsonNode node,String expected,int line) {
+        assertThat(node.path("path").asText()).isEqualTo(expected);
+        assertThat(node.path("line").asInt()).isEqualTo(line);
+    }
+
+    @Test void orderedInvestigationEvidence() throws Exception {
+        write("data","Item",DATA.replace("name = \"logs\"","name =\n    \"Event_Log\""));
+        index();
+        var page=call(INVESTIGATE);
+        status(page,"candidates");
+        assertThat(page.toString()).isEqualTo(call(INVESTIGATE).toString());
+        assertThat(page.path("investigation").asBoolean()).isTrue();
+        assertThat(page.path("sql").textValue()).isEqualTo("unknown");
+        assertThat(page.path("backingStore").textValue()).isEqualTo("unknown");
+        assertThat(page.path("observedBranches").intValue()).isEqualTo(2);
+        assertThat(page.path("observedPaths").intValue()).isEqualTo(2);
+        assertThat(page.path("omittedBranches").asInt(-1)).isZero();
+        assertThat(page.path("omittedPaths").asInt(-1)).isZero();
+        assertThat(page.path("candidates").size()).isEqualTo(2);
+        site(page.get("handler"),"web/src/main/java/p/Web.java",8);
+        for(int i=0;i<2;i++) {
+            var branch=page.path("candidates").get(i);
+            site(branch.get("call"),"web/src/main/java/p/Web.java",9+i);
+            site(branch.get("implementation"),"impl/src/main/java/p/First.java",8);
+            assertThat(branch.at("/service/name").asText()).isEqualTo("run");
+            assertThat(branch.at("/call/confidence").asText()).isIn("EXACT","INFERRED");
+            assertThat(branch.get("paths").size()).isOne();
+            var path=branch.at("/paths/0");
+            site(path.get("operation"),"impl/src/main/java/p/First.java",9);
+            site(path.get("repository"),"data/src/main/java/p/Store.java",3);
+            site(path.get("table"),"data/src/main/java/p/Item.java",6);
+            assertThat(path.get("ref")).isEqualTo(mapper.valueToTree(Map.of("branch",i,"path",0)));
+            assertThat(path.get("answer")).isEqualTo(mapper.readTree("""
+                {"verb":"GET","route":"/flow","handler":"serve","service":"run","operation":"fetch",
+                 "operationKind":"stored_call","repository":"springdata.repository:p.Store","table":"Event_Log"}
+                """));
+            assertThat(path.at("/table/id").asText()).endsWith("table=u:EVENT_LOG");
+            assertThat(path.at("/operation/methodResolution").asText()).isEqualTo("must");
+        }
+        for(var request:List.of(BASIC,FULL,COMPACT)) {
+            var copy=new HashMap<>(request);
+            copy.put("investigation",false);
+            assertThat(call(request).toString()).isEqualTo(call(copy).toString());
+            assertThat(call(request).toString()).doesNotContain("Event_Log","investigation","observedBranches");
+        }
+    }
+
+    @Test void incompatibleOrInvalidModesRefuseBeforeBinding() throws Exception {
+        start(TOOL);
+        for(Object bad:List.of(1,"true",List.of())) {
+            refused(call(Map.of("verb","GET","route","/flow","investigation",bad)),"invalid_request");
+        }
+        for(String key:List.of("compact","evidencePaths","verification")) {
+            var request=new HashMap<>(INVESTIGATE);
+            request.put(key,key.equals("verification")?"sites":true);
+            refused(call(request),"invalid_request");
+        }
+        try(var input=getClass().getResourceAsStream("/mcp/agent/"+TOOL+".schema.json")) {
+            var schema=mapper.readTree(input);
+            assertThat(schema.at("/inputSchema/properties/investigation/type").asText()).isEqualTo("boolean");
+            for(String key:List.of("observedBranches","observedPaths","omittedBranches","omittedPaths"))
+                assertThat(schema.at("/outputSchema/properties/"+key+"/type").asText()).isEqualTo("integer");
+        }
+        refused(call(INVESTIGATE),"evidence_unavailable");
+    }
+
+    @Test void partialInvestigationAndChangedSources() throws Exception {
+        write("data","Item",DATA.replace("@Table(name = \"logs\")",""));
+        index();
+        var page=call(INVESTIGATE);
+        status(page,"candidates");
+        assertThat(page.get("candidates").size()).isEqualTo(2);
+        assertThat(page.path("observedPaths").asInt(-1)).isZero();
+        assertThat(page.toString()).doesNotContain("\"answer\"");
+        assertThat(page.get("limits").toString()).contains("missing_persistence_witness");
+        Files.writeString(file("data","Item"),"\n",StandardOpenOption.APPEND);
+        refused(call(INVESTIGATE),"evidence_unavailable");
+        index();
+        refused(call(INVESTIGATE),"full_index_required");
+    }
+
+    @Test void investigationHonorsTraversalAndByteLimitsTogether() throws Exception {
+        for(int i=0;i<20;i++) write("extra","More"+i,IMPL.replace("First","More"+i));
+        index();
+        var request=new HashMap<>(INVESTIGATE);
+        request.put("verification","strict");
+        var page=call(request);
+        status(page,"candidates");
+        assertThat(page.path("verification").asText()).isEqualTo("strict");
+        assertThat(page.path("indexedComplete").asBoolean(true)).isFalse();
+        assertThat(page.path("currentComplete").asText()).isEqualTo("unknown");
+        assertThat(mapper.writeValueAsBytes(page).length).isLessThanOrEqualTo(6144);
+        assertThat(page.get("limits").toString()).contains("implementations","bytes");
+        assertThat(page.path("observedBranches").intValue()).isEqualTo(16);
+        assertThat(page.path("observedPaths").intValue()).isEqualTo(16);
+        int shown=page.get("candidates").size();
+        assertThat(shown).isBetween(1,15);
+        assertThat(page.path("omittedBranches").intValue()).isEqualTo(16-shown);
+        assertThat(page.path("omittedPaths").intValue()).isEqualTo(16-shown);
+        for(int i=0;i<shown;i++) {
+            var paths=page.at("/candidates/"+i+"/paths");
+            assertThat(paths.size()).isOne();
+            assertThat(paths.at("/0/ref/branch").asInt(-1)).isEqualTo(i);
+            assertThat(paths.at("/0/ref/path").asInt(-1)).isZero();
+            assertThat(paths.at("/0/answer/table").textValue()).isEqualTo("logs");
+        }
+        assertThat(page.toString()).doesNotContain("unique");
+    }
+
+    @Test void ambiguousHandlersNeverSupplyAnswers() throws Exception {
+        write("web","Other",WEB.replace("class Web","class Other"));
+        index();
+        var page=call(INVESTIGATE);
+        status(page,"no_anchor");
+        assertThat(page.path("observedBranches").asInt(-1)).isZero();
+        assertThat(page.path("candidates").size()).isZero();
+        assertThat(page.get("limits").toString()).contains("multiple_anchors");
+        assertThat(page.has("handler")).isFalse();
+    }
+
+    @Test void concreteReceiverAndObservationKeepTheirAuthority() throws Exception {
+        write("web","Web",ConcretePathsTest.SINGLE);
+        write("impl","Direct",ConcretePathsTest.DIRECT.replace("store.fetch();","store.findAll();"));
+        index();
+        var result=call(INVESTIGATE);
+        status(result,"candidates");
+        assertThat(result.get("candidates").size()).isOne();
+        var branch=result.at("/candidates/0");
+        assertThat(branch.get("implementation")).isEqualTo(branch.get("service"));
+        site(branch.get("direct"),"impl/src/main/java/p/Direct.java",3);
+        var path=branch.at("/paths/0");
+        assertThat(path.at("/answer/operation").textValue()).isEqualTo("findAll");
+        assertThat(path.at("/answer/operationKind").textValue()).isEqualTo("source_observation");
+        assertThat(path.at("/operation/methodResolution").textValue()).isEqualTo("unresolved");
+        assertThat(path.at("/operation/hint").textValue()).isEqualTo("HEURISTIC");
+        assertThat(path.path("operation").has("target")).isFalse();
+        site(path.get("operation"),"impl/src/main/java/p/Direct.java",7);
+    }
+
+    @Test void repeatedBranchesDoNotBorrowOtherOperations() throws Exception {
+        write("web","Web",MethodChainsTest.SINGLE);
+        write("data","Invoice",DATA.replace("Item","Invoice").replace("logs","Invoices"));
+        write("data","Billing",STORE.replace("Store","Billing").replace("Item","Invoice"));
+        write("extra","Other",IMPL.replace("First","Other").replace("Store store","Billing store")
+                .replace("store.fetch();","store.count();"));
+        index();
+        var result=call(INVESTIGATE);
+        status(result,"candidates");
+        assertThat(result.path("observedBranches").intValue()).isEqualTo(2);
+        assertThat(result.path("omittedBranches").asInt(-1)).isZero();
+        var rows=new TreeMap<String,String>();
+        for(var branch:result.path("candidates")) {
+            var path=branch.at("/paths/0");
+            var answer=path.get("answer");
+            String impl=branch.at("/implementation/path").textValue();
+            assertThat(path.at("/operation/path").textValue()).isEqualTo(impl);
+            assertThat(path.at("/operation/kind")).isEqualTo(answer.path("operationKind"));
+            assertThat(path.at("/operation/name")).isEqualTo(answer.path("operation"));
+            assertThat(path.at("/repository/path").textValue()).isEqualTo("data/src/main/java/p/"
+                    +answer.path("repository").asText().substring("springdata.repository:p.".length())+".java");
+            rows.put(impl,answer.path("table").asText()+"."+answer.path("operation").asText());
+        }
+        assertThat(rows).isEqualTo(Map.of("impl/src/main/java/p/First.java","logs.fetch",
+                "extra/src/main/java/p/Other.java","Invoices.count"));
+    }
+
+    @Test void explicitFalseModesDoNotOverrideStrictInvestigation() throws Exception {
+        index();
+        var flags=new HashMap<>(INVESTIGATE);
+        flags.put("compact",false);
+        flags.put("evidencePaths",false);
+        assertThat(call(flags)).isEqualTo(call(INVESTIGATE));
+        flags.put("route","/does-not-exist");
+        var absent=call(flags);
+        status(absent,"no_anchor");
+        assertThat(absent.path("observedPaths").asInt(-1)).isZero();
+        assertThat(absent.path("omittedBranches").asInt(-1)).isZero();
+        assertThat(absent.has("handler")).isFalse();
+        assertThat(absent.get("candidates").size()).isZero();
+    }
 }

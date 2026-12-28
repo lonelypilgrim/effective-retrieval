@@ -33,7 +33,10 @@ final class JavaCallProjectIndex {
      * {@code java.field} artifact. {@code isStatic} does not change the name→type mapping but is carried
      * for completeness; {@code packageName} drives cross-package package-private visibility (D3).
      */
-    record FieldInfo(String fieldType, String visibility, boolean isStatic, String packageName) {
+    record FieldInfo(String fieldType, String visibility, boolean isStatic, String packageName, boolean duplicate) {
+        FieldInfo(String fieldType, String visibility, boolean isStatic, String packageName) {
+            this(fieldType, visibility, isStatic, packageName, false);
+        }
     }
 
     private JavaCallProjectIndex(
@@ -84,7 +87,8 @@ final class JavaCallProjectIndex {
                 String typeName = containingType(artifact).orElse(typeFromMemberQualifiedName(artifact.qualifiedName()));
                 String fieldName = memberName(artifact);
                 fieldsByType.computeIfAbsent(typeName, ignored -> new LinkedHashMap<>())
-                        .put(fieldName, fieldInfo(artifact));
+                        .merge(fieldName, fieldInfo(artifact), (old, next) -> new FieldInfo(next.fieldType(),
+                                next.visibility(), next.isStatic(), next.packageName(), true));
             }
         }
 
@@ -140,7 +144,7 @@ final class JavaCallProjectIndex {
         String visibility = stringField(artifact, JavaArtifactFields.VISIBILITY);
         boolean isStatic = artifact.fields().get(JavaArtifactFields.STATIC) instanceof Boolean b && b;
         String packageName = stringField(artifact, JavaArtifactFields.PACKAGE_NAME);
-        return new FieldInfo(fieldType, visibility, isStatic, packageName);
+        return new FieldInfo(fieldType, visibility, isStatic, packageName, artifact.fields().containsKey("duplicateOccurrenceCount"));
     }
 
     private static String stringField(Artifact artifact, String key) {

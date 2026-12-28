@@ -162,10 +162,19 @@ public final class TestReferenceEvidence {
             if (!TestCoverageReadModel.KIND_TEST_METHOD.equals(method.kind())
                     || method.fields().containsKey("duplicateOccurrenceCount")
                     || !path.equals(method.sourceLocation()) || method.evidence().size() != 1
-                    || !(method.fields().get("testClass") instanceof String name) || name.isBlank()
-                    || !method.id().equals(ArtifactIds.junitMethod(name,method.name()))) continue;
+                    || !(method.fields().get("testClass") instanceof String name) || name.isBlank()) continue;
             Evidence declaration = method.evidence().getFirst();
             if (!exact(method,declaration)) continue;
+            String owner = name;
+            if (method.fields().containsKey("declaringType")) {
+                if (!(method.fields().get("declaringType") instanceof String nested)
+                        || !nested.startsWith(name + ".") || !(nested + "#" + method.name()).equals(method.qualifiedName())) continue;
+                Artifact type = graph.artifact(ArtifactIds.javaClass(nested)).orElse(null);
+                if (!validType(type,true) || !nested.equals(type.qualifiedName())
+                        || !path.equals(type.sourceLocation()) || !contains(type,declaration)) continue;
+                owner = nested;
+            }
+            if (!method.id().equals(ArtifactIds.junitMethod(owner,method.name()))) continue;
             Artifact top = graph.artifact(ArtifactIds.javaClass(name)).orElse(null);
             if (validType(top,true) && path.equals(top.sourceLocation()) && contains(top,declaration)) {
                 owners.merge(name,method.id(),(a,b) -> a.compareTo(b) <= 0 ? a : b);

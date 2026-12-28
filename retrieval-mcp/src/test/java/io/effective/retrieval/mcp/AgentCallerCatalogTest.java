@@ -407,7 +407,7 @@ class AgentCallerCatalogTest {
                 var schema=mapper.readTree(stream);
                 var input=schema.get("inputSchema");
                 assertThat(input.path("additionalProperties").asBoolean(true)).isFalse();
-                assertThat(input.at("/required/0").asText()).isEqualTo("name");
+                assertThat(input.at(tool.equals(CALL)?"/oneOf/0/required/0":"/required/0").asText()).isEqualTo("name");
                 assertThat(input.at("/properties/name/maxLength").asInt()).isEqualTo(1024);
                 assertThat(input.at("/properties/maxBytes/minimum").asInt()).isEqualTo(1024);
                 assertThat(input.at("/properties/maxBytes/maximum").asInt()).isEqualTo(32768);

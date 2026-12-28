@@ -44,7 +44,7 @@ final class IncomingEvidence {
             "targetPrecision", "resolutionStrategy", "invocationForm", "targetResolution", "callKind");
     record FileProof(String hash, Set<String> ids, List<Link> raw) {}
     private record Key(Path root, String generation, String graphHash, String cacheHash) {}
-    private record Publication(Key key, GraphSnapshot snapshot, Map<String, FileProof> files) {}
+    private record Publication(Key key, GraphSnapshot snapshot, Map<String, FileProof> files, Set<String> duplicates) {}
     private Publication cached;
     private Key accepted;
     private final int limit;
@@ -116,7 +116,8 @@ final class IncomingEvidence {
         if (cached == null || !key.equals(cached.key)) {
             cached = null;
             long links = validateGraph(graph, generation);
-            var files = fileProofs(facts, generation, null);
+            var duplicates=new HashSet<String>();
+            var files = decodeFacts(parser(facts),generation,null,duplicates);
             // An ordinary cache can hold earlier bytes with matching mtime, size and headers.
             store.invalidate();
             GraphSnapshot snapshot = store.load(graph);
@@ -124,7 +125,7 @@ final class IncomingEvidence {
             check(snapshot.linkCount() == links);
             check(generation.equals(snapshot.artifactGenerationId()) && generation.equals(snapshot.graphGenerationId()));
             check(key.graphHash.equals(digest(graph)) && key.cacheHash.equals(digest(facts)));
-            cached = new Publication(key, snapshot, files);
+            cached = new Publication(key, snapshot, files, duplicates);
         }
     }
 
@@ -153,19 +154,35 @@ final class IncomingEvidence {
         List<Link> service(String id,String relation,boolean outgoing) {
             return traverse(id,relation,10_000,outgoing,false,true);
         }
+        List<Link> service(String id,String relation,boolean outgoing,java.util.function.BooleanSupplier visit) {
+            return traverse(id,relation,10_000,outgoing,false,true,visit);
+        }
         private final Publication pub;
         private final boolean incremental;
         private View(Publication pub,boolean incremental) {
             this.pub=pub;
             this.incremental=incremental;
         }
+        void require(Path root,String generation,FileVerification.Publication pin) {
+            check(pub.key.equals(new Key(root,generation,pin.graph(),pin.facts())));
+        }
         Iterable<Artifact> artifacts() { return pub.snapshot.artifacts(); }
         boolean contains(String id) { return pub.snapshot.artifact(id).isPresent(); }
+        Artifact uniqueMethod(String id) {
+            var method=artifact(id);
+            check("java.method".equals(method.kind()) && !pub.duplicates.contains(id));
+            String owner=method.qualifiedName().split("#",2)[0];
+            check(!pub.duplicates.contains("java.class:"+owner) && !pub.duplicates.contains("java.interface:"+owner));
+            return method;
+        }
         Artifact artifact(String id) {
             Artifact a=pub.snapshot.artifact(id).orElseThrow(IllegalArgumentException::new);
             var proof=pub.files.get(a.sourceLocation());
             check(proof!=null && proof.ids.contains(id) && proof.hash.matches("sha256:[0-9a-f]{64}"));
             return a;
+        }
+        List<Link> siblings(String id) {
+            return traverse(id,"same_method_as",10_000,false,true);
         }
         List<Link> incoming(String id,String relation) {
             return incoming(id,relation,10_000);
@@ -180,9 +197,17 @@ final class IncomingEvidence {
             return traverse(id,relation,cap,outgoing,raw,false);
         }
         private List<Link> traverse(String id,String relation,long cap,boolean outgoing,boolean raw,boolean service) {
+            return traverse(id,relation,cap,outgoing,raw,service,()->true);
+        }
+        private List<Link> traverse(String id,String relation,long cap,boolean outgoing,boolean raw,boolean service,
+                                    java.util.function.BooleanSupplier visit) {
             var edges=new ArrayList<Link>();
             long visited=0, evidence=0;
-            for (Link edge:outgoing?pub.snapshot.linksFrom(id):pub.snapshot.linksTo(id)) {
+            var links=(outgoing?pub.snapshot.linksFrom(id):pub.snapshot.linksTo(id)).iterator();
+            while (links.hasNext()) {
+                // Count all relations before materialization. Never deliver a partial adjacency list.
+                if (!visit.getAsBoolean()) return List.of();
+                Link edge=links.next();
                 check(++visited<=10_000);
                 if (!relation.equals(edge.type())) continue;
                 check(id.equals(outgoing?edge.sourceId():edge.targetId()) && (evidence+=edge.evidence().size())<=cap);
@@ -307,7 +332,7 @@ final class IncomingEvidence {
 
     static Map<String, FileProof> fileProofs(Path facts, String generation,
             java.util.function.BiConsumer<String,String> inventory) throws IOException {
-        return decodeFacts(parser(facts),generation,inventory);
+        return decodeFacts(parser(facts),generation,inventory,null);
     }
 
     // Authenticate the exact stream read by the parser, including any compressed suffix.
@@ -318,7 +343,7 @@ final class IncomingEvidence {
             var decoder=parser(new FilterInputStream(input) {
                 @Override public void close() { /* outer scope owns the compressed stream */ }
             },512L*MIB);
-            var facts=decodeFacts(decoder,generation,inventory);
+            var facts=decodeFacts(decoder,generation,inventory,null);
             input.transferTo(OutputStream.nullOutputStream());
             check(HexFormat.of().formatHex(digest.digest()).equals(expected));
             return facts;
@@ -326,7 +351,8 @@ final class IncomingEvidence {
     }
 
     private static Map<String,FileProof> decodeFacts(JsonParser parser,String generation,
-            java.util.function.BiConsumer<String,String> inventory) throws IOException {
+            java.util.function.BiConsumer<String,String> inventory, Set<String> duplicates) throws IOException {
+        var seen=new HashSet<String>();
         var files = new HashMap<String, FileProof>();
         try (var p = parser) {
             check(p.nextToken() == JsonToken.START_OBJECT);
@@ -358,7 +384,13 @@ final class IncomingEvidence {
                             }
                             switch (field) {
                                 case "contentHash" -> hash = p.getValueAsString();
-                                case "artifactIds" -> ids = Set.copyOf(Arrays.asList(p.readValueAs(String[].class)));
+                                case "artifactIds" -> {
+                                    var claims=Arrays.asList(p.readValueAs(String[].class));
+                                    if (duplicates!=null) for(String id:claims)
+                                        if ((id.startsWith("java.method:") || id.startsWith("java.class:")
+                                                || id.startsWith("java.interface:")) && !seen.add(id)) duplicates.add(id);
+                                    ids=Set.copyOf(claims);
+                                }
                                 case "rawLinks" -> {
                                     check(p.currentToken() == JsonToken.START_ARRAY);
                                     raw = new ArrayList<>();

@@ -40,6 +40,7 @@ public final class JUnitMethodStructureProvider implements StructureProvider {
         addFact(identity, cap, "method", artifact.name());
         addFact(identity, cap, "qualifiedName", artifact.qualifiedName());
         addFact(identity, cap, "testClass", str(fields, "testClass"));
+        addFact(identity, cap, "declaringType", str(fields, "declaringType"));
         addLine(identity, cap, declarationLine(artifact));
 
         if (identity.isEmpty()) {

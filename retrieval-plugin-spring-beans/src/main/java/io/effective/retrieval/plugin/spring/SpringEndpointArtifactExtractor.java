@@ -73,6 +73,13 @@ public class SpringEndpointArtifactExtractor {
             "PatchMapping", "PATCH");
     private static final String REQUEST_MAPPING = "RequestMapping";
 
+    static boolean supports(String name) {
+        String prefix="org.springframework.web.bind.annotation.";
+        if (!name.startsWith(prefix)) return false;
+        String simple=name.substring(prefix.length());
+        return REQUEST_MAPPING.equals(simple) || SHORTCUT_VERBS.containsKey(simple);
+    }
+
     private final ParserConfiguration parserConfiguration;
     // Feature 241 (T020): the shared per-run ParseService; null on the standalone/test path (then the
     // local JAVA_17 parser is used, preserving fixed-level parity). Sequential coordinator loops make a

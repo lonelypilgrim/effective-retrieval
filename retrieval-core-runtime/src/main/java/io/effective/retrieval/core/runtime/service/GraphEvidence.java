@@ -6,11 +6,13 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import static io.effective.retrieval.core.runtime.service.AgentLookup.*;
 
 /** One operation. Only plugin-consumed locations are checked in sites mode. */
-final class GraphEvidence {
+final class GraphEvidence implements java.util.function.Function<String,String> {
+    public String apply(String path) { return read(path); }
     // Reserve the explicit evidence fields before selecting rows. Final serialization checks the exact size.
     static int overhead(Map<String,Object> args) { return args.containsKey("verification") ? 120 : 0; }
     private final AgentProject project;
-    private final Map<String,String> hashes=new HashMap<>();
+    private VerifiedEvidence.Work work;
+    private Map<String,String> hashes=new HashMap<>();
     private final Map<String,FileVerification.Snapshot> used=new LinkedHashMap<>();
     private int remaining=32<<20;
 
@@ -24,7 +26,7 @@ final class GraphEvidence {
     }
 
     // Validate the selector shape. Type spelling and overload identity belong to the plugin.
-    private static boolean exactId(String id,String name) {
+    static boolean exactId(String id,String name) {
         String prefix="java.method:";
         int hash=id.indexOf('#'), open=id.indexOf('(');
         if (!id.startsWith(prefix) || hash<=prefix.length() || hash!=id.lastIndexOf('#')
@@ -37,7 +39,7 @@ final class GraphEvidence {
             if (slot.codePoints().allMatch(c->Character.isWhitespace(c)||Character.isSpaceChar(c))) return false;
         return true;
     }
-    private static boolean identifier(String text) {
+    static boolean identifier(String text) {
         return !text.isEmpty() && Character.isJavaIdentifierStart(text.codePointAt(0))
                 && text.codePoints().allMatch(Character::isJavaIdentifierPart);
     }
@@ -47,35 +49,56 @@ final class GraphEvidence {
         IncomingEvidence.fileProofs(cache,generation,hashes::put);
     }
 
-    String read(String path) {
+    String read(String path) { return bounded(path,Integer.MAX_VALUE).text(); }
+
+    FileVerification.Snapshot bounded(String path,int limit) {
         try {
             var source=used.get(path);
             if (source==null) {
                 if (used.size()>=50000 || !hashes.containsKey(path)) throw new IllegalArgumentException();
-                source=FileVerification.snapshot(project,path,remaining);
+                source=snapshot(path,Math.min(remaining,limit),false);
                 if (!source.hash().equals(hashes.get(path))) throw new IllegalArgumentException();
                 remaining-=source.size();
                 used.put(path,source);
             }
-            return source.text();
+            if (source.size()>limit) throw new IllegalArgumentException();
+            return source;
         } catch(Exception invalid) {
             throw new IllegalArgumentException("evidence_unavailable");
         }
     }
+    private FileVerification.Snapshot snapshot(String path,int limit,boolean after) throws Exception {
+        if (work==null) return FileVerification.snapshot(project,path,limit);
+        long start=System.nanoTime();
+        try { return FileVerification.snapshot(project,path,limit); }
+        finally {
+            if (after) { work.after++; work.afterNs+=System.nanoTime()-start; }
+            else { work.before++; work.beforeNs+=System.nanoTime()-start; }
+        }
+    }
+
     static <T> T checked(AgentProject project,String mode,ReferenceTree.Read<T> action) throws Exception {
+        return checked(project,mode,null,action);
+    }
+    static <T> T checked(AgentProject project,String mode,VerifiedEvidence memo,ReferenceTree.Read<T> action) throws Exception {
         var observation=new GraphEvidence(project);
         String gen=project.publication();
         var root=project.root();
-        String publication=FileVerification.publication(root,gen);
+        var inspected=FileVerification.inspect(root,gen);
+        String publication=inspected.pin();
         if ("sites".equals(mode)) {
             var cache=FileFactCache.cachePath(root.resolve(".effective-retrieval"));
-            observation.inventory(cache,gen);
+            if (memo==null) observation.inventory(cache,gen);
+            else {
+                observation.work=memo.work;
+                observation.hashes=memo.inventory(project,gen,inspected,cache);
+            }
         }
         var pin=FileFactCache.contentHash(String.join("\0",mode,project.identity(),publication).getBytes(UTF_8));
-        T result=action.apply(new ReferenceTree(gen,pin,Map.of(),0,Set.of(),observation::read));
+        T result=action.apply(new ReferenceTree(gen,pin,Map.of(),0,Set.of(),observation));
         for(var item:observation.used.entrySet()) {
             var before=item.getValue();
-            if (!before.equals(FileVerification.snapshot(project,item.getKey(),before.size())))
+            if (!before.equals(observation.snapshot(item.getKey(),before.size(),true)))
                 throw new IllegalArgumentException("source_changed");
         }
         if (!publication.equals(FileVerification.publication(root,gen)) || !gen.equals(project.publication()) || !project.valid())
@@ -90,7 +113,7 @@ final class GraphEvidence {
         page.put("verification",mode);
         page.put("resolution","indexed");
         page.put("currentComplete","unknown");
-        page.put("indexedComplete",page.containsKey("target") && (page.containsKey("sites") || page.containsKey("edges"))
+        page.put("indexedComplete",!args.containsKey("evidenceRole") && page.containsKey("target") && (page.containsKey("sites") || page.containsKey("edges"))
                 && Boolean.FALSE.equals(page.get("truncated")) && !args.containsKey("cursor")
                 && Integer.valueOf(0).equals(page.get("unresolvedCount")) && !page.containsKey("excludedSourceTexts"));
         if ("sites".equals(mode)) {

@@ -29,6 +29,13 @@ final class JavaVisibleVariables {
     private final List<String> walked = new ArrayList<>();
     private final List<String> walkKeys = new ArrayList<>();
     private boolean walkKeysRecorded;
+    private final Set<String> genericFields = new HashSet<>();
+    private boolean unresolvedParent;
+
+    void unresolvedParent() { unresolvedParent = true; }
+    void genericField(String name) { genericFields.add(name); }
+    boolean mayNeedBinding(String name) { return unresolvedParent || genericFields.contains(name); }
+    boolean knownFormal(String name) { return genericFields.contains(name); }
 
     JavaVisibleVariables(JavaCallProjectIndex index) {
         this.index = index;
@@ -48,6 +55,8 @@ final class JavaVisibleVariables {
     /** Feature 476: a visible inherited field, typed or not; its name shadows a type (JLS §6.5.2). */
     void inheritedName(String name) {
         inheritedNames.add(name);
+        // The nearer declaration shadows the previous type even if its own type is unresolved.
+        types.remove(name);
     }
 
     void seedInherited(String name, String type) {
@@ -79,6 +88,10 @@ final class JavaVisibleVariables {
      * {@code name.x} a field access (JLS §6.5.2). The lookup runs first, so an undeclared name records the
      * inherited-field keys this answer depends on.
      */
+    boolean declared(String name) {
+        return declared.contains(name);
+    }
+
     boolean isVariable(String name, Consumer<String> keySink) {
         return lookup(name, keySink).isPresent() || declared.contains(name) || inheritedNames.contains(name);
     }

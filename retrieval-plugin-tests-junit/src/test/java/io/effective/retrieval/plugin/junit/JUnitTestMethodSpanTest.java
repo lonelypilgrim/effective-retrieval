@@ -20,8 +20,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Feature 219 — the JavaParser-based JUnit extractor records the TRUE {@code begin..end} span of each
  * test method (the prior regex scanner collapsed {@code lineEnd} onto the declaration line), while
- * preserving the declaration-line {@code lineStart}, the artifact IDs, and the top-level-type
- * attribution. These tests pin the span, its lexical correctness, detection boundary, nested
+ * preserving the declaration-line {@code lineStart}, top-level IDs, and runnable class
+ * attribution. Feature 728 migrates nested IDs. These tests pin the span, its lexical correctness, detection boundary, nested
  * attribution, and parse-failure degradation with exact assertions.
  */
 class JUnitTestMethodSpanTest {
@@ -117,7 +117,7 @@ class JUnitTestMethodSpanTest {
     }
 
     @Test
-    void nestedClassMethodsAreAttributedToTheEnclosingTopLevelType(@TempDir Path project)
+    void nestedMethodsKeepOuterSelectorAndUseExactDeclaringOwner(@TempDir Path project)
             throws IOException {
         write(project, "src/test/java/com/acme/OuterTest.java",
                 "package com.acme;\n"
@@ -132,11 +132,9 @@ class JUnitTestMethodSpanTest {
 
         List<Artifact> artifacts = new JUnitTestArtifactExtractor().extract(project, context(project));
 
-        // Both attributed to the TOP-LEVEL runnable type OuterTest (not OuterTest.WhenInner), so the
-        // tests/sibling join + Maven -Dtest selector stay valid (Feature 219 scoping decision).
         assertThat(artifacts).extracting(Artifact::id).containsExactlyInAnyOrder(
                 "test.junit.method:com.acme.OuterTest#outer",
-                "test.junit.method:com.acme.OuterTest#inner");
+                "test.junit.method:com.acme.OuterTest.WhenInner#inner");
         assertThat(artifacts).allSatisfy(artifact ->
                 assertThat(artifact.fields()).containsEntry("testClass", "com.acme.OuterTest"));
     }

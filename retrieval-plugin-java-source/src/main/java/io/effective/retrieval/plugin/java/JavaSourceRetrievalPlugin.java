@@ -89,10 +89,14 @@ public class JavaSourceRetrievalPlugin implements RetrievalPlugin, io.effective.
         return ServiceMembers.inspect(method,source,exists,false).filter(Member::concrete)
                 .map(Member::uses).orElse(java.util.List.of());
     }
+    @Override public java.util.Optional<Dispatch> dispatch() { return java.util.Optional.of(new DispatchSyntax()); }
     @Override public java.util.Optional<Member> inspect(io.effective.retrieval.core.api.model.Artifact method,String source,Predicate<String> exists) {
         return ServiceMembers.inspect(method,source,exists);
     }
     @Override public io.effective.retrieval.core.api.plugin.InvocationProvider forRequest() { return new JavaInvocation(); }
+    @Override public TestRole testRole(Artifact caller,String source,Artifact target,Token token,boolean checked) {
+        return forRequest().testRole(caller,source,target,token,checked);
+    }
     @Override public java.util.Set<String> annotationNames(io.effective.retrieval.core.api.model.Artifact method,String source) {
         return forRequest().annotationNames(method,source);
     }
@@ -157,7 +161,7 @@ public class JavaSourceRetrievalPlugin implements RetrievalPlugin, io.effective.
             // (pkg.Outer.Local, not pkg.Local), so an older index carries ids no new link names and is rebuilt.
             // Feature 587: reindex to include calls whose immediate receiver is a named creation.
             // Feature 620: rebuild to capture implicit calls to exact primitive overloads.
-            "0.1.12",
+            "0.1.15",
             List.of(),
             List.of(),
             List.of(

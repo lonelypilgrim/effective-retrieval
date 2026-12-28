@@ -546,7 +546,8 @@ public class JavaCallLinkExtractor implements LinkExtractor {
         Optional<String> scopeType = call.getScope().flatMap(scope ->
                 scope instanceof ObjectCreationExpr creation
                         ? FreshReceiver.owner(creation, call, resolver, scoped, keySink)
-                        : scopeType(scope, variables, resolver, scoped, enclosingTypeName, keySink));
+                        : GenericReceiver.resolve(call, scope, variables, resolver, scoped, keySink,
+                                () -> scopeType(scope, variables, resolver, scoped, enclosingTypeName, keySink)));
         if (call.getScope().isPresent() && scopeType.isEmpty()) {
             // Feature 084: do NOT silently drop. Emit a budgeted honesty diagnostic so an agent can
             // tell "no dependency" (external) from "receiver untypable" (project-local gap).
@@ -780,7 +781,8 @@ public class JavaCallLinkExtractor implements LinkExtractor {
                 return candidates.size() == 1 ? Optional.of(candidates.getFirst()) : declaredType;
             }
             List<String> typeCandidates = resolver.resolveType(value, fileContext, keySink);
-            if (typeCandidates.size() == 1) {
+            // An untyped variable (including a self-initializer) still shadows a same-named type.
+            if (typeCandidates.size() == 1 && !variables.isVariable(value, keySink)) {
                 return Optional.of(typeCandidates.getFirst());
             }
         } else if (scope instanceof MethodCallExpr inner) {
@@ -912,6 +914,8 @@ public class JavaCallLinkExtractor implements LinkExtractor {
         // caller records it (FR-006), since a type-only edit there changes no other key.
         JavaResolutionKeys.fieldType(field.get().declaringType(), fieldAccess.getNameAsString(),
                 field.get().fieldType()).ifPresent(keySink);
+        if (GenericReceiver.formal(resolver.index(), field.get().declaringType(), field.get().fieldType(), keySink))
+            return Optional.empty();
         List<String> resolved = resolver.resolveType(field.get().fieldType(),
                 resolver.declaringScope(field.get().declaringType(), fileContext, keySink), keySink);
         return resolved.size() == 1 ? Optional.of(resolved.getFirst()) : Optional.empty();
@@ -984,6 +988,15 @@ public class JavaCallLinkExtractor implements LinkExtractor {
             // (4) locals (incl. var → typed from initializer, D4/T015) — overwrite params/fields.
             for (VariableDeclarator variable : callable.findAll(VariableDeclarator.class)) {
                 String varName = variable.getNameAsString();
+                if (enclosingType.isNestedType() || variables.knownFormal(varName)
+                        || GenericReceiver.parameterizedParent(enclosingType)) {
+                    if (!EnclosingFields.inScope(variable, call)) continue;
+                    if (variable.isAncestorOf(call)) {
+                        // Already shadowing, but not yet initialized. Never infer a receiver from its type.
+                        variables.removeDeclared(varName);
+                        continue;
+                    }
+                }
                 if (variable.getType().isVarType()) {
                     Optional<String> typed = initializerType(variable, variables, resolver, fileContext,
                             enclosingTypeFqn, keySink);
@@ -1000,6 +1013,7 @@ public class JavaCallLinkExtractor implements LinkExtractor {
                 }
             }
         });
+        EnclosingFields.seed(call, enclosingType, variables, resolver, fileContext, keySink);
         return variables;
     }
 
@@ -1032,7 +1046,9 @@ public class JavaCallLinkExtractor implements LinkExtractor {
             Artifact current = queue.poll();
             // Feature 469 (FR-004): this list is written in current's file; recorded on the first lookup.
             variables.walkedSupertypesOf(current);
-            for (String superFqn : index.supertypeFqns(current)) {
+            var parents = index.supertypeFqns(current);
+            if (parents.size() < JavaCallProjectIndex.supertypeNames(current).size()) variables.unresolvedParent();
+            for (String superFqn : parents) {
                 if (visited.add(superFqn)) {
                     orderedSupertypes.add(superFqn);
                     variables.walked(superFqn);
@@ -1055,6 +1071,10 @@ public class JavaCallLinkExtractor implements LinkExtractor {
                 // name) keeps the no-second-scheme contract while ensuring an ambiguous field type leaves
                 // the receiver UNTYPED → the honest receiver-unresolved path (AC1-ambiguous), not a guess.
                 JavaResolutionKeys.fieldType(superFqn, name, info.fieldType()).ifPresent(keySink);
+                if (GenericReceiver.formal(index, superFqn, info.fieldType(), keySink)) {
+                    variables.genericField(name);
+                    return;
+                }
                 List<String> resolved = resolver.resolveType(info.fieldType(), declaringScope, keySink);
                 if (resolved.size() == 1) {
                     variables.seedInherited(name, resolved.getFirst());
@@ -1127,7 +1147,7 @@ public class JavaCallLinkExtractor implements LinkExtractor {
      * records them as {@code package-private} (no explicit modifier), so a field whose DECLARING type is an
      * interface is always visible (AC1-interface).
      */
-    private static boolean fieldVisibleFrom(JavaCallProjectIndex.FieldInfo info, String fromPackage,
+    static boolean fieldVisibleFrom(JavaCallProjectIndex.FieldInfo info, String fromPackage,
             boolean declaringIsInterface) {
         String visibility = info.visibility();
         if ("public".equals(visibility) || "protected".equals(visibility)) {
@@ -1147,7 +1167,7 @@ public class JavaCallLinkExtractor implements LinkExtractor {
         return index.type(typeFqn).map(artifact -> "java.interface".equals(artifact.kind())).orElse(false);
     }
 
-    private static final int MAX_SUPERTYPE_WALK = 30;
+    static final int MAX_SUPERTYPE_WALK = 30;
 
     /**
      * Feature 277 (CG5, T015/D4): type a {@code var} local from its initializer to a UNIQUE project-local

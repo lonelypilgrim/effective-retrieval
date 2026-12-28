@@ -1,6 +1,8 @@
 package io.effective.retrieval.plugin.java;
 
+import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
+import com.github.javaparser.ast.body.TypeDeclaration;
 import com.github.javaparser.ast.expr.MethodCallExpr;
 import io.effective.retrieval.core.api.model.*;
 import io.effective.retrieval.core.api.plugin.InvocationProvider;
@@ -21,16 +23,36 @@ final class JavaInvocation implements InvocationProvider {
         var names=new HashSet<String>();
         for (var annotation:m.getAnnotations()) {
             String name=annotation.getNameAsString();
-            if (name.contains(".")) names.add(name);
-            else {
-                var imports=unit.getImports().stream().filter(i->!i.isAsterisk() && !i.isStatic()
+            if (name.contains(".")) {
+                String prefix = name.substring(0, name.indexOf('.'));
+                if (unit.getImports().stream().noneMatch(i -> !i.isAsterisk()
+                        && i.getName().getIdentifier().equals(prefix)) && annotationVisible(m, prefix, true))
+                    names.add(name);
+            } else {
+                var imports=unit.getImports().stream().filter(i->!i.isAsterisk()
                         && i.getName().getIdentifier().equals(name)).toList();
-                if (imports.size()==1 && unit.findAll(com.github.javaparser.ast.body.TypeDeclaration.class)
-                        .stream().noneMatch(type->type.getNameAsString().equals(name)))
+                if (imports.size()==1 && !imports.getFirst().isStatic() && annotationVisible(m, name, false))
                     names.add(imports.getFirst().getNameAsString());
             }
         }
         return Set.copyOf(names);
+    }
+
+    private boolean annotationVisible(MethodDeclaration method, String name, boolean qualified) {
+        if (unit.getTypes().stream().anyMatch(t -> t.getNameAsString().equals(name))
+                || method.getTypeParameters().stream().anyMatch(p -> p.getNameAsString().equals(name))) return false;
+        var scope = method.getParentNode().orElse(null);
+        boolean nested = scope instanceof TypeDeclaration<?> owner && owner.isNestedType();
+        while (scope instanceof TypeDeclaration<?> type) {
+            if (type.getMembers().stream().anyMatch(m -> m instanceof TypeDeclaration<?> t
+                    && t.getNameAsString().equals(name))) return false;
+            if (type instanceof ClassOrInterfaceDeclaration c
+                    && (c.getTypeParameters().stream().anyMatch(p -> p.getNameAsString().equals(name))
+                        || qualified && io.effective.retrieval.javaparse.JavaAnnotationScope.inheritedPrefix(c, name)
+                        || !qualified && nested && (!c.getExtendedTypes().isEmpty() || !c.getImplementedTypes().isEmpty()))) return false;
+            scope = type.getParentNode().orElse(null);
+        }
+        return scope == unit;
     }
 
     MethodDeclaration method(Artifact a,String source) {
@@ -53,6 +75,18 @@ final class JavaInvocation implements InvocationProvider {
     public int methodLine(Artifact a,String source) {
         var m=method(a,source);
         return m==null?0:m.getName().getBegin().orElseThrow().line;
+    }
+
+    @Override public TestRole testRole(Artifact caller,String source,Artifact target,Token at,boolean checked) {
+        var m=method(caller,source);
+        if (m==null || raw!=unit || m.getBody().isEmpty()) return TestRole.UNKNOWN;
+        for(var call:m.getBody().get().findAll(MethodCallExpr.class)) {
+            if (!target.name().equals(call.getNameAsString()) || !enclosed(call,m)) continue;
+            var pos=call.getName().getBegin().orElseThrow();
+            if (pos.line==at.line() && token(at.evidenceIndex(),call).equals(at))
+                return new TestInvocation(unit,m,target.qualifiedName().split("#",2)[0]).classify(call,checked);
+        }
+        return TestRole.UNKNOWN;
     }
 
     private static boolean direct(Artifact caller,Artifact target,Link edge) {
@@ -123,12 +157,26 @@ final class JavaInvocation implements InvocationProvider {
         }
         return calls;
     }
-    private Token token(int index,MethodCallExpr call) {
+    @Override public List<Observation> recover(Map<Artifact,String> callers,Map<Artifact,String> targets,
+                                               java.util.function.Predicate<String> indexed) {
+        return new SourceRecovery(this,indexed).recover(callers,targets);
+    }
+
+    Token token(int index,MethodCallExpr call) {
         var p=call.getName().getBegin().orElseThrow();
         String line=lines[p.line-1];
         if (!line.startsWith(call.getNameAsString(),p.column-1)) throw new IllegalArgumentException("unconfirmed_column");
         return new Token(index,p.line,1+line.codePointCount(0,p.column-1));
     }
+    private static boolean simpleReceiver(MethodCallExpr call) {
+        var scope = call.getScope().orElse(null);
+        if (scope == null) return false;
+        if (scope.isNameExpr()) return true;
+        return scope.isFieldAccessExpr() && scope.asFieldAccessExpr().getScope().isThisExpr()
+                && scope.asFieldAccessExpr().getScope().asThisExpr().getTypeName().isEmpty()
+                && call.findAncestor(ClassOrInterfaceDeclaration.class).filter(c -> !c.getExtendedTypes().isEmpty()).isPresent();
+    }
+
     private List<Token> pair(List<MethodCallExpr> calls,Link edge,List<Integer> indexes,String line) {
         if (line.length()>16384 || line.contains("\\u")) return List.of();
         var byExpression=new HashMap<String,MethodCallExpr>();
@@ -136,7 +184,7 @@ final class JavaInvocation implements InvocationProvider {
             var range=call.getRange().orElseThrow();
             var value=line.substring(range.begin.column-1,range.end.column);
             if (value.length()>256 || !value.matches("[a-zA-Z_$][a-zA-Z0-9_$]*\\.[^()]+\\(\\)")
-                    || !call.getScope().orElseThrow().isNameExpr() || !value.equals(call.toString())
+                    || !simpleReceiver(call) || !value.equals(call.toString())
                     || byExpression.put(value,call)!=null) return List.of();
         }
         var tokens=new ArrayList<Token>();

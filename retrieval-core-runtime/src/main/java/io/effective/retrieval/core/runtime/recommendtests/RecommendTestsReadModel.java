@@ -513,7 +513,7 @@ public final class RecommendTestsReadModel {
                 covers.add(new CoversEntry(id, coverageByArtifact.get(id)));
             }
             Optional<Artifact> art = snapshot.artifact(testId);
-            String testClass = art.map(a -> declaringFqn(a)).orElse(null);
+            String testClass = art.map(RecommendTestsReadModel::runnableFqn).orElse(null);
             String method = art.map(Artifact::name).orElse(null);
             String sourcePath = art.map(RecommendTestsReadModel::sourcePathOf).orElse(null);
             String selector = selector(testClass, method);
@@ -529,14 +529,14 @@ public final class RecommendTestsReadModel {
         }
     }
 
-    /**
-     * Derive the test-class FQN of a test.junit.method artifact (the id up to '#', kind-stripped). Feature 230
-     * (O2): a thin wrapper over the SHARED {@link io.effective.retrieval.core.runtime.idutil.EnclosingClassIds}
-     * parse so this and {@code CoverageSummaryBuilder} cannot drift.
-     */
-    private static String declaringFqn(Artifact testArtifact) {
-        return io.effective.retrieval.core.runtime.idutil.EnclosingClassIds
+    /** Select the runnable container only when the exact declaring owner corroborates it. */
+    private static String runnableFqn(Artifact testArtifact) {
+        String owner = io.effective.retrieval.core.runtime.idutil.EnclosingClassIds
                 .enclosingClassFqn(testArtifact.id());
+        if (testArtifact.fields().get("testClass") instanceof String runnable && !runnable.isBlank()
+                && owner != null && owner.equals(testArtifact.fields().get("declaringType"))
+                && owner.startsWith(runnable + ".")) return runnable;
+        return owner;
     }
 
     static String sourcePathOf(Artifact artifact) {

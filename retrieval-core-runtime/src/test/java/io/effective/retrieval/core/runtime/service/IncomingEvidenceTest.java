@@ -1,5 +1,6 @@
 package io.effective.retrieval.core.runtime.service;
 
+import io.effective.retrieval.core.api.plugin.InvocationProvider.Token;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -945,6 +946,26 @@ class IncomingEvidenceTest {
         var view=reader.typed(root,store,GEN,false);
         assertThrowsExactly(IllegalArgumentException.class,()->view.incoming(TARGET.id(),"calls"));
         assertThrowsExactly(IllegalArgumentException.class,()->view.incoming(TARGET.id(),"reads"));
+        assertThrowsExactly(IllegalArgumentException.class,()->view.service(TARGET.id(),"calls",false));
+        var impact=new ServiceImpact();
+        var visits=new java.util.concurrent.atomic.AtomicInteger();
+        var limited=view.service(TARGET.id(),"reads",false,()->{
+            visits.incrementAndGet();
+            return impact.reserve(false);
+        });
+        assertThat(limited).isEmpty();
+        assertThat(visits.get()).isEqualTo(4097);
+        assertThat(impact.limits).containsExactly("graph_limit");
+        var prior=new ServiceImpact();
+        var lead=new ServiceImpact.Lead("GET","/ok","endpoint","web","api","site","EXACT",null);
+        prior.offer(lead);
+        assertThat(prior.links(view,TARGET.id(),"reads",false)).isEmpty();
+        assertThat(prior.leads).containsExactly(lead);
+        assertThat(prior.limits).containsExactly("graph_limit");
+        assertThat(prior.links(view,TARGET.id(),"reads",false)).isEmpty();
+        var rejected=new java.util.concurrent.atomic.AtomicInteger();
+        assertThat(view.service(TARGET.id(),"calls",false,()->rejected.incrementAndGet()<=1)).isEmpty();
+        assertThat(rejected.get()).isEqualTo(2);
         assertThat(view.incoming(many.getLast().id(),"calls")).isEmpty();
     }
 
@@ -968,5 +989,133 @@ class IncomingEvidenceTest {
                 TARGET.sourceLocation(),entry(TARGET,List.of())));
         var missing=reader.typed(root,store,GEN,true);
         assertThrowsExactly(IllegalArgumentException.class,()->missing.outgoing(CALLER.id(),"calls",false));
+    }
+    private Map<String,Object> indexed(Artifact start,Artifact a,Artifact b,int line,List<Token> tokens) {
+        var tree=new ReferenceTree(GEN,"pin",Map.of(FILE,"caller",TARGET.sourceLocation(),"target",
+                OTHER.sourceLocation(),"other"));
+        var view=reader.typed(root,store,GEN,false);
+        var provider=new io.effective.retrieval.core.api.plugin.InvocationProvider() {
+            public int methodLine(Artifact method,String source) {
+                assertThat(source).isIn("caller","target","other");
+                return line;
+            }
+            public List<Token> invocations(Artifact source,String body,Artifact target,Link edge) {
+                assertThat(source.id()).isEqualTo(CALLER.id());
+                assertThat(target.id()).isEqualTo(TARGET.id());
+                assertThat(edge.type()).isEqualTo("calls");
+                assertThat(body).isEqualTo("caller");
+                return tokens;
+            }
+        };
+        var goals=List.of(a.id(),b.id());
+        return new IndexedCallRoute().acquire(tree,view,provider,start.id(),goals);
+    }
+
+    @Test void checkedOutgoingRouteStagesAllTokensAndPreservesOriginalConfidence() {
+        var result=indexed(CALLER,TARGET,OTHER,7,List.of(new Token(0,20,3),new Token(1,11,5)));
+        assertThat(result).containsEntry("status","tied");
+        assertThat(result).containsEntry("generation",GEN);
+        assertThat(result).containsEntry("distance",1);
+        assertThat(result.toString()).doesNotContain("private");
+        var observations=(List<?>)result.get("observations");
+        assertThat(observations).hasSize(2);
+        assertThat(((Map<?,?>)observations.getFirst()).get("line")).isEqualTo(11);
+        assertThat(((Map<?,?>)observations.getLast()).get("line")).isEqualTo(20);
+        for(var item:observations) {
+            var row=(Map<?,?>)item;
+            assertThat(row.get("proof")).isEqualTo("proof-20");
+            assertThat(row.get("confidence")).isEqualTo("INFERRED");
+            assertThat(row.get("path")).isEqualTo(FILE);
+            assertThat(row.get("caller")).isEqualTo(CALLER.id());
+            assertThat(row.get("callee")).isEqualTo(TARGET.id());
+        }
+    }
+
+    @Test void invalidEvidenceIndexNeverContributesEvenOnePartialSite() {
+        var good=new Token(0,20,3);
+        for(var tokens:List.of(List.<Token>of(),List.of(good),List.of(good,new Token(0,11,1)),
+                List.of(good,new Token(2,11,3)),List.of(good,new Token(-1,11,3)),
+                List.of(good,new Token(1,0,3)),List.of(good,new Token(1,11,0)))) {
+            var reply=indexed(CALLER,TARGET,OTHER,7,tokens);
+            assertThat(reply).containsEntry("status","incomplete");
+            assertThat(reply).containsEntry("observations",List.of());
+            assertThat(reply).doesNotContainKeys("distance","winner","path");
+            assertThat(reply.get("limits").toString()).contains("unverified_call");
+        }
+    }
+
+    @Test void nonMethodProofCannotProveAbsenceAndUnrelatedEdgesAreIgnored() {
+        var heuristic=indexed(TARGET,CALLER,OTHER,7,List.of());
+        assertThat(heuristic).containsEntry("status","incomplete");
+        assertThat(heuristic).containsEntry("observations",List.of());
+        assertThat(heuristic).doesNotContainKeys("winner","path","distance");
+        var unrelated=indexed(OTHER,CALLER,TARGET,7,List.of());
+        assertThat(unrelated).containsEntry("status","absent");
+        assertThat(unrelated).containsEntry("observations",List.of());
+        assertThat(unrelated).containsEntry("sourceComplete",false);
+        var missing=indexed(OTHER,CALLER,method("No","go",true),7,List.of());
+        assertThat(missing).containsEntry("error","target_not_found");
+        assertThat(missing).doesNotContainKeys("generation","observations");
+        var invalid=indexed(CALLER,TARGET,OTHER,0,List.of());
+        assertThat(invalid).containsEntry("error","target_not_found");
+        assertThat(invalid).doesNotContainKeys("generation","observations");
+    }
+
+    @Test void exactIndexedSelectorShapeNeverAcceptsARepeatedId() {
+        var args=new LinkedHashMap<String,Object>();
+        args.put("indexedRoute",true);
+        args.put("start",CALLER.id());
+        assertThat(IndexedCallRoute.valid(args)).isFalse();
+        args.put("goals",List.of(TARGET.id(),OTHER.id()));
+        assertThat(IndexedCallRoute.valid(args)).isTrue();
+        for(var pair:List.of(List.of(TARGET.id(),TARGET.id()),List.of(CALLER.id(),TARGET.id()),
+                List.of(TARGET.id(),CALLER.id()),List.of("private",TARGET.id()),List.of(TARGET.id(),"private"))) {
+            args.put("goals",pair);
+            assertThat(IndexedCallRoute.valid(args)).isFalse();
+        }
+    }
+
+    @Test void outgoingUnrelatedLinksConsumeTheRouteBudgetBeforeFiltering() {
+        var links=new ArrayList<Link>();
+        links.add(site(GEN,11,11));
+        for (int i=0;i<4096;i++) links.add(otherEdge(CALLER,OTHER,"references_"+i));
+        store.save(graph,store.build(GEN,GEN,METHODS,links));
+        assertThat(store.load(graph).linkCount()).isEqualTo(4097);
+        var result=indexed(CALLER,TARGET,OTHER,7,List.of(new Token(0,11,3)));
+        assertThat(result).containsEntry("status","incomplete");
+        assertThat(result).containsEntry("truncated",true);
+        assertThat(result.get("limits").toString()).isEqualTo("[edge_limit]");
+        assertThat(result).containsEntry("observations",List.of());
+        assertThat(result).doesNotContainKeys("winner","path","distance");
+    }
+
+    @Test void earlierConflictRemovedEvenIfLaterBatchFails() {
+        var tree=new ReferenceTree(GEN,"pin",Map.of(FILE,"caller",TARGET.sourceLocation(),"target",
+                OTHER.sourceLocation(),"other"));
+        var view=reader.typed(root,store,GEN,false);
+        var route=new IndexedCallRoute();
+        var provider=new io.effective.retrieval.core.api.plugin.InvocationProvider() {
+            public int methodLine(Artifact method,String source) { return 7; }
+            public List<Token> invocations(Artifact caller,String body,Artifact target,Link edge) {
+                assertThat(edge.evidence()).hasSize(2);
+                return List.of(new Token(0,20,3));
+            }
+        };
+        var result=route.search(GEN,"begin",List.of(TARGET.id(),OTHER.id()),id->{
+            if (id.equals("begin")) return List.of(
+                    new IndexedCallRoute.Site(id,CALLER.id(),"contested","EXACT",FILE,20,3),
+                    new IndexedCallRoute.Site(id,CALLER.id(),"independent","EXACT",FILE,21,3));
+            return route.collect(id,view,tree,provider);
+        });
+        assertThat(result).containsEntry("status","incomplete");
+        assertThat(result).doesNotContainKeys("winner","distance","path");
+        assertThat(result.get("limits").toString()).isEqualTo("[site_conflict]");
+        var kept=(List<?>)result.get("observations");
+        assertThat(kept).hasSize(1);
+        var witness=(Map<?,?>)kept.getFirst();
+        assertThat(witness.get("proof")).isEqualTo("independent");
+        assertThat(witness.get("ordinal")).isEqualTo(0);
+        assertThat(witness.get("line")).isEqualTo(21);
+        assertThat(result.toString()).doesNotContain("contested");
     }
 }

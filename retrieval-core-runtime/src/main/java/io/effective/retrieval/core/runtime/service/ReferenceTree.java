@@ -44,20 +44,27 @@ record ReferenceTree(String generation,String pin,Map<String,String> sources,int
         return watched(project,preview,callers,(tree,guard)->read.apply(tree));
     }
     static <T> T watched(AgentProject project,String preview,boolean callers,Watched<T> read) throws Exception {
+        return watched(project,preview,callers,new VerificationPhase.Attempt(),read);
+    }
+    static <T> T watched(AgentProject project,String preview,boolean callers,
+                         VerificationPhase.Attempt phase,Watched<T> read) throws Exception {
         require(!callers || preview==null);
         try (var batch=preview==null?project.history.begin():null;
              var guard=new LinuxSourceGuard()) {
             var proof=new PublicationProof();
             ReferenceTree before;
             T result;
-            try(var selected=new SelectedSources(project,guard)) {
-                before=new Scan(project,guard,callers,preview==null?selected:null,batch).observe(preview,proof);
+            try(var selected=new SelectedSources(project,guard,phase)) {
+                before=new Scan(project,guard,callers,preview==null?selected:null,batch).observe(preview,proof,phase);
+                phase.current=VerificationPhase.PROOF;
                 result=read.apply(before,guard);
                 selected.finish();
             }
+            phase.current=VerificationPhase.SEAL;
             if (batch!=null) batch.nextPass();
-            var after=new Scan(project,guard,callers,null,batch).observe(preview,proof);
+            var after=new Scan(project,guard,callers,null,batch).observe(preview,proof,phase);
             require(before.pin.equals(after.pin) && project.valid());
+            phase.current=VerificationPhase.FINAL_GUARD;
             guard.unchanged();
             if (batch!=null) batch.commit();
             return result;
@@ -82,7 +89,10 @@ record ReferenceTree(String generation,String pin,Map<String,String> sources,int
             this.project=project;
             this.guard=guard;
         }
-        ReferenceTree observe(String preview,PublicationProof validation) throws Exception {
+        private VerificationPhase.Attempt phase;
+        ReferenceTree observe(String preview,PublicationProof validation,VerificationPhase.Attempt phase) throws Exception {
+            this.phase=phase;
+            phase.current=VerificationPhase.GUARD;
             String cacheDigest;
             String generation="";
             try(var root=guard.root(project.root())) {
@@ -92,6 +102,7 @@ record ReferenceTree(String generation,String pin,Map<String,String> sources,int
                     select(root,preview,preview.split("/"),0);
                     cacheDigest=null;
                 } else {
+                    phase.current=VerificationPhase.PUBLICATION;
                     try(var workspace=guard.child(root,".effective-retrieval",true)) {
                         pins.put(".effective-retrieval",workspace.stamp());
                         metadata(workspace,"index-publication.json",16384);
@@ -99,7 +110,9 @@ record ReferenceTree(String generation,String pin,Map<String,String> sources,int
                         cacheDigest=metadata(workspace,"fact-cache.json.gz",192<<20);
                         metadata(workspace,"graph-snapshot.json",192<<20);
                     }
+                    phase.current=VerificationPhase.GENERATION;
                     generation=project.publication();
+                    phase.current=VerificationPhase.INVENTORY;
                     walk(root,"",0);
                 }
             }
@@ -107,8 +120,15 @@ record ReferenceTree(String generation,String pin,Map<String,String> sources,int
             var pin=FileFactCache.contentHash(proof);
             if (preview==null) {
                 String gen=generation;
-                validation.check(callers?"caller":"strict",pin,()->require(hashes.equals(AgentInventory.inventory(
-                        project.root().resolve(".effective-retrieval"),gen,project::source,cacheDigest))));
+                phase.current=VerificationPhase.SEAL;
+                validation.check(callers?"caller":"strict",pin,()->{
+                    phase.current=VerificationPhase.INVENTORY;
+                    var published=AgentInventory.inventory(project.root().resolve(".effective-retrieval"),
+                            gen,project::source,cacheDigest);
+                    phase.current=VerificationPhase.MISMATCH;
+                    require(hashes.equals(published));
+                    phase.current=VerificationPhase.SEAL;
+                });
             }
             return new ReferenceTree(generation,pin,Map.copyOf(sources),excluded,Set.copyOf(unsupportedWindows),selected);
         }
@@ -153,7 +173,11 @@ record ReferenceTree(String generation,String pin,Map<String,String> sources,int
                         }
                     } else {
                         require(Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS));
-                        if (project.source(name)) source(parent,key,name);
+                        if (project.source(name)) {
+                            phase.current=VerificationPhase.READ;
+                            source(parent,key,name);
+                            phase.current=VerificationPhase.INVENTORY;
+                        }
                     }
                 }
             }

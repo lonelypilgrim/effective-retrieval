@@ -52,7 +52,7 @@ class ProjectRootFlagContractTest {
         // Feature 267: the `workflow` command was retired.
         // Feature 370: mcp-trace reads trace files from --dir and never opens an indexed workspace.
         for (String name : new String[] {"q", "loc", "diagnostics", "plugins",
-                "tool-docs", "mcp-trace"}) {
+                "tool-docs", "mcp-trace", "agent-route"}) {
             map.put(name, Classification.REJECTS_GENERIC);
         }
         return map;
@@ -72,7 +72,7 @@ class ProjectRootFlagContractTest {
                 .containsExactlyInAnyOrderElementsOf(roster);
         // Feature 267: the `workflow` command retired -> 35; Feature 272: + structural-search -> 36;
         // Feature 292: + resolve -> 37; Feature 321: + check-facts -> 38; Feature 370: + mcp-trace -> 39.
-        assertThat(roster).hasSize(42);
+        assertThat(roster).hasSize(43);
         assertThat(CLASSIFICATION.values())
                 .filteredOn(c -> c == Classification.HONORS).hasSize(11);
         assertThat(CLASSIFICATION.values())
@@ -80,7 +80,7 @@ class ProjectRootFlagContractTest {
         assertThat(CLASSIFICATION.values())
                 .filteredOn(c -> c == Classification.REJECTS_WORKSPACE).hasSize(23);
         assertThat(CLASSIFICATION.values())
-                .filteredOn(c -> c == Classification.REJECTS_GENERIC).hasSize(6);
+                .filteredOn(c -> c == Classification.REJECTS_GENERIC).hasSize(7);
     }
 
     @Test

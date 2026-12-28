@@ -223,7 +223,7 @@ public final class EntrypointTraceReadModel {
             // firstLink MIN(targetId) walk; a fan-out kind returns ALL matched terminals ordered by target
             // id ascending (the lowest-id primary is therefore first → it is the candidate compose expands).
             List<TraceHop> handlerHops = resolveHandlerHops(raw.artifact);
-            List<String> httpMethods = stringList(raw.artifact.fields().get("httpMethods"));
+            List<String> httpMethods = stringList(storedMethods(raw.artifact));
             if (handlerHops.size() > 1) {
                 diagnostics.add(ambiguousHandlerDiagnostic(raw.artifact.id(), handlerHops));
             }
@@ -537,14 +537,18 @@ public final class EntrypointTraceReadModel {
         return deepest;
     }
 
-    @SuppressWarnings("unchecked")
-    private static Object storedPatterns(Artifact artifact) {
-        return artifact.fields().get("urlPatterns");
+    /** Raw, unranked mapping members. Never coerce non-strings into HTTP evidence. */
+    public static List<?> storedPatterns(Artifact artifact) {
+        return artifact.fields().get("urlPatterns") instanceof List<?> list ? java.util.Collections.unmodifiableList(list) : List.of();
+    }
+
+    public static List<?> storedMethods(Artifact artifact) {
+        return artifact.fields().get("httpMethods") instanceof List<?> list ? java.util.Collections.unmodifiableList(list) : List.of();
     }
 
     /** Check literal membership without the normalization used for ranking. */
     public static boolean hasLiteralPattern(Artifact artifact, String path) {
-        return storedPatterns(artifact) instanceof List<?> patterns && patterns.contains(path);
+        return storedPatterns(artifact).contains(path);
     }
 
     private static List<String> stringList(Object value) {
